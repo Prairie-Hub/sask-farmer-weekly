@@ -154,13 +154,13 @@ main,
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
 }
 
 .main-nav a {
   text-decoration: none;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
   padding: 4px 0;
@@ -178,12 +178,12 @@ main,
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-shrink: 1;
+  flex-shrink: 0;
   min-width: 0;
 }
 
 .header-controls .btn {
-  padding: 6px 9px;
+  padding: 6px 8px;
   font-size: 12.5px;
 }
 
@@ -196,8 +196,9 @@ main,
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 6px 8px;
-  max-width: 168px;
-  min-width: 0;
+  flex: 0 0 auto;
+  min-width: 148px;
+  max-width: 180px;
   cursor: pointer;
 }
 
@@ -1145,23 +1146,26 @@ dialog.modal::backdrop {
     padding: 0 14px;
   }
   .header-inner {
-    gap: 8px;
+    gap: 6px;
   }
   .brand-title {
-    font-size: 1.05rem;
+    font-size: 0.96rem;
   }
   .brand-sub {
-    font-size: 10px;
-    letter-spacing: 0.04em;
+    font-size: 9px;
+    letter-spacing: 0.03em;
   }
   .issue-select {
-    flex: 0 1 118px;
-    max-width: 118px;
-    font-size: 12px;
-    padding: 5px 6px;
+    flex: 0 1 140px;
+    min-width: 0;
+    max-width: 144px;
+    font-size: 11.5px;
+    padding: 5px 5px;
   }
   .mobile-menu-btn {
     flex-shrink: 0;
+    padding: 5px 8px;
+    font-size: 12px;
   }
   .panel {
     padding: 14px;
