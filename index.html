@@ -36,13 +36,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261210-4" />
+  <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261210-5" />
 </head>
 <body>
   <header class="site-header">
     <div class="container">
       <div class="header-inner">
-        <a href="#this-week" class="brand" aria-label="Bale Twine — Saskatchewan Farm Weekly">
+        <a href="#summary" class="brand" aria-label="Bale Twine — Saskatchewan Farm Weekly">
           <span class="brand-title brand-twine-wrap">
             <svg class="brand-logo-svg" viewBox="0 0 242 50" width="184" height="38" role="img" aria-label="Bale Twine">
               <!-- Back half of ONE single simple orange twine strand -->
@@ -68,7 +69,8 @@
         </a>
 
         <nav class="main-nav" aria-label="Primary sections">
-          <a href="#this-week" class="active">This Week</a>
+          <a href="#summary" class="active" aria-current="page">Summary</a>
+          <a href="#this-week">This Week</a>
           <a href="#checklist">Checklist</a>
           <a href="#weather">Weather</a>
           <a href="#markets">Markets</a>
@@ -80,7 +82,7 @@
 
         <div class="header-controls">
           <select id="issue-select" class="issue-select" aria-label="Select weekly edition"></select>
-          <a href="#websites" class="btn btn-primary desktop-only">Main Websites</a>
+          <a href="#websites" id="nav-websites-btn" class="btn btn-primary desktop-only">Main Websites</a>
           <button id="mobile-menu-btn" type="button" class="btn mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
         </div>
       </div>
@@ -88,6 +90,7 @@
 
     <div id="mobile-drawer" class="mobile-drawer">
       <div class="mobile-drawer-links">
+        <a href="#summary" class="active" aria-current="page">Summary</a>
         <a href="#this-week">This Week</a>
         <a href="#checklist">Checklist</a>
         <a href="#weather">Weather</a>
@@ -113,53 +116,37 @@
         <p><strong>Bale Twine — Saskatchewan Farm Weekly:</strong> Weekly Saskatchewan grain and pulse bids (canola, CWRS spring wheat, flax, peas, lentils, barley), Canfax cattle prices and SCIC LPI purchase windows, Environment Canada regional storm alerts and El Ni&ntilde;o soil moisture outlook, DTN fertilizer baselines converted to SK CAD/tonne, 2027 soil-zone crop break-even budgets, SK dealership &amp; province farm equipment prices (low/average/high), Brown/Dark Brown/Black soil-zone land and machinery rental rates, SCIC &amp; Sustainable CAP deadlines, 2027 Saskatchewan ag shows, and direct source links.</p>
       </div>
     </noscript>
-    <!-- Hero & Top 5 Must-Knows -->
-    <section id="this-week" class="section-block">
+    <!-- Shared Farm Location Map & Profile Selector -->
+    <div id="farm-selector-shell" class="farm-selector-shell">
       <div class="container">
+        <div id="farm-compact-bar" class="farm-compact-bar" aria-label="Active Saskatchewan farm zone">
+          <div class="farm-compact-info">
+            <span class="farm-pin-dot" aria-hidden="true"></span>
+            <span id="farm-compact-text">Central SK &middot; Dark Brown Soil Zone &middot; Mixed Farm &middot; Local View</span>
+          </div>
+          <div class="farm-compact-actions">
+            <button type="button" id="farm-compact-scope-btn" class="pill" data-toggle-scope>Show All SK</button>
+            <button type="button" id="farm-map-toggle-btn" class="btn btn-sm" aria-expanded="false" aria-controls="profile-bar">Change Farm Map</button>
+          </div>
+        </div>
+
         <div id="profile-bar" class="profile-bar profile-map-bar" role="region" aria-label="Select your Saskatchewan farm location and profile">
           <div class="profile-map-col">
-            <svg id="sk-soil-map" class="sk-soil-map" width="142" height="176" viewBox="0 0 260 320" role="group" aria-label="Interactive Saskatchewan Farm Location Map">
-              <polygon points="58,14 202,14 222,306 38,306" fill="#EDF0E8" stroke="#1D1915" stroke-width="2" stroke-linejoin="round" />
-              <!-- Boreal North Cap -->
-              <g pointer-events="none">
-                <path d="M58,14 L202,14 L210,132 Q165,126 130,136 Q90,145 50,138 Z" fill="#DDE6DC" stroke="#8DA08E" stroke-width="1" />
-                <path d="M90 50 L96 38 L102 50 Z M130 46 L136 34 L142 46 Z M168 60 L174 48 L180 60 Z" fill="#7D9A82" opacity="0.65" />
-                <text x="130" y="90" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#4B5D4E">Boreal North</text>
-              </g>
-              <!-- Black Soil Zone: East / Northeast -->
-              <g class="sk-zone-shape" data-map-region="ne_east" role="button" tabindex="0" aria-pressed="false" aria-label="Select East and Northeast Black Soil Zone (Yorkton and Melfort)">
-                <path d="M50,138 Q90,145 130,136 Q165,126 210,132 L217,232 Q192,226 172,224 Q146,196 112,182 Q76,180 46,192 Z" fill="#CFE0D2" stroke="#1B5235" stroke-width="1.5" />
-                <text x="148" y="162" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1D1915">Melfort</text>
-                <text x="192" y="216" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1D1915">Yorkton</text>
-              </g>
-              <!-- Dark Brown Soil Zone: Central -->
-              <g class="sk-zone-shape" data-map-region="central" role="button" tabindex="0" aria-pressed="true" aria-label="Select Central Dark Brown Soil Zone (Saskatoon and Rosetown)">
-                <path d="M46,192 Q76,180 112,182 Q146,196 172,224 L132,240 Q94,222 43,234 Z" fill="#E8D8BE" stroke="#8A611C" stroke-width="1.5" />
-                <text x="102" y="210" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#1D1915">Saskatoon</text>
-              </g>
-              <!-- Dark Brown Soil Zone: South-Central & Southeast -->
-              <g class="sk-zone-shape" data-map-region="south_central" role="button" tabindex="0" aria-pressed="false" aria-label="Select South-Central and Southeast Dark Brown Soil Zone (Regina and Moose Jaw)">
-                <path d="M172,224 Q192,226 217,232 L222,306 L158,306 Q168,266 132,240 Z" fill="#DFC9A4" stroke="#8A611C" stroke-width="1.5" />
-                <text x="176" y="266" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#1D1915">Regina</text>
-              </g>
-              <!-- Brown Soil Zone: Southwest -->
-              <g class="sk-zone-shape" data-map-region="sw" role="button" tabindex="0" aria-pressed="false" aria-label="Select Southwest Brown Soil Zone (Swift Current and Maple Creek)">
-                <path d="M43,234 Q94,222 132,240 Q168,266 158,306 L38,306 Z" fill="#F3E5C8" stroke="#B57012" stroke-width="1.5" />
-                <text x="82" y="274" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1D1915">Swift</text>
-                <text x="82" y="288" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1D1915">Current</text>
-              </g>
-              <!-- Dynamic Farm Pin -->
-              <g id="sk-farm-pin" transform="translate(104 214)" pointer-events="none">
-                <circle cx="0" cy="0" r="8" fill="#E46B17" stroke="#FFFFFF" stroke-width="2.5" />
-                <circle cx="0" cy="0" r="2.6" fill="#FFFFFF" />
-              </g>
-            </svg>
+            <div class="sk-real-map-wrap">
+              <div id="sk-real-map" class="sk-real-map" role="region" aria-label="Real interactive Saskatchewan map showing Brown, Dark Brown, and Black agricultural soil zones"></div>
+              <div class="sk-map-legend" aria-label="Soil zone map legend">
+                <span><i class="legend-swatch swatch-brown"></i>Brown (SW)</span>
+                <span><i class="legend-swatch swatch-dark-brown"></i>Dark Brown</span>
+                <span><i class="legend-swatch swatch-black"></i>Black (E/NE)</span>
+              </div>
+            </div>
           </div>
           <div class="profile-controls-col">
             <div class="profile-head-row">
-              <span class="profile-label">Click Your SK Farm Location on Map</span>
+              <span class="profile-label">Real Interactive Saskatchewan Farm Map</span>
               <p id="profile-summary" class="profile-summary">Customized for Mixed Farm &middot; Central SK (Dark Brown &middot; Local View)</p>
             </div>
+            <p class="profile-hint">Click anywhere on the real Saskatchewan map (or pick a pill) to drop your farm pin and filter every page for your soil zone.</p>
             <div class="profile-group">
               <span class="profile-label">Farm Area</span>
               <div id="profile-region-pills" class="pill-row">
@@ -188,8 +175,13 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
 
-        <nav class="quick-launch-bar" aria-label="Direct links to main Saskatchewan agricultural websites">
+    <!-- Page 1: Soil Zone Executive Summary -->
+    <section id="summary" class="section-block page-view is-active-page" data-page="summary">
+      <div class="container" style="display:flex;flex-direction:column;gap:20px;">
+        <nav class="quick-launch-bar" style="margin-bottom:0;" aria-label="Direct links to main Saskatchewan agricultural websites">
           <span class="quick-launch-label">Main SK Portals</span>
           <div class="quick-launch-links">
             <a class="source-pill" href="https://www.pdqinfo.ca/" target="_blank" rel="noopener noreferrer">PDQinfo Cash Bids &#8599;</a>
@@ -199,18 +191,38 @@
             <a class="source-pill" href="https://www.agdealer.com/listings/region/saskatchewan" target="_blank" rel="noopener noreferrer">AgDealer SK &#8599;</a>
             <a class="source-pill" href="https://www.fcc-fac.ca/en/knowledge/economics/2025-farmland-rental-rates" target="_blank" rel="noopener noreferrer">FCC Land &amp; Rent &#8599;</a>
             <a class="source-pill" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide &#8599;</a>
-            <a class="source-pill" href="#websites">All Main Websites &darr;</a>
+            <a class="source-pill" href="#websites">All Main Websites &rarr;</a>
           </div>
         </nav>
 
+        <div class="zone-summary-head">
+          <div>
+            <h1 id="zone-summary-heading" class="zone-summary-title">Dark Brown Soil Zone Summary &mdash; Central SK</h1>
+            <p id="zone-summary-sub" class="section-sub">Saskatoon, Rosetown &amp; Outlook &middot; Mixed Farm &middot; Filtered for your soil zone</p>
+          </div>
+          <div class="zone-summary-badges">
+            <span id="zone-summary-issue-badge" class="badge badge-primary">Issue #1 &middot; Dec 10, 2026</span>
+            <span id="zone-summary-alert-badge" class="badge badge-warning">Special Weather Statement</span>
+          </div>
+        </div>
+
+        <div id="zone-kpi-strip" class="zone-kpi-strip"></div>
+
+        <div id="zone-summary-grid" class="zone-summary-grid"></div>
+      </div>
+    </section>
+
+    <!-- Page 2: Hero & Top 5 Must-Knows -->
+    <section id="this-week" class="section-block page-view" data-page="this-week">
+      <div class="container">
         <div class="hero-grid">
           <div>
             <div class="eyebrow-row">
               <span id="hero-issue" class="issue-tag">Issue #1 · Week of December 10, 2026</span>
-              <span>·</span>
+              <span>&middot;</span>
               <span id="hero-season">2026/27 Crop Year · Early Winter Planning</span>
-              <span>·</span>
-              <span class="auto-tag">Updated Weekly · Mon 7 AM SK</span>
+              <span>&middot;</span>
+              <span class="auto-tag">Updated Weekly &middot; Mon 7 AM SK</span>
             </div>
             <h1 id="hero-headline">Rate Hikes, Canola Cuts, and Your 21-Day Sprint to Year-End</h1>
             <p id="hero-deck" class="hero-deck">The Bank of Canada lifted its policy rate to 2.75% yesterday, StatCan shaved 1 million tonnes off Saskatchewan canola, China extended zero-tariff relief on meal and peas through 2028, and SCIC's December 31 cutoff is three weeks out.</p>
@@ -223,7 +235,7 @@
           <figure class="hero-figure">
             <img src="./assets/hero-prairie.jpg" alt="Saskatchewan golden canola and wheat fields beside green pasture with Black Angus cattle and distant grain bins at sunrise" />
             <figcaption id="hero-caption">
-              Saskatchewan Mixed-Farm Desk · StatCan Dec 4 cut SK canola 7.8% to 11.65 MMT (38.8 bu/ac) &amp; wheat to 17.9 MMT; Canfax notes fall cattle run winding down.
+              Saskatchewan Mixed-Farm Desk &middot; StatCan Dec 4 cut SK canola 7.8% to 11.65 MMT (38.8 bu/ac) &amp; wheat to 17.9 MMT; Canfax notes fall cattle run winding down.
             </figcaption>
           </figure>
         </div>
@@ -252,19 +264,10 @@
       </div>
     </section>
 
-    <div class="twine-divider" aria-hidden="true">
-      <svg width="480" height="22" viewBox="0 0 560 24" fill="none">
-        <path d="M8 12 C95 13, 185 11, 272 12 C365 13, 455 11, 552 12" stroke="#E46B17" stroke-width="2" stroke-linecap="round" stroke-opacity="0.72" />
-        <path d="M270 11 C262 4, 268 3, 276 11 C284 4, 290 5, 281 12" stroke="#C8530E" stroke-width="2" stroke-linecap="round" />
-        <path d="M275 12 C271 19, 273 21, 276 22 M280 12 C284 19, 282 21, 279 22" stroke="#E46B17" stroke-width="1.6" stroke-linecap="round" />
-        <circle cx="277" cy="12" r="3.4" fill="#E46B17" stroke="#FAF8F3" stroke-width="1" />
-      </svg>
-    </div>
-
     <!-- Structured Issue Body -->
     <div id="structured-issue-body">
-      <!-- Section 1: Mon-Fri Weekly Action Checklist -->
-      <section id="checklist" class="section-block">
+      <!-- Page 3: Mon-Fri Weekly Action Checklist -->
+      <section id="checklist" class="section-block page-view" data-page="checklist">
         <div class="container">
           <div class="section-header">
             <div class="section-title-row">
@@ -329,8 +332,8 @@
         </div>
       </section>
 
-      <!-- Section 1B: Weather, Soil Moisture & Seasonal Outlook -->
-      <section id="weather" class="section-block">
+      <!-- Page 4: Weather, Soil Moisture & Seasonal Outlook -->
+      <section id="weather" class="section-block page-view" data-page="weather">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <div class="section-header" style="margin-bottom:0;">
             <div class="section-title-row">
@@ -374,8 +377,8 @@
         </div>
       </section>
 
-      <!-- Section 2: Markets & Calculators -->
-      <section id="markets" class="section-block">
+      <!-- Page 5: Markets & Calculators -->
+      <section id="markets" class="section-block page-view" data-page="markets">
         <div class="container" style="display:flex;flex-direction:column;gap:24px;">
           <div class="section-header" style="margin-bottom:0;">
             <div class="section-title-row">
@@ -515,8 +518,8 @@
         </div>
       </section>
 
-      <!-- Section 3: Crop Inputs, Promotions & Prepay Calculator -->
-      <section id="inputs" class="section-block">
+      <!-- Page 6: Crop Inputs, Promotions & Prepay Calculator -->
+      <section id="inputs" class="section-block page-view" data-page="inputs">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <div class="section-header" style="margin-bottom:0;">
             <div class="section-title-row">
@@ -681,8 +684,8 @@
         </div>
       </section>
 
-      <!-- Section 3B: Equipment Prices & Land / Machinery Rental Rates -->
-      <section id="equipment" class="section-block">
+      <!-- Page 7: Equipment Prices & Land / Machinery Rental Rates -->
+      <section id="equipment" class="section-block page-view" data-page="equipment">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <div class="section-header" style="margin-bottom:0;">
             <div class="section-title-row">
@@ -872,8 +875,8 @@
         </div>
       </section>
 
-      <!-- Section 4: Deadlines, Grants & Global News -->
-      <section id="grants" class="section-block">
+      <!-- Page 8: Deadlines, Grants & Global News -->
+      <section id="grants" class="section-block page-view" data-page="grants">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <div class="section-header" style="margin-bottom:0;">
             <div class="section-title-row">
@@ -944,8 +947,8 @@
         </div>
       </section>
 
-      <!-- Section 5: 2027 Conferences & Exhibitions -->
-      <section id="events" class="section-block">
+      <!-- Page 9: 2027 Conferences & Exhibitions -->
+      <section id="events" class="section-block page-view" data-page="events">
         <div class="container">
           <div class="section-header">
             <div class="section-title-row">
@@ -972,8 +975,8 @@
         </div>
       </section>
 
-      <!-- Section 6: Main Saskatchewan Farm Websites Directory -->
-      <section id="websites" class="section-block">
+      <!-- Page 10: Main Saskatchewan Farm Websites Directory -->
+      <section id="websites" class="section-block page-view" data-page="websites">
         <div class="container">
           <div class="section-header">
             <div class="section-title-row">
@@ -994,6 +997,25 @@
           <div id="main-websites-grid" class="websites-grid"></div>
         </div>
       </section>
+    </div>
+
+    <nav id="page-pager" class="page-pager-wrap" aria-label="Section page navigation">
+      <div class="container">
+        <div class="page-pager">
+          <a id="pager-prev" href="#summary" class="btn">&larr; Previous</a>
+          <span id="pager-status" class="pager-status">Page 1 of 10 &middot; Summary</span>
+          <a id="pager-next" href="#this-week" class="btn btn-primary">Next: This Week &rarr;</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="twine-divider" aria-hidden="true">
+      <svg width="480" height="22" viewBox="0 0 560 24" fill="none">
+        <path d="M8 12 C95 13, 185 11, 272 12 C365 13, 455 11, 552 12" stroke="#E46B17" stroke-width="2" stroke-linecap="round" stroke-opacity="0.72" />
+        <path d="M270 11 C262 4, 268 3, 276 11 C284 4, 290 5, 281 12" stroke="#C8530E" stroke-width="2" stroke-linecap="round" />
+        <path d="M275 12 C271 19, 273 21, 276 22 M280 12 C284 19, 282 21, 279 22" stroke="#E46B17" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="277" cy="12" r="3.4" fill="#E46B17" stroke="#FAF8F3" stroke-width="1" />
+      </svg>
     </div>
   </main>
 
@@ -1055,6 +1077,7 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=20261210-4"></script>
+  <script src="./assets/vendor/leaflet.min.js"></script>
+  <script src="./app.js?v=20261210-5"></script>
 </body>
 </html>

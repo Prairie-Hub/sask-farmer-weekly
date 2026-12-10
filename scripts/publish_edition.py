@@ -240,6 +240,12 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
     css = (SITE_DIR / "styles.css").read_text(encoding="utf-8")
     js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    leaflet_css_path = SITE_DIR / "assets" / "vendor" / "leaflet.min.css"
+    leaflet_js_path = SITE_DIR / "assets" / "vendor" / "leaflet.min.js"
+    if not leaflet_css_path.exists() or not leaflet_js_path.exists():
+        raise RuntimeError(f"Vendored Leaflet assets missing in {SITE_DIR / 'assets' / 'vendor'}")
+    leaflet_css = leaflet_css_path.read_text(encoding="utf-8")
+    leaflet_js = leaflet_js_path.read_text(encoding="utf-8")
     editions = load_json(target_editions)
 
     asset_specs = {
@@ -252,6 +258,15 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     # Remove external Google Fonts links so CSP inside the artifact iframe stays clean
     html = re.sub(r'<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", html)
 
+    html, lcss_count = re.subn(
+        r'<link\s+rel="stylesheet"\s+href="\./assets/vendor/leaflet\.min\.css(?:\?[^"]*)?"\s*/?>',
+        lambda _: f"<style>\n{leaflet_css}\n</style>",
+        html,
+        count=1,
+    )
+    if lcss_count != 1:
+        raise RuntimeError("Could not locate Leaflet CSS link in index.html")
+
     html, css_count = re.subn(
         r'<link\s+rel="stylesheet"\s+href="\./styles\.css(?:\?[^"]*)?"\s*/?>',
         lambda _: f"<style>\n{css}\n</style>",
@@ -260,6 +275,15 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     )
     if css_count != 1:
         raise RuntimeError("Could not locate stylesheet link in index.html")
+
+    html, ljs_count = re.subn(
+        r'<script\s+src="\./assets/vendor/leaflet\.min\.js(?:\?[^"]*)?"></script>',
+        lambda _: f"<script>\n{leaflet_js}\n</script>",
+        html,
+        count=1,
+    )
+    if ljs_count != 1:
+        raise RuntimeError("Could not locate Leaflet JS script tag in index.html")
 
     for fname in re.findall(r'src="\./assets/([^"]+)"', html):
         src_path = SITE_DIR / "assets" / fname
@@ -289,6 +313,9 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     )
     if app_count != 1:
         raise RuntimeError("Could not locate app.js script tag in index.html")
+
+    if './assets/vendor/' in html:
+        raise RuntimeError("Unbundled ./assets/vendor/ reference remained in standalone HTML artifact")
 
     atomic_write_text(out_path, html)
     size_kb = out_path.stat().st_size / 1024

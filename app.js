@@ -12,8 +12,21 @@
       shortLabel: 'SW · Brown Soil',
       zoneTitle: 'Brown Soil Zone',
       towns: 'Swift Current & Maple Creek',
-      pin: { x: 76, y: 262 },
-      weatherMatch: /Southwest|Swift Current|Brown/i,
+      center: [50.288, -107.794],
+      color: '#9F6A1F',
+      fillColor: '#C68B3C',
+      polygon: [
+        [49.00, -110.00],
+        [51.62, -110.00],
+        [51.52, -109.10],
+        [51.35, -108.10],
+        [51.20, -107.10],
+        [50.82, -106.35],
+        [50.20, -106.05],
+        [49.65, -105.55],
+        [49.00, -104.85]
+      ],
+      weatherMatch: /Southwest|Swift Current|Maple Creek/i,
       dealerMatch: /Swift Current|Maple Creek|Shaunavon|Assiniboia|Kyle|Kindersley/i,
       martMatch: /Heartland|Swift Current|Moose Jaw|Johnstone/i
     },
@@ -24,7 +37,22 @@
       shortLabel: 'Central · Dark Brown',
       zoneTitle: 'Dark Brown Soil Zone',
       towns: 'Saskatoon, Rosetown & Outlook',
-      pin: { x: 104, y: 214 },
+      center: [52.133, -106.670],
+      color: '#7A4E1D',
+      fillColor: '#966224',
+      polygon: [
+        [51.62, -110.00],
+        [52.68, -110.00],
+        [52.52, -108.45],
+        [52.38, -106.60],
+        [52.00, -105.25],
+        [51.42, -104.65],
+        [51.08, -105.60],
+        [50.82, -106.35],
+        [51.20, -107.10],
+        [51.35, -108.10],
+        [51.52, -109.10]
+      ],
       weatherMatch: /Central.*Saskatoon|Rosetown/i,
       dealerMatch: /Saskatoon|Rosetown|Biggar|Davidson|Watrous|Rosthern|Outlook|Central Butte|Elrose|Kindersley|Unity|Humboldt/i,
       martMatch: /Saskatoon|SLS|Presort|Moose Jaw/i
@@ -36,7 +64,22 @@
       shortLabel: 'South-Central / SE · Dark Brown',
       zoneTitle: 'Dark Brown Soil Zone',
       towns: 'Regina, Moose Jaw & Weyburn',
-      pin: { x: 174, y: 268 },
+      center: [50.445, -104.619],
+      color: '#633F16',
+      fillColor: '#7A4E1D',
+      polygon: [
+        [50.82, -106.35],
+        [51.08, -105.60],
+        [51.42, -104.65],
+        [50.70, -103.85],
+        [50.05, -102.75],
+        [49.65, -102.05],
+        [49.35, -101.39],
+        [49.00, -101.36],
+        [49.00, -104.85],
+        [49.65, -105.55],
+        [50.20, -106.05]
+      ],
       weatherMatch: /South-Central|Regina|Moose Jaw/i,
       dealerMatch: /Regina|Emerald Park|Moose Jaw|Weyburn|Raymore|Southey|Mossbank|Montmartre|Avonlea|Estevan|Oxbow|Radville|Redvers|Carlyle|Windthorst|Chamberlin|Moosomin/i,
       martMatch: /Johnstone|Moose Jaw|Heartland/i
@@ -48,17 +91,59 @@
       shortLabel: 'East / NE · Black Soil',
       zoneTitle: 'Black Soil Zone',
       towns: 'Yorkton, Melfort & PA',
-      pin: { x: 158, y: 176 },
+      center: [51.214, -102.463],
+      color: '#1B5235',
+      fillColor: '#2B6A45',
+      polygon: [
+        [52.68, -110.00],
+        [54.15, -110.00],
+        [54.25, -108.30],
+        [53.75, -106.10],
+        [53.60, -103.80],
+        [52.90, -101.68],
+        [51.00, -101.52],
+        [49.35, -101.39],
+        [49.65, -102.05],
+        [50.05, -102.75],
+        [50.70, -103.85],
+        [51.42, -104.65],
+        [52.00, -105.25],
+        [52.38, -106.60],
+        [52.52, -108.45]
+      ],
       weatherMatch: /East|Northeast|Yorkton|Melfort|Black/i,
       dealerMatch: /Yorkton|Melfort|Prince Albert|Humboldt|Wynyard|Kelvington|Preeceville|Moosomin|N\. Battleford|PA/i,
       martMatch: /Yorkton|Heartland|Prince Albert|PA\b/i
     }
   };
-  const DEFAULT_PROFILE = { focus: 'mixed', zone: 'dark_brown', region: 'central', localOnly: true };
+  const DEFAULT_PROFILE = { focus: 'mixed', zone: 'dark_brown', region: 'central', localOnly: true, pinLatLng: null };
+
+  const PAGES = [
+    { id: 'summary', label: 'Summary', title: 'Soil Zone Summary' },
+    { id: 'this-week', label: 'This Week', title: 'This Week Briefing' },
+    { id: 'checklist', label: 'Checklist', title: 'Mon–Fri Farm Checklist' },
+    { id: 'weather', label: 'Weather', title: 'Weather & Soil Moisture' },
+    { id: 'markets', label: 'Markets', title: 'Grain & Livestock Markets' },
+    { id: 'inputs', label: 'Inputs', title: 'Inputs & 2027 Budgets' },
+    { id: 'equipment', label: 'Equipment', title: 'Dealership Iron & Rentals' },
+    { id: 'grants', label: 'Grants', title: 'Deadlines, Grants & Trade' },
+    { id: 'events', label: 'Events', title: '2027 Farm Shows & AGMs' },
+    { id: 'websites', label: 'Main Websites', title: 'Main SK Farm Websites' }
+  ];
+  const SUB_ANCHOR_TO_PAGE = {
+    'top-five-wrap': 'this-week',
+    'weekly-calls-wrap': 'this-week',
+    'carry-calc': 'markets',
+    'profit-sim': 'inputs',
+    'prepay-calc': 'inputs',
+    'dealership-prices-panel': 'equipment',
+    'equip-checker': 'equipment'
+  };
 
   let baseEditions = [];
   let allEditions = [];
   let activeEditionId = null;
+  let activePageId = 'summary';
   let checklistFilter = 'all';
   let hideDoneTasks = false;
   let eventFilter = 'all';
@@ -67,6 +152,11 @@
   let dealerSearchQuery = '';
   let checkerMode = 'equip';
   let profile = { ...DEFAULT_PROFILE };
+  let skMap = null;
+  let skMapFitted = false;
+  let skPolygonLayers = {};
+  let skFarmPin = null;
+  let farmMapExpanded = false;
 
   const els = {
     issueSelect: document.getElementById('issue-select'),
@@ -290,6 +380,7 @@
         current[task.id] = cb.checked;
         safeWriteStorage(CHECKS_PREFIX + edId, current);
         renderChecklist(ed);
+        renderZoneSummary(ed);
       });
 
       const label = document.createElement('label');
@@ -326,6 +417,7 @@
             const updated = customTasks.filter((c) => c.id !== task.id);
             safeWriteStorage(CUSTOM_TASKS_PREFIX + edId, updated);
             renderChecklist(ed);
+            renderZoneSummary(ed);
           });
           actions.appendChild(del);
         }
@@ -425,6 +517,515 @@
     if (z === 'brown') return 'Brown Soil Zone (SW)';
     if (z === 'black') return 'Black Soil Zone (NE/NW)';
     return 'Dark Brown Soil Zone (Central)';
+  }
+
+  function pointInPolygon(latlng, poly) {
+    const x = Number(latlng.lat);
+    const y = Number(latlng.lng);
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0];
+      const yi = poly[i][1];
+      const xj = poly[j][0];
+      const yj = poly[j][1];
+      const intersect = (yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-12) + xi;
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function resolveRegionFromLatLng(latlng) {
+    const regions = Object.values(SK_REGIONS);
+    for (let i = 0; i < regions.length; i++) {
+      if (pointInPolygon(latlng, regions[i].polygon)) {
+        return regions[i];
+      }
+    }
+    let best = SK_REGIONS.central;
+    let bestDist = Infinity;
+    regions.forEach((reg) => {
+      const dLat = latlng.lat - reg.center[0];
+      const dLng = latlng.lng - reg.center[1];
+      const dist = dLat * dLat + dLng * dLng;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = reg;
+      }
+    });
+    return best;
+  }
+
+  function refreshMapSize() {
+    if (!skMap) return;
+    setTimeout(() => {
+      try {
+        skMap.invalidateSize();
+        const mapEl = document.getElementById('sk-real-map');
+        if (!skMapFitted && mapEl && mapEl.offsetWidth > 0) {
+          skMap.fitBounds(
+            [
+              [48.95, -110.15],
+              [54.25, -101.25]
+            ],
+            { padding: [6, 6] }
+          );
+          skMapFitted = true;
+        }
+      } catch (err) {}
+    }, 50);
+  }
+
+  function syncRealSkMap() {
+    if (!skMap) return;
+    const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+    Object.entries(skPolygonLayers).forEach(([id, layer]) => {
+      const base = SK_REGIONS[id];
+      const active = id === reg.id;
+      layer.setStyle({
+        color: active ? '#1B5235' : base.color,
+        weight: active ? 2.5 : 1.5,
+        opacity: active ? 0.95 : 0.72,
+        fillColor: base.fillColor,
+        fillOpacity: active ? 0.30 : 0.16
+      });
+      if (active && layer.bringToFront) layer.bringToFront();
+    });
+    const targetLatLng = Array.isArray(profile.pinLatLng) && profile.pinLatLng.length === 2 ? profile.pinLatLng : reg.center;
+    if (skFarmPin && targetLatLng) {
+      skFarmPin.setLatLng(targetLatLng);
+      if (skFarmPin.bringToFront) skFarmPin.bringToFront();
+    }
+  }
+
+  function initRealSkMap() {
+    if (skMap || typeof window.L === 'undefined') return;
+    const mapEl = document.getElementById('sk-real-map');
+    if (!mapEl) return;
+
+    skMap = window.L.map(mapEl, {
+      zoomControl: true,
+      scrollWheelZoom: false,
+      minZoom: 4,
+      maxZoom: 10,
+      attributionControl: true
+    });
+    if (skMap.attributionControl && skMap.attributionControl.setPrefix) {
+      skMap.attributionControl.setPrefix(false);
+    }
+
+    const cartoTiles = window.L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd',
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap &middot; CARTO'
+    }).addTo(skMap);
+
+    let osmFallbackAdded = false;
+    cartoTiles.on('tileerror', () => {
+      if (osmFallbackAdded || !skMap) return;
+      osmFallbackAdded = true;
+      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(skMap);
+    });
+
+    Object.values(SK_REGIONS).forEach((reg) => {
+      const poly = window.L.polygon(reg.polygon, {
+        color: reg.color,
+        weight: 1.5,
+        opacity: 0.72,
+        fillColor: reg.fillColor,
+        fillOpacity: 0.16
+      }).addTo(skMap);
+
+      poly.bindTooltip(`${reg.label} · ${reg.zoneTitle} (Click to select)`, {
+        sticky: true,
+        className: 'sk-map-tooltip',
+        direction: 'top',
+        opacity: 0.96
+      });
+
+      poly.on('click', (e) => {
+        window.L.DomEvent.stopPropagation(e);
+        const ll = e.latlng;
+        profile.region = reg.id;
+        profile.zone = reg.zone;
+        profile.pinLatLng = ll ? [Number(ll.lat.toFixed(4)), Number(ll.lng.toFixed(4))] : null;
+        applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
+      });
+
+      skPolygonLayers[reg.id] = poly;
+    });
+
+    const initialReg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+    const startLatLng = Array.isArray(profile.pinLatLng) && profile.pinLatLng.length === 2 ? profile.pinLatLng : initialReg.center;
+    skFarmPin = window.L.circleMarker(startLatLng, {
+      radius: 7,
+      color: '#FFFFFF',
+      weight: 2.5,
+      fillColor: '#E46B17',
+      fillOpacity: 1,
+      interactive: false
+    }).addTo(skMap);
+
+    skMap.on('click', (e) => {
+      if (!e || !e.latlng) return;
+      const picked = resolveRegionFromLatLng(e.latlng);
+      profile.region = picked.id;
+      profile.zone = picked.zone;
+      profile.pinLatLng = [Number(e.latlng.lat.toFixed(4)), Number(e.latlng.lng.toFixed(4))];
+      applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
+    });
+
+    if (mapEl.offsetWidth > 0) {
+      skMap.fitBounds(
+        [
+          [48.95, -110.15],
+          [54.25, -101.25]
+        ],
+        { padding: [6, 6] }
+      );
+      skMapFitted = true;
+    } else {
+      skMap.setView(initialReg.center, 5);
+    }
+    syncRealSkMap();
+    refreshMapSize();
+  }
+
+  function resolvePageId(rawId) {
+    const clean = String(rawId || '')
+      .replace(/^#/, '')
+      .trim();
+    if (!clean) return 'summary';
+    if (SUB_ANCHOR_TO_PAGE[clean]) return SUB_ANCHOR_TO_PAGE[clean];
+    if (PAGES.some((p) => p.id === clean)) return clean;
+    return 'summary';
+  }
+
+  function updateFarmSelectorShell() {
+    const shell = document.getElementById('farm-selector-shell');
+    const toggleBtn = document.getElementById('farm-map-toggle-btn');
+    if (!shell) return;
+    const isSummary = activePageId === 'summary';
+    if (isSummary) {
+      shell.classList.remove('is-compact', 'is-expanded');
+      farmMapExpanded = false;
+    } else {
+      shell.classList.add('is-compact');
+      shell.classList.toggle('is-expanded', farmMapExpanded);
+    }
+    if (toggleBtn) {
+      toggleBtn.textContent = farmMapExpanded ? 'Hide Farm Map' : 'Change Farm Map';
+      toggleBtn.setAttribute('aria-expanded', farmMapExpanded ? 'true' : 'false');
+    }
+  }
+
+  function setActivePage(rawId, options = {}) {
+    const targetId = resolvePageId(rawId);
+    const idx = Math.max(0, PAGES.findIndex((p) => p.id === targetId));
+    const pageMeta = PAGES[idx] || PAGES[0];
+    const changed = activePageId !== pageMeta.id;
+    activePageId = pageMeta.id;
+
+    if (changed && activePageId !== 'summary') {
+      farmMapExpanded = false;
+    }
+
+    document.querySelectorAll('.page-view').forEach((sec) => {
+      sec.classList.toggle('is-active-page', sec.dataset.page === pageMeta.id);
+    });
+
+    document.querySelectorAll('.main-nav a, #mobile-drawer a').forEach((link) => {
+      const target = (link.getAttribute('href') || '').replace(/^#/, '');
+      const isCurrent = target === pageMeta.id;
+      link.classList.toggle('active', isCurrent);
+      if (isCurrent) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+
+    const websitesBtn = document.getElementById('nav-websites-btn');
+    if (websitesBtn) {
+      const isWebsites = pageMeta.id === 'websites';
+      websitesBtn.classList.toggle('active', isWebsites);
+      if (isWebsites) {
+        websitesBtn.setAttribute('aria-current', 'page');
+      } else {
+        websitesBtn.removeAttribute('aria-current');
+      }
+    }
+
+    updateFarmSelectorShell();
+    if (pageMeta.id === 'summary') {
+      refreshMapSize();
+    }
+
+    const prevBtn = document.getElementById('pager-prev');
+    const nextBtn = document.getElementById('pager-next');
+    const statusEl = document.getElementById('pager-status');
+    if (prevBtn) {
+      const prevPage = PAGES[idx - 1];
+      if (prevPage) {
+        prevBtn.href = `#${prevPage.id}`;
+        prevBtn.textContent = `\u2190 Previous: ${prevPage.label}`;
+        prevBtn.classList.remove('is-hidden');
+      } else {
+        prevBtn.classList.add('is-hidden');
+      }
+    }
+    if (nextBtn) {
+      const nextPage = PAGES[idx + 1];
+      if (nextPage) {
+        nextBtn.href = `#${nextPage.id}`;
+        nextBtn.textContent = `Next: ${nextPage.label} \u2192`;
+        nextBtn.classList.remove('is-hidden');
+      } else {
+        nextBtn.classList.add('is-hidden');
+      }
+    }
+    if (statusEl) {
+      statusEl.textContent = `Page ${idx + 1} of ${PAGES.length} · ${pageMeta.label}`;
+    }
+
+    document.title = `${pageMeta.title} — Bale Twine`;
+
+    if (options.updateHash !== false) {
+      try {
+        const nextHash = `#${pageMeta.id}`;
+        if (window.location.hash !== nextHash) {
+          history.pushState(null, '', nextHash);
+        }
+      } catch (err) {}
+    }
+
+    if (options.scrollTop !== false) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  function renderZoneSummary(ed) {
+    const headingEl = document.getElementById('zone-summary-heading');
+    const subEl = document.getElementById('zone-summary-sub');
+    const issueBadgeEl = document.getElementById('zone-summary-issue-badge');
+    const alertBadgeEl = document.getElementById('zone-summary-alert-badge');
+    const kpiEl = document.getElementById('zone-kpi-strip');
+    const gridEl = document.getElementById('zone-summary-grid');
+    if (!kpiEl || !gridEl || !ed) return;
+
+    const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+    const focusText = focusLabel(profile.focus);
+    if (headingEl) {
+      headingEl.textContent = `${reg.zoneTitle} Summary — ${reg.label}`;
+    }
+    if (subEl) {
+      subEl.textContent = `${reg.towns} · ${focusText} · ${
+        profile.localOnly ? 'Filtered for Your Soil Zone' : 'Comparing All Saskatchewan'
+      }`;
+    }
+    if (issueBadgeEl) {
+      issueBadgeEl.textContent = ed.meta?.issueNumber
+        ? `Issue #${ed.meta.issueNumber} · ${ed.meta.weekLabel}`
+        : ed.meta?.weekLabel || '';
+    }
+    if (alertBadgeEl) {
+      const wBadge = document.getElementById('weather-badge');
+      alertBadgeEl.textContent = wBadge?.textContent || 'Env. Canada SK Weather';
+    }
+
+    const wRegions = ed.weather?.regions || [];
+    const matchedWeather =
+      wRegions.find((r) => reg.weatherMatch.test(r.name || '') || reg.weatherMatch.test(r.zoneLabel || '')) ||
+      wRegions.find((r) => r.zone === profile.zone) ||
+      wRegions[0] ||
+      {};
+    const weatherShort = String(matchedWeather.range || 'See regional forecast').split('→').slice(0, 2).join('→').trim();
+
+    const rentalZones = ed.rentalRates?.zones || [];
+    const rz = rentalZones.find((z) => z.zone === profile.zone) || rentalZones[0] || {};
+
+    const cb = ed.cropBudgets || {};
+    const cropMetrics = (cb.crops || [])
+      .map((c) => {
+        const zb = (c.zones && (c.zones[profile.zone] || c.zones.dark_brown)) || {};
+        const yld = Number(zb.yield) || 0;
+        const bid = Number(c.currentBid) || 0;
+        const varC = (Number(zb.seed) || 0) + (Number(zb.fert) || 0) + (Number(zb.chem) || 0) + (Number(zb.otherVar) || 0);
+        const totC = varC + (Number(zb.fixed) || 0);
+        const net = yld * bid - totC;
+        const be = yld > 0 ? totC / yld : 0;
+        return {
+          name: c.name,
+          unit: c.unit || 'bu',
+          yield: yld,
+          bid,
+          net,
+          beStr: be.toFixed(c.unit === 'lb' ? 3 : 2)
+        };
+      })
+      .sort((a, b) => b.net - a.net);
+
+    const topCrop = cropMetrics[0] || { name: 'Canola', unit: 'bu', yield: 42, bid: 16.4, net: 0, beStr: '13.50' };
+    const runnerCrop = cropMetrics[1] || null;
+    const topCropSign = topCrop.net >= 0 ? '+' : '-';
+
+    const dealers = ed.equipment?.dealerships || [];
+    const localDealers = dealers.filter((d) => reg.dealerMatch.test(d.locations || ''));
+    const dealerList = (localDealers.length ? localDealers : dealers).slice(0, 3);
+
+    const sales = ed.livestock?.upcomingSales || [];
+    const localSales = sales.filter((s) => {
+      const txt = typeof s === 'object' ? `${s.text || ''} ${s.sourceLabel || ''}` : String(s);
+      return reg.martMatch.test(txt);
+    });
+    const topSale = localSales[0] || sales[0];
+    const topSaleText = typeof topSale === 'object' ? topSale.text : String(topSale || 'Check livestock calendar');
+    const nearestMartName = typeof topSale === 'object' && topSale.sourceLabel ? topSale.sourceLabel : 'SK Marts';
+
+    const edId = ed.meta?.id || 'latest';
+    const checks = safeReadStorage(CHECKS_PREFIX + edId, {});
+    const customTasks = safeReadStorage(CUSTOM_TASKS_PREFIX + edId, []);
+    const allTasks = [...(ed.checklist || []), ...customTasks];
+    const doneTasks = allTasks.filter((t) => !!checks[t.id]).length;
+    const pctTasks = allTasks.length ? Math.round((doneTasks / allTasks.length) * 100) : 0;
+
+    const topCanola = (ed.crops?.rows || [])[0] || {};
+    const topWheat = (ed.crops?.rows || [])[1] || {};
+    const fedSteer = (ed.livestock?.benchmarks || [])[0] || {};
+    const firstDeadline = (ed.deadlines || [])[0] || {};
+    const firstGrant = (ed.grants || [])[0] || {};
+    const firstEvent = (ed.events || [])[0] || {};
+    const ureaLine = (ed.inputBaselines?.fertilizers || [])[0] || {};
+    const firstCall = (ed.weeklyCalls || [])[0] || {};
+
+    kpiEl.innerHTML = `
+      <div class="zone-kpi-card">
+        <span class="zone-kpi-label">Cropland Cash Rent</span>
+        <span class="zone-kpi-val">${fmtCad(rz.rentLow)} – ${fmtCad(rz.rentHigh)} / ac</span>
+        <span class="zone-kpi-sub">Zone avg ${fmtCad(rz.rentAvg)}/ac · Land ${escHtml(rz.landValue || 'SK Avg')}</span>
+      </div>
+      <div class="zone-kpi-card">
+        <span class="zone-kpi-label">Top 2027 Zone Margin</span>
+        <span class="zone-kpi-val" style="color:${topCrop.net >= 0 ? 'var(--success)' : 'var(--warning)'};">${escHtml(topCrop.name)}: ${topCropSign}$${Math.abs(Math.round(topCrop.net))}/ac</span>
+        <span class="zone-kpi-sub">Break-even $${escHtml(topCrop.beStr)}/${escHtml(topCrop.unit)} at ${topCrop.yield} ${escHtml(topCrop.unit)}/ac</span>
+      </div>
+      <div class="zone-kpi-card">
+        <span class="zone-kpi-label">${escHtml(reg.label)} Weather</span>
+        <span class="zone-kpi-val" style="font-size:0.92rem;">${escHtml(weatherShort)}</span>
+        <span class="zone-kpi-sub">${escHtml(ed.weather?.alertTitle ? 'Env. Canada statement active' : reg.towns)}</span>
+      </div>
+      <div class="zone-kpi-card">
+        <span class="zone-kpi-label">Nearby Dealers &amp; Mart</span>
+        <span class="zone-kpi-val">${localDealers.length} Local Dealers</span>
+        <span class="zone-kpi-sub">Fieldwork ${fmtCad(rz.equipFieldworkLow)}–${fmtCad(rz.equipFieldworkHigh)}/ac · ${escHtml(nearestMartName)}</span>
+      </div>
+    `;
+
+    gridEl.innerHTML = `
+      <article class="zone-card">
+        <div class="zone-card-head">
+          <span class="zone-card-eyebrow">Weather &amp; Moisture</span>
+          <span class="badge badge-warning">Regional</span>
+        </div>
+        <h3>${escHtml(matchedWeather.name || reg.label)}</h3>
+        <p class="zone-card-body">${escHtml(matchedWeather.range || '')}</p>
+        <ul class="zone-card-list">
+          <li><strong>Zone Impact:</strong> ${escHtml(matchedWeather.impact || ed.weather?.alertBody || '')}</li>
+          <li><strong>2027 Moisture Carry-In:</strong> ${escHtml(ed.weather?.seasonal?.moistureTitle || 'Check zone moisture Outlook')}</li>
+        </ul>
+        <div class="zone-card-foot">
+          <span class="badge badge-neutral">${escHtml(reg.zoneTitle)}</span>
+          <a href="#weather" class="btn btn-sm btn-primary">Open Weather Page &rarr;</a>
+        </div>
+      </article>
+
+      <article class="zone-card">
+        <div class="zone-card-head">
+          <span class="zone-card-eyebrow">2027 Soil-Zone Budgets &amp; Inputs</span>
+          <span class="badge badge-success">Zone Math</span>
+        </div>
+        <h3>Best Return: ${escHtml(topCrop.name)}</h3>
+        <ul class="zone-card-list">
+          <li><strong>#1 Net Margin:</strong> ${topCropSign}$${Math.abs(Math.round(topCrop.net))}/ac (BE $${escHtml(topCrop.beStr)}/${escHtml(topCrop.unit)} at $${topCrop.bid.toFixed(2)})</li>
+          ${runnerCrop ? `<li><strong>#2 Zone Crop:</strong> ${escHtml(runnerCrop.name)} (${runnerCrop.net >= 0 ? '+' : '-'}$${Math.abs(Math.round(runnerCrop.net))}/ac · BE $${escHtml(runnerCrop.beStr)})</li>` : ''}
+          <li><strong>Fertilizer Baseline:</strong> ${escHtml(ureaLine.nutrient || 'Urea 46-0-0')} at ${escHtml(ureaLine.estCadTonne || `~$${cb.ureaCadTonne || 1032} CAD/t`)} · MAP ~$${Number(cb.mapCadTonne || 1580).toLocaleString()}</li>
+        </ul>
+        <div class="zone-card-foot">
+          <span class="badge badge-neutral">2027 Simulator Loaded</span>
+          <a href="#inputs" class="btn btn-sm btn-primary">Open Inputs Page &rarr;</a>
+        </div>
+      </article>
+
+      <article class="zone-card">
+        <div class="zone-card-head">
+          <span class="zone-card-eyebrow">Markets &amp; Local Auction</span>
+          <span class="badge badge-primary">Live Bids</span>
+        </div>
+        <h3>Grain Carry &amp; ${escHtml(nearestMartName)}</h3>
+        <ul class="zone-card-list">
+          <li><strong>Canola:</strong> ${escHtml(topCanola.signal || 'Check Basis')} — ${escHtml(topCanola.bid || '')}</li>
+          <li><strong>CWRS Wheat:</strong> ${escHtml(topWheat.signal || '')} — ${escHtml(topWheat.bid || '')}</li>
+          <li><strong>Nearest Livestock:</strong> ${escHtml(topSaleText)} (${escHtml(fedSteer.value || 'Canfax active')})</li>
+        </ul>
+        <div class="zone-card-foot">
+          <span class="badge badge-neutral">${localSales.length || sales.length} Listed Sales</span>
+          <a href="#markets" class="btn btn-sm btn-primary">Open Markets Page &rarr;</a>
+        </div>
+      </article>
+
+      <article class="zone-card">
+        <div class="zone-card-head">
+          <span class="zone-card-eyebrow">Rentals &amp; Dealership Iron</span>
+          <span class="badge badge-primary">${localDealers.length} Local Dealers</span>
+        </div>
+        <h3>Land Rent &amp; Local Dealers</h3>
+        <ul class="zone-card-list">
+          <li><strong>Cropland Rent:</strong> ${fmtCad(rz.rentLow)}–${fmtCad(rz.rentHigh)}/ac (FCC 2.9% guide ${fmtCad(rz.fccModelRent)}/ac)</li>
+          <li><strong>Custom Fieldwork:</strong> ${fmtCad(rz.equipFieldworkLow)}–${fmtCad(rz.equipFieldworkHigh)}/ac · Grazing ${escHtml(rz.grazing || '$10.50/AUM')}</li>
+          <li><strong>Nearby Networks:</strong> ${escHtml(dealerList.map((d) => d.name).join(' · ') || 'Full SK Directory')}</li>
+        </ul>
+        <div class="zone-card-foot">
+          <span class="badge badge-neutral">${escHtml(reg.shortLabel)}</span>
+          <a href="#equipment" class="btn btn-sm btn-primary">Open Equipment Page &rarr;</a>
+        </div>
+      </article>
+
+      <article class="zone-card">
+        <div class="zone-card-head">
+          <span class="zone-card-eyebrow">Action &amp; Weekly Brief</span>
+          <span class="badge badge-neutral">${doneTasks}/${allTasks.length} Done</span>
+        </div>
+        <h3>Checklist (${pctTasks}%) &amp; This Week</h3>
+        <ul class="zone-card-list">
+          <li><strong>Weekly Checklist:</strong> ${doneTasks} of ${allTasks.length} tasks completed (${escHtml(focusText)} filter active)</li>
+          <li><strong>Lead Desk Call:</strong> ${escHtml(firstCall.topic || 'Desk Call')} — ${escHtml(firstCall.action || '')} ${escHtml(firstCall.trigger || '')}</li>
+          <li><strong>Issue Headline:</strong> ${escHtml(ed.meta?.headline || 'Weekly Briefing')}</li>
+        </ul>
+        <div class="zone-card-foot">
+          <a href="#this-week" class="btn btn-sm">This Week &rarr;</a>
+          <a href="#checklist" class="btn btn-sm btn-primary">Open Checklist &rarr;</a>
+        </div>
+      </article>
+
+      <article class="zone-card">
+        <div class="zone-card-head">
+          <span class="zone-card-eyebrow">Deadlines, Grants &amp; Shows</span>
+          <span class="badge badge-error">${escHtml(firstDeadline.label || 'Upcoming')}</span>
+        </div>
+        <h3>Compliance &amp; Ag Calendar</h3>
+        <ul class="zone-card-list">
+          <li><strong>Next Cutoff:</strong> ${escHtml(firstDeadline.program || 'SCIC / Tax Year-End')} (${escHtml(firstDeadline.label || '')})</li>
+          <li><strong>Grant Highlight:</strong> ${escHtml(firstGrant.program || 'Sustainable CAP')} — ${escHtml(firstGrant.benefit || '')}</li>
+          <li><strong>Next SK Event:</strong> ${escHtml(firstEvent.name || 'Crop Week')} (${escHtml(firstEvent.date || '')} · ${escHtml(firstEvent.location || 'SK')})</li>
+        </ul>
+        <div class="zone-card-foot">
+          <a href="#events" class="btn btn-sm">Events &rarr;</a>
+          <a href="#grants" class="btn btn-sm btn-primary">Open Grants &rarr;</a>
+        </div>
+      </article>
+    `;
   }
 
   function formatColonLead(str) {
@@ -851,16 +1452,8 @@
     document.querySelectorAll('#profile-scope-pills .pill').forEach((btn) => {
       btn.setAttribute('aria-pressed', btn.dataset.scope === (profile.localOnly ? 'local' : 'all') ? 'true' : 'false');
     });
-    document.querySelectorAll('#sk-soil-map .sk-zone-shape').forEach((shape) => {
-      const isMatch = shape.dataset.mapRegion === reg.id;
-      shape.classList.toggle('is-active', isMatch);
-      shape.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-    });
 
-    const pinEl = document.getElementById('sk-farm-pin');
-    if (pinEl && reg.pin) {
-      pinEl.setAttribute('transform', `translate(${reg.pin.x} ${reg.pin.y})`);
-    }
+    syncRealSkMap();
 
     const weatherBtn = document.getElementById('weather-scope-btn');
     if (weatherBtn) {
@@ -885,6 +1478,18 @@
       }`;
     }
 
+    const compactTextEl = document.getElementById('farm-compact-text');
+    if (compactTextEl) {
+      compactTextEl.textContent = `${reg.label} · ${reg.zoneTitle} (${reg.towns}) · ${focusLabel(profile.focus)} · ${
+        profile.localOnly ? 'Local View' : 'All SK'
+      }`;
+    }
+    const compactScopeBtn = document.getElementById('farm-compact-scope-btn');
+    if (compactScopeBtn) {
+      compactScopeBtn.textContent = profile.localOnly ? 'Show All SK' : 'My Farm Area Only';
+      compactScopeBtn.setAttribute('aria-pressed', !profile.localOnly ? 'true' : 'false');
+    }
+
     if (options.syncChecklist) {
       syncFocusChecklist(profile.focus, ed);
     }
@@ -902,6 +1507,7 @@
         updateEquipChecker(ed);
       }
     }
+    renderZoneSummary(ed);
   }
 
   function fmtCad(n) {
@@ -1585,6 +2191,7 @@
     // Events & Main Websites
     renderEvents(ed);
     renderMainWebsites(ed);
+    renderZoneSummary(ed);
   }
 
   function renderActiveEdition() {
@@ -1687,12 +2294,49 @@
       const open = els.mobileDrawer.classList.toggle('open');
       els.mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
-    els.mobileDrawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
+
+    // Global Multi-Page Tab & Internal Link Router
+    document.addEventListener('click', (e) => {
+      const link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      if (href.length < 2) return;
+      const rawTarget = href.slice(1);
+      const resolvedPage = resolvePageId(rawTarget);
+      if (!PAGES.some((p) => p.id === resolvedPage)) return;
+      e.preventDefault();
+      setActivePage(resolvedPage, { updateHash: true, scrollTop: true });
+      if (SUB_ANCHOR_TO_PAGE[rawTarget]) {
+        setTimeout(() => {
+          const subEl = document.getElementById(rawTarget);
+          if (subEl) subEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }, 20);
+      }
+      if (els.mobileDrawer.classList.contains('open')) {
         els.mobileDrawer.classList.remove('open');
         els.mobileMenuBtn.setAttribute('aria-expanded', 'false');
-      });
+      }
     });
+
+    window.addEventListener('hashchange', () => {
+      const rawHash = window.location.hash.replace(/^#/, '');
+      setActivePage(resolvePageId(rawHash), { updateHash: false, scrollTop: true });
+    });
+
+    window.addEventListener('popstate', () => {
+      const rawHash = window.location.hash.replace(/^#/, '');
+      setActivePage(resolvePageId(rawHash), { updateHash: false, scrollTop: true });
+    });
+
+    // Farm Location Map Toggle on Sub-Pages
+    const mapToggleBtn = document.getElementById('farm-map-toggle-btn');
+    if (mapToggleBtn) {
+      mapToggleBtn.addEventListener('click', () => {
+        farmMapExpanded = !farmMapExpanded;
+        updateFarmSelectorShell();
+        if (farmMapExpanded) refreshMapSize();
+      });
+    }
 
     // Profile Farm Location, Operation Focus & Local/All Scope
     const selectRegion = (regionId) => {
@@ -1700,6 +2344,7 @@
       if (!reg) return;
       profile.region = reg.id;
       profile.zone = reg.zone;
+      profile.pinLatLng = null;
       applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
     };
 
@@ -1712,16 +2357,6 @@
 
     document.querySelectorAll('#profile-region-pills .pill').forEach((btn) => {
       btn.addEventListener('click', () => selectRegion(btn.dataset.region));
-    });
-
-    document.querySelectorAll('#sk-soil-map .sk-zone-shape').forEach((shape) => {
-      shape.addEventListener('click', () => selectRegion(shape.dataset.mapRegion));
-      shape.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectRegion(shape.dataset.mapRegion);
-        }
-      });
     });
 
     document.querySelectorAll('#profile-scope-pills .pill').forEach((btn) => {
@@ -1784,6 +2419,7 @@
       const ed = getActiveEdition();
       safeWriteStorage(CHECKS_PREFIX + ed.meta.id, {});
       renderChecklist(ed);
+      renderZoneSummary(ed);
     });
 
     document.getElementById('custom-task-form').addEventListener('submit', (e) => {
@@ -1799,6 +2435,7 @@
       safeWriteStorage(CUSTOM_TASKS_PREFIX + ed.meta.id, customTasks);
       input.value = '';
       renderChecklist(ed);
+      renderZoneSummary(ed);
     });
 
     // Calculators
@@ -1844,6 +2481,14 @@
       if (typeof savedProfile.localOnly === 'boolean') {
         profile.localOnly = savedProfile.localOnly;
       }
+      if (
+        Array.isArray(savedProfile.pinLatLng) &&
+        savedProfile.pinLatLng.length === 2 &&
+        Number.isFinite(Number(savedProfile.pinLatLng[0])) &&
+        Number.isFinite(Number(savedProfile.pinLatLng[1]))
+      ) {
+        profile.pinLatLng = [Number(savedProfile.pinLatLng[0]), Number(savedProfile.pinLatLng[1])];
+      }
     }
     syncFocusChecklist(profile.focus, null);
 
@@ -1860,9 +2505,21 @@
       }
     }
 
+    const rawHash = window.location.hash.replace(/^#/, '');
+    const initialPage = resolvePageId(rawHash);
+    setActivePage(initialPage, { updateHash: false, scrollTop: false });
+
     bindEvents();
     rebuildArchive();
     renderActiveEdition();
+    initRealSkMap();
+
+    if (initialPage && SUB_ANCHOR_TO_PAGE[rawHash]) {
+      setTimeout(() => {
+        const subEl = document.getElementById(rawHash);
+        if (subEl) subEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }, 60);
+    }
   }
 
   init();
