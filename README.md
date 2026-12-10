@@ -1,4 +1,4 @@
-# Prairie Dispatch — Saskatchewan Farm Weekly
+# Bale Twine — Saskatchewan Farm Weekly
 
 **Live Website:** [https://prairie-hub.github.io/sask-farmer-weekly/](https://prairie-hub.github.io/sask-farmer-weekly/)
 

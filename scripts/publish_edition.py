@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate, publish, and bundle Prairie Dispatch editions into data/editions.json and the standalone website artifact."""
+"""Validate, publish, and bundle Bale Twine editions into data/editions.json and the standalone website artifact."""
 
 from __future__ import annotations
 
@@ -340,7 +340,7 @@ def publish(new_edition_path: Path, target: Path) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate, publish, or bundle Prairie Dispatch editions.")
+    parser = argparse.ArgumentParser(description="Validate, publish, or bundle Bale Twine editions.")
     parser.add_argument("edition", nargs="?", help="Path to new weekly edition JSON file.")
     parser.add_argument("--validate", action="store_true", help="Validate existing editions.json archive.")
     parser.add_argument("--sync-seo", action="store_true", help="Sync sitemap.xml and static HTML metadata from latest edition.")
