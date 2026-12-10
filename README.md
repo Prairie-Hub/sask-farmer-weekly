@@ -20,10 +20,10 @@ An auto-updating, zero-build static web application built specifically for Saska
 - `.nojekyll` — Disables Jekyll processing on GitHub Pages
 
 ## Publishing on GitHub Pages
-Target live URL once pushed and enabled:
-- `https://ruwindafdo.github.io/sask-farmer-weekly/`
+Live website URL:
+- `https://prairie-hub.github.io/sask-farmer-weekly/`
 
-1. Push the `main` branch of this repository to GitHub (`ruwindafdo/sask-farmer-weekly`).
+1. Push the `main` branch of this repository to GitHub (`Prairie-Hub/sask-farmer-weekly`).
 2. Open **Settings → Pages** in the GitHub repository.
 3. Under **Build and deployment**, select **Deploy from a branch**, pick **`main`** and **`/ (root)`**, and save.
 
