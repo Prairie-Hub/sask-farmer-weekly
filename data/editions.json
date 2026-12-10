@@ -116,6 +116,7 @@
       {
         "topic": "Fertilizer & Inputs",
         "focus": "grain",
+        "badge": "Inputs & Finance",
         "action": "CUT MAP / LAYER N",
         "tone": "error",
         "trigger": "MAP ~$1,580/t · Urea ~$1,032/t CAD",

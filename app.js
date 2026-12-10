@@ -290,13 +290,34 @@
   }
 
   function renderIssueSelect() {
+    const shortMonths = {
+      January: 'Jan',
+      February: 'Feb',
+      March: 'Mar',
+      April: 'Apr',
+      May: 'May',
+      June: 'Jun',
+      July: 'Jul',
+      August: 'Aug',
+      September: 'Sep',
+      October: 'Oct',
+      November: 'Nov',
+      December: 'Dec'
+    };
+    const compactWeekLabel = (label) => {
+      const s = String(label || '');
+      const m = s.match(/^Week of\s+([A-Za-z]+)\s+(.+)$/);
+      if (!m) return s;
+      const abbr = shortMonths[m[1]] || m[1].slice(0, 3);
+      return `${abbr} ${m[2]}`;
+    };
     els.issueSelect.innerHTML = '';
     allEditions.forEach((ed) => {
       const opt = document.createElement('option');
       opt.value = ed.meta.id;
       const num = ed.meta.issueNumber ? `#${ed.meta.issueNumber} · ` : '';
       const badge = ed.meta.isCustom ? ' (Custom)' : '';
-      opt.textContent = `${num}${ed.meta.weekLabel}${badge}`;
+      opt.textContent = `${num}${compactWeekLabel(ed.meta.weekLabel)}${badge}`;
       if (ed.meta.id === activeEditionId) opt.selected = true;
       els.issueSelect.appendChild(opt);
     });
