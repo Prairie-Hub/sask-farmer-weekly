@@ -242,12 +242,12 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
     editions = load_json(target_editions)
 
-    hero_src = SITE_DIR / "assets" / "hero-prairie.jpg"
-    with Image.open(hero_src) as im:
-        rgb = im.convert("RGB").resize((960, 540), Image.Resampling.LANCZOS)
-        buf = io.BytesIO()
-        rgb.save(buf, format="JPEG", quality=78, optimize=True)
-        hero_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    asset_specs = {
+        "hero-prairie.jpg": ((960, 540), 78),
+        "markets-grain-cattle.jpg": ((800, 450), 74),
+        "inputs-seeding-sk.jpg": ((800, 450), 74),
+        "equipment-iron-sk.jpg": ((800, 450), 74),
+    }
 
     # Remove external Google Fonts links so CSP inside the artifact iframe stays clean
     html = re.sub(r'<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", html)
@@ -257,10 +257,20 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
         raise RuntimeError("Could not locate stylesheet link in index.html")
     html = html.replace(css_link, f"<style>\n{css}\n</style>", 1)
 
-    hero_ref = 'src="./assets/hero-prairie.jpg"'
-    if hero_ref not in html:
-        raise RuntimeError("Could not locate hero image src in index.html")
-    html = html.replace(hero_ref, f'src="data:image/jpeg;base64,{hero_b64}"', 1)
+    for fname in re.findall(r'src="\./assets/([^"]+)"', html):
+        src_path = SITE_DIR / "assets" / fname
+        if not src_path.exists():
+            raise RuntimeError(f"Referenced asset not found: {src_path}")
+        size, quality = asset_specs.get(fname, ((800, 450), 74))
+        with Image.open(src_path) as im:
+            rgb = im.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=quality, optimize=True)
+            b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        html = html.replace(f'src="./assets/{fname}"', f'src="data:image/jpeg;base64,{b64}"')
+
+    if 'src="./assets/' in html:
+        raise RuntimeError("Unbundled ./assets/ reference remained in standalone HTML artifact")
 
     safe_json = json.dumps(editions, ensure_ascii=False).replace("</", "<\\/")
     app_tag = '<script src="./app.js"></script>'

@@ -32,7 +32,7 @@
       }
     }
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23205036'/%3E%3Cpath d='M16 5v22M16 9c-3 0-5 2-5 4 3 0 5-2 5-4zm0 5c3 0 5 2 5 4-3 0-5-2-5-4zm0 5c-3 0-5 2-5 4 3 0 5-2 5-4z' stroke='%23C6831B' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B5235'/%3E%3Cpath d='M5 21c7-10 15 0 22-10' stroke='%23E46B17' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M9 11c5 10 9 10 14 0' stroke='%23F6B05B' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23E46B17' stroke='%23FAF8F3' stroke-width='1.3'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -42,8 +42,53 @@
   <header class="site-header">
     <div class="container">
       <div class="header-inner">
-        <a href="#this-week" class="brand">
-          <span class="brand-title">Bale Twine</span>
+        <a href="#this-week" class="brand" aria-label="Bale Twine — Saskatchewan Farm Weekly">
+          <span class="brand-title brand-twine-wrap">
+            <span class="sr-only">Bale Twine</span>
+            <svg class="brand-logo-svg" viewBox="0 0 218 54" width="170" height="42" role="img" aria-hidden="true">
+              <!-- Layer 1: Slack bale-twine loops & frayed ends behind both words -->
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16 C10 22, 10 40, 24 44 C41 47, 65 39, 89 27" stroke="#B84A09" stroke-width="2.5" />
+                <path d="M89 27 C124 15, 162 12, 186 21 C198 25, 196 41, 180 42" stroke="#C8530E" stroke-width="2.4" />
+                <!-- Top-left loose frayed twine end -->
+                <path d="M19 20 C12 16, 8 11, 5 7" stroke="#E46B17" stroke-width="2.2" />
+                <path d="M5 7 L1.5 3.5 M5 7 L2 10.5 M5 7 L8 4" stroke="#E46B17" stroke-width="1.15" />
+                <!-- Bottom-right loose frayed twine end -->
+                <path d="M182 36 C195 39, 204 42, 212 38" stroke="#E46B17" stroke-width="2.2" />
+                <path d="M212 38 L216.5 34.5 M212 38 L217 40 M212 38 L215 44.5" stroke="#E46B17" stroke-width="1.15" />
+              </g>
+              <!-- Layer 2: Two crooked words lashed inward together -->
+              <g font-family="Fraunces, Georgia, serif" font-size="27" font-weight="700" letter-spacing="-0.02em" fill="#1D1915">
+                <text x="0" y="0" transform="translate(18 33) rotate(5)">Bale</text>
+                <text x="0" y="0" transform="translate(105 37) rotate(-4.5)">Twine</text>
+              </g>
+              <!-- Layer 3: Clumsy criss-cross twine wraps, granny knot & loose frayed tails on top -->
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Halo strokes so orange poly twine reads cleanly across black serif letters -->
+                <path d="M47 18 C59 25, 73 29, 89 27 C105 24, 118 29, 129 39" stroke="#FAF8F3" stroke-width="4.4" stroke-opacity="0.9" />
+                <path d="M88 26 C108 16, 134 15, 146 21" stroke="#FAF8F3" stroke-width="4.1" stroke-opacity="0.88" />
+                <path d="M24 38 C46 39, 68 33, 89 27" stroke="#FAF8F3" stroke-width="4.1" stroke-opacity="0.88" />
+                <!-- Primary orange twine lashes -->
+                <path d="M47 18 C59 25, 73 29, 89 27 C105 24, 118 29, 129 39" stroke="#E46B17" stroke-width="2.7" />
+                <path d="M88 26 C108 16, 134 15, 146 21" stroke="#E46B17" stroke-width="2.4" />
+                <path d="M24 38 C46 39, 68 33, 89 27" stroke="#E46B17" stroke-width="2.4" />
+                <!-- Sunlit poly sheen highlights -->
+                <path d="M48 17.5 C60 24.5, 74 28.5, 89 26.5" stroke="#F8B663" stroke-width="0.9" />
+                <path d="M90 25.5 C109 16.5, 133 15.5, 145 20.5" stroke="#F8B663" stroke-width="0.9" />
+                <!-- Clumsy crooked dangling knot tails (top & bottom) -->
+                <path d="M89 24 C85 15, 89 9, 95 6" stroke="#C8530E" stroke-width="2.3" />
+                <path d="M95 6 L98.5 2.5 M95 6 L93 2 M95 6 L99.5 7.5" stroke="#E46B17" stroke-width="1.15" />
+                <path d="M91 30 C95 39, 91 45, 85 49" stroke="#C8530E" stroke-width="2.3" />
+                <path d="M85 49 L81.5 52.5 M85 49 L86.5 53 M85 49 L80.5 48.5" stroke="#E46B17" stroke-width="1.15" />
+                <!-- Asymmetric lumpy granny-knot loops & center hitch -->
+                <path d="M87 26 C76 15, 73 25, 86 29" stroke="#E46B17" stroke-width="2.7" />
+                <path d="M91 27 C102 15, 108 22, 93 29" stroke="#E46B17" stroke-width="2.7" />
+                <ellipse cx="89" cy="27" rx="5.2" ry="4.2" transform="rotate(-14 89 27)" fill="#B84A09" stroke="#FAF8F3" stroke-width="1.2" />
+                <ellipse cx="89" cy="26.5" rx="4.2" ry="3.2" transform="rotate(18 89 26.5)" fill="#E46B17" stroke="#F8B663" stroke-width="0.9" />
+                <path d="M86 25.5 C88 28.5, 91 24.5, 92.5 28" stroke="#9E4108" stroke-width="1.3" />
+              </g>
+            </svg>
+          </span>
           <span class="brand-sub">Saskatchewan Farm Weekly</span>
         </a>
 
@@ -179,15 +224,34 @@
       </div>
     </section>
 
+    <div class="twine-divider" aria-hidden="true">
+      <svg viewBox="0 0 560 24" fill="none">
+        <path d="M8 12 C95 13, 185 11, 272 12 C365 13, 455 11, 552 12" stroke="#E46B17" stroke-width="2" stroke-linecap="round" stroke-opacity="0.72" />
+        <path d="M270 11 C262 4, 268 3, 276 11 C284 4, 290 5, 281 12" stroke="#C8530E" stroke-width="2" stroke-linecap="round" />
+        <path d="M275 12 C271 19, 273 21, 276 22 M280 12 C284 19, 282 21, 279 22" stroke="#E46B17" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="277" cy="12" r="3.4" fill="#E46B17" stroke="#FAF8F3" stroke-width="1" />
+      </svg>
+    </div>
+
     <!-- Structured Issue Body -->
     <div id="structured-issue-body">
       <!-- Section 1: Mon-Fri Weekly Action Checklist -->
       <section id="checklist" class="section-block">
         <div class="container">
           <div class="section-header">
-            <div>
-              <h2>Monday–Friday Farm Action Checklist</h2>
-              <p class="section-sub">Checkboxes save automatically in your browser. Click any task link to jump straight to the official portal.</p>
+            <div class="section-title-row">
+              <span class="section-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="4" width="14" height="17" rx="2.5" stroke="#1B5235" />
+                  <path d="M9 4.5h6a1 1 0 0 0-1-1.5h-4a1 1 0 0 0-1 1.5z" stroke="#1B5235" />
+                  <path d="M8.5 11l2.2 2.2L15.8 8.2" stroke="#E46B17" />
+                  <path d="M8.5 16.5h7" stroke="#1B5235" />
+                </svg>
+              </span>
+              <div>
+                <h2>Monday–Friday Farm Action Checklist</h2>
+                <p class="section-sub">Checkboxes save automatically in your browser. Click any task link to jump straight to the official portal.</p>
+              </div>
             </div>
             <div class="progress-wrap">
               <span id="checklist-progress-text" class="progress-label">0 / 0 (0%)</span>
@@ -241,9 +305,19 @@
       <section id="weather" class="section-block">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <div class="section-header" style="margin-bottom:0;">
-            <div>
-              <h2>Saskatchewan Weather, Soil Moisture &amp; Seasonal Outlook</h2>
-              <p id="weather-sub" class="section-sub">Environment Canada storm alerts, regional soil-zone forecasts, Strong El Ni&ntilde;o outlook, and 2027 seeding moisture carry-in.</p>
+            <div class="section-title-row">
+              <span class="section-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9.5" cy="9" r="3.2" stroke="#E46B17" />
+                  <path d="M9.5 3.5v1.3M4.8 6l1 .9M4 10.2h1.3" stroke="#E46B17" />
+                  <path d="M8.5 16.5h8.2a3.3 3.3 0 0 0 .4-6.5 4.3 4.3 0 0 0-8.1-1A3.2 3.2 0 0 0 8.5 16.5z" stroke="#1B5235" fill="#FAF8F3" />
+                  <path d="M6.5 19.5h8.5c1.1 0 1.8.7 1.8 1.5" stroke="#1B5235" />
+                </svg>
+              </span>
+              <div>
+                <h2>Saskatchewan Weather, Soil Moisture &amp; Seasonal Outlook</h2>
+                <p id="weather-sub" class="section-sub">Environment Canada storm alerts, regional soil-zone forecasts, Strong El Ni&ntilde;o outlook, and 2027 seeding moisture carry-in.</p>
+              </div>
             </div>
             <span id="weather-badge" class="badge badge-warning">Special Weather Statement</span>
           </div>
@@ -263,6 +337,61 @@
             </div>
           </div>
 
+          <div class="panel sk-map-panel">
+            <div class="sk-map-layout">
+              <svg id="sk-soil-map" class="sk-soil-map" viewBox="0 0 260 320" role="group" aria-label="Interactive Saskatchewan Soil-Zone Map">
+                <!-- Outer Saskatchewan Border Shadow -->
+                <polygon points="58,14 202,14 222,306 38,306" fill="#EDF0E8" stroke="#1D1915" stroke-width="2" stroke-linejoin="round" />
+                <!-- Northern Boreal Forest Cap -->
+                <g pointer-events="none">
+                  <path d="M58,14 L202,14 L210,132 Q165,126 130,136 Q90,145 50,138 Z" fill="#DDE6DC" stroke="#8DA08E" stroke-width="1" />
+                  <path d="M90 52 L96 40 L102 52 Z M130 48 L136 36 L142 48 Z M168 62 L174 50 L180 62 Z" fill="#7D9A82" opacity="0.65" />
+                  <text x="130" y="92" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="#4B5D4E">Boreal North</text>
+                </g>
+                <!-- Interactive Black Soil Zone (NE/NW) -->
+                <g class="sk-zone-shape" data-map-zone="black" role="button" tabindex="0" aria-pressed="false" aria-label="Select Black Soil Zone (NE/NW)">
+                  <path d="M50,138 Q90,145 130,136 Q165,126 210,132 L217,232 Q184,225 152,202 Q112,175 46,192 Z" fill="#CFE0D2" stroke="#1B5235" stroke-width="1.5" />
+                  <circle cx="150" cy="166" r="3.6" fill="#1B5235" />
+                  <text x="157" y="170" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#1D1915">Melfort</text>
+                  <circle cx="192" cy="212" r="3.6" fill="#1B5235" />
+                  <text x="185" y="216" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#1D1915">Yorkton</text>
+                </g>
+                <!-- Interactive Dark Brown Soil Zone (Central) -->
+                <g class="sk-zone-shape" data-map-zone="dark_brown" role="button" tabindex="0" aria-pressed="true" aria-label="Select Dark Brown Soil Zone (Central)">
+                  <path d="M46,192 Q112,175 152,202 Q184,225 217,232 L222,306 L158,306 Q168,266 135,244 Q98,224 43,234 Z" fill="#E8D8BE" stroke="#8A611C" stroke-width="1.5" />
+                  <circle cx="108" cy="208" r="4" fill="#1D1915" />
+                  <text x="108" y="200" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#1D1915">Saskatoon</text>
+                  <circle cx="156" cy="252" r="4" fill="#1D1915" />
+                  <text x="163" y="256" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#1D1915">Regina</text>
+                </g>
+                <!-- Interactive Brown Soil Zone (SW) -->
+                <g class="sk-zone-shape" data-map-zone="brown" role="button" tabindex="0" aria-pressed="false" aria-label="Select Brown Soil Zone (SW)">
+                  <path d="M43,234 Q98,224 135,244 Q168,266 158,306 L38,306 Z" fill="#F3E5C8" stroke="#B57012" stroke-width="1.5" />
+                  <circle cx="78" cy="280" r="3.6" fill="#9A5C0C" />
+                  <text x="78" y="295" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#1D1915">Swift Current</text>
+                  <circle cx="128" cy="268" r="3.6" fill="#9A5C0C" />
+                  <text x="122" y="271" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700" fill="#1D1915">Moose Jaw</text>
+                </g>
+              </svg>
+              <div class="sk-map-info">
+                <h3>Interactive Saskatchewan Soil-Zone Map</h3>
+                <p id="sk-map-active-label" class="sk-map-active-label">Dark Brown Soil Zone (Central)</p>
+                <div class="sk-map-legend" role="group" aria-label="Select Saskatchewan Soil Zone on map">
+                  <button type="button" class="pill sk-map-legend-btn" data-map-zone="brown" aria-pressed="false">
+                    <span class="sk-zone-swatch" style="background:#F3E5C8;"></span>Brown (SW)
+                  </button>
+                  <button type="button" class="pill sk-map-legend-btn" data-map-zone="dark_brown" aria-pressed="true">
+                    <span class="sk-zone-swatch" style="background:#E8D8BE;"></span>Dark Brown (Central)
+                  </button>
+                  <button type="button" class="pill sk-map-legend-btn" data-map-zone="black" aria-pressed="false">
+                    <span class="sk-zone-swatch" style="background:#CFE0D2;"></span>Black (NE/NW)
+                  </button>
+                </div>
+                <p class="section-sub" style="margin:0;">Click any Saskatchewan soil zone on the map to sync regional weather emphasis, farmland cash rent benchmarks, and the 2027 break-even profit simulator.</p>
+              </div>
+            </div>
+          </div>
+
           <div id="weather-regions-grid" class="weather-regions"></div>
 
           <div id="weather-seasonal-grid" class="two-col"></div>
@@ -273,11 +402,29 @@
       <section id="markets" class="section-block">
         <div class="container" style="display:flex;flex-direction:column;gap:24px;">
           <div class="section-header" style="margin-bottom:0;">
-            <div>
-              <h2>Saskatchewan Grain &amp; Livestock Market Desk</h2>
-              <p id="statcan-note" class="section-sub"></p>
+            <div class="section-title-row">
+              <span class="section-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 10l4-4 4 4v7H5z" stroke="#1B5235" />
+                  <path d="M5 17l4 4 4-4" stroke="#1B5235" />
+                  <path d="M14 14l2.8-2.8 2 1.8L22 9" stroke="#E46B17" />
+                  <path d="M19 9h3v3" stroke="#E46B17" />
+                </svg>
+              </span>
+              <div>
+                <h2>Saskatchewan Grain &amp; Livestock Market Desk</h2>
+                <p id="statcan-note" class="section-sub"></p>
+              </div>
             </div>
           </div>
+
+          <figure class="section-banner">
+            <img src="./assets/markets-grain-cattle.jpg" alt="Saskatchewan hopper grain bins, wooden grain elevator, and black Angus cattle grazing on green prairie pasture" loading="lazy" />
+            <figcaption>
+              <span>Saskatchewan Grain &amp; Cattle Desk</span>
+              <span>Weekly Cash Bids · Canfax · SCIC LPI Connect</span>
+            </figcaption>
+          </figure>
 
           <!-- Crops + Carry Calculator -->
           <div class="desk-grid">
@@ -396,11 +543,29 @@
       <section id="inputs" class="section-block">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <div class="section-header" style="margin-bottom:0;">
-            <div>
-              <h2>Crop Inputs, Fertilizer &amp; 2027 Promotions</h2>
-              <p class="section-sub">Fertilizer value ratios, farm diesel tax rules, Western Canada rebates, and cash-prepay math.</p>
+            <div class="section-title-row">
+              <span class="section-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20v-9" stroke="#1B5235" />
+                  <path d="M12 14c-3.8 0-6-2.2-6-6 3.8 0 6 2.2 6 6z" stroke="#1B5235" />
+                  <path d="M12 11.5c0-3.8 2.2-6 6-6 0 3.8-2.2 6-6 6z" stroke="#1B5235" />
+                  <path d="M18.5 14.5c1.5 1.8 2 2.9 2 4a2 2 0 1 1-4 0c0-1.1.5-2.2 2-4z" stroke="#E46B17" />
+                </svg>
+              </span>
+              <div>
+                <h2>Crop Inputs, Fertilizer &amp; 2027 Promotions</h2>
+                <p class="section-sub">Fertilizer value ratios, farm diesel tax rules, Western Canada rebates, and cash-prepay math.</p>
+              </div>
             </div>
           </div>
+
+          <figure class="section-banner">
+            <img src="./assets/inputs-seeding-sk.jpg" alt="Modern Saskatchewan air seeder drill crossing dark prairie soil under wide living skies" loading="lazy" />
+            <figcaption>
+              <span>2027 Seeding &amp; Agronomy Inputs</span>
+              <span>DTN CAD/t Fertilizer · Grower Rebates · Prepay Math</span>
+            </figcaption>
+          </figure>
 
           <div id="inputs-pulse-grid" class="three-col"></div>
 
@@ -544,12 +709,31 @@
       <section id="equipment" class="section-block">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <div class="section-header" style="margin-bottom:0;">
-            <div>
-              <h2>Saskatchewan Equipment Prices, Land &amp; Machinery Rental Rates</h2>
-              <p class="section-sub">Province-wide used &amp; new machinery lows/averages/highs (CAD), cash farmland rent by soil zone, Crown grazing, and SK 2026&ndash;27 custom/rental guides.</p>
+            <div class="section-title-row">
+              <span class="section-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="16" r="4.2" stroke="#1B5235" />
+                  <circle cx="8" cy="16" r="1.4" stroke="#E46B17" />
+                  <circle cx="18" cy="17.5" r="2.7" stroke="#1B5235" />
+                  <path d="M5.5 11.5V6.5h6l2.5 5h4.5v3.5" stroke="#1B5235" />
+                  <path d="M15.5 7.5l2.5-2.5" stroke="#E46B17" />
+                </svg>
+              </span>
+              <div>
+                <h2>Saskatchewan Equipment Prices, Land &amp; Machinery Rental Rates</h2>
+                <p class="section-sub">Province-wide used &amp; new machinery lows/averages/highs (CAD), cash farmland rent by soil zone, Crown grazing, and SK 2026&ndash;27 custom/rental guides.</p>
+              </div>
             </div>
             <span class="badge badge-primary">AgDealer SK &middot; FCC &middot; SK 2026&ndash;27 Guide</span>
           </div>
+
+          <figure class="section-banner">
+            <img src="./assets/equipment-iron-sk.jpg" alt="Modern combine harvesters and 4WD prairie tractor parked on a Saskatchewan farmyard" loading="lazy" />
+            <figcaption>
+              <span>Saskatchewan Machinery &amp; Rentals</span>
+              <span>9 Dealer Networks · Auction Comps · Soil-Zone Land Rents</span>
+            </figcaption>
+          </figure>
 
           <div id="equip-pulse-grid" class="three-col"></div>
 
@@ -710,9 +894,18 @@
       <section id="grants" class="section-block">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <div class="section-header" style="margin-bottom:0;">
-            <div>
-              <h2>Saskatchewan Deadlines, Grants &amp; Global Trade</h2>
-              <p class="section-sub">Live countdowns through February 2028, Sustainable CAP rebates, and international trade catalysts.</p>
+            <div class="section-title-row">
+              <span class="section-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="5" width="16" height="15" rx="2.5" stroke="#1B5235" />
+                  <path d="M8 3.5v3M16 3.5v3M4 9.5h16" stroke="#1B5235" />
+                  <path d="M12 12.2l1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.7 2.4-.4z" stroke="#E46B17" />
+                </svg>
+              </span>
+              <div>
+                <h2>Saskatchewan Deadlines, Grants &amp; Global Trade</h2>
+                <p class="section-sub">Live countdowns through February 2028, Sustainable CAP rebates, and international trade catalysts.</p>
+              </div>
             </div>
           </div>
 
@@ -773,9 +966,18 @@
       <section id="events" class="section-block">
         <div class="container">
           <div class="section-header">
-            <div>
-              <h2>2027 Saskatchewan Conferences, Exhibitions &amp; AGMs</h2>
-              <p class="section-sub">Verified 2027 dates. Note: Multi-day SBIC is paused for 2027 in favour of the Jan 26 SCA AGM.</p>
+            <div class="section-title-row">
+              <span class="section-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 11l8-6 8 6v9H4z" stroke="#1B5235" />
+                  <path d="M9.5 20v-5.5h5V20" stroke="#E46B17" />
+                  <path d="M12 5V2.5h3.5l-1 1.5 1 1.5H12" stroke="#E46B17" />
+                </svg>
+              </span>
+              <div>
+                <h2>2027 Saskatchewan Conferences, Exhibitions &amp; AGMs</h2>
+                <p class="section-sub">Verified 2027 dates. Note: Multi-day SBIC is paused for 2027 in favour of the Jan 26 SCA AGM.</p>
+              </div>
             </div>
             <div id="event-filters" class="pill-row">
               <button type="button" class="pill" data-evfilter="all" aria-pressed="true">All</button>
@@ -792,9 +994,18 @@
       <section id="websites" class="section-block">
         <div class="container">
           <div class="section-header">
-            <div>
-              <h2>Main Saskatchewan Farm Websites &amp; Official Sources</h2>
-              <p class="section-sub">One-click access to every daily grain bid portal, livestock auction report, equipment dealer inventory, fertilizer index, rental guide, and government grant page.</p>
+            <div class="section-title-row">
+              <span class="section-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3.5v17" stroke="#1B5235" />
+                  <path d="M12 6h6.5l1.5 2-1.5 2H12" stroke="#E46B17" />
+                  <path d="M12 11.5H5.5L4 13.5l1.5 2H12" stroke="#1B5235" />
+                </svg>
+              </span>
+              <div>
+                <h2>Main Saskatchewan Farm Websites &amp; Official Sources</h2>
+                <p class="section-sub">One-click access to every daily grain bid portal, livestock auction report, equipment dealer inventory, fertilizer index, rental guide, and government grant page.</p>
+              </div>
             </div>
             <span class="badge badge-primary">Verified Direct Links</span>
           </div>
@@ -849,7 +1060,14 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span><strong>Bale Twine</strong> &middot; Updated weekly every Monday 7:00 AM SK CST (<code>America/Regina</code>).</span>
+        <span class="footer-twine-mark">
+          <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+            <path d="M2 11 C7 4, 15 12, 22 5" stroke="#E46B17" stroke-width="2" stroke-linecap="round" />
+            <path d="M7 4 C10 11, 14 11, 17 4" stroke="#F6B05B" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="12" cy="8" r="2.7" fill="#E46B17" stroke="#FAF8F3" stroke-width="1" />
+          </svg>
+          <strong>Bale Twine</strong> &middot; Updated weekly every Monday 7:00 AM SK CST (<code>America/Regina</code>).
+        </span>
         <span>Verify final contract bids, premiums, dealer prices &amp; deadlines directly via linked official portals.</span>
       </div>
     </div>

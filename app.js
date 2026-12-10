@@ -754,6 +754,23 @@
     document.querySelectorAll('#profile-zone-pills .pill').forEach((btn) => {
       btn.setAttribute('aria-pressed', btn.dataset.zone === profile.zone ? 'true' : 'false');
     });
+    document.querySelectorAll('#sk-soil-map .sk-zone-shape').forEach((shape) => {
+      const isMatch = shape.dataset.mapZone === profile.zone;
+      shape.classList.toggle('is-active', isMatch);
+      shape.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+    document.querySelectorAll('.sk-map-legend-btn').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.mapZone === profile.zone ? 'true' : 'false');
+    });
+    const mapActiveEl = document.getElementById('sk-map-active-label');
+    if (mapActiveEl) {
+      const zoneObj = (ed?.rentalRates?.zones || []).find((z) => z.zone === profile.zone);
+      if (zoneObj) {
+        mapActiveEl.textContent = `${zoneObj.zoneLabel} · Land Rent ${fmtCad(zoneObj.rentLow)}–${fmtCad(zoneObj.rentHigh)}/ac (Avg ${fmtCad(zoneObj.rentAvg)}/ac)`;
+      } else {
+        mapActiveEl.textContent = `${zoneLabel(profile.zone)} Active`;
+      }
+    }
     const summaryEl = document.getElementById('profile-summary');
     if (summaryEl) {
       summaryEl.textContent = `Tailored for ${focusLabel(profile.focus)} · ${zoneLabel(profile.zone)}`;
@@ -1562,6 +1579,23 @@
       btn.addEventListener('click', () => {
         profile.zone = btn.dataset.zone || 'dark_brown';
         applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
+      });
+    });
+
+    const activateMapZone = (el) => {
+      const z = el?.dataset?.mapZone;
+      if (!z) return;
+      profile.zone = z;
+      applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
+    };
+
+    document.querySelectorAll('#sk-soil-map .sk-zone-shape, .sk-map-legend-btn').forEach((el) => {
+      el.addEventListener('click', () => activateMapZone(el));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateMapZone(el);
+        }
       });
     });
 
