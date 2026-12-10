@@ -2,35 +2,26 @@
 
 **Live Website:** [https://prairie-hub.github.io/sask-farmer-weekly/](https://prairie-hub.github.io/sask-farmer-weekly/)
 
-An auto-updating, zero-build static web application built specifically for Saskatchewan mixed farms (grains, oilseeds, pulses, and cattle/livestock). Designed with semantic HTML5, Vanilla CSS, and Vanilla JavaScript to run cleanly on GitHub Pages, desktop, and mobile devices.
+An automated weekly web application built specifically for Saskatchewan mixed farms (grains, oilseeds, pulses, and cattle/livestock). Designed with semantic HTML5, Vanilla CSS, and Vanilla JavaScript to run cleanly on GitHub Pages, desktop, and mobile devices.
 
 ## Key Features
+- **Permanent Paper Mode UI**: Clean, high-contrast `#FAF8F3` parchment / crisp `#FFFFFF` surface editorial layout locked by default with zero theme-switch, print, or prompt clutter.
+- **Direct Claim, Price & Main Website Links**: Every ticker value, market bid, fertilizer quote, rebate promo, cattle benchmark, policy alert, grant, and checklist task links directly to its verified official Saskatchewan/Canadian source (plus a categorized **Main Websites Directory**).
 - **Farm Profile Personalizer**: Filter **Operation Focus** (`Mixed Farm`, `Grain & Pulses`, `Cattle & Forage`) and **SK Soil Zone** (`Brown (SW)`, `Dark Brown (Central)`, `Black (NE/NW)`) with state persisted in `localStorage`.
-- **60-Second Calls Board**: Plain-English weekly market, cattle/LPI, fertilizer, weather, and deadline action cards prioritized for your farm focus.
-- **Saskatchewan Weather & Soil Moisture Outlook**: Environment Canada active storm alerts, four soil-zone forecast cards, Strong El Niño winter outlook, and AAFC/SK topsoil moisture carry-in.
-- **DTN Fertilizer Baselines & 2027 Soil-Zone Profit / Barter Simulator**: Converts U.S. retail fertilizer quotes to estimated Western Canada CAD/metric tonne (`CAD/t`) alongside interactive break-even prices (`$/bu` and `$/lb`), SCIC 2026 insured base comparisons, net margin per acre, and Urea/MAP barter ratios.
-- **Persistent Weekly Checklist & Calculators**: Interactive Monday–Friday action checklist, grain Carry vs. Prime Interest calculator, and input Cash Prepay vs. Financing calculator.
-- **Issue Archive & Markdown Importer**: Switch between published editions or click **+ Add Edition** in the header to paste a custom Markdown briefing or import/export `editions.json`.
+- **SK Equipment Prices by Dealership & Province Range**: Province-wide CAD Low / Average / High pricing across 10 machinery classes paired with a searchable, filterable **Saskatchewan Dealership Inventory Table** covering Brandt Agriculture, Pattison Agriculture, South Country Equipment, Redhead / E. Bourassa, Rocky Mountain Equipment, Young's Equipment, Western Sales, Nelson Motors, and Canada West Harvest Centre.
+- **Soil-Zone Land & Machinery Rental Rates**: Transacted Brown, Dark Brown, and Black cultivated cash rent lows/averages/highs (ExtrAcre & FCC), Crown grazing (`$10.50/AUM`), and SK Ministry of Agriculture 2026–2027 Machinery Custom & Bare Rental Rates plus an interactive **Deal Checker**.
+- **DTN Fertilizer Baselines & 2027 Soil-Zone Profit Simulator**: Converts U.S. retail fertilizer quotes to estimated Western Canada CAD/metric tonne (`CAD/t`) alongside interactive break-even math and Urea/MAP barter ratios.
+- **Productive Weekly Checklist & Calculators**: Interactive Monday–Friday checklist with 1-click task execution links and a **Hide Done** focus filter, grain Carry vs. Prime Interest calculator, and Cash Prepay vs. Financing calculator.
 
 ## Files & Structure
-- `index.html` — Responsive editorial layout, interactive desks, weather outlook, 2027 profit simulator, Saskatchewan resource directory, and importer/scheduler dialogs
-- `styles.css` — Light wheat-paper editorial theme + warm dark cab-mode theme + print stylesheet
-- `app.js` — Cache-busted `data/editions.json` loader, profile personalizer, simulator math, XSS-safe Markdown parser, persistent checklists, and archive JSON export
+- `index.html` — Streamlined editorial Paper layout, dealership & rental tables, calculators, profit simulator, and Main Websites directory
+- `styles.css` — Permanent Paper Mode `#FAF8F3` design tokens and responsive card/table styling
+- `app.js` — Cache-busted `data/editions.json` loader, profile personalizer, dealership filter/search, deal checkers, and persistent checklists
 - `data/editions.json` — Weekly edition archive starting with Issue #1 (`2026-12-10` — Week of December 10, 2026)
-- `scripts/publish_edition.py` — Atomic stdlib validator & publisher that prepends each Monday's new weekly issue into `data/editions.json` and builds the standalone HTML bundle
+- `scripts/publish_edition.py` — Atomic validator & publisher that prepends each Monday's weekly issue into `data/editions.json`, syncs SEO metadata, and builds the standalone HTML bundle
 - `assets/hero-prairie.jpg` — Custom golden-hour Saskatchewan prairie landscape photograph
-- `.nojekyll` — Disables Jekyll processing on GitHub Pages
-
-## Publishing on GitHub Pages
-Live website URL:
-- `https://prairie-hub.github.io/sask-farmer-weekly/`
-
-1. Push the `main` branch of this repository to GitHub (`Prairie-Hub/sask-farmer-weekly`).
-2. Open **Settings → Pages** in the GitHub repository.
-3. Under **Build and deployment**, select **Deploy from a branch**, pick **`main`** and **`/ (root)`**, and save.
+- `.nojekyll`, `sitemap.xml`, `robots.txt` — GitHub Pages static serving and search engine indexing files
 
 ## Automatic Weekly Updates
-Scheduled updates (`Trigger ID: f6c2b0b7-3cc6-5a98-802c-0a15a7e286d5`) run every **Monday at 7:00 AM Saskatchewan time (`America/Regina`, CST year-round)**:
-1. Gathers live Saskatchewan grain/pulse cash bids, Canfax/SK auction cattle prices, SCIC LPI windows, Environment Canada weather/soil moisture alerts, DTN fertilizer CAD/t baselines, upcoming deadlines, and 2027 input promotions.
-2. Validates and prepends the new weekly issue into `data/editions.json` via `python3 scripts/publish_edition.py /tmp/new_edition.json` while keeping all prior editions accessible in the header **Issue Switcher**.
-3. Commits and pushes `data/editions.json` to `main` so GitHub Pages updates automatically.
+Scheduled updates (`Trigger ID: f6c2b0b7-3cc6-5a98-802c-0a15a7e286d5`) run every **Monday at 7:00 AM Saskatchewan time (`America/Regina`, CST year-round)** alongside daily verification checks (`Trigger ID: bfe9de1d-777c-5eeb-b07c-b49d24f73181`) so `data/editions.json` and live GitHub Pages stay accurate automatically.
+

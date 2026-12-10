@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prairie Dispatch — Saskatchewan Farm Weekly: Grain &amp; Cattle Prices, Weather, Fertilizer CAD/t &amp; Checklist</title>
-  <meta name="description" content="Free auto-updating weekly Saskatchewan mixed-farm command page: cash canola, wheat, flax &amp; pulse bids, Canfax cattle &amp; LPI windows, Environment Canada weather alerts, DTN CAD/t fertilizer baselines, 2027 soil-zone break-even simulator, and SCIC &amp; Sustainable CAP deadlines." />
+  <meta name="theme-color" content="#FAF8F3" />
+  <title>Prairie Dispatch — Saskatchewan Farm Weekly: Grain, Cattle, Dealership Iron, Rentals &amp; Direct Links</title>
+  <meta name="description" content="Free weekly Saskatchewan mixed-farm command page: cash canola, wheat, flax &amp; pulse bids, Canfax cattle &amp; LPI windows, Environment Canada alerts, DTN CAD/t fertilizer baselines, 2027 soil-zone margins, SK dealership machinery prices, soil-zone land/machinery rentals, and verified source links." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://prairie-hub.github.io/sask-farmer-weekly/" />
   <meta property="og:site_name" content="Prairie Dispatch" />
-  <meta property="og:title" content="Prairie Dispatch — Saskatchewan Farm Weekly: Grain &amp; Cattle Prices, Weather, Fertilizer CAD/t &amp; Checklist" />
-  <meta property="og:description" content="Free auto-updating weekly Saskatchewan mixed-farm briefing: grain &amp; pulse cash bids, Canfax cattle &amp; LPI windows, Environment Canada alerts, CAD/t fertilizer baselines, 2027 profit simulator, and deadlines." />
+  <meta property="og:title" content="Prairie Dispatch — Saskatchewan Farm Weekly: Grain, Cattle, Dealership Iron, Rentals &amp; Direct Links" />
+  <meta property="og:description" content="Weekly Saskatchewan mixed-farm briefing: grain &amp; pulse cash bids, Canfax cattle &amp; LPI windows, weather alerts, CAD/t fertilizer baselines, 2027 profit simulator, SK dealership machinery prices, soil-zone rental rates, and verified source links." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://prairie-hub.github.io/sask-farmer-weekly/" />
   <meta property="og:image" content="https://prairie-hub.github.io/sask-farmer-weekly/assets/hero-prairie.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Prairie Dispatch — Saskatchewan Farm Weekly" />
-  <meta name="twitter:description" content="Weekly Saskatchewan mixed-farm briefing: grain bids, cattle &amp; LPI, weather alerts, DTN CAD/t fertilizer baselines, 2027 soil-zone margin simulator, and deadlines." />
+  <meta name="twitter:description" content="Weekly Saskatchewan mixed-farm briefing: grain bids, cattle &amp; LPI, weather alerts, DTN CAD/t fertilizer baselines, SK dealership machinery prices, soil-zone rental rates, and verified source links." />
   <meta name="twitter:image" content="https://prairie-hub.github.io/sask-farmer-weekly/assets/hero-prairie.jpg" />
   <script type="application/ld+json">
     {
@@ -24,7 +25,7 @@
       "name": "Prairie Dispatch — Saskatchewan Farm Weekly",
       "url": "https://prairie-hub.github.io/sask-farmer-weekly/",
       "inLanguage": "en-CA",
-      "description": "Auto-updating weekly Saskatchewan mixed-farm agricultural intelligence page covering grain and pulse prices, Canfax cattle and LPI windows, weather alerts, CAD/t fertilizer baselines, 2027 soil-zone break-even math, and grant/insurance deadlines.",
+      "description": "Weekly Saskatchewan mixed-farm agricultural intelligence page covering grain and pulse prices, Canfax cattle and LPI windows, weather alerts, CAD/t fertilizer baselines, 2027 soil-zone break-even math, SK dealership and province machinery prices, land & machinery rental rates, deadlines, and official farm website links.",
       "publisher": {
         "@type": "Organization",
         "name": "Prairie Dispatch"
@@ -51,17 +52,15 @@
           <a href="#checklist">Checklist</a>
           <a href="#weather">Weather</a>
           <a href="#markets">Markets</a>
-          <a href="#inputs">Inputs &amp; Margins</a>
+          <a href="#inputs">Inputs</a>
+          <a href="#equipment">Equipment</a>
           <a href="#grants">Grants</a>
           <a href="#events">Events</a>
         </nav>
 
         <div class="header-controls">
           <select id="issue-select" class="issue-select" aria-label="Select weekly edition"></select>
-          <button id="open-import-btn" type="button" class="btn btn-primary desktop-only">+ Add Edition</button>
-          <button id="open-scheduler-btn" type="button" class="btn desktop-only">Auto-Update</button>
-          <button id="theme-toggle-btn" type="button" class="btn desktop-only" aria-label="Toggle Cab Dark Mode">Cab Mode</button>
-          <button id="print-page-btn" type="button" class="btn btn-ghost desktop-only">Print</button>
+          <a href="#websites" class="btn btn-primary desktop-only">Main Websites</a>
           <button id="mobile-menu-btn" type="button" class="btn mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
         </div>
       </div>
@@ -73,14 +72,11 @@
         <a href="#checklist">Checklist</a>
         <a href="#weather">Weather</a>
         <a href="#markets">Markets</a>
-        <a href="#inputs">Inputs &amp; Margins</a>
+        <a href="#inputs">Inputs</a>
+        <a href="#equipment">Equipment</a>
         <a href="#grants">Grants</a>
         <a href="#events">Events</a>
-      </div>
-      <div class="mobile-drawer-actions">
-        <button id="mobile-import-btn" type="button" class="btn btn-primary">+ Add Edition</button>
-        <button id="mobile-scheduler-btn" type="button" class="btn">Auto-Update</button>
-        <button id="mobile-theme-btn" type="button" class="btn">Cab Mode</button>
+        <a href="#websites" style="grid-column:span 2;background:var(--primary-bg);color:var(--pine);">Main SK Farm Websites Directory</a>
       </div>
     </div>
   </header>
@@ -94,7 +90,7 @@
   <main>
     <noscript>
       <div class="container" style="padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface-alt);">
-        <p><strong>Prairie Dispatch — Saskatchewan Farm Weekly:</strong> Weekly Saskatchewan grain and pulse bids (canola, CWRS spring wheat, flax, peas, lentils, barley), Canfax cattle prices and SCIC LPI purchase windows, Environment Canada regional storm alerts and El Ni&ntilde;o soil moisture outlook, DTN fertilizer baselines converted to SK CAD/tonne, 2027 soil-zone crop break-even budgets, SCIC &amp; Sustainable CAP deadlines, and 2027 Saskatchewan ag shows.</p>
+        <p><strong>Prairie Dispatch — Saskatchewan Farm Weekly:</strong> Weekly Saskatchewan grain and pulse bids (canola, CWRS spring wheat, flax, peas, lentils, barley), Canfax cattle prices and SCIC LPI purchase windows, Environment Canada regional storm alerts and El Ni&ntilde;o soil moisture outlook, DTN fertilizer baselines converted to SK CAD/tonne, 2027 soil-zone crop break-even budgets, SK dealership &amp; province farm equipment prices (low/average/high), Brown/Dark Brown/Black soil-zone land and machinery rental rates, SCIC &amp; Sustainable CAP deadlines, 2027 Saskatchewan ag shows, and direct source links.</p>
       </div>
     </noscript>
     <!-- Hero & Top 5 Must-Knows -->
@@ -120,6 +116,20 @@
           <p id="profile-summary" class="profile-summary">Tailored for Mixed Farm &middot; Dark Brown Soil Zone</p>
         </div>
 
+        <nav class="quick-launch-bar" aria-label="Direct links to main Saskatchewan agricultural websites">
+          <span class="quick-launch-label">Main SK Portals</span>
+          <div class="quick-launch-links">
+            <a class="source-pill" href="https://www.pdqinfo.ca/" target="_blank" rel="noopener noreferrer">PDQinfo Cash Bids &#8599;</a>
+            <a class="source-pill" href="https://canfax.ca/resources/reports/daily-cattle-report.html" target="_blank" rel="noopener noreferrer">Canfax Cattle &#8599;</a>
+            <a class="source-pill" href="https://weather.gc.ca/?alertTableFilterProv=SK" target="_blank" rel="noopener noreferrer">Env. Canada SK &#8599;</a>
+            <a class="source-pill" href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC &amp; LPI &#8599;</a>
+            <a class="source-pill" href="https://www.agdealer.com/listings/region/saskatchewan" target="_blank" rel="noopener noreferrer">AgDealer SK &#8599;</a>
+            <a class="source-pill" href="https://www.fcc-fac.ca/en/knowledge/economics/2025-farmland-rental-rates" target="_blank" rel="noopener noreferrer">FCC Land &amp; Rent &#8599;</a>
+            <a class="source-pill" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide &#8599;</a>
+            <a class="source-pill" href="#websites">All Main Websites &darr;</a>
+          </div>
+        </nav>
+
         <div class="hero-grid">
           <div>
             <div class="eyebrow-row">
@@ -127,15 +137,14 @@
               <span>·</span>
               <span id="hero-season">2026/27 Crop Year · Early Winter Planning</span>
               <span>·</span>
-              <span class="auto-tag">Auto-Updates Mon 7 AM SK</span>
+              <span class="auto-tag">Updated Weekly · Mon 7 AM SK</span>
             </div>
             <h1 id="hero-headline">Rate Hikes, Canola Cuts, and Your 21-Day Sprint to Year-End</h1>
             <p id="hero-deck" class="hero-deck">The Bank of Canada lifted its policy rate to 2.75% yesterday, StatCan shaved 1 million tonnes off Saskatchewan canola, China extended zero-tariff relief on meal and peas through 2028, and SCIC's December 31 cutoff is three weeks out.</p>
             <div class="hero-actions">
               <a id="hero-cta-checklist" href="#checklist" class="btn btn-primary">Open Weekly Checklist</a>
-              <a id="hero-cta-calcs" href="#markets" class="btn">Carry &amp; Prepay Calculators</a>
-              <a id="hero-cta-md" href="#markdown-reader-section" class="btn btn-primary hidden">Read Imported Briefing</a>
-              <button id="delete-custom-issue-btn" type="button" class="btn btn-danger hidden">Delete Custom Issue</button>
+              <a id="hero-cta-calcs" href="#equipment" class="btn">Dealership Iron &amp; Rentals</a>
+              <a href="#websites" class="btn">Main SK Websites</a>
             </div>
           </div>
           <figure class="hero-figure">
@@ -150,7 +159,7 @@
           <div class="section-header">
             <div>
               <h2>Top 5 Must-Knows This Week</h2>
-              <p class="section-sub">Province-wide briefing across Saskatchewan grain, oilseeds, pulses, and cattle.</p>
+              <p class="section-sub">Province-wide briefing with direct verification links across grain, oilseeds, pulses, and cattle.</p>
             </div>
             <span id="top-five-badge" class="badge badge-warning">21 Days to Dec 31 SCIC Cutoff</span>
           </div>
@@ -170,20 +179,6 @@
       </div>
     </section>
 
-    <!-- Markdown Imported Issue Reader (visible only when viewing a pasted Markdown edition) -->
-    <section id="markdown-reader-section" class="section-block hidden">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 id="md-reader-title">Imported Weekly Briefing</h2>
-            <p id="md-reader-progress" class="section-sub"></p>
-          </div>
-          <button id="md-reset-checks-btn" type="button" class="btn">Reset Checkboxes</button>
-        </div>
-        <article id="markdown-reader-body" class="markdown-reader md-body"></article>
-      </div>
-    </section>
-
     <!-- Structured Issue Body -->
     <div id="structured-issue-body">
       <!-- Section 1: Mon-Fri Weekly Action Checklist -->
@@ -192,13 +187,14 @@
           <div class="section-header">
             <div>
               <h2>Monday–Friday Farm Action Checklist</h2>
-              <p class="section-sub">Checkboxes persist automatically per weekly issue. Filter by day or enterprise.</p>
+              <p class="section-sub">Checkboxes save automatically in your browser. Click any task link to jump straight to the official portal.</p>
             </div>
             <div class="progress-wrap">
               <span id="checklist-progress-text" class="progress-label">0 / 0 (0%)</span>
               <div class="progress-track" aria-hidden="true">
                 <div id="checklist-progress-fill" class="progress-fill"></div>
               </div>
+              <button id="toggle-hide-done-btn" type="button" class="pill" aria-pressed="false">Hide Done</button>
               <button id="reset-checklist-btn" type="button" class="btn">Reset Week</button>
             </div>
           </div>
@@ -544,6 +540,172 @@
         </div>
       </section>
 
+      <!-- Section 3B: Equipment Prices & Land / Machinery Rental Rates -->
+      <section id="equipment" class="section-block">
+        <div class="container" style="display:flex;flex-direction:column;gap:22px;">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2>Saskatchewan Equipment Prices, Land &amp; Machinery Rental Rates</h2>
+              <p class="section-sub">Province-wide used &amp; new machinery lows/averages/highs (CAD), cash farmland rent by soil zone, Crown grazing, and SK 2026&ndash;27 custom/rental guides.</p>
+            </div>
+            <span class="badge badge-primary">AgDealer SK &middot; FCC &middot; SK 2026&ndash;27 Guide</span>
+          </div>
+
+          <div id="equip-pulse-grid" class="three-col"></div>
+
+          <article class="panel">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px;">
+              <div>
+                <h3>Farmland Cash Rent &amp; Custom Fieldwork Rates by SK Soil Zone</h3>
+                <p id="rental-zones-note" class="section-sub" style="margin-top:4px;"></p>
+              </div>
+              <span id="crown-grazing-badge" class="badge badge-warning">Crown Grazing: $10.50 / AUM</span>
+            </div>
+            <div id="rental-zones-grid" class="rental-zones-grid"></div>
+          </article>
+
+          <article class="panel">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px;">
+              <div>
+                <h3>SK 2026&ndash;2027 Machinery Custom &amp; Bare Rental Rates (Low / Mid / High)</h3>
+                <p class="section-sub" style="margin-top:4px;">Province of Saskatchewan Ministry of Agriculture farmer-to-farmer guide rates ($28/hr operator, $1.257/L farm diesel, 6.25% interest).</p>
+              </div>
+              <span class="badge badge-neutral">Per-Acre &amp; Hourly Benchmarks</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Operation / Equipment Class</th>
+                    <th>Brown / Low Rate</th>
+                    <th>Dark Brown / Mid</th>
+                    <th>Black / High Rate</th>
+                    <th>Hourly Guide</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="equipment-rentals-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px;">
+              <div>
+                <h3>Province-Wide Farm Equipment Prices &mdash; SK Low, Average &amp; High (CAD)</h3>
+                <p id="equipment-note" class="section-sub" style="margin-top:4px;"></p>
+              </div>
+              <div id="equipment-filters" class="pill-row">
+                <button type="button" class="pill" data-eqfilter="all" aria-pressed="true">All Iron</button>
+                <button type="button" class="pill" data-eqfilter="Tractors" aria-pressed="false">Tractors</button>
+                <button type="button" class="pill" data-eqfilter="Harvest" aria-pressed="false">Harvest</button>
+                <button type="button" class="pill" data-eqfilter="Seeding &amp; Spray" aria-pressed="false">Seeding &amp; Spray</button>
+                <button type="button" class="pill" data-eqfilter="Hay &amp; Cattle" aria-pressed="false">Hay &amp; Cattle</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Equipment Class &amp; Key Models</th>
+                    <th>SK Low</th>
+                    <th>SK Avg &amp; Spread</th>
+                    <th>SK High</th>
+                    <th>Trend &amp; Buying Strategy</th>
+                  </tr>
+                </thead>
+                <tbody id="equipment-prices-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel" id="dealership-prices-panel">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px;">
+              <div>
+                <h3>Machinery Prices by Saskatchewan Dealership (CAD)</h3>
+                <p class="section-sub" style="margin-top:4px;">Live combine, tractor, sprayer, and air-drill price ranges listed across major Saskatchewan dealerships &mdash; filter by brand line or town and click directly into dealer inventory.</p>
+              </div>
+              <span class="badge badge-primary">9 SK Dealer Networks</span>
+            </div>
+            <div class="dealer-toolbar">
+              <div id="dealer-brand-filters" class="pill-row">
+                <button type="button" class="pill" data-brand="all" aria-pressed="true">All Dealers</button>
+                <button type="button" class="pill" data-brand="John Deere" aria-pressed="false">John Deere</button>
+                <button type="button" class="pill" data-brand="Case IH / New Holland" aria-pressed="false">Case IH / New Holland</button>
+                <button type="button" class="pill" data-brand="CLAAS" aria-pressed="false">CLAAS</button>
+              </div>
+              <input id="dealer-search-input" type="search" class="field dealer-search" placeholder="Search town, dealer, or model..." aria-label="Search Saskatchewan dealerships" />
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Dealership &amp; SK Branches</th>
+                    <th>Combines (CAD Range)</th>
+                    <th>Tractors (CAD Range)</th>
+                    <th>Sprayers / Drills / Notes</th>
+                    <th>Direct Access</th>
+                  </tr>
+                </thead>
+                <tbody id="dealership-prices-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <div class="two-col">
+            <div class="panel">
+              <h3>Upcoming SK &amp; Prairie Equipment Auctions</h3>
+              <ul id="equipment-auctions-list" class="playbook-list" style="border-top:none;padding-top:4px;margin-top:8px;"></ul>
+              <div class="preset-row" style="margin-top:14px;">
+                <a class="pill" href="https://www.agdealer.com/listings/region/saskatchewan" target="_blank" rel="noopener noreferrer">AgDealer SK</a>
+                <a class="pill" href="https://www.marketbook.ca/listings/for-sale/saskatchewan" target="_blank" rel="noopener noreferrer">MarketBook SK</a>
+                <a class="pill" href="https://www.rbauction.com/cp/agriculture" target="_blank" rel="noopener noreferrer">Ritchie Bros. Ag</a>
+                <a class="pill" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide</a>
+              </div>
+            </div>
+
+            <div class="panel" id="equip-checker">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <h3 style="margin:0;">Interactive SK Deal Checker</h3>
+                <div class="checker-tabs" style="margin-top:0;">
+                  <button id="checker-tab-equip" type="button" class="pill" aria-pressed="true">Check Equipment Price</button>
+                  <button id="checker-tab-rent" type="button" class="pill" aria-pressed="false">Check Land Rent</button>
+                </div>
+              </div>
+              <p class="section-sub" style="margin-top:6px;">Compare a local dealer/auction iron quote or farmland lease offer against SK province &amp; soil-zone benchmarks.</p>
+
+              <div id="checker-equip-inputs" class="calc-grid">
+                <div class="calc-field span-2">
+                  <label for="checker-equip-class">Equipment Class</label>
+                  <select id="checker-equip-class" class="select-input"></select>
+                </div>
+                <div class="calc-field span-2">
+                  <label for="checker-equip-quote">Asking / Auction Quote (CAD $)</label>
+                  <input id="checker-equip-quote" type="number" class="text-input mono" value="380000" min="0" step="1000" />
+                </div>
+              </div>
+
+              <div id="checker-rent-inputs" class="calc-grid hidden">
+                <div class="calc-field span-2">
+                  <label for="checker-rent-zone">Saskatchewan Soil Zone</label>
+                  <select id="checker-rent-zone" class="select-input">
+                    <option value="brown">Brown Soil Zone (SW &amp; West-Central)</option>
+                    <option value="dark_brown" selected>Dark Brown Soil Zone (Central &amp; South-Central)</option>
+                    <option value="black">Black Soil Zone (NE, NW &amp; East-Central)</option>
+                  </select>
+                </div>
+                <div class="calc-field span-2">
+                  <label for="checker-rent-quote">Asked Cash Rent ($ / cultivated ac)</label>
+                  <input id="checker-rent-quote" type="number" class="text-input mono" value="90" min="0" step="1" />
+                </div>
+              </div>
+
+              <div id="checker-output" class="calc-output"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Section 4: Deadlines, Grants & Global News -->
       <section id="grants" class="section-block">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
@@ -625,6 +787,20 @@
           <div id="events-grid" class="events-grid"></div>
         </div>
       </section>
+
+      <!-- Section 6: Main Saskatchewan Farm Websites Directory -->
+      <section id="websites" class="section-block">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2>Main Saskatchewan Farm Websites &amp; Official Sources</h2>
+              <p class="section-sub">One-click access to every daily grain bid portal, livestock auction report, equipment dealer inventory, fertilizer index, rental guide, and government grant page.</p>
+            </div>
+            <span class="badge badge-primary">Verified Direct Links</span>
+          </div>
+          <div id="main-websites-grid" class="websites-grid"></div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -648,16 +824,17 @@
             <li><a href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC LPI Connect</a></li>
             <li><a href="https://www.saskatoonlivestocksales.com" target="_blank" rel="noopener noreferrer">Saskatoon Livestock Sales</a></li>
             <li><a href="https://www.hls.ca" target="_blank" rel="noopener noreferrer">Heartland Livestock Services</a></li>
-            <li><a href="https://www.johnstoneauction.ca" target="_blank" rel="noopener noreferrer">Johnstone Auction · DLMS</a></li>
+            <li><a href="https://www.johnstoneauction.ca" target="_blank" rel="noopener noreferrer">Johnstone Auction &middot; DLMS</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Programs &amp; Grants</h4>
+          <h4>Programs &amp; Equipment</h4>
           <ul class="footer-links">
             <li><a href="https://www.scic.ca" target="_blank" rel="noopener noreferrer">Saskatchewan Crop Insurance (SCIC)</a></li>
             <li><a href="https://agriculture.canada.ca/en/programs" target="_blank" rel="noopener noreferrer">AAFC AgriStability &amp; AgriInvest</a></li>
             <li><a href="https://www.ccga.ca" target="_blank" rel="noopener noreferrer">CCGA Advance Payments (APP)</a></li>
             <li><a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers" target="_blank" rel="noopener noreferrer">SK Ag Knowledge (1-866-457-2377)</a></li>
+            <li><a href="https://www.agdealer.com/listings/region/saskatchewan" target="_blank" rel="noopener noreferrer">AgDealer SK</a> &middot; <a href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -667,82 +844,16 @@
             <li><a href="https://www.saskcrops.com" target="_blank" rel="noopener noreferrer">SaskCrops Forum &amp; SaskOilseeds</a></li>
             <li><a href="https://www.saskbeef.com" target="_blank" rel="noopener noreferrer">Saskatchewan Cattle Association</a></li>
             <li><a href="https://www.realdistrict.ca/canadas-farm-show/" target="_blank" rel="noopener noreferrer">Canada's Farm Show Regina</a></li>
-            <li><a href="https://aginmotion.ca" target="_blank" rel="noopener noreferrer">Ag in Motion · Agribition</a></li>
+            <li><a href="https://aginmotion.ca" target="_blank" rel="noopener noreferrer">Ag in Motion &middot; Agribition</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <span><strong>Prairie Dispatch</strong> · Static-host-ready &amp; automatically updated every Monday 7:00 AM SK CST (<code>America/Regina</code>).</span>
-        <span>Verify final contract bids, premiums &amp; deadlines directly with elevators, marts &amp; SCIC.</span>
+        <span><strong>Prairie Dispatch</strong> &middot; Updated weekly every Monday 7:00 AM SK CST (<code>America/Regina</code>).</span>
+        <span>Verify final contract bids, premiums, dealer prices &amp; deadlines directly via linked official portals.</span>
       </div>
     </div>
   </footer>
-
-  <!-- Add / Import Weekly Briefing Modal -->
-  <dialog id="import-modal" class="modal" aria-labelledby="import-modal-title">
-    <div class="modal-head">
-      <h3 id="import-modal-title">Add or Export Weekly Editions</h3>
-      <button id="close-import-btn" type="button" class="btn">Close</button>
-    </div>
-    <div class="modal-body">
-      <div class="modal-tabs">
-        <button id="imp-tab-md" type="button" class="pill" aria-pressed="true">Paste Monday Markdown</button>
-        <button id="imp-tab-json" type="button" class="pill" aria-pressed="false">Import / Export editions.json</button>
-      </div>
-
-      <div id="imp-pane-md" style="display:flex;flex-direction:column;gap:10px;">
-        <p class="section-sub">Paste any Monday briefing verbatim. Lines like <code>- [ ] Task</code> automatically turn into interactive persistent checkboxes.</p>
-        <div class="calc-grid" style="margin-top:0;">
-          <div class="calc-field">
-            <label for="md-week-label">Edition Week Label</label>
-            <input id="md-week-label" class="field" type="text" placeholder="Week of December 14, 2026" />
-          </div>
-          <div class="calc-field">
-            <label for="md-headline">Edition Headline</label>
-            <input id="md-headline" class="field" type="text" placeholder="Monday Saskatchewan Farm Briefing" />
-          </div>
-        </div>
-        <textarea id="md-textarea" class="field mono" rows="10" placeholder="# Top 5 Must-Knows This Week&#10;- **Canola:** ...&#10;&#10;## Monday-Friday Checklist&#10;- [ ] Check SCIC LPI Claim Window (3 PM - midnight SK CST)"></textarea>
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button id="publish-md-btn" type="button" class="btn btn-primary">Publish Markdown Issue</button>
-        </div>
-      </div>
-
-      <div id="imp-pane-json" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-        <p class="section-sub">Export the current archive as <code>editions.json</code> to commit to Netlify/GitHub Pages, or paste a JSON edition object below.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="export-json-btn" type="button" class="btn btn-primary">Download editions.json</button>
-        </div>
-        <textarea id="json-textarea" class="field mono" rows="8" placeholder='{"meta": {"id": "2026-12-14", "weekLabel": "Week of December 14, 2026", ...}}'></textarea>
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button id="publish-json-btn" type="button" class="btn">Import JSON Issue</button>
-        </div>
-      </div>
-      <div id="import-feedback" class="section-sub"></div>
-    </div>
-  </dialog>
-
-  <!-- AI Scheduler Auto-Update Modal -->
-  <dialog id="scheduler-modal" class="modal" aria-labelledby="scheduler-modal-title">
-    <div class="modal-head">
-      <h3 id="scheduler-modal-title">Weekly Auto-Update Engine</h3>
-      <button id="close-scheduler-btn" type="button" class="btn">Close</button>
-    </div>
-    <div class="modal-body">
-      <div class="callout-box">
-        <strong>Automatic Weekly Pipeline Active (Mondays 7:00 AM SK CST)</strong>
-        Every Monday at 7:00 AM Saskatchewan time (<code>America/Regina</code>), your AI Scheduler wakes up in this workspace, searches live SK crop/cattle/input/policy news, runs <code>scripts/publish_edition.py</code> to prepend the new issue into <code>data/editions.json</code>, and automatically rebuilds this self-contained interactive website artifact.
-      </div>
-      <div id="scheduler-meta" class="kv-list"></div>
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <strong style="font-size:13px;">Active Weekly AI Prompt</strong>
-          <button id="copy-prompt-btn" type="button" class="btn btn-primary">Copy Prompt</button>
-        </div>
-        <pre id="scheduler-prompt-box" class="code-block"></pre>
-      </div>
-    </div>
-  </dialog>
 
   <script src="./app.js"></script>
 </body>

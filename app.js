@@ -1,19 +1,21 @@
 (function () {
   'use strict';
 
-  const CUSTOM_EDITIONS_KEY = 'prairie_dispatch_custom_editions_v1';
   const CHECKS_PREFIX = 'prairie_dispatch_checks_';
   const CUSTOM_TASKS_PREFIX = 'prairie_dispatch_custom_tasks_';
-  const THEME_KEY = 'prairie_dispatch_theme_v1';
   const PROFILE_KEY = 'prairie_dispatch_profile_v1';
   const DEFAULT_PROFILE = { focus: 'mixed', zone: 'dark_brown' };
 
   let baseEditions = [];
-  let customEditions = [];
   let allEditions = [];
   let activeEditionId = null;
   let checklistFilter = 'all';
+  let hideDoneTasks = false;
   let eventFilter = 'all';
+  let equipFilter = 'all';
+  let dealerBrandFilter = 'all';
+  let dealerSearchQuery = '';
+  let checkerMode = 'equip';
   let profile = { ...DEFAULT_PROFILE };
 
   const els = {
@@ -23,15 +25,9 @@
     heroSeason: document.getElementById('hero-season'),
     heroHeadline: document.getElementById('hero-headline'),
     heroDeck: document.getElementById('hero-deck'),
-    deleteCustomIssueBtn: document.getElementById('delete-custom-issue-btn'),
     topFiveWrap: document.getElementById('top-five-wrap'),
     topFiveGrid: document.getElementById('top-five-grid'),
     topFiveBadge: document.getElementById('top-five-badge'),
-    mdReaderSection: document.getElementById('markdown-reader-section'),
-    mdReaderTitle: document.getElementById('md-reader-title'),
-    mdReaderProgress: document.getElementById('md-reader-progress'),
-    mdReaderBody: document.getElementById('markdown-reader-body'),
-    mdResetChecksBtn: document.getElementById('md-reset-checks-btn'),
     structuredBody: document.getElementById('structured-issue-body'),
     checklistItems: document.getElementById('checklist-items'),
     checklistProgressText: document.getElementById('checklist-progress-text'),
@@ -65,11 +61,7 @@
     grantsTbody: document.getElementById('grants-tbody'),
     globalNewsGrid: document.getElementById('global-news-grid'),
     eventsGrid: document.getElementById('events-grid'),
-    importModal: document.getElementById('import-modal'),
-    schedulerModal: document.getElementById('scheduler-modal'),
-    schedulerMeta: document.getElementById('scheduler-meta'),
-    schedulerPromptBox: document.getElementById('scheduler-prompt-box'),
-    importFeedback: document.getElementById('import-feedback'),
+    mainWebsitesGrid: document.getElementById('main-websites-grid'),
     mobileDrawer: document.getElementById('mobile-drawer'),
     mobileMenuBtn: document.getElementById('mobile-menu-btn')
   };
@@ -106,165 +98,31 @@
     return 'badge-neutral';
   }
 
-  // Theme
-  function applyTheme(theme) {
-    if (theme === 'dark') {
-      document.body.setAttribute('data-theme', 'dark');
-    } else {
-      document.body.removeAttribute('data-theme');
+  function isSafeUrl(url) {
+    return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+  }
+
+  function renderSourceLink(url, label, pill = false) {
+    if (!isSafeUrl(url)) return '';
+    const cls = pill ? 'source-pill' : 'source-link';
+    return `<a class="${cls}" href="${escHtml(url.trim())}" target="_blank" rel="noopener noreferrer">${escHtml(label || 'Source')} &#8599;</a>`;
+  }
+
+  function upsertLinkRow(parentEl, rowId, linksHtml, extraStyle = 'margin-top:6px;') {
+    if (!parentEl) return;
+    let row = document.getElementById(rowId);
+    if (!linksHtml) {
+      if (row) row.remove();
+      return;
     }
-    const label = theme === 'dark' ? 'Paper Mode' : 'Cab Mode';
-    document.getElementById('theme-toggle-btn').textContent = label;
-    document.getElementById('mobile-theme-btn').textContent = label;
-  }
-
-  function toggleTheme() {
-    const isDark = document.body.getAttribute('data-theme') === 'dark';
-    const next = isDark ? 'light' : 'dark';
-    applyTheme(next);
-    safeWriteStorage(THEME_KEY, next);
-  }
-
-  // XSS-Safe Markdown Renderer with Interactive Checkboxes
-  function formatInlineMd(escapedText) {
-    let s = escapedText;
-    // Links: [text](https://...)
-    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_m, label, url) {
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-    });
-    // Inline code
-    s = s.replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
-    // Bold
-    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    // Italic
-    s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-    return s;
-  }
-
-  function renderMarkdownSafe(rawMd, issueId) {
-    const wc = document.getElementById('weekly-calls-wrap');
-    if (wc) wc.classList.add('hidden');
-    const lines = String(rawMd || '').replace(/\r\n/g, '\n').split('\n');
-    const checks = safeReadStorage(CHECKS_PREFIX + issueId, {});
-    const out = [];
-    let i = 0;
-    let checkIndex = 0;
-
-    while (i < lines.length) {
-      const line = lines[i];
-      const trimmed = line.trim();
-
-      if (!trimmed) {
-        i++;
-        continue;
-      }
-
-      if (trimmed === '---' || trimmed === '***') {
-        out.push('<hr style="border:none;border-top:1px solid var(--border);margin:1.2em 0;">');
-        i++;
-        continue;
-      }
-
-      // Headings
-      const hMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
-      if (hMatch) {
-        const level = hMatch[1].length;
-        const tag = level === 1 ? 'h2' : level === 2 ? 'h2' : 'h3';
-        out.push(`<${tag}>${formatInlineMd(escHtml(hMatch[2]))}</${tag}>`);
-        i++;
-        continue;
-      }
-
-      // Blockquote
-      if (trimmed.startsWith('>')) {
-        const quoteLines = [];
-        while (i < lines.length && lines[i].trim().startsWith('>')) {
-          quoteLines.push(formatInlineMd(escHtml(lines[i].trim().replace(/^>\s?/, ''))));
-          i++;
-        }
-        out.push(`<blockquote>${quoteLines.join('<br>')}</blockquote>`);
-        continue;
-      }
-
-      // Pipe table
-      if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())) {
-        const parseRow = (rowStr) =>
-          rowStr.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
-        const headers = parseRow(trimmed);
-        i += 2;
-        const rows = [];
-        while (i < lines.length && lines[i].trim().startsWith('|')) {
-          rows.push(parseRow(lines[i]));
-          i++;
-        }
-        let html = '<div class="table-scroll"><table class="data-table"><thead><tr>';
-        headers.forEach((h) => { html += `<th>${formatInlineMd(escHtml(h))}</th>`; });
-        html += '</tr></thead><tbody>';
-        rows.forEach((r) => {
-          html += '<tr>';
-          headers.forEach((_h, idx) => { html += `<td>${formatInlineMd(escHtml(r[idx] || ''))}</td>`; });
-          html += '</tr>';
-        });
-        html += '</tbody></table></div>';
-        out.push(html);
-        continue;
-      }
-
-      // Task list (- [ ] or - [x])
-      if (/^[-*]\s+\[[ xX]\]\s+/.test(trimmed)) {
-        out.push('<ul class="md-checklist">');
-        while (i < lines.length && /^[-*]\s+\[[ xX]\]\s+/.test(lines[i].trim())) {
-          const itemMatch = lines[i].trim().match(/^[-*]\s+\[([ xX])\]\s+(.+)$/);
-          const defaultDone = itemMatch[1].toLowerCase() === 'x';
-          const key = `md_${checkIndex++}`;
-          const isChecked = Object.prototype.hasOwnProperty.call(checks, key) ? !!checks[key] : defaultDone;
-          out.push(
-            `<li class="md-check-item${isChecked ? ' done' : ''}">` +
-            `<input type="checkbox" data-md-check="${key}" id="mdchk-${key}" ${isChecked ? 'checked' : ''}>` +
-            `<label for="mdchk-${key}">${formatInlineMd(escHtml(itemMatch[2]))}</label></li>`
-          );
-          i++;
-        }
-        out.push('</ul>');
-        continue;
-      }
-
-      // Unordered list
-      if (/^[-*]\s+/.test(trimmed)) {
-        out.push('<ul>');
-        while (i < lines.length && /^[-*]\s+/.test(lines[i].trim()) && !/^[-*]\s+\[[ xX]\]\s+/.test(lines[i].trim())) {
-          out.push(`<li>${formatInlineMd(escHtml(lines[i].trim().replace(/^[-*]\s+/, '')))}</li>`);
-          i++;
-        }
-        out.push('</ul>');
-        continue;
-      }
-
-      // Ordered list
-      if (/^\d+\.\s+/.test(trimmed)) {
-        out.push('<ol>');
-        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-          out.push(`<li>${formatInlineMd(escHtml(lines[i].trim().replace(/^\d+\.\s+/, '')))}</li>`);
-          i++;
-        }
-        out.push('</ol>');
-        continue;
-      }
-
-      // Paragraph
-      const pLines = [];
-      while (
-        i < lines.length &&
-        lines[i].trim() &&
-        !/^(#{1,3}\s|>|[-*]\s|\d+\.\s|\||---|___)/.test(lines[i].trim())
-      ) {
-        pLines.push(formatInlineMd(escHtml(lines[i].trim())));
-        i++;
-      }
-      out.push(`<p>${pLines.join(' ')}</p>`);
+    if (!row) {
+      row = document.createElement('div');
+      row.id = rowId;
+      row.className = 'preset-row';
+      row.style.cssText = extraStyle;
+      parentEl.appendChild(row);
     }
-
-    return { html: out.join('\n'), totalChecks: checkIndex };
+    row.innerHTML = linksHtml;
   }
 
   function getActiveEdition() {
@@ -272,17 +130,7 @@
   }
 
   function rebuildArchive() {
-    const customMap = new Map();
-    customEditions.forEach((ed) => {
-      if (ed && ed.meta && ed.meta.id) customMap.set(ed.meta.id, ed);
-    });
-    const merged = [...customEditions];
-    baseEditions.forEach((ed) => {
-      if (ed && ed.meta && !customMap.has(ed.meta.id)) {
-        merged.push(ed);
-      }
-    });
-    allEditions = merged;
+    allEditions = baseEditions.filter((ed) => ed && ed.meta && ed.meta.id && ed.meta.type !== 'markdown');
     if (!activeEditionId || !allEditions.some((e) => e.meta.id === activeEditionId)) {
       activeEditionId = allEditions[0]?.meta?.id || null;
     }
@@ -328,12 +176,17 @@
     els.macroWire.innerHTML = items
       .map((item) => {
         const cls = item.tone ? ` tone-${escHtml(item.tone)}` : '';
+        const hasUrl = isSafeUrl(item.sourceUrl);
+        const tag = hasUrl ? 'a' : 'div';
+        const attrs = hasUrl
+          ? ` class="wire-item" href="${escHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="Open ${escHtml(item.sourceLabel || 'source')}"`
+          : ' class="wire-item"';
         return `
-          <div class="wire-item">
-            <span class="wire-label">${escHtml(item.label)}</span>
+          <${tag}${attrs}>
+            <span class="wire-label">${escHtml(item.label)}${hasUrl ? ' &#8599;' : ''}</span>
             <span class="wire-value">${escHtml(item.value)}</span>
             <span class="wire-note${cls}">${escHtml(item.note)}</span>
-          </div>
+          </${tag}>
         `;
       })
       .join('');
@@ -352,13 +205,17 @@
     els.checklistProgressFill.style.width = `${pct}%`;
 
     const visible = tasks.filter((t) => {
-      if (checklistFilter === 'all') return true;
-      return t.day === checklistFilter || t.category === checklistFilter;
+      const matchesCategory = checklistFilter === 'all' || t.day === checklistFilter || t.category === checklistFilter;
+      if (!matchesCategory) return false;
+      if (hideDoneTasks && checks[t.id]) return false;
+      return true;
     });
 
     els.checklistItems.innerHTML = '';
     if (!visible.length) {
-      els.checklistItems.innerHTML = '<p class="section-sub">No checklist items match this filter.</p>';
+      els.checklistItems.innerHTML = hideDoneTasks
+        ? '<p class="section-sub">All tasks in this filter are complete. Toggle <strong>Hide Done</strong> off to review checked items.</p>'
+        : '<p class="section-sub">No checklist items match this filter.</p>';
       return;
     }
 
@@ -400,19 +257,29 @@
       row.appendChild(cb);
       row.appendChild(label);
 
-      if (String(task.id).startsWith('custom_')) {
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'btn btn-ghost';
-        del.style.padding = '4px 8px';
-        del.style.fontSize = '12px';
-        del.textContent = 'Remove';
-        del.addEventListener('click', () => {
-          const updated = customTasks.filter((c) => c.id !== task.id);
-          safeWriteStorage(CUSTOM_TASKS_PREFIX + edId, updated);
-          renderChecklist(ed);
-        });
-        row.appendChild(del);
+      const hasActionLink = isSafeUrl(task.actionUrl);
+      const isCustom = String(task.id).startsWith('custom_');
+      if (hasActionLink || isCustom) {
+        const actions = document.createElement('div');
+        actions.className = 'task-actions';
+        if (hasActionLink) {
+          actions.innerHTML = renderSourceLink(task.actionUrl, task.actionLabel || 'Open Portal', true);
+        }
+        if (isCustom) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn btn-ghost';
+          del.style.padding = '4px 8px';
+          del.style.fontSize = '12px';
+          del.textContent = 'Remove';
+          del.addEventListener('click', () => {
+            const updated = customTasks.filter((c) => c.id !== task.id);
+            safeWriteStorage(CUSTOM_TASKS_PREFIX + edId, updated);
+            renderChecklist(ed);
+          });
+          actions.appendChild(del);
+        }
+        row.appendChild(actions);
       }
 
       els.checklistItems.appendChild(row);
@@ -476,6 +343,7 @@
     els.eventsGrid.innerHTML = list
       .map((ev) => {
         const tone = ev.category === 'Crops' ? 'badge-success' : ev.category === 'Livestock' ? 'badge-warning' : 'badge-primary';
+        const srcHtml = renderSourceLink(ev.sourceUrl, ev.sourceLabel || 'Event Site', true);
         return `
           <article class="event-card">
             <div style="display:flex;flex-direction:column;gap:6px;">
@@ -487,49 +355,14 @@
               <div class="event-loc">${escHtml(ev.location)}</div>
               <p class="dispatch-body">${escHtml(ev.note)}</p>
             </div>
-            <div class="event-foot">Admission: ${escHtml(ev.cost)}</div>
+            <div class="event-foot" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <span>Admission: ${escHtml(ev.cost)}</span>
+              ${srcHtml}
+            </div>
           </article>
         `;
       })
       .join('');
-  }
-
-  function renderMarkdownIssue(ed) {
-    els.topFiveWrap.classList.add('hidden');
-    els.structuredBody.classList.add('hidden');
-    els.mdReaderSection.classList.remove('hidden');
-    document.getElementById('hero-cta-checklist').classList.add('hidden');
-    document.getElementById('hero-cta-calcs').classList.add('hidden');
-    document.getElementById('hero-cta-md').classList.remove('hidden');
-
-    els.mdReaderTitle.textContent = `${ed.meta.weekLabel} — ${ed.meta.headline}`;
-    const parsed = renderMarkdownSafe(ed.markdown, ed.meta.id);
-    els.mdReaderBody.innerHTML = parsed.html;
-
-    const updateMdProgress = () => {
-      const inputs = els.mdReaderBody.querySelectorAll('input[data-md-check]');
-      const done = Array.from(inputs).filter((c) => c.checked).length;
-      els.mdReaderProgress.textContent = inputs.length
-        ? `${done} / ${inputs.length} checklist items completed (saved in browser)`
-        : 'Imported Markdown Edition';
-    };
-
-    els.mdReaderBody.querySelectorAll('input[data-md-check]').forEach((cb) => {
-      cb.addEventListener('change', () => {
-        const checks = safeReadStorage(CHECKS_PREFIX + ed.meta.id, {});
-        checks[cb.dataset.mdCheck] = cb.checked;
-        safeWriteStorage(CHECKS_PREFIX + ed.meta.id, checks);
-        cb.closest('.md-check-item').classList.toggle('done', cb.checked);
-        updateMdProgress();
-      });
-    });
-
-    els.mdResetChecksBtn.onclick = () => {
-      safeWriteStorage(CHECKS_PREFIX + ed.meta.id, {});
-      renderMarkdownIssue(ed);
-    };
-
-    updateMdProgress();
   }
 
   function focusLabel(f) {
@@ -620,6 +453,7 @@
         const callText = c.call || c.action || c.verdict || c.stance || '';
         const triggerText = c.trigger || c.numbers || c.threshold || c.metric || '';
         const whyText = c.why || c.rationale || c.reason || c.detail || c.summary || '';
+        const srcHtml = renderSourceLink(c.sourceUrl, c.sourceLabel, true);
         return `
           <article class="call-card${match ? ' call-highlight' : ''}${dim ? ' call-dimmed' : ''}">
             <div class="call-top">
@@ -630,6 +464,7 @@
             ${callText ? `<p class="call-verdict">${escHtml(callText)}</p>` : ''}
             ${triggerText ? `<div class="call-trigger">${escHtml(triggerText)}</div>` : ''}
             ${whyText ? `<p class="call-why">${escHtml(whyText)}</p>` : ''}
+            ${srcHtml ? `<div class="card-foot-link">${srcHtml}</div>` : ''}
           </article>
         `;
       })
@@ -643,9 +478,19 @@
     const actionsEl = document.getElementById('weather-actions-list');
     const regionsEl = document.getElementById('weather-regions-grid');
     const seasonalEl = document.getElementById('weather-seasonal-grid');
+    const alertBox = document.getElementById('weather-alert-box');
 
     if (titleEl) titleEl.textContent = w.alertTitle || 'Regional Environment Canada Farm Weather Advisory';
     if (summaryEl) summaryEl.textContent = w.alertBody || '';
+    if (alertBox) {
+      const links = [
+        renderSourceLink(w.alertUrl, 'Active SK Weather Alerts', true),
+        renderSourceLink(w.forecastUrl, 'SK 7-Day Town Forecasts', true)
+      ]
+        .filter(Boolean)
+        .join('');
+      upsertLinkRow(alertBox, 'weather-alert-link-row', links, 'margin-top:2px;');
+    }
     if (actionsEl) {
       actionsEl.innerHTML = (w.farmActions || []).map((a) => `<li>${formatColonLead(a)}</li>`).join('');
     }
@@ -653,6 +498,7 @@
       regionsEl.innerHTML = (w.regions || [])
         .map((r) => {
           const isMatch = r.zone === profile.zone;
+          const srcHtml = renderSourceLink(r.sourceUrl, r.sourceLabel || 'Forecast', true);
           return `
             <article class="weather-region${isMatch ? ' active-zone' : ''}">
               <div class="call-top">
@@ -661,6 +507,7 @@
               </div>
               <div class="weather-range">${escHtml(r.range)}</div>
               <p class="weather-impact">${escHtml(r.impact)}</p>
+              ${srcHtml ? `<div class="card-foot-link">${srcHtml}</div>` : ''}
             </article>
           `;
         })
@@ -668,16 +515,24 @@
     }
     if (seasonalEl) {
       const s = w.seasonal || {};
+      const ensoLink = renderSourceLink(s.ensoUrl, s.ensoLabel || 'Env. Canada', true);
+      const moistLink = renderSourceLink(s.moistureUrl, s.moistureLabel || 'SK Drought Plan', true);
       seasonalEl.innerHTML = `
-        <article class="panel">
-          <span class="badge badge-warning" style="margin-bottom:8px;">Winter Pattern</span>
-          <h3 style="margin-bottom:6px;">${escHtml(s.ensoTitle || 'Winter Outlook')}</h3>
-          <p class="dispatch-body">${escHtml(s.ensoBody || '')}</p>
+        <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
+          <div>
+            <span class="badge badge-warning" style="margin-bottom:8px;">Winter Pattern</span>
+            <h3 style="margin-bottom:6px;">${escHtml(s.ensoTitle || 'Winter Outlook')}</h3>
+            <p class="dispatch-body">${escHtml(s.ensoBody || '')}</p>
+          </div>
+          ${ensoLink ? `<div class="card-foot-link">${ensoLink}</div>` : ''}
         </article>
-        <article class="panel">
-          <span class="badge badge-success" style="margin-bottom:8px;">Topsoil &amp; Moisture</span>
-          <h3 style="margin-bottom:6px;">${escHtml(s.moistureTitle || 'Soil Moisture Carry-In')}</h3>
-          <p class="dispatch-body">${escHtml(s.moistureBody || '')}</p>
+        <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
+          <div>
+            <span class="badge badge-success" style="margin-bottom:8px;">Topsoil &amp; Moisture</span>
+            <h3 style="margin-bottom:6px;">${escHtml(s.moistureTitle || 'Soil Moisture Carry-In')}</h3>
+            <p class="dispatch-body">${escHtml(s.moistureBody || '')}</p>
+          </div>
+          ${moistLink ? `<div class="card-foot-link">${moistLink}</div>` : ''}
         </article>
       `;
     }
@@ -689,13 +544,25 @@
     const tbody = document.getElementById('fertilizers-tbody');
     const strip = document.getElementById('per-acre-baselines');
 
-    if (noteEl) noteEl.textContent = ib.note || '';
+    if (noteEl) {
+      noteEl.textContent = ib.note || '';
+      const links = [
+        renderSourceLink(ib.sourceUrl, 'DTN Retail Fertilizer Trends', true),
+        renderSourceLink(ib.skGuideUrl, 'SK Crop Planning Guide', true)
+      ]
+        .filter(Boolean)
+        .join('');
+      upsertLinkRow(noteEl.parentElement, 'input-baselines-links', links, 'margin-top:6px;');
+    }
     if (tbody) {
       tbody.innerHTML = (ib.fertilizers || [])
         .map(
           (f) => `
           <tr>
-            <td><strong>${escHtml(f.nutrient)}</strong></td>
+            <td>
+              <strong>${escHtml(f.nutrient)}</strong>
+              ${f.sourceUrl ? `<div style="margin-top:3px;">${renderSourceLink(f.sourceUrl, f.sourceLabel || 'DTN')}</div>` : ''}
+            </td>
             <td class="mono">${escHtml(f.usdShortTon)}</td>
             <td class="mono"><strong>${escHtml(f.estCadTonne)}</strong></td>
             <td><span class="badge ${toneBadgeClass(f.tone)}">${escHtml(f.yoy)}</span></td>
@@ -713,6 +580,7 @@
             <span class="baseline-label">${escHtml(b.label)}</span>
             <span class="baseline-val">${escHtml(b.value)}</span>
             <p class="baseline-note">${escHtml(b.note)}</p>
+            ${b.sourceUrl ? `<div style="margin-top:auto;padding-top:4px;">${renderSourceLink(b.sourceUrl, b.sourceLabel || 'Source')}</div>` : ''}
           </div>
         `
         )
@@ -895,38 +763,456 @@
     }
     renderWeeklyCalls(ed);
     renderWeather(ed);
+    renderRentalZones(ed);
     if (options.syncSimulator) {
       initProfitSimulator(ed, true);
+      const rentZoneEl = document.getElementById('checker-rent-zone');
+      if (rentZoneEl) {
+        rentZoneEl.value = profile.zone;
+        updateEquipChecker(ed);
+      }
     }
   }
 
+  function fmtCad(n) {
+    const v = Number(n);
+    return Number.isFinite(v) ? `$${Math.round(v).toLocaleString()}` : 'n/a';
+  }
+
+  function renderRangeBar(low, avg, high) {
+    const l = Number(low) || 0;
+    const a = Number(avg) || 0;
+    const h = Number(high) || l + 1;
+    const span = Math.max(1, h - l);
+    const pct = Math.max(4, Math.min(96, Math.round(((a - l) / span) * 100)));
+    return `
+      <div class="range-bar-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+          <strong class="mono">${fmtCad(a)}</strong>
+          <span class="price-sub" style="margin-top:0;">${pct}% up spread</span>
+        </div>
+        <div class="range-track" title="SK Low ${fmtCad(l)} · SK Avg ${fmtCad(a)} · SK High ${fmtCad(h)}">
+          <div class="range-fill" style="width:${pct}%;"></div>
+          <span class="range-marker" style="left:${pct}%;"></span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRentalZones(ed) {
+    const rr = (ed && ed.rentalRates) || {};
+    const noteEl = document.getElementById('rental-zones-note');
+    const gridEl = document.getElementById('rental-zones-grid');
+    const crownEl = document.getElementById('crown-grazing-badge');
+    if (noteEl) {
+      noteEl.textContent = rr.note || '';
+      const links = [
+        renderSourceLink(rr.extracreUrl, 'ExtrAcre SK Rent', true),
+        renderSourceLink(rr.fccUrl, 'FCC Rental Report', true),
+        renderSourceLink(rr.skGuideUrl, 'SK 2026–27 Rental Guide', true),
+        renderSourceLink(rr.crownUrl, 'Crown Grazing Info', true)
+      ]
+        .filter(Boolean)
+        .join('');
+      upsertLinkRow(noteEl.parentElement, 'rental-zones-links', links, 'margin-top:6px;');
+    }
+    if (crownEl && rr.crownGrazing) crownEl.textContent = `Crown Grazing: ${rr.crownGrazing}`;
+    if (!gridEl) return;
+
+    gridEl.innerHTML = (rr.zones || [])
+      .map((z) => {
+        const isMatch = z.zone === profile.zone;
+        const srcHtml = [
+          renderSourceLink(z.sourceUrl, z.sourceLabel || 'ExtrAcre & FCC', true),
+          renderSourceLink(rr.fccUrl, 'FCC Ratio', false)
+        ]
+          .filter(Boolean)
+          .join('');
+        return `
+          <article class="rental-zone-card${isMatch ? ' active-zone' : ''}">
+            <div class="call-top">
+              <div>
+                <strong style="font-size:14.5px;">${escHtml(z.zoneLabel)}</strong>
+                <div style="font-size:12px;color:var(--muted);">${escHtml(z.regions)}</div>
+              </div>
+              ${isMatch ? '<span class="badge badge-primary">Your Zone</span>' : ''}
+            </div>
+            <div>
+              <div class="baseline-label" style="margin-bottom:4px;">Cropland Cash Rent ($ / Cultivated Acre)</div>
+              <div class="rent-trio">
+                <div class="rent-stat">
+                  <span class="rent-stat-label">SK Low</span>
+                  <span class="rent-stat-val">${fmtCad(z.rentLow)}</span>
+                </div>
+                <div class="rent-stat">
+                  <span class="rent-stat-label">Avg</span>
+                  <span class="rent-stat-val accent">${fmtCad(z.rentAvg)}</span>
+                </div>
+                <div class="rent-stat">
+                  <span class="rent-stat-label">High</span>
+                  <span class="rent-stat-val">${fmtCad(z.rentHigh)}</span>
+                </div>
+              </div>
+              <div class="price-sub" style="margin-top:5px;">FCC 2.9% model rent: ${fmtCad(z.fccModelRent)}/ac · Land ${escHtml(z.landValue)}</div>
+            </div>
+            <div>
+              <div class="baseline-label" style="margin-bottom:4px;">Full Custom Fieldwork Band ($ / Acre)</div>
+              <div class="rent-trio">
+                <div class="rent-stat">
+                  <span class="rent-stat-label">Low</span>
+                  <span class="rent-stat-val">${fmtCad(z.equipFieldworkLow)}</span>
+                </div>
+                <div class="rent-stat">
+                  <span class="rent-stat-label">Guide Mid</span>
+                  <span class="rent-stat-val accent">${fmtCad(z.equipFieldworkAvg)}</span>
+                </div>
+                <div class="rent-stat">
+                  <span class="rent-stat-label">High</span>
+                  <span class="rent-stat-val">${fmtCad(z.equipFieldworkHigh)}</span>
+                </div>
+              </div>
+              <p class="weather-impact" style="margin-top:6px;">${escHtml(z.equipNote)}</p>
+            </div>
+            <div class="kv-row" style="font-size:12px;padding-bottom:0;border-bottom:none;">
+              <span>Pasture / Grazing</span>
+              <strong class="mono">${escHtml(z.grazing)}</strong>
+            </div>
+            ${srcHtml ? `<div class="card-foot-link">${srcHtml}</div>` : ''}
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function renderEquipmentRentals(ed) {
+    const rr = (ed && ed.rentalRates) || {};
+    const tbody = document.getElementById('equipment-rentals-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = (rr.machineryRentals || [])
+      .map(
+        (m) => `
+        <tr>
+          <td>
+            <strong>${escHtml(m.operation)}</strong>
+            ${m.sourceUrl ? `<div style="margin-top:3px;">${renderSourceLink(m.sourceUrl, m.sourceLabel || 'SK Rental Guide')}</div>` : ''}
+          </td>
+          <td class="mono">${escHtml(m.brownLow)}</td>
+          <td class="mono"><strong>${escHtml(m.darkBrownMid)}</strong></td>
+          <td class="mono">${escHtml(m.blackHigh)}</td>
+          <td class="mono" style="white-space:nowrap;">${escHtml(m.hourly)}</td>
+          <td>${escHtml(m.note)}</td>
+        </tr>
+      `
+      )
+      .join('');
+  }
+
+  function renderEquipmentPrices(ed) {
+    const eq = (ed && ed.equipment) || {};
+    const tbody = document.getElementById('equipment-prices-tbody');
+    if (!tbody) return;
+    const rows = (eq.rows || []).filter((r) => equipFilter === 'all' || r.category === equipFilter);
+    tbody.innerHTML = rows
+      .map(
+        (r) => `
+        <tr>
+          <td>
+            <strong>${escHtml(r.name)}</strong>
+            <span class="price-sub">${escHtml(r.models)}</span>
+          </td>
+          <td class="mono" style="white-space:nowrap;">
+            <strong>${fmtCad(r.low)}</strong>
+            <span class="price-sub">${escHtml(r.lowNote)}</span>
+          </td>
+          <td>${renderRangeBar(r.low, r.avg, r.high)}</td>
+          <td class="mono" style="white-space:nowrap;">
+            <strong>${fmtCad(r.high)}</strong>
+            <span class="price-sub">${escHtml(r.highNote)}</span>
+          </td>
+          <td>
+            <span class="badge ${toneBadgeClass(r.tone)}" style="margin-bottom:4px;">${escHtml(r.trend)}</span>
+            <div>${escHtml(r.advice)}</div>
+            ${r.sourceUrl ? `<div style="margin-top:4px;">${renderSourceLink(r.sourceUrl, r.sourceLabel || 'Live SK Listings')}</div>` : ''}
+          </td>
+        </tr>
+      `
+      )
+      .join('');
+  }
+
+  function renderDealershipPrices(ed) {
+    const eq = (ed && ed.equipment) || {};
+    const dealers = Array.isArray(eq.dealerships) ? eq.dealerships : [];
+    const tbody = document.getElementById('dealership-prices-tbody');
+    if (!tbody) return;
+
+    const q = dealerSearchQuery.trim().toLowerCase();
+    const filtered = dealers.filter((d) => {
+      const brandMatch = dealerBrandFilter === 'all' || d.brandGroup === dealerBrandFilter;
+      if (!brandMatch) return false;
+      if (!q) return true;
+      const haystack = `${d.name} ${d.brands} ${d.locations} ${d.combinesNote} ${d.tractorsNote} ${d.otherNote}`.toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="section-sub">No Saskatchewan dealerships match this filter/search. Clear search or switch brand filter.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map(
+        (d) => `
+        <tr>
+          <td>
+            <strong>${escHtml(d.name)}</strong>
+            <div style="margin-top:3px;"><span class="badge badge-neutral">${escHtml(d.brands)}</span></div>
+            <span class="price-sub">${escHtml(d.locations)}</span>
+          </td>
+          <td>
+            <strong class="mono">${escHtml(d.combinesRange)}</strong>
+            <span class="price-sub">${escHtml(d.combinesNote)}</span>
+          </td>
+          <td>
+            <strong class="mono">${escHtml(d.tractorsRange)}</strong>
+            <span class="price-sub">${escHtml(d.tractorsNote)}</span>
+          </td>
+          <td>${escHtml(d.otherNote)}</td>
+          <td>
+            <div class="dealer-links">
+              ${renderSourceLink(d.websiteUrl, 'Dealer Site', true)}
+              ${renderSourceLink(d.listingsUrl, 'SK Inventory', true)}
+            </div>
+          </td>
+        </tr>
+      `
+      )
+      .join('');
+  }
+
+  function updateEquipChecker(ed) {
+    const targetEd = ed || getActiveEdition();
+    const outEl = document.getElementById('checker-output');
+    if (!outEl || !targetEd) return;
+
+    if (checkerMode === 'rent') {
+      const rr = targetEd.rentalRates || {};
+      const zones = rr.zones || [];
+      const zId = document.getElementById('checker-rent-zone')?.value || profile.zone;
+      const z = zones.find((x) => x.zone === zId) || zones[0];
+      if (!z) return;
+      const asked = Math.max(0, parseFloat(document.getElementById('checker-rent-quote')?.value) || 0);
+      const diff = asked - z.rentAvg;
+      const pct = z.rentAvg > 0 ? (diff / z.rentAvg) * 100 : 0;
+      const sign = diff >= 0 ? '+' : '-';
+
+      let badgeCls = 'badge-success';
+      let verdict = `BELOW ${z.zoneLabel.toUpperCase()} AVG (${fmtCad(z.rentAvg)}/ac)`;
+      if (asked > z.rentHigh) {
+        badgeCls = 'badge-error';
+        verdict = `ABOVE SK HIGH FOR ZONE (${fmtCad(z.rentHigh)}/ac)`;
+      } else if (asked > z.rentAvg) {
+        badgeCls = 'badge-warning';
+        verdict = `ABOVE ZONE BENCHMARK AVG (${fmtCad(z.rentAvg)}/ac)`;
+      } else if (asked < z.rentLow) {
+        badgeCls = 'badge-success';
+        verdict = `BELOW TYPICAL ZONE LOW (${fmtCad(z.rentLow)}/ac)`;
+      }
+
+      const srcPill = renderSourceLink(z.sourceUrl || rr.extracreUrl, 'Verify ExtrAcre & FCC Rent', true);
+      outEl.innerHTML = `
+        <div class="calc-row"><span>Zone Cash Rent Range (Low / Avg / High)</span><strong class="mono">${fmtCad(z.rentLow)} / ${fmtCad(z.rentAvg)} / ${fmtCad(z.rentHigh)} / ac</strong></div>
+        <div class="calc-row"><span>FCC 2.9% Land-Value Guide</span><strong class="mono">${fmtCad(z.fccModelRent)} / ac</strong></div>
+        <div class="calc-row calc-total">
+          <span>Your Ask vs. Zone Avg</span>
+          <strong class="mono" style="color:${diff <= 0 ? 'var(--success)' : 'var(--warning)'};">${sign}${fmtCad(Math.abs(diff))}/ac (${diff >= 0 ? '+' : ''}${pct.toFixed(1)}%)</strong>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+          <span class="badge ${badgeCls}">${escHtml(verdict)}</span>
+          ${srcPill}
+        </div>
+      `;
+      return;
+    }
+
+    const eq = targetEd.equipment || {};
+    const rows = eq.rows || [];
+    const clsId = document.getElementById('checker-equip-class')?.value;
+    const item = rows.find((r) => r.id === clsId) || rows[0];
+    if (!item) return;
+
+    const quote = Math.max(0, parseFloat(document.getElementById('checker-equip-quote')?.value) || 0);
+    const diff = quote - item.avg;
+    const pct = item.avg > 0 ? (diff / item.avg) * 100 : 0;
+    const sign = diff >= 0 ? '+' : '-';
+
+    let badgeCls = 'badge-success';
+    let verdict = `BELOW SK AVG (${fmtCad(item.avg)}) — Competitive Deal`;
+    if (quote > item.high) {
+      badgeCls = 'badge-error';
+      verdict = `ABOVE SK HIGH (${fmtCad(item.high)})`;
+    } else if (quote > item.avg) {
+      badgeCls = 'badge-warning';
+      verdict = `ABOVE SK AVG (${fmtCad(item.avg)}) — Upper-Tier / Low Hours`;
+    } else if (quote < item.low) {
+      badgeCls = 'badge-success';
+      verdict = `BELOW SK LISTED LOW (${fmtCad(item.low)}) — Inspect Hours/Wear`;
+    }
+
+    const srcPill = renderSourceLink(item.sourceUrl || eq.agdealerUrl, `Browse ${item.name} in SK`, true);
+    outEl.innerHTML = `
+      <div class="calc-row"><span>SK Listed Spread (Low / Avg / High)</span><strong class="mono">${fmtCad(item.low)} / ${fmtCad(item.avg)} / ${fmtCad(item.high)}</strong></div>
+      <div class="calc-row calc-total">
+        <span>Your Quote vs. SK Province Avg</span>
+        <strong class="mono" style="color:${diff <= 0 ? 'var(--success)' : 'var(--warning)'};">${sign}${fmtCad(Math.abs(diff))} (${diff >= 0 ? '+' : ''}${pct.toFixed(1)}%)</strong>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+        <span class="badge ${badgeCls}">${escHtml(verdict)}</span>
+        ${srcPill}
+      </div>
+    `;
+  }
+
+  function initEquipChecker(ed) {
+    const eq = (ed && ed.equipment) || {};
+    const rows = eq.rows || [];
+    const clsEl = document.getElementById('checker-equip-class');
+    const quoteEl = document.getElementById('checker-equip-quote');
+    const rentZoneEl = document.getElementById('checker-rent-zone');
+    const rentQuoteEl = document.getElementById('checker-rent-quote');
+    if (clsEl && rows.length && clsEl.dataset.editionId !== ed.meta.id) {
+      const prev = clsEl.value;
+      clsEl.innerHTML = rows.map((r) => `<option value="${escHtml(r.id)}">${escHtml(r.name)}</option>`).join('');
+      clsEl.dataset.editionId = ed.meta.id;
+      clsEl.value = rows.some((r) => r.id === prev) ? prev : (rows.some((r) => r.id === 'combines') ? 'combines' : rows[0].id);
+      if (quoteEl) {
+        const sel = rows.find((r) => r.id === clsEl.value);
+        if (sel) quoteEl.value = Math.round(sel.avg * 0.85);
+      }
+    }
+    if (rentZoneEl && rentZoneEl.dataset.editionId !== ed.meta.id) {
+      rentZoneEl.dataset.editionId = ed.meta.id;
+      rentZoneEl.value = profile.zone || 'dark_brown';
+      const zones = (ed.rentalRates && ed.rentalRates.zones) || [];
+      const zb = zones.find((z) => z.zone === rentZoneEl.value);
+      if (zb && rentQuoteEl) rentQuoteEl.value = zb.rentAvg;
+    }
+    updateEquipChecker(ed);
+  }
+
+  function renderEquipmentSection(ed) {
+    const eq = (ed && ed.equipment) || {};
+    const pulseEl = document.getElementById('equip-pulse-grid');
+    const noteEl = document.getElementById('equipment-note');
+    const auctionsEl = document.getElementById('equipment-auctions-list');
+
+    if (pulseEl) {
+      pulseEl.innerHTML = (eq.pulseCards || [])
+        .map((c) => {
+          const srcHtml = renderSourceLink(c.sourceUrl, c.sourceLabel, true);
+          return `
+            <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                  <h3>${escHtml(c.title)}</h3>
+                  <span class="badge ${toneBadgeClass(c.tone)}">${escHtml(c.badge)}</span>
+                </div>
+                <p class="dispatch-body" style="margin-bottom:8px;">${escHtml(c.body)}</p>
+                <p style="font-size:13px;font-weight:600;margin:0;">${escHtml(c.advice)}</p>
+              </div>
+              ${srcHtml ? `<div class="card-foot-link">${srcHtml}</div>` : ''}
+            </article>
+          `;
+        })
+        .join('');
+    }
+    if (noteEl) {
+      noteEl.textContent = eq.note || '';
+      const links = [
+        renderSourceLink(eq.agdealerUrl, 'AgDealer SK Inventory', true),
+        renderSourceLink(eq.fccUrl, 'FCC Reports', true)
+      ]
+        .filter(Boolean)
+        .join('');
+      upsertLinkRow(noteEl.parentElement, 'equipment-note-links', links, 'margin-top:6px;');
+    }
+    if (auctionsEl) {
+      auctionsEl.innerHTML = (eq.auctions || [])
+        .map((a) => {
+          if (a && typeof a === 'object') {
+            return `<li>${escHtml(a.text)} ${renderSourceLink(a.sourceUrl, a.sourceLabel || 'Auction')}</li>`;
+          }
+          return `<li>${escHtml(a)}</li>`;
+        })
+        .join('');
+    }
+
+    renderRentalZones(ed);
+    renderEquipmentRentals(ed);
+    renderEquipmentPrices(ed);
+    renderDealershipPrices(ed);
+    initEquipChecker(ed);
+  }
+
+  function renderMainWebsites(ed) {
+    if (!els.mainWebsitesGrid) return;
+    const cats = (ed && ed.mainWebsites) || [];
+    els.mainWebsitesGrid.innerHTML = cats
+      .map(
+        (cat) => `
+        <article class="website-cat-card">
+          <div class="call-top">
+            <h3>${escHtml(cat.category)}</h3>
+            <span class="badge ${toneBadgeClass(cat.tone || 'neutral')}">${escHtml(cat.badge || 'Links')}</span>
+          </div>
+          <div class="website-link-list">
+            ${(cat.links || [])
+              .map((lnk) => {
+                if (!isSafeUrl(lnk.url)) return '';
+                return `
+                  <a class="website-link-row" href="${escHtml(lnk.url)}" target="_blank" rel="noopener noreferrer">
+                    <span class="website-link-title">
+                      <span>${escHtml(lnk.name)}</span>
+                      <span aria-hidden="true">&#8599;</span>
+                    </span>
+                    <span class="website-link-desc">${escHtml(lnk.desc)}</span>
+                  </a>
+                `;
+              })
+              .join('')}
+          </div>
+        </article>
+      `
+      )
+      .join('');
+  }
+
   function renderStructuredIssue(ed) {
-    els.mdReaderSection.classList.add('hidden');
     els.topFiveWrap.classList.remove('hidden');
     els.structuredBody.classList.remove('hidden');
-    document.getElementById('hero-cta-checklist').classList.remove('hidden');
-    document.getElementById('hero-cta-calcs').classList.remove('hidden');
-    document.getElementById('hero-cta-md').classList.add('hidden');
     renderWeeklyCalls(ed);
     renderWeather(ed);
     renderInputBaselines(ed);
     initProfitSimulator(ed, false);
+    renderEquipmentSection(ed);
     applyProfile(ed, { syncChecklist: false, syncSimulator: false });
 
     // Top 5
     els.topFiveGrid.innerHTML = (ed.topFive || [])
-      .map(
-        (d) => `
-        <article class="dispatch-item">
-          <div class="dispatch-top">
-            <span class="dispatch-num">${escHtml(d.num)}</span>
-            <span class="dispatch-tag">${escHtml(d.tag)}</span>
-          </div>
-          <h3 class="dispatch-title">${escHtml(d.title)}</h3>
-          <p class="dispatch-body">${escHtml(d.summary)}</p>
-        </article>
-      `
-      )
+      .map((d) => {
+        const srcHtml = renderSourceLink(d.sourceUrl, d.sourceLabel, true);
+        return `
+          <article class="dispatch-item">
+            <div class="dispatch-top">
+              <span class="dispatch-num">${escHtml(d.num)}</span>
+              <span class="dispatch-tag">${escHtml(d.tag)}</span>
+            </div>
+            <h3 class="dispatch-title">${escHtml(d.title)}</h3>
+            <p class="dispatch-body">${escHtml(d.summary)}</p>
+            ${srcHtml ? `<div class="card-foot-link">${srcHtml}</div>` : ''}
+          </article>
+        `;
+      })
       .join('');
 
     // Checklist
@@ -935,12 +1221,27 @@
     // Crops
     const crops = ed.crops || {};
     els.statcanNote.textContent = crops.statcanNote || '';
+    if (els.statcanNote) {
+      const cropHeaderLinks = [
+        renderSourceLink(crops.statcanUrl, 'StatCan Field Crops', true),
+        renderSourceLink('https://www.pdqinfo.ca/', 'PDQinfo Cash Bids', true),
+        renderSourceLink('https://farmbucks.com/', 'Farmbucks Bids', true),
+        renderSourceLink('https://www.rayglen.com/', 'Rayglen Pulses', true)
+      ]
+        .filter(Boolean)
+        .join('');
+      upsertLinkRow(els.statcanNote.parentElement, 'statcan-note-links', cropHeaderLinks, 'margin-top:6px;');
+    }
+
     els.cropsTbody.innerHTML = (crops.rows || [])
       .map(
         (r) => `
         <tr>
           <td><strong>${escHtml(r.crop)}</strong></td>
-          <td class="mono">${escHtml(r.bid)}</td>
+          <td class="mono">
+            <div>${escHtml(r.bid)}</div>
+            ${r.sourceUrl ? `<div style="margin-top:4px;">${renderSourceLink(r.sourceUrl, r.sourceLabel || 'Cash Bids')}</div>` : ''}
+          </td>
           <td>${escHtml(r.basisNote)}</td>
           <td>
             <span class="badge ${toneBadgeClass(r.tone)}" style="margin-bottom:4px;">${escHtml(r.signal)}</span>
@@ -971,6 +1272,16 @@
     // Livestock
     const liv = ed.livestock || {};
     els.livestockSummaryDate.textContent = liv.summaryDate || '';
+    if (els.livestockSummaryDate) {
+      const livLinks = [
+        renderSourceLink(liv.slsUrl, 'SLS Market Report', true),
+        renderSourceLink(liv.canfaxUrl, 'Canfax Daily Report', true),
+        renderSourceLink('https://www.hls.ca/', 'Heartland Livestock', true)
+      ]
+        .filter(Boolean)
+        .join('');
+      upsertLinkRow(els.livestockSummaryDate.parentElement, 'livestock-source-links', livLinks, 'margin-top:6px;');
+    }
     els.slsWeightsTbody.innerHTML = (liv.slsWeights || [])
       .map(
         (w) => `
@@ -986,41 +1297,68 @@
       .map(
         (b) => `
         <div class="kv-row">
-          <span>${escHtml(b.label)}</span>
+          <div>
+            <div>${escHtml(b.label)}</div>
+            ${b.sourceUrl ? renderSourceLink(b.sourceUrl, b.sourceLabel || 'Report') : ''}
+          </div>
           <strong class="mono" style="text-align:right;">${escHtml(b.value)}</strong>
         </div>
       `
       )
       .join('');
-    els.upcomingSalesList.innerHTML = (liv.upcomingSales || []).map((s) => `<li>${escHtml(s)}</li>`).join('');
+    els.upcomingSalesList.innerHTML = (liv.upcomingSales || [])
+      .map((s) => {
+        if (s && typeof s === 'object') {
+          return `<li>${escHtml(s.text)} ${renderSourceLink(s.sourceUrl, s.sourceLabel || 'Mart')}</li>`;
+        }
+        return `<li>${escHtml(s)}</li>`;
+      })
+      .join('');
     if (liv.lpi) {
       els.lpiWinterNote.textContent = liv.lpi.winterNote || '';
       els.lpiClaimWindow.textContent = liv.lpi.claimWindow || '';
       els.lpiPurchaseWindow.textContent = liv.lpi.purchaseWindow || '';
       els.lpiCalfWindow.textContent = liv.lpi.calfWindow || '';
+      const lpiBox = document.querySelector('.lpi-box');
+      if (lpiBox) {
+        const lpiUrl = liv.lpiUrl || 'https://www.scic.ca/livestock-price-insurance';
+        upsertLinkRow(
+          lpiBox,
+          'lpi-portal-link-row',
+          `<a class="btn btn-primary" href="${escHtml(lpiUrl)}" target="_blank" rel="noopener noreferrer">Open SCIC LPI Connect Portal &#8599;</a>`,
+          'margin-top:6px;'
+        );
+      }
     }
 
     // Inputs
     const inp = ed.inputs || {};
     els.inputsPulseGrid.innerHTML = (inp.pulseCards || [])
-      .map(
-        (c) => `
-        <article class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <h3>${escHtml(c.title)}</h3>
-            <span class="badge ${toneBadgeClass(c.tone)}">${escHtml(c.badge)}</span>
-          </div>
-          <p class="dispatch-body" style="margin-bottom:8px;">${escHtml(c.body)}</p>
-          <p style="font-size:13px;font-weight:600;margin:0;">${escHtml(c.advice)}</p>
-        </article>
-      `
-      )
+      .map((c) => {
+        const srcHtml = renderSourceLink(c.sourceUrl, c.sourceLabel, true);
+        return `
+          <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <h3>${escHtml(c.title)}</h3>
+                <span class="badge ${toneBadgeClass(c.tone)}">${escHtml(c.badge)}</span>
+              </div>
+              <p class="dispatch-body" style="margin-bottom:8px;">${escHtml(c.body)}</p>
+              <p style="font-size:13px;font-weight:600;margin:0;">${escHtml(c.advice)}</p>
+            </div>
+            ${srcHtml ? `<div class="card-foot-link">${srcHtml}</div>` : ''}
+          </article>
+        `;
+      })
       .join('');
     els.promosTbody.innerHTML = (inp.promos || [])
       .map(
         (p) => `
         <tr>
-          <td><strong>${escHtml(p.program)}</strong></td>
+          <td>
+            <strong>${escHtml(p.program)}</strong>
+            ${p.sourceUrl ? `<div style="margin-top:4px;">${renderSourceLink(p.sourceUrl, p.sourceLabel || 'Official Program')}</div>` : ''}
+          </td>
           <td class="mono">${escHtml(p.window)}</td>
           <td>${escHtml(p.offer)}</td>
           <td>${escHtml(p.tip)}</td>
@@ -1044,7 +1382,10 @@
           <tr>
             <td class="mono" style="white-space:nowrap;">${escHtml(d.label)}</td>
             <td style="white-space:nowrap;"><span class="badge ${badgeCls}">${diffLabel}</span></td>
-            <td><strong>${escHtml(d.program)}</strong></td>
+            <td>
+              <strong>${escHtml(d.program)}</strong>
+              ${d.sourceUrl ? `<div style="margin-top:3px;">${renderSourceLink(d.sourceUrl, d.sourceLabel || 'Program Portal')}</div>` : ''}
+            </td>
             <td>${escHtml(d.action)}</td>
           </tr>
         `;
@@ -1058,6 +1399,7 @@
         <div class="callout-box">
           <strong>${escHtml(a.title)}</strong>
           <span>${escHtml(a.body)}</span>
+          ${a.sourceUrl ? `<div style="margin-top:6px;">${renderSourceLink(a.sourceUrl, a.sourceLabel || 'Official Notice', true)}</div>` : ''}
         </div>
       `
       )
@@ -1068,7 +1410,10 @@
       .map(
         (g) => `
         <tr>
-          <td><strong>${escHtml(g.program)}</strong></td>
+          <td>
+            <strong>${escHtml(g.program)}</strong>
+            ${g.sourceUrl ? `<div style="margin-top:4px;">${renderSourceLink(g.sourceUrl, g.sourceLabel || 'Apply / Rules')}</div>` : ''}
+          </td>
           <td><span class="badge ${toneBadgeClass(g.tone)}">${escHtml(g.status)}</span></td>
           <td>${escHtml(g.benefit)}</td>
           <td>${escHtml(g.rules)}</td>
@@ -1079,30 +1424,23 @@
 
     // Global News
     els.globalNewsGrid.innerHTML = (ed.globalNews || [])
-      .map(
-        (n) => `
-        <article class="panel">
-          <h3 style="margin-bottom:6px;">${escHtml(n.title)}</h3>
-          <p class="dispatch-body">${escHtml(n.body)}</p>
-        </article>
-      `
-      )
+      .map((n) => {
+        const srcHtml = renderSourceLink(n.sourceUrl, n.sourceLabel, true);
+        return `
+          <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
+            <div>
+              <h3 style="margin-bottom:6px;">${escHtml(n.title)}</h3>
+              <p class="dispatch-body">${escHtml(n.body)}</p>
+            </div>
+            ${srcHtml ? `<div class="card-foot-link">${srcHtml}</div>` : ''}
+          </article>
+        `;
+      })
       .join('');
 
-    // Events
+    // Events & Main Websites
     renderEvents(ed);
-  }
-
-  function renderSchedulerModal(ed) {
-    const sched = ed.scheduler || allEditions.find((x) => x.scheduler)?.scheduler;
-    if (!sched) return;
-    els.schedulerMeta.innerHTML = `
-      <div class="kv-row"><span>Trigger ID</span><strong class="mono">${escHtml(sched.triggerId)}</strong></div>
-      <div class="kv-row"><span>Schedule</span><strong class="mono">${escHtml(sched.cron)} (${escHtml(sched.timezone)})</strong></div>
-      <div class="kv-row"><span>Publishing Mode</span><strong>${escHtml(sched.mode || 'Automatic Weekly Update (editions.json)')}</strong></div>
-      <div class="kv-row"><span>Archived Editions Loaded</span><strong class="mono">${allEditions.length}</strong></div>
-    `;
-    els.schedulerPromptBox.textContent = sched.prompt || '';
+    renderMainWebsites(ed);
   }
 
   function renderActiveEdition() {
@@ -1116,16 +1454,9 @@
     els.heroSeason.textContent = ed.meta.seasonLabel || 'Saskatchewan Mixed Farm';
     els.heroHeadline.textContent = ed.meta.headline || 'Saskatchewan Weekly Farm Briefing';
     els.heroDeck.textContent = ed.meta.deck || '';
-    els.deleteCustomIssueBtn.classList.toggle('hidden', !ed.meta.isCustom);
 
     renderMacroWire(ed);
-    renderSchedulerModal(ed);
-
-    if (ed.meta.type === 'markdown') {
-      renderMarkdownIssue(ed);
-    } else {
-      renderStructuredIssue(ed);
-    }
+    renderStructuredIssue(ed);
   }
 
   // Event Wiring
@@ -1135,9 +1466,78 @@
       renderActiveEdition();
     });
 
-    document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
-    document.getElementById('mobile-theme-btn').addEventListener('click', toggleTheme);
-    document.getElementById('print-page-btn').addEventListener('click', () => window.print());
+    // Equipment Category Filters
+    document.querySelectorAll('#equipment-filters .pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        equipFilter = btn.dataset.eqfilter || 'all';
+        document.querySelectorAll('#equipment-filters .pill').forEach((b) => {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        renderEquipmentPrices(getActiveEdition());
+      });
+    });
+
+    // Dealership Brand Filters & Search
+    document.querySelectorAll('#dealer-brand-filters .pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dealerBrandFilter = btn.dataset.brand || 'all';
+        document.querySelectorAll('#dealer-brand-filters .pill').forEach((b) => {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        renderDealershipPrices(getActiveEdition());
+      });
+    });
+    const dealerSearchEl = document.getElementById('dealer-search-input');
+    if (dealerSearchEl) {
+      dealerSearchEl.addEventListener('input', () => {
+        dealerSearchQuery = dealerSearchEl.value || '';
+        renderDealershipPrices(getActiveEdition());
+      });
+    }
+
+    // Equipment & Land Rent Deal Checker
+    const tabEquip = document.getElementById('checker-tab-equip');
+    const tabRent = document.getElementById('checker-tab-rent');
+    const equipInputs = document.getElementById('checker-equip-inputs');
+    const rentInputs = document.getElementById('checker-rent-inputs');
+    const setCheckerMode = (mode) => {
+      checkerMode = mode;
+      if (tabEquip) tabEquip.setAttribute('aria-pressed', mode === 'equip' ? 'true' : 'false');
+      if (tabRent) tabRent.setAttribute('aria-pressed', mode === 'rent' ? 'true' : 'false');
+      if (equipInputs) equipInputs.classList.toggle('hidden', mode !== 'equip');
+      if (rentInputs) rentInputs.classList.toggle('hidden', mode !== 'rent');
+      updateEquipChecker(getActiveEdition());
+    };
+    if (tabEquip && tabRent) {
+      tabEquip.addEventListener('click', () => setCheckerMode('equip'));
+      tabRent.addEventListener('click', () => setCheckerMode('rent'));
+    }
+    const checkerEquipCls = document.getElementById('checker-equip-class');
+    const checkerEquipQuote = document.getElementById('checker-equip-quote');
+    if (checkerEquipCls) {
+      checkerEquipCls.addEventListener('change', () => {
+        const ed = getActiveEdition();
+        const item = (ed?.equipment?.rows || []).find((r) => r.id === checkerEquipCls.value);
+        if (item && checkerEquipQuote) checkerEquipQuote.value = Math.round(item.avg * 0.85);
+        updateEquipChecker(ed);
+      });
+    }
+    if (checkerEquipQuote) {
+      checkerEquipQuote.addEventListener('input', () => updateEquipChecker(getActiveEdition()));
+    }
+    const checkerRentZone = document.getElementById('checker-rent-zone');
+    const checkerRentQuote = document.getElementById('checker-rent-quote');
+    if (checkerRentZone) {
+      checkerRentZone.addEventListener('change', () => {
+        const ed = getActiveEdition();
+        const zb = (ed?.rentalRates?.zones || []).find((z) => z.zone === checkerRentZone.value);
+        if (zb && checkerRentQuote) checkerRentQuote.value = zb.rentAvg;
+        updateEquipChecker(ed);
+      });
+    }
+    if (checkerRentQuote) {
+      checkerRentQuote.addEventListener('input', () => updateEquipChecker(getActiveEdition()));
+    }
 
     els.mobileMenuBtn.addEventListener('click', () => {
       const open = els.mobileDrawer.classList.toggle('open');
@@ -1187,7 +1587,7 @@
       if (el) el.addEventListener('input', () => updateProfitSim(getActiveEdition()));
     });
 
-    // Checklist Filters
+    // Checklist Filters & Hide Done Toggle
     document.querySelectorAll('#checklist-filters .pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         checklistFilter = btn.dataset.filter;
@@ -1197,6 +1597,15 @@
         renderChecklist(getActiveEdition());
       });
     });
+
+    const hideDoneBtn = document.getElementById('toggle-hide-done-btn');
+    if (hideDoneBtn) {
+      hideDoneBtn.addEventListener('click', () => {
+        hideDoneTasks = !hideDoneTasks;
+        hideDoneBtn.setAttribute('aria-pressed', hideDoneTasks ? 'true' : 'false');
+        renderChecklist(getActiveEdition());
+      });
+    }
 
     document.getElementById('reset-checklist-btn').addEventListener('click', () => {
       const ed = getActiveEdition();
@@ -1243,151 +1652,15 @@
         renderEvents(getActiveEdition());
       });
     });
-
-    // Delete Custom Issue
-    els.deleteCustomIssueBtn.addEventListener('click', () => {
-      const ed = getActiveEdition();
-      if (!ed || !ed.meta.isCustom) return;
-      customEditions = customEditions.filter((c) => c.meta.id !== ed.meta.id);
-      safeWriteStorage(CUSTOM_EDITIONS_KEY, customEditions);
-      activeEditionId = null;
-      rebuildArchive();
-      renderActiveEdition();
-    });
-
-    // Modals
-    const openImport = () => {
-      els.importFeedback.textContent = '';
-      els.importModal.showModal();
-    };
-    const openScheduler = () => {
-      els.schedulerModal.showModal();
-    };
-
-    document.getElementById('open-import-btn').addEventListener('click', openImport);
-    document.getElementById('mobile-import-btn').addEventListener('click', openImport);
-    document.getElementById('close-import-btn').addEventListener('click', () => els.importModal.close());
-
-    document.getElementById('open-scheduler-btn').addEventListener('click', openScheduler);
-    document.getElementById('mobile-scheduler-btn').addEventListener('click', openScheduler);
-    document.getElementById('close-scheduler-btn').addEventListener('click', () => els.schedulerModal.close());
-
-    // Import Modal Tabs
-    const tabMd = document.getElementById('imp-tab-md');
-    const tabJson = document.getElementById('imp-tab-json');
-    const paneMd = document.getElementById('imp-pane-md');
-    const paneJson = document.getElementById('imp-pane-json');
-
-    tabMd.addEventListener('click', () => {
-      tabMd.setAttribute('aria-pressed', 'true');
-      tabJson.setAttribute('aria-pressed', 'false');
-      paneMd.classList.remove('hidden');
-      paneJson.classList.add('hidden');
-    });
-    tabJson.addEventListener('click', () => {
-      tabJson.setAttribute('aria-pressed', 'true');
-      tabMd.setAttribute('aria-pressed', 'false');
-      paneJson.classList.remove('hidden');
-      paneMd.classList.add('hidden');
-    });
-
-    // Publish Markdown Edition
-    document.getElementById('publish-md-btn').addEventListener('click', () => {
-      const md = document.getElementById('md-textarea').value.trim();
-      if (!md) {
-        els.importFeedback.textContent = 'Paste a Markdown briefing before publishing.';
-        return;
-      }
-      const weekLabel = document.getElementById('md-week-label').value.trim() || `Week of ${new Date().toLocaleDateString('en-CA')}`;
-      const headline = document.getElementById('md-headline').value.trim() || 'Saskatchewan Weekly Farm Briefing';
-      const id = `md-${Date.now()}`;
-      const baseTicker = (allEditions[0] && allEditions[0].macroTicker) || [];
-
-      const newEd = {
-        meta: {
-          id,
-          type: 'markdown',
-          isCustom: true,
-          weekLabel,
-          seasonLabel: 'Imported Weekly Dispatch',
-          headline,
-          deck: 'Imported Markdown edition with interactive persistent checkboxes.'
-        },
-        macroTicker: baseTicker,
-        markdown: md
-      };
-
-      customEditions.unshift(newEd);
-      safeWriteStorage(CUSTOM_EDITIONS_KEY, customEditions);
-      activeEditionId = id;
-      document.getElementById('md-textarea').value = '';
-      rebuildArchive();
-      renderActiveEdition();
-      els.importModal.close();
-    });
-
-    // Export & Import JSON
-    document.getElementById('export-json-btn').addEventListener('click', () => {
-      const cleanArchive = allEditions.filter((e) => e.meta.type !== 'markdown');
-      const blob = new Blob([JSON.stringify(cleanArchive, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'editions.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      els.importFeedback.textContent = 'Downloaded editions.json archive.';
-    });
-
-    document.getElementById('publish-json-btn').addEventListener('click', () => {
-      const raw = document.getElementById('json-textarea').value.trim();
-      if (!raw) {
-        els.importFeedback.textContent = 'Paste a JSON edition object or array.';
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        const list = Array.isArray(parsed) ? parsed : [parsed];
-        list.forEach((item) => {
-          if (!item.meta || !item.meta.id) throw new Error('Missing meta.id');
-          item.meta.isCustom = true;
-          customEditions = customEditions.filter((c) => c.meta.id !== item.meta.id);
-          customEditions.unshift(item);
-        });
-        safeWriteStorage(CUSTOM_EDITIONS_KEY, customEditions);
-        activeEditionId = list[0].meta.id;
-        rebuildArchive();
-        renderActiveEdition();
-        els.importModal.close();
-      } catch (err) {
-        els.importFeedback.textContent = `Invalid JSON: ${err.message}`;
-      }
-    });
-
-    // Copy Scheduler Prompt
-    document.getElementById('copy-prompt-btn').addEventListener('click', async (e) => {
-      const txt = els.schedulerPromptBox.textContent;
-      try {
-        await navigator.clipboard.writeText(txt);
-        e.target.textContent = 'Copied!';
-        setTimeout(() => { e.target.textContent = 'Copy Prompt'; }, 1600);
-      } catch (err) {
-        e.target.textContent = 'Copy Manually';
-      }
-    });
   }
 
   async function init() {
-    applyTheme(safeReadStorage(THEME_KEY, 'light'));
     const savedProfile = safeReadStorage(PROFILE_KEY, null);
     if (savedProfile && typeof savedProfile === 'object') {
       if (['mixed', 'grain', 'cattle'].includes(savedProfile.focus)) profile.focus = savedProfile.focus;
       if (['brown', 'dark_brown', 'black'].includes(savedProfile.zone)) profile.zone = savedProfile.zone;
     }
     syncFocusChecklist(profile.focus, null);
-    customEditions = safeReadStorage(CUSTOM_EDITIONS_KEY, []);
 
     if (Array.isArray(window.__EMBEDDED_EDITIONS__) && window.__EMBEDDED_EDITIONS__.length) {
       baseEditions = window.__EMBEDDED_EDITIONS__;
@@ -1409,3 +1682,4 @@
 
   init();
 })();
+

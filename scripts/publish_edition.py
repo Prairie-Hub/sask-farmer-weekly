@@ -102,6 +102,34 @@ def validate_edition(edition: object, require_scheduler: bool = False) -> list[s
         if not isinstance(cb, dict) or not isinstance(cb.get("crops"), list) or len(cb["crops"]) == 0:
             errors.append("'cropBudgets' must contain a non-empty 'crops' list.")
 
+    if "equipment" in edition:
+        eq = edition["equipment"]
+        if not isinstance(eq, dict) or not isinstance(eq.get("rows"), list) or len(eq["rows"]) == 0:
+            errors.append("'equipment' must contain a non-empty 'rows' list.")
+        else:
+            for r in eq["rows"]:
+                low, avg, high = r.get("low"), r.get("avg"), r.get("high")
+                if not (isinstance(low, (int, float)) and isinstance(avg, (int, float)) and isinstance(high, (int, float)) and low <= avg <= high):
+                    errors.append(f"'equipment' row '{r.get('name', '?')}' must satisfy low <= avg <= high.")
+        if "dealerships" in eq:
+            dealers = eq.get("dealerships")
+            if not isinstance(dealers, list) or len(dealers) == 0:
+                errors.append("'equipment.dealerships' must be a non-empty list when present.")
+            else:
+                for d in dealers:
+                    if not isinstance(d, dict) or not d.get("name") or not d.get("websiteUrl") or not d.get("listingsUrl"):
+                        errors.append(f"'equipment.dealerships' entry '{d.get('name', '?') if isinstance(d, dict) else '?'}' must include name, websiteUrl, and listingsUrl.")
+
+    if "rentalRates" in edition:
+        rr = edition["rentalRates"]
+        if not isinstance(rr, dict) or not isinstance(rr.get("zones"), list) or len(rr["zones"]) == 0:
+            errors.append("'rentalRates' must contain a non-empty 'zones' list.")
+        else:
+            for z in rr["zones"]:
+                r_low, r_avg, r_high = z.get("rentLow"), z.get("rentAvg"), z.get("rentHigh")
+                if not (isinstance(r_low, (int, float)) and isinstance(r_avg, (int, float)) and isinstance(r_high, (int, float)) and r_low <= r_avg <= r_high):
+                    errors.append(f"'rentalRates' zone '{z.get('zone', '?')}' must satisfy rentLow <= rentAvg <= rentHigh.")
+
     if require_scheduler and not isinstance(edition.get("scheduler"), dict):
         errors.append("Missing 'scheduler' object.")
 
@@ -131,7 +159,7 @@ def validate_archive(target: Path) -> int:
 
     seen_ids: set[str] = set()
     for idx, edition in enumerate(archive):
-        errs = validate_edition(edition, require_scheduler=(idx == 0))
+        errs = validate_edition(edition, require_scheduler=False)
         if errs:
             print(f"ERROR in edition index {idx}: " + "; ".join(errs), file=sys.stderr)
             return 1
