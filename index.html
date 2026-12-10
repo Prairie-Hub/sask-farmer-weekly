@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prairie Dispatch — Saskatchewan Farm Weekly Intelligence &amp; Checklist</title>
+  <meta name="description" content="Auto-updating weekly Saskatchewan mixed-farm briefing: Monday-Friday action checklists, cash grain &amp; cattle prices, LPI purchase windows, 2027 input promos, Sustainable CAP grants, and 2027 Saskatchewan ag shows." />
+  <meta property="og:title" content="Prairie Dispatch — Saskatchewan Farm Weekly" />
+  <meta property="og:description" content="Weekly Saskatchewan grain, oilseed, pulse, and cattle intelligence desk with interactive checklists and carry/prepay calculators." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23205036'/%3E%3Cpath d='M16 5v22M16 9c-3 0-5 2-5 4 3 0 5-2 5-4zm0 5c3 0 5 2 5 4-3 0-5-2-5-4zm0 5c-3 0-5 2-5 4 3 0 5-2 5-4z' stroke='%23C6831B' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="#this-week" class="brand">
+          <span class="brand-title">Prairie Dispatch</span>
+          <span class="brand-sub">Saskatchewan Farm Weekly</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary sections">
+          <a href="#this-week" class="active">This Week</a>
+          <a href="#checklist">Checklist</a>
+          <a href="#weather">Weather</a>
+          <a href="#markets">Markets</a>
+          <a href="#inputs">Inputs &amp; Margins</a>
+          <a href="#grants">Grants</a>
+          <a href="#events">Events</a>
+        </nav>
+
+        <div class="header-controls">
+          <select id="issue-select" class="issue-select" aria-label="Select weekly edition"></select>
+          <button id="open-import-btn" type="button" class="btn btn-primary desktop-only">+ Add Edition</button>
+          <button id="open-scheduler-btn" type="button" class="btn desktop-only">Auto-Update</button>
+          <button id="theme-toggle-btn" type="button" class="btn desktop-only" aria-label="Toggle Cab Dark Mode">Cab Mode</button>
+          <button id="print-page-btn" type="button" class="btn btn-ghost desktop-only">Print</button>
+          <button id="mobile-menu-btn" type="button" class="btn mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+      <div class="mobile-drawer-links">
+        <a href="#this-week">This Week</a>
+        <a href="#checklist">Checklist</a>
+        <a href="#weather">Weather</a>
+        <a href="#markets">Markets</a>
+        <a href="#inputs">Inputs &amp; Margins</a>
+        <a href="#grants">Grants</a>
+        <a href="#events">Events</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <button id="mobile-import-btn" type="button" class="btn btn-primary">+ Add Edition</button>
+        <button id="mobile-scheduler-btn" type="button" class="btn">Auto-Update</button>
+        <button id="mobile-theme-btn" type="button" class="btn">Cab Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="wire-bar" aria-label="Macro and Market Wire">
+    <div class="container">
+      <div id="macro-wire" class="wire-scroll"></div>
+    </div>
+  </section>
+
+  <main>
+    <!-- Hero & Top 5 Must-Knows -->
+    <section id="this-week" class="section-block">
+      <div class="container">
+        <div id="profile-bar" class="profile-bar" role="region" aria-label="Personalize your Saskatchewan farm profile">
+          <div class="profile-group">
+            <span class="profile-label">Operation Focus</span>
+            <div id="profile-focus-pills" class="pill-row">
+              <button type="button" class="pill" data-focus="mixed" aria-pressed="true">Mixed Farm</button>
+              <button type="button" class="pill" data-focus="grain" aria-pressed="false">Grain &amp; Pulses</button>
+              <button type="button" class="pill" data-focus="cattle" aria-pressed="false">Cattle &amp; Forage</button>
+            </div>
+          </div>
+          <div class="profile-group">
+            <span class="profile-label">SK Soil Zone</span>
+            <div id="profile-zone-pills" class="pill-row">
+              <button type="button" class="pill" data-zone="brown" aria-pressed="false">Brown (SW)</button>
+              <button type="button" class="pill" data-zone="dark_brown" aria-pressed="true">Dark Brown (Central)</button>
+              <button type="button" class="pill" data-zone="black" aria-pressed="false">Black (NE/NW)</button>
+            </div>
+          </div>
+          <p id="profile-summary" class="profile-summary">Tailored for Mixed Farm &middot; Dark Brown Soil Zone</p>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow-row">
+              <span id="hero-issue" class="issue-tag">Issue #1 · Week of December 10, 2026</span>
+              <span>·</span>
+              <span id="hero-season">2026/27 Crop Year</span>
+              <span>·</span>
+              <span class="auto-tag">Auto-Updates Mon 7 AM SK</span>
+            </div>
+            <h1 id="hero-headline">Rate Hikes, Canola Cuts, and Your 21-Day Sprint to Year-End</h1>
+            <p id="hero-deck" class="hero-deck"></p>
+            <div class="hero-actions">
+              <a id="hero-cta-checklist" href="#checklist" class="btn btn-primary">Open Weekly Checklist</a>
+              <a id="hero-cta-calcs" href="#markets" class="btn">Carry &amp; Prepay Calculators</a>
+              <a id="hero-cta-md" href="#markdown-reader-section" class="btn btn-primary hidden">Read Imported Briefing</a>
+              <button id="delete-custom-issue-btn" type="button" class="btn btn-danger hidden">Delete Custom Issue</button>
+            </div>
+          </div>
+          <figure class="hero-figure">
+            <img src="./assets/hero-prairie.jpg" alt="Saskatchewan golden canola and wheat fields beside green pasture with Black Angus cattle and distant grain bins at sunrise" />
+            <figcaption id="hero-caption">
+              Saskatchewan Mixed-Farm Desk · StatCan Dec 4 cut SK canola 7.8% to 11.65 MMT (38.8 bu/ac) &amp; wheat to 17.9 MMT; Canfax notes fall cattle run winding down.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div id="top-five-wrap" class="top-five-wrap">
+          <div class="section-header">
+            <div>
+              <h2>Top 5 Must-Knows This Week</h2>
+              <p class="section-sub">Province-wide briefing across Saskatchewan grain, oilseeds, pulses, and cattle.</p>
+            </div>
+            <span id="top-five-badge" class="badge badge-warning">21 Days to Dec 31 SCIC Cutoff</span>
+          </div>
+          <div id="top-five-grid" class="top-five-grid"></div>
+        </div>
+
+        <div id="weekly-calls-wrap" class="weekly-calls-wrap">
+          <div class="section-header">
+            <div>
+              <h2>60-Second Calls &mdash; What To Do This Week</h2>
+              <p class="section-sub">Plain-English market, cattle, input, and cashflow calls filtered for your operation focus.</p>
+            </div>
+            <span id="weekly-calls-badge" class="badge badge-primary">Actionable Desk Calls</span>
+          </div>
+          <div id="weekly-calls-grid" class="calls-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Markdown Imported Issue Reader (visible only when viewing a pasted Markdown edition) -->
+    <section id="markdown-reader-section" class="section-block hidden">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 id="md-reader-title">Imported Weekly Briefing</h2>
+            <p id="md-reader-progress" class="section-sub"></p>
+          </div>
+          <button id="md-reset-checks-btn" type="button" class="btn">Reset Checkboxes</button>
+        </div>
+        <article id="markdown-reader-body" class="markdown-reader md-body"></article>
+      </div>
+    </section>
+
+    <!-- Structured Issue Body -->
+    <div id="structured-issue-body">
+      <!-- Section 1: Mon-Fri Weekly Action Checklist -->
+      <section id="checklist" class="section-block">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2>Monday–Friday Farm Action Checklist</h2>
+              <p class="section-sub">Checkboxes persist automatically per weekly issue. Filter by day or enterprise.</p>
+            </div>
+            <div class="progress-wrap">
+              <span id="checklist-progress-text" class="progress-label">0 / 0 (0%)</span>
+              <div class="progress-track" aria-hidden="true">
+                <div id="checklist-progress-fill" class="progress-fill"></div>
+              </div>
+              <button id="reset-checklist-btn" type="button" class="btn">Reset Week</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div id="checklist-filters" class="pill-row">
+              <button type="button" class="pill" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="pill" data-filter="Mon" aria-pressed="false">Monday</button>
+              <button type="button" class="pill" data-filter="Tue" aria-pressed="false">Tuesday</button>
+              <button type="button" class="pill" data-filter="Wed" aria-pressed="false">Wednesday</button>
+              <button type="button" class="pill" data-filter="Thu" aria-pressed="false">Thursday</button>
+              <button type="button" class="pill" data-filter="Fri" aria-pressed="false">Friday</button>
+              <span class="pill-sep" aria-hidden="true">|</span>
+              <button type="button" class="pill" data-filter="Grain" aria-pressed="false">Grain &amp; Pulses</button>
+              <button type="button" class="pill" data-filter="Livestock" aria-pressed="false">Livestock &amp; LPI</button>
+              <button type="button" class="pill" data-filter="Inputs" aria-pressed="false">Inputs &amp; Promos</button>
+              <button type="button" class="pill" data-filter="Deadlines" aria-pressed="false">Deadlines &amp; Grants</button>
+            </div>
+
+            <form id="custom-task-form" class="custom-task-form">
+              <input id="custom-task-input" class="field" type="text" placeholder="Add farm-specific weekly task (e.g., Probe bin #4 canola or order CCIA tags)..." />
+              <select id="custom-task-day" class="field" aria-label="Task day">
+                <option value="Mon">Monday</option>
+                <option value="Tue">Tuesday</option>
+                <option value="Wed">Wednesday</option>
+                <option value="Thu">Thursday</option>
+                <option value="Fri" selected>Friday</option>
+              </select>
+              <select id="custom-task-cat" class="field" aria-label="Task category">
+                <option value="Grain">Grain</option>
+                <option value="Livestock">Livestock</option>
+                <option value="Inputs">Inputs</option>
+                <option value="Deadlines">Deadlines</option>
+              </select>
+              <button type="submit" class="btn btn-primary">+ Add Task</button>
+            </form>
+
+            <div id="checklist-items" class="checklist-items"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1B: Weather, Soil Moisture & Seasonal Outlook -->
+      <section id="weather" class="section-block">
+        <div class="container" style="display:flex;flex-direction:column;gap:22px;">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2>Saskatchewan Weather, Soil Moisture &amp; Seasonal Outlook</h2>
+              <p id="weather-sub" class="section-sub">Environment Canada storm alerts, regional soil-zone forecasts, Strong El Ni&ntilde;o outlook, and 2027 seeding moisture carry-in.</p>
+            </div>
+            <span id="weather-badge" class="badge badge-warning">Special Weather Statement</span>
+          </div>
+
+          <div id="weather-alert-box" class="weather-alert">
+            <div class="weather-alert-head">
+              <div>
+                <span class="badge badge-error">Active Weather Statement</span>
+                <h3 id="weather-alert-title" style="margin-top:8px;">Loading Environment Canada advisory...</h3>
+              </div>
+              <span class="badge badge-neutral">Environment Canada &amp; AAFC</span>
+            </div>
+            <p id="weather-alert-summary" class="weather-alert-body"></p>
+            <div class="weather-actions-wrap">
+              <strong>Farm &amp; Yard Actions Before Freeze-Up:</strong>
+              <ul id="weather-actions-list" class="weather-actions-list"></ul>
+            </div>
+          </div>
+
+          <div id="weather-regions-grid" class="weather-regions"></div>
+
+          <div id="weather-seasonal-grid" class="two-col"></div>
+        </div>
+      </section>
+
+      <!-- Section 2: Markets & Calculators -->
+      <section id="markets" class="section-block">
+        <div class="container" style="display:flex;flex-direction:column;gap:24px;">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2>Saskatchewan Grain &amp; Livestock Market Desk</h2>
+              <p id="statcan-note" class="section-sub"></p>
+            </div>
+          </div>
+
+          <!-- Crops + Carry Calculator -->
+          <div class="desk-grid">
+            <div class="panel">
+              <div class="section-header">
+                <h3>Grain, Oilseed &amp; Pulse Benchmarks + Advice</h3>
+                <span class="badge badge-primary">CAD/bu &amp; CAD/t</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Commodity</th>
+                      <th>Verified Cash Bid</th>
+                      <th>Basis &amp; Supply Note</th>
+                      <th>Price Advice</th>
+                    </tr>
+                  </thead>
+                  <tbody id="crops-tbody"></tbody>
+                </table>
+              </div>
+              <ul id="grain-playbook" class="playbook-list"></ul>
+            </div>
+
+            <div class="panel" id="carry-calc">
+              <h3>Grain Carry vs. Interest Calculator</h3>
+              <p class="section-sub">Test whether deferred delivery beats selling spot after Dec 9's prime rate hike (~4.95%).</p>
+              <div class="calc-grid">
+                <div class="calc-field">
+                  <label for="carry-spot">Spot Bid ($/bu)</label>
+                  <input id="carry-spot" class="field mono" type="number" step="0.01" value="16.40" />
+                </div>
+                <div class="calc-field">
+                  <label for="carry-def">Deferred Bid ($/bu)</label>
+                  <input id="carry-def" class="field mono" type="number" step="0.01" value="16.87" />
+                </div>
+                <div class="calc-field">
+                  <label for="carry-months">Months Held</label>
+                  <input id="carry-months" class="field mono" type="number" step="0.5" value="3" />
+                </div>
+                <div class="calc-field">
+                  <label for="carry-rate">Interest Rate (%)</label>
+                  <input id="carry-rate" class="field mono" type="number" step="0.05" value="4.95" />
+                </div>
+                <div class="calc-field span-2">
+                  <label for="carry-storage">Bin Storage / Shrink / Aeration ($/bu/mo)</label>
+                  <input id="carry-storage" class="field mono" type="number" step="0.01" value="0.04" />
+                </div>
+              </div>
+              <div id="carry-presets" class="preset-row"></div>
+              <div id="carry-output" class="calc-output"></div>
+            </div>
+          </div>
+
+          <!-- Livestock Desk + LPI Guide -->
+          <div class="desk-grid">
+            <div class="panel">
+              <div class="section-header">
+                <div>
+                  <h3>Cattle &amp; Livestock Benchmarks</h3>
+                  <p id="livestock-summary-date" class="section-sub"></p>
+                </div>
+                <span class="badge badge-success">Fall Run Winding Down</span>
+              </div>
+              <div class="livestock-split">
+                <div>
+                  <div class="table-scroll">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Weight (SLS)</th>
+                          <th>Steers ($/lb)</th>
+                          <th>Heifers ($/lb)</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sls-weights-tbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <div id="livestock-benchmarks" class="kv-list"></div>
+                  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+                    <strong style="font-size:13px;">Immediate SK Auction Mart Schedule</strong>
+                    <ul id="upcoming-sales-list" class="playbook-list" style="border-top:none;padding-top:6px;margin-top:0;"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-header">
+                <h3>SCIC LPI Weekly Windows</h3>
+                <span class="badge badge-warning">SK CST Winter Alert</span>
+              </div>
+              <p id="lpi-winter-note" class="section-sub" style="margin-bottom:12px;"></p>
+              <div class="lpi-box">
+                <div class="lpi-item">
+                  <strong>Monday Claim Window (Cattle)</strong>
+                  <span id="lpi-claim-window"></span>
+                </div>
+                <div class="lpi-item">
+                  <strong>Tue / Wed / Thu Purchase Window</strong>
+                  <span id="lpi-purchase-window"></span>
+                </div>
+                <div class="lpi-item">
+                  <strong>Seasonal LPI Calf Window</strong>
+                  <span id="lpi-calf-window"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Crop Inputs, Promotions & Prepay Calculator -->
+      <section id="inputs" class="section-block">
+        <div class="container" style="display:flex;flex-direction:column;gap:22px;">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2>Crop Inputs, Fertilizer &amp; 2027 Promotions</h2>
+              <p class="section-sub">Fertilizer value ratios, farm diesel tax rules, Western Canada rebates, and cash-prepay math.</p>
+            </div>
+          </div>
+
+          <div id="inputs-pulse-grid" class="three-col"></div>
+
+          <article class="panel">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px;">
+              <div>
+                <h3>Baseline Fertilizer &amp; 2027 Input Cost Expectations</h3>
+                <p id="input-baselines-note" class="section-sub" style="margin-top:4px;"></p>
+              </div>
+              <span class="badge badge-primary">DTN Dec 9 &amp; SK Guide</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nutrient / Product</th>
+                    <th>Dec 9 DTN USD</th>
+                    <th>Est. SK CAD/t</th>
+                    <th>YoY Trend</th>
+                    <th>Winter / Spring Expectation</th>
+                  </tr>
+                </thead>
+                <tbody id="fertilizers-tbody"></tbody>
+              </table>
+            </div>
+            <div id="per-acre-baselines" class="baseline-strip"></div>
+          </article>
+
+          <article id="profit-sim" class="panel">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:6px;">
+              <div>
+                <h3>2027 Saskatchewan Soil-Zone Break-Even, Margin &amp; Fertilizer Barter Simulator</h3>
+                <p class="section-sub" style="margin-top:4px;">Test your yields, 2027 fertilizer budgets, and farm cash prices against SK Crop Planning &amp; SCIC 2026 baselines.</p>
+              </div>
+              <button id="sim-reset-btn" type="button" class="btn btn-sm">Reset Zone Baseline</button>
+            </div>
+
+            <div class="sim-grid">
+              <div class="sim-controls">
+                <div class="calc-grid">
+                  <div class="calc-field">
+                    <label for="sim-zone">SK Soil Zone</label>
+                    <select id="sim-zone" class="select-input">
+                      <option value="brown">Brown (SW)</option>
+                      <option value="dark_brown" selected>Dark Brown (Central)</option>
+                      <option value="black">Black (NE/NW)</option>
+                    </select>
+                  </div>
+                  <div class="calc-field">
+                    <label for="sim-crop">Crop</label>
+                    <select id="sim-crop" class="select-input"></select>
+                  </div>
+                  <div class="calc-field">
+                    <label for="sim-acres">Seeded Acres</label>
+                    <input id="sim-acres" type="number" class="text-input mono" value="640" min="1" step="10">
+                  </div>
+                  <div class="calc-field">
+                    <label id="sim-yield-label" for="sim-yield">Target Yield (bu/ac)</label>
+                    <input id="sim-yield" type="number" class="text-input mono" value="42" min="1" step="1">
+                  </div>
+                  <div class="calc-field">
+                    <label id="sim-price-label" for="sim-price">Target Price ($/bu)</label>
+                    <input id="sim-price" type="number" class="text-input mono" value="16.40" min="0" step="0.05">
+                  </div>
+                  <div class="calc-field">
+                    <label for="sim-seed">Seed &amp; Treat ($/ac)</label>
+                    <input id="sim-seed" type="number" class="text-input mono" value="85" min="0" step="1">
+                  </div>
+                  <div class="calc-field">
+                    <label for="sim-fert">Fertilizer ($/ac)</label>
+                    <input id="sim-fert" type="number" class="text-input mono" value="132" min="0" step="1">
+                  </div>
+                  <div class="calc-field">
+                    <label for="sim-chem">Chem &amp; Fung ($/ac)</label>
+                    <input id="sim-chem" type="number" class="text-input mono" value="75" min="0" step="1">
+                  </div>
+                  <div class="calc-field">
+                    <label for="sim-other">Fuel/Ins/Mach Var ($/ac)</label>
+                    <input id="sim-other" type="number" class="text-input mono" value="98" min="0" step="1">
+                  </div>
+                  <div class="calc-field">
+                    <label for="sim-fixed">Land &amp; Fixed ($/ac)</label>
+                    <input id="sim-fixed" type="number" class="text-input mono" value="165" min="0" step="1">
+                  </div>
+                </div>
+              </div>
+
+              <div id="sim-output" class="sim-output"></div>
+            </div>
+          </article>
+
+          <div class="desk-grid">
+            <div class="panel">
+              <div class="section-header">
+                <h3>Active 2027 Western Canada Grower Rebates</h3>
+                <span class="badge badge-primary">Verify Retailer Deadlines</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Program</th>
+                      <th>Window / Cutoff</th>
+                      <th>Offer &amp; Products</th>
+                      <th>Buying Tip</th>
+                    </tr>
+                  </thead>
+                  <tbody id="promos-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel" id="prepay-calc">
+              <h3>Cash Prepay vs. Borrowing Calculator</h3>
+              <p class="section-sub">Compare early-book cash discounts against prime-linked operating credit or 0% APP cash advances.</p>
+              <div class="calc-grid">
+                <div class="calc-field">
+                  <label for="prep-disc">Prepay Discount (%)</label>
+                  <input id="prep-disc" class="field mono" type="number" step="0.25" value="4.0" />
+                </div>
+                <div class="calc-field">
+                  <label for="prep-months">Months Early</label>
+                  <input id="prep-months" class="field mono" type="number" step="0.5" value="4" />
+                </div>
+                <div class="calc-field span-2">
+                  <label for="prep-rate">Financing Rate (%) — Dec 10 Prime ~4.95%</label>
+                  <input id="prep-rate" class="field mono" type="number" step="0.05" value="5.45" />
+                </div>
+              </div>
+              <div class="preset-row">
+                <button type="button" class="pill prep-preset" data-rate="5.45">LOC (Prime+0.5% = 5.45%)</button>
+                <button type="button" class="pill prep-preset" data-rate="0">0% APP Cash Advance</button>
+              </div>
+              <div id="prepay-output" class="calc-output"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Deadlines, Grants & Global News -->
+      <section id="grants" class="section-block">
+        <div class="container" style="display:flex;flex-direction:column;gap:22px;">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2>Saskatchewan Deadlines, Grants &amp; Global Trade</h2>
+              <p class="section-sub">Live countdowns through February 2028, Sustainable CAP rebates, and international trade catalysts.</p>
+            </div>
+          </div>
+
+          <div class="desk-grid">
+            <div class="panel">
+              <h3>Upcoming Saskatchewan Deadlines</h3>
+              <div class="table-scroll" style="margin-top:10px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Countdown</th>
+                      <th>Program</th>
+                      <th>Action Required</th>
+                    </tr>
+                  </thead>
+                  <tbody id="deadlines-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>2026 Policy Reality Checks</h3>
+              <div id="policy-alerts-list" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-header">
+              <div>
+                <h3>Sustainable CAP &amp; Federal Farm Programs (2023–2028)</h3>
+                <p class="section-sub">Provincial rebates generally require ≥$50,000 gross farm income (new-entrant path via SK Ag Knowledge Centre: 1-866-457-2377) + online Agri-Environmental Risk Assessment.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Program</th>
+                    <th>Status</th>
+                    <th>Benefit / Cost-Share</th>
+                    <th>Key Rule / Deadline</th>
+                  </tr>
+                </thead>
+                <tbody id="grants-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom:12px;">Global Agricultural News &amp; Macro Drivers</h3>
+            <div id="global-news-grid" class="two-col"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: 2027 Conferences & Exhibitions -->
+      <section id="events" class="section-block">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2>2027 Saskatchewan Conferences, Exhibitions &amp; AGMs</h2>
+              <p class="section-sub">Verified 2027 dates. Note: Multi-day SBIC is paused for 2027 in favour of the Jan 26 SCA AGM.</p>
+            </div>
+            <div id="event-filters" class="pill-row">
+              <button type="button" class="pill" data-evfilter="all" aria-pressed="true">All</button>
+              <button type="button" class="pill" data-evfilter="Crops" aria-pressed="false">Crops</button>
+              <button type="button" class="pill" data-evfilter="Livestock" aria-pressed="false">Livestock</button>
+              <button type="button" class="pill" data-evfilter="Expo" aria-pressed="false">Expos &amp; Municipal</button>
+            </div>
+          </div>
+          <div id="events-grid" class="events-grid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Crop Markets &amp; Basis</h4>
+          <ul class="footer-links">
+            <li><a href="https://www.pdqinfo.ca" target="_blank" rel="noopener noreferrer">PDQinfo.ca (SK Cash &amp; Basis)</a></li>
+            <li><a href="https://farmbucks.com" target="_blank" rel="noopener noreferrer">Farmbucks Elevator Bids</a></li>
+            <li><a href="https://www.rayglen.com" target="_blank" rel="noopener noreferrer">Rayglen Commodities</a></li>
+            <li><a href="https://www.statpub.com" target="_blank" rel="noopener noreferrer">StatPub Specialty Pulses</a></li>
+            <li><a href="https://www.producer.com" target="_blank" rel="noopener noreferrer">The Western Producer</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Livestock &amp; LPI</h4>
+          <ul class="footer-links">
+            <li><a href="https://canfax.ca" target="_blank" rel="noopener noreferrer">Canfax Cattle Reports</a></li>
+            <li><a href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC LPI Connect</a></li>
+            <li><a href="https://www.saskatoonlivestocksales.com" target="_blank" rel="noopener noreferrer">Saskatoon Livestock Sales</a></li>
+            <li><a href="https://www.hls.ca" target="_blank" rel="noopener noreferrer">Heartland Livestock Services</a></li>
+            <li><a href="https://www.johnstoneauction.ca" target="_blank" rel="noopener noreferrer">Johnstone Auction · DLMS</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Programs &amp; Grants</h4>
+          <ul class="footer-links">
+            <li><a href="https://www.scic.ca" target="_blank" rel="noopener noreferrer">Saskatchewan Crop Insurance (SCIC)</a></li>
+            <li><a href="https://agriculture.canada.ca/en/programs" target="_blank" rel="noopener noreferrer">AAFC AgriStability &amp; AgriInvest</a></li>
+            <li><a href="https://www.ccga.ca" target="_blank" rel="noopener noreferrer">CCGA Advance Payments (APP)</a></li>
+            <li><a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers" target="_blank" rel="noopener noreferrer">SK Ag Knowledge (1-866-457-2377)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Shows &amp; Commissions</h4>
+          <ul class="footer-links">
+            <li><a href="https://www.cropproductionshow.com" target="_blank" rel="noopener noreferrer">Western Canadian Crop Prod. Show</a></li>
+            <li><a href="https://www.saskcrops.com" target="_blank" rel="noopener noreferrer">SaskCrops Forum &amp; SaskOilseeds</a></li>
+            <li><a href="https://www.saskbeef.com" target="_blank" rel="noopener noreferrer">Saskatchewan Cattle Association</a></li>
+            <li><a href="https://www.realdistrict.ca/canadas-farm-show/" target="_blank" rel="noopener noreferrer">Canada's Farm Show Regina</a></li>
+            <li><a href="https://aginmotion.ca" target="_blank" rel="noopener noreferrer">Ag in Motion · Agribition</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span><strong>Prairie Dispatch</strong> · Static-host-ready &amp; automatically updated every Monday 7:00 AM SK CST (<code>America/Regina</code>).</span>
+        <span>Verify final contract bids, premiums &amp; deadlines directly with elevators, marts &amp; SCIC.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Add / Import Weekly Briefing Modal -->
+  <dialog id="import-modal" class="modal" aria-labelledby="import-modal-title">
+    <div class="modal-head">
+      <h3 id="import-modal-title">Add or Export Weekly Editions</h3>
+      <button id="close-import-btn" type="button" class="btn">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button id="imp-tab-md" type="button" class="pill" aria-pressed="true">Paste Monday Markdown</button>
+        <button id="imp-tab-json" type="button" class="pill" aria-pressed="false">Import / Export editions.json</button>
+      </div>
+
+      <div id="imp-pane-md" style="display:flex;flex-direction:column;gap:10px;">
+        <p class="section-sub">Paste any Monday briefing verbatim. Lines like <code>- [ ] Task</code> automatically turn into interactive persistent checkboxes.</p>
+        <div class="calc-grid" style="margin-top:0;">
+          <div class="calc-field">
+            <label for="md-week-label">Edition Week Label</label>
+            <input id="md-week-label" class="field" type="text" placeholder="Week of December 14, 2026" />
+          </div>
+          <div class="calc-field">
+            <label for="md-headline">Edition Headline</label>
+            <input id="md-headline" class="field" type="text" placeholder="Monday Saskatchewan Farm Briefing" />
+          </div>
+        </div>
+        <textarea id="md-textarea" class="field mono" rows="10" placeholder="# Top 5 Must-Knows This Week&#10;- **Canola:** ...&#10;&#10;## Monday-Friday Checklist&#10;- [ ] Check SCIC LPI Claim Window (3 PM - midnight SK CST)"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="publish-md-btn" type="button" class="btn btn-primary">Publish Markdown Issue</button>
+        </div>
+      </div>
+
+      <div id="imp-pane-json" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <p class="section-sub">Export the current archive as <code>editions.json</code> to commit to Netlify/GitHub Pages, or paste a JSON edition object below.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="export-json-btn" type="button" class="btn btn-primary">Download editions.json</button>
+        </div>
+        <textarea id="json-textarea" class="field mono" rows="8" placeholder='{"meta": {"id": "2026-12-14", "weekLabel": "Week of December 14, 2026", ...}}'></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="publish-json-btn" type="button" class="btn">Import JSON Issue</button>
+        </div>
+      </div>
+      <div id="import-feedback" class="section-sub"></div>
+    </div>
+  </dialog>
+
+  <!-- AI Scheduler Auto-Update Modal -->
+  <dialog id="scheduler-modal" class="modal" aria-labelledby="scheduler-modal-title">
+    <div class="modal-head">
+      <h3 id="scheduler-modal-title">Weekly Auto-Update Engine</h3>
+      <button id="close-scheduler-btn" type="button" class="btn">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="callout-box">
+        <strong>Automatic Weekly Pipeline Active (Mondays 7:00 AM SK CST)</strong>
+        Every Monday at 7:00 AM Saskatchewan time (<code>America/Regina</code>), your AI Scheduler wakes up in this workspace, searches live SK crop/cattle/input/policy news, runs <code>scripts/publish_edition.py</code> to prepend the new issue into <code>data/editions.json</code>, and automatically rebuilds this self-contained interactive website artifact.
+      </div>
+      <div id="scheduler-meta" class="kv-list"></div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:13px;">Active Weekly AI Prompt</strong>
+          <button id="copy-prompt-btn" type="button" class="btn btn-primary">Copy Prompt</button>
+        </div>
+        <pre id="scheduler-prompt-box" class="code-block"></pre>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./app.js"></script>
+</body>
+</html>

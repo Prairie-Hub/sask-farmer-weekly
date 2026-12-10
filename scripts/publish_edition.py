@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""Validate, publish, and bundle Prairie Dispatch editions into data/editions.json and the standalone website artifact."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+from datetime import datetime, timezone
+import io
+import json
+import os
+from pathlib import Path
+import re
+import sys
+
+from PIL import Image
+
+SITE_DIR = Path("/home/antigravity/sask-farmer-weekly")
+DEFAULT_TARGET = SITE_DIR / "data" / "editions.json"
+ARTIFACT_HTML = Path(
+    "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/"
+    "eb2a51a7-3ca7-49f4-85b9-b15f6844c7af/prairie_dispatch_website.html"
+)
+
+REQUIRED_KEYS = (
+    "meta",
+    "macroTicker",
+    "topFive",
+    "checklist",
+    "crops",
+    "livestock",
+    "inputs",
+    "deadlines",
+    "grants",
+    "policyAlerts",
+    "globalNews",
+    "events",
+)
+
+DATE_ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def load_json(path: Path) -> object:
+    with path.open("r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def validate_edition(edition: object, require_scheduler: bool = False) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(edition, dict):
+        return ["Edition must be a JSON object."]
+
+    for key in REQUIRED_KEYS:
+        if key not in edition:
+            errors.append(f"Missing required key: '{key}'")
+
+    meta = edition.get("meta")
+    if not isinstance(meta, dict):
+        errors.append("'meta' must be an object.")
+    else:
+        ed_id = meta.get("id", "")
+        if not isinstance(ed_id, str) or not DATE_ID_RE.match(ed_id):
+            errors.append("'meta.id' must be YYYY-MM-DD.")
+        for field in ("weekLabel", "seasonLabel", "headline", "deck"):
+            if not isinstance(meta.get(field), str) or not meta.get(field, "").strip():
+                errors.append(f"'meta.{field}' must be a non-empty string.")
+
+    for list_key in ("macroTicker", "topFive", "checklist", "deadlines", "grants", "policyAlerts", "globalNews", "events"):
+        val = edition.get(list_key)
+        if not isinstance(val, list) or len(val) == 0:
+            errors.append(f"'{list_key}' must be a non-empty list.")
+
+    crops = edition.get("crops")
+    if not isinstance(crops, dict) or not isinstance(crops.get("rows"), list) or not crops.get("rows"):
+        errors.append("'crops.rows' must be a non-empty list.")
+
+    livestock = edition.get("livestock")
+    if not isinstance(livestock, dict) or not isinstance(livestock.get("slsWeights"), list) or not isinstance(livestock.get("lpi"), dict):
+        errors.append("'livestock' must contain 'slsWeights' list and 'lpi' object.")
+
+    inputs = edition.get("inputs")
+    if not isinstance(inputs, dict) or not isinstance(inputs.get("pulseCards"), list) or not isinstance(inputs.get("promos"), list):
+        errors.append("'inputs' must contain 'pulseCards' and 'promos' lists.")
+
+    if "weeklyCalls" in edition and (not isinstance(edition["weeklyCalls"], list) or len(edition["weeklyCalls"]) == 0):
+        errors.append("'weeklyCalls' must be a non-empty list when present.")
+
+    if "weather" in edition:
+        w = edition["weather"]
+        if not isinstance(w, dict) or not isinstance(w.get("regions"), list) or not isinstance(w.get("seasonal"), dict):
+            errors.append("'weather' must contain 'regions' list and 'seasonal' object.")
+
+    if "inputBaselines" in edition:
+        ib = edition["inputBaselines"]
+        if not isinstance(ib, dict) or not isinstance(ib.get("fertilizers"), list) or not isinstance(ib.get("perAcreBaselines"), list):
+            errors.append("'inputBaselines' must contain 'fertilizers' and 'perAcreBaselines' lists.")
+
+    if "cropBudgets" in edition:
+        cb = edition["cropBudgets"]
+        if not isinstance(cb, dict) or not isinstance(cb.get("crops"), list) or len(cb["crops"]) == 0:
+            errors.append("'cropBudgets' must contain a non-empty 'crops' list.")
+
+    if require_scheduler and not isinstance(edition.get("scheduler"), dict):
+        errors.append("Missing 'scheduler' object.")
+
+    return errors
+
+
+def atomic_write_text(target: Path, content: str) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+    with tmp_path.open("w", encoding="utf-8") as fh:
+        fh.write(content)
+    os.replace(tmp_path, target)
+
+
+def atomic_write_json(target: Path, data: object) -> None:
+    atomic_write_text(target, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def validate_archive(target: Path) -> int:
+    if not target.exists():
+        print(f"ERROR: Target file not found: {target}", file=sys.stderr)
+        return 1
+    archive = load_json(target)
+    if not isinstance(archive, list) or len(archive) == 0:
+        print("ERROR: editions.json must be a non-empty JSON array.", file=sys.stderr)
+        return 1
+
+    seen_ids: set[str] = set()
+    for idx, edition in enumerate(archive):
+        errs = validate_edition(edition, require_scheduler=(idx == 0))
+        if errs:
+            print(f"ERROR in edition index {idx}: " + "; ".join(errs), file=sys.stderr)
+            return 1
+        ed_id = edition["meta"]["id"]
+        if ed_id in seen_ids:
+            print(f"ERROR: Duplicate edition id '{ed_id}'", file=sys.stderr)
+            return 1
+        seen_ids.add(ed_id)
+
+    latest = archive[0]["meta"]
+    print(
+        f"VALID: {len(archive)} edition(s) in {target}. "
+        f"Latest = Issue #{latest.get('issueNumber', '?')} ({latest['id']} — {latest['weekLabel']})"
+    )
+    return 0
+
+
+def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: Path = ARTIFACT_HTML) -> None:
+    html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+    css = (SITE_DIR / "styles.css").read_text(encoding="utf-8")
+    js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    editions = load_json(target_editions)
+
+    hero_src = SITE_DIR / "assets" / "hero-prairie.jpg"
+    with Image.open(hero_src) as im:
+        rgb = im.convert("RGB").resize((960, 540), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        rgb.save(buf, format="JPEG", quality=78, optimize=True)
+        hero_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+    # Remove external Google Fonts links so CSP inside the artifact iframe stays clean
+    html = re.sub(r'<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", html)
+
+    css_link = '<link rel="stylesheet" href="./styles.css" />'
+    if css_link not in html:
+        raise RuntimeError("Could not locate stylesheet link in index.html")
+    html = html.replace(css_link, f"<style>\n{css}\n</style>", 1)
+
+    hero_ref = 'src="./assets/hero-prairie.jpg"'
+    if hero_ref not in html:
+        raise RuntimeError("Could not locate hero image src in index.html")
+    html = html.replace(hero_ref, f'src="data:image/jpeg;base64,{hero_b64}"', 1)
+
+    safe_json = json.dumps(editions, ensure_ascii=False).replace("</", "<\\/")
+    app_tag = '<script src="./app.js"></script>'
+    if app_tag not in html:
+        raise RuntimeError("Could not locate app.js script tag in index.html")
+    embedded_scripts = (
+        f"<script>window.__EMBEDDED_EDITIONS__ = {safe_json};</script>\n"
+        f"  <script>\n{js}\n  </script>"
+    )
+    html = html.replace(app_tag, embedded_scripts, 1)
+
+    atomic_write_text(out_path, html)
+    size_kb = out_path.stat().st_size / 1024
+    print(f"Built standalone artifact: {out_path} ({size_kb:.1f} KB)")
+
+
+def publish(new_edition_path: Path, target: Path) -> int:
+    if not new_edition_path.exists():
+        print(f"ERROR: New edition file not found: {new_edition_path}", file=sys.stderr)
+        return 1
+
+    new_edition = load_json(new_edition_path)
+    errs = validate_edition(new_edition, require_scheduler=False)
+    if errs:
+        print("ERROR validating new edition:\n  - " + "\n  - ".join(errs), file=sys.stderr)
+        return 1
+
+    archive: list[dict] = []
+    if target.exists():
+        loaded = load_json(target)
+        if not isinstance(loaded, list):
+            print(f"ERROR: Existing target {target} is not a JSON array.", file=sys.stderr)
+            return 1
+        archive = loaded
+
+    if "scheduler" not in new_edition and archive and isinstance(archive[0].get("scheduler"), dict):
+        new_edition["scheduler"] = archive[0]["scheduler"]
+
+    new_id = new_edition["meta"]["id"]
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    new_edition["meta"]["type"] = "structured"
+    new_edition["meta"]["publishedAt"] = now_iso
+
+    existing_idx = next(
+        (i for i, item in enumerate(archive) if isinstance(item, dict) and item.get("meta", {}).get("id") == new_id),
+        None,
+    )
+
+    if existing_idx is not None:
+        existing_num = archive[existing_idx].get("meta", {}).get("issueNumber")
+        if isinstance(existing_num, int) and "issueNumber" not in new_edition["meta"]:
+            new_edition["meta"]["issueNumber"] = existing_num
+        elif not isinstance(new_edition["meta"].get("issueNumber"), int):
+            max_num = max((e.get("meta", {}).get("issueNumber", 0) for e in archive), default=0)
+            new_edition["meta"]["issueNumber"] = max_num
+        archive[existing_idx] = new_edition
+        if existing_idx != 0:
+            archive.insert(0, archive.pop(existing_idx))
+        action = "Updated"
+    else:
+        max_num = max((e.get("meta", {}).get("issueNumber", 0) for e in archive if isinstance(e, dict)), default=0)
+        new_edition["meta"]["issueNumber"] = max_num + 1
+        archive.insert(0, new_edition)
+        action = "Published"
+
+    atomic_write_json(target, archive)
+    print(
+        f"{action} Issue #{new_edition['meta']['issueNumber']} ({new_id} — {new_edition['meta']['weekLabel']}) "
+        f"into {target} ({len(archive)} total issues)."
+    )
+
+    if target.resolve() == DEFAULT_TARGET.resolve():
+        build_standalone_artifact(target, ARTIFACT_HTML)
+
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate, publish, or bundle Prairie Dispatch editions.")
+    parser.add_argument("edition", nargs="?", help="Path to new weekly edition JSON file.")
+    parser.add_argument("--validate", action="store_true", help="Validate existing editions.json archive.")
+    parser.add_argument("--build-artifact", action="store_true", help="Build standalone interactive HTML artifact.")
+    parser.add_argument("--target", type=Path, default=DEFAULT_TARGET, help="Target editions.json path.")
+    parser.add_argument("--out", type=Path, default=ARTIFACT_HTML, help="Standalone HTML artifact output path.")
+    args = parser.parse_args()
+
+    if args.validate:
+        return validate_archive(args.target)
+    if args.build_artifact:
+        build_standalone_artifact(args.target, args.out)
+        return 0
+    if not args.edition:
+        parser.print_help()
+        return 1
+    return publish(Path(args.edition), args.target)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
