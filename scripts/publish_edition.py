@@ -252,10 +252,14 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     # Remove external Google Fonts links so CSP inside the artifact iframe stays clean
     html = re.sub(r'<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", html)
 
-    css_link = '<link rel="stylesheet" href="./styles.css" />'
-    if css_link not in html:
+    html, css_count = re.subn(
+        r'<link\s+rel="stylesheet"\s+href="\./styles\.css(?:\?[^"]*)?"\s*/?>',
+        lambda _: f"<style>\n{css}\n</style>",
+        html,
+        count=1,
+    )
+    if css_count != 1:
         raise RuntimeError("Could not locate stylesheet link in index.html")
-    html = html.replace(css_link, f"<style>\n{css}\n</style>", 1)
 
     for fname in re.findall(r'src="\./assets/([^"]+)"', html):
         src_path = SITE_DIR / "assets" / fname
@@ -273,14 +277,18 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
         raise RuntimeError("Unbundled ./assets/ reference remained in standalone HTML artifact")
 
     safe_json = json.dumps(editions, ensure_ascii=False).replace("</", "<\\/")
-    app_tag = '<script src="./app.js"></script>'
-    if app_tag not in html:
-        raise RuntimeError("Could not locate app.js script tag in index.html")
     embedded_scripts = (
         f"<script>window.__EMBEDDED_EDITIONS__ = {safe_json};</script>\n"
         f"  <script>\n{js}\n  </script>"
     )
-    html = html.replace(app_tag, embedded_scripts, 1)
+    html, app_count = re.subn(
+        r'<script\s+src="\./app\.js(?:\?[^"]*)?"></script>',
+        lambda _: embedded_scripts,
+        html,
+        count=1,
+    )
+    if app_count != 1:
+        raise RuntimeError("Could not locate app.js script tag in index.html")
 
     atomic_write_text(out_path, html)
     size_kb = out_path.stat().st_size / 1024

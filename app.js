@@ -4,7 +4,57 @@
   const CHECKS_PREFIX = 'prairie_dispatch_checks_';
   const CUSTOM_TASKS_PREFIX = 'prairie_dispatch_custom_tasks_';
   const PROFILE_KEY = 'prairie_dispatch_profile_v1';
-  const DEFAULT_PROFILE = { focus: 'mixed', zone: 'dark_brown' };
+  const SK_REGIONS = {
+    sw: {
+      id: 'sw',
+      zone: 'brown',
+      label: 'Southwest SK',
+      shortLabel: 'SW · Brown Soil',
+      zoneTitle: 'Brown Soil Zone',
+      towns: 'Swift Current & Maple Creek',
+      pin: { x: 76, y: 262 },
+      weatherMatch: /Southwest|Swift Current|Brown/i,
+      dealerMatch: /Swift Current|Maple Creek|Shaunavon|Assiniboia|Kyle|Kindersley/i,
+      martMatch: /Heartland|Swift Current|Moose Jaw|Johnstone/i
+    },
+    central: {
+      id: 'central',
+      zone: 'dark_brown',
+      label: 'Central SK',
+      shortLabel: 'Central · Dark Brown',
+      zoneTitle: 'Dark Brown Soil Zone',
+      towns: 'Saskatoon, Rosetown & Outlook',
+      pin: { x: 104, y: 214 },
+      weatherMatch: /Central.*Saskatoon|Rosetown/i,
+      dealerMatch: /Saskatoon|Rosetown|Biggar|Davidson|Watrous|Rosthern|Outlook|Central Butte|Elrose|Kindersley|Unity|Humboldt/i,
+      martMatch: /Saskatoon|SLS|Presort|Moose Jaw/i
+    },
+    south_central: {
+      id: 'south_central',
+      zone: 'dark_brown',
+      label: 'South-Central & SE SK',
+      shortLabel: 'South-Central / SE · Dark Brown',
+      zoneTitle: 'Dark Brown Soil Zone',
+      towns: 'Regina, Moose Jaw & Weyburn',
+      pin: { x: 174, y: 268 },
+      weatherMatch: /South-Central|Regina|Moose Jaw/i,
+      dealerMatch: /Regina|Emerald Park|Moose Jaw|Weyburn|Raymore|Southey|Mossbank|Montmartre|Avonlea|Estevan|Oxbow|Radville|Redvers|Carlyle|Windthorst|Chamberlin|Moosomin/i,
+      martMatch: /Johnstone|Moose Jaw|Heartland/i
+    },
+    ne_east: {
+      id: 'ne_east',
+      zone: 'black',
+      label: 'East / NE SK',
+      shortLabel: 'East / NE · Black Soil',
+      zoneTitle: 'Black Soil Zone',
+      towns: 'Yorkton, Melfort & PA',
+      pin: { x: 158, y: 176 },
+      weatherMatch: /East|Northeast|Yorkton|Melfort|Black/i,
+      dealerMatch: /Yorkton|Melfort|Prince Albert|Humboldt|Wynyard|Kelvington|Preeceville|Moosomin|N\. Battleford|PA/i,
+      martMatch: /Yorkton|Heartland|Prince Albert|PA\b/i
+    }
+  };
+  const DEFAULT_PROFILE = { focus: 'mixed', zone: 'dark_brown', region: 'central', localOnly: true };
 
   let baseEditions = [];
   let allEditions = [];
@@ -495,15 +545,26 @@
       actionsEl.innerHTML = (w.farmActions || []).map((a) => `<li>${formatColonLead(a)}</li>`).join('');
     }
     if (regionsEl) {
-      regionsEl.innerHTML = (w.regions || [])
+      const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+      const allRegions = w.regions || [];
+      let shownRegions = allRegions;
+      if (profile.localOnly) {
+        const localMatches = allRegions.filter(
+          (r) => reg.weatherMatch.test(r.name || '') || reg.weatherMatch.test(r.zoneLabel || '')
+        );
+        const zoneFallback = allRegions.filter((r) => r.zone === profile.zone);
+        shownRegions = localMatches.length ? localMatches : zoneFallback.length ? zoneFallback : allRegions;
+      }
+      regionsEl.classList.toggle('single-focus', profile.localOnly && shownRegions.length === 1);
+      regionsEl.innerHTML = shownRegions
         .map((r) => {
-          const isMatch = r.zone === profile.zone;
+          const isMatch = profile.localOnly || reg.weatherMatch.test(r.name || '') || r.zone === profile.zone;
           const srcHtml = renderSourceLink(r.sourceUrl, r.sourceLabel || 'Forecast', true);
           return `
             <article class="weather-region${isMatch ? ' active-zone' : ''}">
               <div class="call-top">
                 <strong style="font-size:14px;">${escHtml(r.name)}</strong>
-                <span class="badge ${isMatch ? 'badge-primary' : 'badge-neutral'}">${isMatch ? 'Your Zone · ' : ''}${escHtml(r.zoneLabel)}</span>
+                <span class="badge ${isMatch ? 'badge-primary' : 'badge-neutral'}">${isMatch ? 'Your Area · ' : ''}${escHtml(r.zoneLabel)}</span>
               </div>
               <div class="weather-range">${escHtml(r.range)}</div>
               <p class="weather-impact">${escHtml(r.impact)}</p>
@@ -746,41 +807,93 @@
     }
   }
 
+  function renderLivestockSales(ed) {
+    if (!els.upcomingSalesList) return;
+    const liv = (ed && ed.livestock) || {};
+    const sales = liv.upcomingSales || [];
+    const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+
+    let shown = sales;
+    if (profile.localOnly) {
+      const matched = sales.filter((s) => {
+        const txt = typeof s === 'object' ? `${s.text || ''} ${s.sourceLabel || ''}` : String(s);
+        return reg.martMatch.test(txt);
+      });
+      if (matched.length) {
+        shown = matched;
+      }
+    }
+
+    els.upcomingSalesList.innerHTML = shown
+      .map((s) => {
+        if (s && typeof s === 'object') {
+          const isLocal = reg.martMatch.test(`${s.text || ''} ${s.sourceLabel || ''}`);
+          const tag = isLocal ? ' <span class="badge badge-primary">Nearest Mart</span>' : '';
+          return `<li>${escHtml(s.text)}${tag} ${renderSourceLink(s.sourceUrl, s.sourceLabel || 'Mart')}</li>`;
+        }
+        return `<li>${escHtml(s)}</li>`;
+      })
+      .join('');
+  }
+
   function applyProfile(ed, options = {}) {
+    const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+    profile.region = reg.id;
+    profile.zone = reg.zone;
     safeWriteStorage(PROFILE_KEY, profile);
+
     document.querySelectorAll('#profile-focus-pills .pill').forEach((btn) => {
       btn.setAttribute('aria-pressed', btn.dataset.focus === profile.focus ? 'true' : 'false');
     });
-    document.querySelectorAll('#profile-zone-pills .pill').forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.dataset.zone === profile.zone ? 'true' : 'false');
+    document.querySelectorAll('#profile-region-pills .pill').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.region === reg.id ? 'true' : 'false');
+    });
+    document.querySelectorAll('#profile-scope-pills .pill').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.scope === (profile.localOnly ? 'local' : 'all') ? 'true' : 'false');
     });
     document.querySelectorAll('#sk-soil-map .sk-zone-shape').forEach((shape) => {
-      const isMatch = shape.dataset.mapZone === profile.zone;
+      const isMatch = shape.dataset.mapRegion === reg.id;
       shape.classList.toggle('is-active', isMatch);
       shape.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     });
-    document.querySelectorAll('.sk-map-legend-btn').forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.dataset.mapZone === profile.zone ? 'true' : 'false');
-    });
-    const mapActiveEl = document.getElementById('sk-map-active-label');
-    if (mapActiveEl) {
-      const zoneObj = (ed?.rentalRates?.zones || []).find((z) => z.zone === profile.zone);
-      if (zoneObj) {
-        mapActiveEl.textContent = `${zoneObj.zoneLabel} · Land Rent ${fmtCad(zoneObj.rentLow)}–${fmtCad(zoneObj.rentHigh)}/ac (Avg ${fmtCad(zoneObj.rentAvg)}/ac)`;
-      } else {
-        mapActiveEl.textContent = `${zoneLabel(profile.zone)} Active`;
-      }
+
+    const pinEl = document.getElementById('sk-farm-pin');
+    if (pinEl && reg.pin) {
+      pinEl.setAttribute('transform', `translate(${reg.pin.x} ${reg.pin.y})`);
     }
+
+    const weatherBtn = document.getElementById('weather-scope-btn');
+    if (weatherBtn) {
+      weatherBtn.textContent = profile.localOnly ? 'Show All 4 SK Regions' : 'My Farm Area Only';
+      weatherBtn.setAttribute('aria-pressed', !profile.localOnly ? 'true' : 'false');
+    }
+    const rentalBtn = document.getElementById('rental-scope-btn');
+    if (rentalBtn) {
+      rentalBtn.textContent = profile.localOnly ? 'Show All 3 SK Zones' : 'My Farm Area Only';
+      rentalBtn.setAttribute('aria-pressed', !profile.localOnly ? 'true' : 'false');
+    }
+    const dealerBtn = document.getElementById('dealer-scope-btn');
+    if (dealerBtn) {
+      dealerBtn.textContent = profile.localOnly ? 'Show All 9 SK Dealers' : 'My Farm Area Only';
+      dealerBtn.setAttribute('aria-pressed', !profile.localOnly ? 'true' : 'false');
+    }
+
     const summaryEl = document.getElementById('profile-summary');
     if (summaryEl) {
-      summaryEl.textContent = `Tailored for ${focusLabel(profile.focus)} · ${zoneLabel(profile.zone)}`;
+      summaryEl.textContent = `Customized for ${focusLabel(profile.focus)} · ${reg.label} (${reg.zoneTitle} · ${reg.towns}) · ${
+        profile.localOnly ? 'Local View' : 'All Saskatchewan'
+      }`;
     }
+
     if (options.syncChecklist) {
       syncFocusChecklist(profile.focus, ed);
     }
     renderWeeklyCalls(ed);
     renderWeather(ed);
+    renderLivestockSales(ed);
     renderRentalZones(ed);
+    renderEquipmentRentals(ed);
+    renderDealershipPrices(ed);
     if (options.syncSimulator) {
       initProfitSimulator(ed, true);
       const rentZoneEl = document.getElementById('checker-rent-zone');
@@ -836,7 +949,12 @@
     if (crownEl && rr.crownGrazing) crownEl.textContent = `Crown Grazing: ${rr.crownGrazing}`;
     if (!gridEl) return;
 
-    gridEl.innerHTML = (rr.zones || [])
+    const allZones = rr.zones || [];
+    const shownZones = profile.localOnly ? allZones.filter((z) => z.zone === profile.zone) : allZones;
+    const finalZones = shownZones.length ? shownZones : allZones;
+    gridEl.classList.toggle('single-focus', profile.localOnly && finalZones.length === 1);
+
+    gridEl.innerHTML = finalZones
       .map((z) => {
         const isMatch = z.zone === profile.zone;
         const srcHtml = [
@@ -905,6 +1023,9 @@
     const rr = (ed && ed.rentalRates) || {};
     const tbody = document.getElementById('equipment-rentals-tbody');
     if (!tbody) return;
+    document.querySelectorAll('th[data-zone-col]').forEach((th) => {
+      th.classList.toggle('your-zone-col', th.dataset.zoneCol === profile.zone);
+    });
     tbody.innerHTML = (rr.machineryRentals || [])
       .map(
         (m) => `
@@ -913,9 +1034,9 @@
             <strong>${escHtml(m.operation)}</strong>
             ${m.sourceUrl ? `<div style="margin-top:3px;">${renderSourceLink(m.sourceUrl, m.sourceLabel || 'SK Rental Guide')}</div>` : ''}
           </td>
-          <td class="mono">${escHtml(m.brownLow)}</td>
-          <td class="mono"><strong>${escHtml(m.darkBrownMid)}</strong></td>
-          <td class="mono">${escHtml(m.blackHigh)}</td>
+          <td class="mono${profile.zone === 'brown' ? ' your-zone-col' : ''}">${escHtml(m.brownLow)}</td>
+          <td class="mono${profile.zone === 'dark_brown' ? ' your-zone-col' : ''}"><strong>${escHtml(m.darkBrownMid)}</strong></td>
+          <td class="mono${profile.zone === 'black' ? ' your-zone-col' : ''}">${escHtml(m.blackHigh)}</td>
           <td class="mono" style="white-space:nowrap;">${escHtml(m.hourly)}</td>
           <td>${escHtml(m.note)}</td>
         </tr>
@@ -961,19 +1082,32 @@
     const eq = (ed && ed.equipment) || {};
     const dealers = Array.isArray(eq.dealerships) ? eq.dealerships : [];
     const tbody = document.getElementById('dealership-prices-tbody');
+    const regBadge = document.getElementById('dealer-region-badge');
     if (!tbody) return;
 
+    const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
     const q = dealerSearchQuery.trim().toLowerCase();
-    const filtered = dealers.filter((d) => {
+    const applyLocalScope = profile.localOnly && !q;
+
+    let filtered = dealers.filter((d) => {
       const brandMatch = dealerBrandFilter === 'all' || d.brandGroup === dealerBrandFilter;
       if (!brandMatch) return false;
+      if (applyLocalScope && !reg.dealerMatch.test(d.locations || '')) {
+        return false;
+      }
       if (!q) return true;
       const haystack = `${d.name} ${d.brands} ${d.locations} ${d.combinesNote} ${d.tractorsNote} ${d.otherNote}`.toLowerCase();
       return haystack.includes(q);
     });
 
+    if (regBadge) {
+      regBadge.textContent = applyLocalScope
+        ? `${filtered.length} dealer${filtered.length === 1 ? '' : 's'} in ${reg.label}`
+        : `All ${dealers.length} SK dealer networks`;
+    }
+
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="section-sub">No Saskatchewan dealerships match this filter/search. Clear search or switch brand filter.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="section-sub">No Saskatchewan dealerships match this filter/search. Clear search, switch brand filter, or click Show All 9 SK Dealers.</td></tr>';
       return;
     }
 
@@ -1323,14 +1457,7 @@
       `
       )
       .join('');
-    els.upcomingSalesList.innerHTML = (liv.upcomingSales || [])
-      .map((s) => {
-        if (s && typeof s === 'object') {
-          return `<li>${escHtml(s.text)} ${renderSourceLink(s.sourceUrl, s.sourceLabel || 'Mart')}</li>`;
-        }
-        return `<li>${escHtml(s)}</li>`;
-      })
-      .join('');
+    renderLivestockSales(ed);
     if (liv.lpi) {
       els.lpiWinterNote.textContent = liv.lpi.winterNote || '';
       els.lpiClaimWindow.textContent = liv.lpi.claimWindow || '';
@@ -1567,7 +1694,15 @@
       });
     });
 
-    // Profile Focus & Soil Zone Pills
+    // Profile Farm Location, Operation Focus & Local/All Scope
+    const selectRegion = (regionId) => {
+      const reg = SK_REGIONS[regionId];
+      if (!reg) return;
+      profile.region = reg.id;
+      profile.zone = reg.zone;
+      applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
+    };
+
     document.querySelectorAll('#profile-focus-pills .pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         profile.focus = btn.dataset.focus || 'mixed';
@@ -1575,27 +1710,31 @@
       });
     });
 
-    document.querySelectorAll('#profile-zone-pills .pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        profile.zone = btn.dataset.zone || 'dark_brown';
-        applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
+    document.querySelectorAll('#profile-region-pills .pill').forEach((btn) => {
+      btn.addEventListener('click', () => selectRegion(btn.dataset.region));
+    });
+
+    document.querySelectorAll('#sk-soil-map .sk-zone-shape').forEach((shape) => {
+      shape.addEventListener('click', () => selectRegion(shape.dataset.mapRegion));
+      shape.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectRegion(shape.dataset.mapRegion);
+        }
       });
     });
 
-    const activateMapZone = (el) => {
-      const z = el?.dataset?.mapZone;
-      if (!z) return;
-      profile.zone = z;
-      applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
-    };
+    document.querySelectorAll('#profile-scope-pills .pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        profile.localOnly = btn.dataset.scope !== 'all';
+        applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: false });
+      });
+    });
 
-    document.querySelectorAll('#sk-soil-map .sk-zone-shape, .sk-map-legend-btn').forEach((el) => {
-      el.addEventListener('click', () => activateMapZone(el));
-      el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          activateMapZone(el);
-        }
+    document.querySelectorAll('[data-toggle-scope]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        profile.localOnly = !profile.localOnly;
+        applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: false });
       });
     });
 
@@ -1692,7 +1831,19 @@
     const savedProfile = safeReadStorage(PROFILE_KEY, null);
     if (savedProfile && typeof savedProfile === 'object') {
       if (['mixed', 'grain', 'cattle'].includes(savedProfile.focus)) profile.focus = savedProfile.focus;
-      if (['brown', 'dark_brown', 'black'].includes(savedProfile.zone)) profile.zone = savedProfile.zone;
+      if (savedProfile.region && SK_REGIONS[savedProfile.region]) {
+        profile.region = savedProfile.region;
+      } else if (savedProfile.zone === 'brown') {
+        profile.region = 'sw';
+      } else if (savedProfile.zone === 'black') {
+        profile.region = 'ne_east';
+      } else {
+        profile.region = 'central';
+      }
+      profile.zone = (SK_REGIONS[profile.region] || SK_REGIONS.central).zone;
+      if (typeof savedProfile.localOnly === 'boolean') {
+        profile.localOnly = savedProfile.localOnly;
+      }
     }
     syncFocusChecklist(profile.focus, null);
 
