@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import base64
 from datetime import datetime, timezone
+import html as html_lib
 import io
 import json
 import os
@@ -16,6 +17,7 @@ import sys
 from PIL import Image
 
 SITE_DIR = Path("/home/antigravity/sask-farmer-weekly")
+SITE_URL = "https://prairie-hub.github.io/sask-farmer-weekly/"
 DEFAULT_TARGET = SITE_DIR / "data" / "editions.json"
 ARTIFACT_HTML = Path(
     "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/"
@@ -147,6 +149,65 @@ def validate_archive(target: Path) -> int:
     return 0
 
 
+def replace_element_inner_html(doc: str, elem_id: str, new_text: str) -> str:
+    if not new_text:
+        return doc
+    pattern = re.compile(
+        rf'(<(?P<tag>span|h1|h3|p|figcaption)\b[^>]*\bid="{re.escape(elem_id)}"[^>]*>)[\s\S]*?(</(?P=tag)>)'
+    )
+    escaped = html_lib.escape(str(new_text), quote=False)
+    updated, count = pattern.subn(lambda m: f"{m.group(1)}{escaped}{m.group(3)}", doc, count=1)
+    if count != 1:
+        raise RuntimeError(f"Expected 1 element with id='{elem_id}' in index.html, found {count}")
+    return updated
+
+
+def sync_seo_files(archive: list[dict]) -> None:
+    if not archive or not isinstance(archive[0], dict):
+        return
+    latest = archive[0]
+    meta = latest.get("meta") or {}
+    weather = latest.get("weather") or {}
+
+    raw_id = str(meta.get("id") or "")
+    lastmod = raw_id if re.match(r"^\d{4}-\d{2}-\d{2}$", raw_id) else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{SITE_URL}</loc>\n"
+        f"    <lastmod>{lastmod}</lastmod>\n"
+        "    <changefreq>daily</changefreq>\n"
+        "    <priority>1.0</priority>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+    atomic_write_text(SITE_DIR / "sitemap.xml", sitemap_xml)
+
+    index_path = SITE_DIR / "index.html"
+    doc = index_path.read_text(encoding="utf-8")
+
+    issue_num = meta.get("issueNumber")
+    week_label = meta.get("weekLabel") or ""
+    issue_str = f"Issue #{issue_num} · {week_label}" if issue_num and week_label else week_label
+
+    updates = [
+        ("hero-issue", issue_str),
+        ("hero-season", meta.get("seasonLabel") or ""),
+        ("hero-headline", meta.get("headline") or ""),
+        ("hero-deck", meta.get("deck") or ""),
+        ("hero-caption", meta.get("heroCaption") or ""),
+        ("weather-alert-title", weather.get("alertTitle") or ""),
+        ("weather-alert-summary", weather.get("alertBody") or ""),
+    ]
+    for elem_id, text in updates:
+        if text:
+            doc = replace_element_inner_html(doc, elem_id, text)
+
+    atomic_write_text(index_path, doc)
+
+
 def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: Path = ARTIFACT_HTML) -> None:
     html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
     css = (SITE_DIR / "styles.css").read_text(encoding="utf-8")
@@ -244,6 +305,7 @@ def publish(new_edition_path: Path, target: Path) -> int:
     )
 
     if target.resolve() == DEFAULT_TARGET.resolve():
+        sync_seo_files(archive)
         build_standalone_artifact(target, ARTIFACT_HTML)
 
     return 0
@@ -253,6 +315,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate, publish, or bundle Prairie Dispatch editions.")
     parser.add_argument("edition", nargs="?", help="Path to new weekly edition JSON file.")
     parser.add_argument("--validate", action="store_true", help="Validate existing editions.json archive.")
+    parser.add_argument("--sync-seo", action="store_true", help="Sync sitemap.xml and static HTML metadata from latest edition.")
     parser.add_argument("--build-artifact", action="store_true", help="Build standalone interactive HTML artifact.")
     parser.add_argument("--target", type=Path, default=DEFAULT_TARGET, help="Target editions.json path.")
     parser.add_argument("--out", type=Path, default=ARTIFACT_HTML, help="Standalone HTML artifact output path.")
@@ -260,6 +323,11 @@ def main() -> int:
 
     if args.validate:
         return validate_archive(args.target)
+    if args.sync_seo:
+        archive = load_json(args.target)
+        sync_seo_files(archive)
+        print(f"Synced SEO sitemap and static HTML metadata in {SITE_DIR}")
+        return 0
     if args.build_artifact:
         build_standalone_artifact(args.target, args.out)
         return 0

@@ -1,5 +1,7 @@
 # Prairie Dispatch — Saskatchewan Farm Weekly
 
+**Live Website:** [https://prairie-hub.github.io/sask-farmer-weekly/](https://prairie-hub.github.io/sask-farmer-weekly/)
+
 An auto-updating, zero-build static web application built specifically for Saskatchewan mixed farms (grains, oilseeds, pulses, and cattle/livestock). Designed with semantic HTML5, Vanilla CSS, and Vanilla JavaScript to run cleanly on GitHub Pages, desktop, and mobile devices.
 
 ## Key Features
