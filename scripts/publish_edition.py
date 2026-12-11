@@ -265,6 +265,7 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     editions = load_json(target_editions)
 
     asset_specs = {
+        "bale-twine-logo.jpg": ((704, 200), 88),
         "hero-prairie.jpg": ((960, 540), 78),
         "markets-grain-cattle.jpg": ((800, 450), 74),
         "inputs-seeding-sk.jpg": ((800, 450), 74),

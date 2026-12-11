@@ -1957,6 +1957,20 @@ table.data-table tbody tr:hover {
   transform: rotate(-1deg) scale(1.02);
 }
 
+.brand-logo-img {
+  display: block;
+  width: 192px;
+  height: 55px;
+  max-width: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform 180ms ease;
+}
+
+.brand:hover .brand-logo-img {
+  transform: rotate(-0.8deg) scale(1.02);
+}
+
 .twine-divider {
   display: flex;
   align-items: center;
@@ -2396,6 +2410,10 @@ table.data-table tbody tr:hover {
   .brand-logo-svg {
     width: 138px;
     height: 29px;
+  }
+  .brand-logo-img {
+    width: 148px;
+    height: 42px;
   }
   .sk-real-map {
     height: 200px;
