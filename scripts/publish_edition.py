@@ -16,6 +16,12 @@ import sys
 
 from PIL import Image
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from verify_markets import verify_market_integrity
+
 SITE_DIR = Path("/home/antigravity/sask-farmer-weekly")
 SITE_URL = "https://prairie-hub.github.io/sask-farmer-weekly/"
 DEFAULT_TARGET = SITE_DIR / "data" / "editions.json"
@@ -47,7 +53,12 @@ def load_json(path: Path) -> object:
         return json.load(fh)
 
 
-def validate_edition(edition: object, require_scheduler: bool = False) -> list[str]:
+def validate_edition(
+    edition: object,
+    require_scheduler: bool = False,
+    baseline: object = None,
+    allow_large_move: bool = False,
+) -> list[str]:
     errors: list[str] = []
     if not isinstance(edition, dict):
         return ["Edition must be a JSON object."]
@@ -132,6 +143,10 @@ def validate_edition(edition: object, require_scheduler: bool = False) -> list[s
 
     if require_scheduler and not isinstance(edition.get("scheduler"), dict):
         errors.append("Missing 'scheduler' object.")
+
+    if isinstance(crops, dict) and (crops.get("pdqRegional") is not None or crops.get("iceFutures") is not None):
+        m_errs, _ = verify_market_integrity(edition, baseline=baseline, allow_large_move=allow_large_move)
+        errors.extend(m_errs)
 
     return errors
 
@@ -322,16 +337,38 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     print(f"Built standalone artifact: {out_path} ({size_kb:.1f} KB)")
 
 
-def publish(new_edition_path: Path, target: Path) -> int:
+def verify_markets_cmd(target: Path, allow_large_move: bool = False) -> int:
+    if not target.exists():
+        print(f"ERROR: Target file not found: {target}", file=sys.stderr)
+        return 1
+    archive = load_json(target)
+    if not isinstance(archive, list) or len(archive) == 0:
+        print("ERROR: editions.json must be a non-empty JSON array.", file=sys.stderr)
+        return 1
+    baseline = archive[1] if len(archive) > 1 else None
+    errs, warns = verify_market_integrity(archive[0], baseline=baseline, allow_large_move=allow_large_move)
+    for w in warns:
+        print(f"WARNING: {w}", file=sys.stderr)
+    if errs:
+        print("MARKET GATE FAILED:\n  - " + "\n  - ".join(errs), file=sys.stderr)
+        return 1
+    latest = archive[0].get("meta") or {}
+    crops = archive[0].get("crops") or {}
+    print(
+        f"MARKET GATE PASSED: Issue #{latest.get('issueNumber', '?')} ({latest.get('id', '?')}) — "
+        f"{len(crops.get('rows') or [])} crop rows, "
+        f"{len(((crops.get('pdqRegional') or {}).get('quadrants') or {}))} PDQ quadrants, "
+        f"{len(warns)} warning(s)."
+    )
+    return 0
+
+
+def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False) -> int:
     if not new_edition_path.exists():
         print(f"ERROR: New edition file not found: {new_edition_path}", file=sys.stderr)
         return 1
 
     new_edition = load_json(new_edition_path)
-    errs = validate_edition(new_edition, require_scheduler=False)
-    if errs:
-        print("ERROR validating new edition:\n  - " + "\n  - ".join(errs), file=sys.stderr)
-        return 1
 
     archive: list[dict] = []
     if target.exists():
@@ -340,6 +377,17 @@ def publish(new_edition_path: Path, target: Path) -> int:
             print(f"ERROR: Existing target {target} is not a JSON array.", file=sys.stderr)
             return 1
         archive = loaded
+
+    baseline = archive[0] if archive else None
+    errs = validate_edition(
+        new_edition,
+        require_scheduler=False,
+        baseline=baseline,
+        allow_large_move=allow_large_move,
+    )
+    if errs:
+        print("ERROR validating new edition:\n  - " + "\n  - ".join(errs), file=sys.stderr)
+        return 1
 
     if "scheduler" not in new_edition and archive and isinstance(archive[0].get("scheduler"), dict):
         new_edition["scheduler"] = archive[0]["scheduler"]
@@ -388,6 +436,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate, publish, or bundle Bale Twine editions.")
     parser.add_argument("edition", nargs="?", help="Path to new weekly edition JSON file.")
     parser.add_argument("--validate", action="store_true", help="Validate existing editions.json archive.")
+    parser.add_argument("--verify-markets", action="store_true", help="Run hard market integrity gate on latest edition.")
+    parser.add_argument("--allow-large-move", action="store_true", help="Downgrade >15%% price jump errors to warnings after 2-source cross-check.")
     parser.add_argument("--sync-seo", action="store_true", help="Sync sitemap.xml and static HTML metadata from latest edition.")
     parser.add_argument("--build-artifact", action="store_true", help="Build standalone interactive HTML artifact.")
     parser.add_argument("--target", type=Path, default=DEFAULT_TARGET, help="Target editions.json path.")
@@ -396,6 +446,8 @@ def main() -> int:
 
     if args.validate:
         return validate_archive(args.target)
+    if args.verify_markets:
+        return verify_markets_cmd(args.target, allow_large_move=args.allow_large_move)
     if args.sync_seo:
         archive = load_json(args.target)
         sync_seo_files(archive)
@@ -407,7 +459,7 @@ def main() -> int:
     if not args.edition:
         parser.print_help()
         return 1
-    return publish(Path(args.edition), args.target)
+    return publish(Path(args.edition), args.target, allow_large_move=args.allow_large_move)
 
 
 if __name__ == "__main__":
