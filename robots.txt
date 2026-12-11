@@ -1,4 +1,28 @@
+# Search engines allowed; AI training and bulk scraping crawlers blocked
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: Scrapy
+Disallow: /
+
 User-agent: *
 Allow: /
+Disallow: /scripts/
+Disallow: /data/bale_twine.db
 
 Sitemap: https://prairie-hub.github.io/sask-farmer-weekly/sitemap.xml

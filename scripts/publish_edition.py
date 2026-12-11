@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved.
 """Validate, publish, and bundle Bale Twine editions into data/editions.json and the standalone website artifact."""
 
 from __future__ import annotations
@@ -28,13 +29,26 @@ SITE_URL = "https://prairie-hub.github.io/sask-farmer-weekly/"
 DEFAULT_TARGET = SITE_DIR / "data" / "editions.json"
 ARTIFACT_HTML = Path(
     "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/"
-    "eb2a51a7-3ca7-49f4-85b9-b15f6844c7af/prairie_dispatch_website.html"
+    "eb2a51a7-3ca7-49f4-85b9-b15f6844c7af/bale_twine_website.html"
 )
 
 REQUIRED_KEYS = (
     "meta",
+    "issue_date",
+    "boc_policy_rate",
+    "prime_rate",
+    "cad_usd",
+    "ice_canola_par",
+    "sk_diesel",
+    "weather_alerts",
     "macroTicker",
     "topFive",
+    "weeklyCalls",
+    "weather",
+    "inputBaselines",
+    "cropBudgets",
+    "rentalRates",
+    "equipment",
     "checklist",
     "crops",
     "livestock",
@@ -44,9 +58,21 @@ REQUIRED_KEYS = (
     "policyAlerts",
     "globalNews",
     "events",
+    "mainWebsites",
+)
+
+FORBIDDEN_INTERNAL_PATTERNS = (
+    ("trigger key", re.compile(r'"triggerId"', re.I)),
+    ("temp edition path", re.compile(r"/tmp/new_edition", re.I)),
+    ("UUID literal", re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)),
+    ("automation prompt text", re.compile(r"Scheduled weekly auto-update", re.I)),
 )
 
 DATE_ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _is_num(val: object) -> bool:
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
 
 
 def load_json(path: Path) -> object:
@@ -56,7 +82,6 @@ def load_json(path: Path) -> object:
 
 def validate_edition(
     edition: object,
-    require_scheduler: bool = False,
     baseline: object = None,
     allow_large_move: bool = False,
 ) -> list[str]:
@@ -64,11 +89,20 @@ def validate_edition(
     if not isinstance(edition, dict):
         return ["Edition must be a JSON object."]
 
+    # Anti-leak gate: ensure no internal automation metadata or prompts enter public editions.json
+    if "scheduler" in edition:
+        errors.append("Forbidden key 'scheduler' must not appear in public edition JSON.")
+    serialized = json.dumps(edition, ensure_ascii=False)
+    for label, pat in FORBIDDEN_INTERNAL_PATTERNS:
+        if pat.search(serialized):
+            errors.append(f"Forbidden internal {label} found in edition JSON.")
+
     for key in REQUIRED_KEYS:
         if key not in edition:
             errors.append(f"Missing required key: '{key}'")
 
     meta = edition.get("meta")
+    ed_id = ""
     if not isinstance(meta, dict):
         errors.append("'meta' must be an object.")
     else:
@@ -79,71 +113,147 @@ def validate_edition(
             if not isinstance(meta.get(field), str) or not meta.get(field, "").strip():
                 errors.append(f"'meta.{field}' must be a non-empty string.")
 
-    for list_key in ("macroTicker", "topFive", "checklist", "deadlines", "grants", "policyAlerts", "globalNews", "events"):
+    # Single-source-of-truth top-level fields
+    issue_date = edition.get("issue_date")
+    if not isinstance(issue_date, str) or not DATE_ID_RE.match(issue_date):
+        errors.append("'issue_date' must be YYYY-MM-DD.")
+    elif ed_id and issue_date != ed_id:
+        errors.append(f"'issue_date' ({issue_date}) must match 'meta.id' ({ed_id}).")
+
+    boc_pol = edition.get("boc_policy_rate")
+    if not isinstance(boc_pol, dict) or not _is_num(boc_pol.get("rate")):
+        errors.append("'boc_policy_rate.rate' must be numeric.")
+
+    prime = edition.get("prime_rate")
+    if not isinstance(prime, dict) or not (_is_num(prime.get("rate")) and _is_num(prime.get("locRate"))):
+        errors.append("'prime_rate' must provide numeric 'rate' and 'locRate'.")
+
+    fx = edition.get("cad_usd")
+    if not isinstance(fx, dict) or not (_is_num(fx.get("cadPerUsd")) and _is_num(fx.get("usdPerCad"))):
+        errors.append("'cad_usd' must provide numeric 'cadPerUsd' and 'usdPerCad'.")
+
+    icp = edition.get("ice_canola_par")
+    if not isinstance(icp, dict) or not _is_num(icp.get("futuresCadTonne")):
+        errors.append("'ice_canola_par.futuresCadTonne' must be numeric.")
+
+    skd = edition.get("sk_diesel")
+    if not isinstance(skd, dict) or not _is_num(skd.get("retailCadLitre")):
+        errors.append("'sk_diesel.retailCadLitre' must be numeric.")
+
+    wa = edition.get("weather_alerts")
+    if not isinstance(wa, dict) or not str(wa.get("headline") or "").strip() or not str(wa.get("summary") or "").strip():
+        errors.append("'weather_alerts' must provide non-empty 'headline' and 'summary'.")
+
+    # Non-empty top-level lists
+    for list_key in (
+        "macroTicker",
+        "topFive",
+        "weeklyCalls",
+        "checklist",
+        "deadlines",
+        "grants",
+        "policyAlerts",
+        "globalNews",
+        "events",
+        "mainWebsites",
+    ):
         val = edition.get(list_key)
         if not isinstance(val, list) or len(val) == 0:
             errors.append(f"'{list_key}' must be a non-empty list.")
 
+    # Strict nested table/grid arrays
     crops = edition.get("crops")
-    if not isinstance(crops, dict) or not isinstance(crops.get("rows"), list) or not crops.get("rows"):
-        errors.append("'crops.rows' must be a non-empty list.")
+    if not isinstance(crops, dict):
+        errors.append("'crops' must be an object.")
+    else:
+        for sub_list in ("rows", "carryPresets", "playbook"):
+            if not isinstance(crops.get(sub_list), list) or len(crops[sub_list]) == 0:
+                errors.append(f"'crops.{sub_list}' must be a non-empty list.")
 
     livestock = edition.get("livestock")
-    if not isinstance(livestock, dict) or not isinstance(livestock.get("slsWeights"), list) or not isinstance(livestock.get("lpi"), dict):
-        errors.append("'livestock' must contain 'slsWeights' list and 'lpi' object.")
+    if not isinstance(livestock, dict) or not isinstance(livestock.get("lpi"), dict):
+        errors.append("'livestock' must contain 'lpi' object.")
+    else:
+        for sub_list in ("slsWeights", "benchmarks", "upcomingSales"):
+            if not isinstance(livestock.get(sub_list), list) or len(livestock[sub_list]) == 0:
+                errors.append(f"'livestock.{sub_list}' must be a non-empty list.")
 
     inputs = edition.get("inputs")
-    if not isinstance(inputs, dict) or not isinstance(inputs.get("pulseCards"), list) or not isinstance(inputs.get("promos"), list):
-        errors.append("'inputs' must contain 'pulseCards' and 'promos' lists.")
+    if not isinstance(inputs, dict):
+        errors.append("'inputs' must be an object.")
+    else:
+        for sub_list in ("pulseCards", "promos"):
+            if not isinstance(inputs.get(sub_list), list) or len(inputs[sub_list]) == 0:
+                errors.append(f"'inputs.{sub_list}' must be a non-empty list.")
 
-    if "weeklyCalls" in edition and (not isinstance(edition["weeklyCalls"], list) or len(edition["weeklyCalls"]) == 0):
-        errors.append("'weeklyCalls' must be a non-empty list when present.")
+    w = edition.get("weather")
+    if not isinstance(w, dict) or not isinstance(w.get("seasonal"), dict):
+        errors.append("'weather' must contain 'seasonal' object.")
+    else:
+        w_regions = w.get("regions")
+        if not isinstance(w_regions, list) or len(w_regions) == 0:
+            errors.append("'weather.regions' must be a non-empty list.")
+        else:
+            seen_zones = {r.get("zone") for r in w_regions if isinstance(r, dict)}
+            missing_z = {"brown", "dark_brown", "black"} - seen_zones
+            if missing_z:
+                errors.append(f"'weather.regions' missing soil zone coverage: {sorted(missing_z)}")
+        if not isinstance(w.get("farmActions"), list) or len(w["farmActions"]) == 0:
+            errors.append("'weather.farmActions' must be a non-empty list.")
 
-    if "weather" in edition:
-        w = edition["weather"]
-        if not isinstance(w, dict) or not isinstance(w.get("regions"), list) or not isinstance(w.get("seasonal"), dict):
-            errors.append("'weather' must contain 'regions' list and 'seasonal' object.")
+    ib = edition.get("inputBaselines")
+    if not isinstance(ib, dict):
+        errors.append("'inputBaselines' must be an object.")
+    else:
+        for sub_list in ("fertilizers", "perAcreBaselines"):
+            if not isinstance(ib.get(sub_list), list) or len(ib[sub_list]) == 0:
+                errors.append(f"'inputBaselines.{sub_list}' must be a non-empty list.")
 
-    if "inputBaselines" in edition:
-        ib = edition["inputBaselines"]
-        if not isinstance(ib, dict) or not isinstance(ib.get("fertilizers"), list) or not isinstance(ib.get("perAcreBaselines"), list):
-            errors.append("'inputBaselines' must contain 'fertilizers' and 'perAcreBaselines' lists.")
+    cb = edition.get("cropBudgets")
+    if not isinstance(cb, dict) or not isinstance(cb.get("crops"), list) or len(cb["crops"]) == 0:
+        errors.append("'cropBudgets.crops' must be a non-empty list.")
 
-    if "cropBudgets" in edition:
-        cb = edition["cropBudgets"]
-        if not isinstance(cb, dict) or not isinstance(cb.get("crops"), list) or len(cb["crops"]) == 0:
-            errors.append("'cropBudgets' must contain a non-empty 'crops' list.")
-
-    if "equipment" in edition:
-        eq = edition["equipment"]
-        if not isinstance(eq, dict) or not isinstance(eq.get("rows"), list) or len(eq["rows"]) == 0:
-            errors.append("'equipment' must contain a non-empty 'rows' list.")
+    eq = edition.get("equipment")
+    if not isinstance(eq, dict):
+        errors.append("'equipment' must be an object.")
+    else:
+        if not isinstance(eq.get("pulseCards"), list) or len(eq["pulseCards"]) == 0:
+            errors.append("'equipment.pulseCards' must be a non-empty list.")
+        if not isinstance(eq.get("auctions"), list) or len(eq["auctions"]) == 0:
+            errors.append("'equipment.auctions' must be a non-empty list.")
+        if not isinstance(eq.get("rows"), list) or len(eq["rows"]) == 0:
+            errors.append("'equipment.rows' must be a non-empty list.")
         else:
             for r in eq["rows"]:
                 low, avg, high = r.get("low"), r.get("avg"), r.get("high")
-                if not (isinstance(low, (int, float)) and isinstance(avg, (int, float)) and isinstance(high, (int, float)) and low <= avg <= high):
+                if not (_is_num(low) and _is_num(avg) and _is_num(high) and low <= avg <= high):
                     errors.append(f"'equipment' row '{r.get('name', '?')}' must satisfy low <= avg <= high.")
-        if "dealerships" in eq:
-            dealers = eq.get("dealerships")
-            if not isinstance(dealers, list) or len(dealers) == 0:
-                errors.append("'equipment.dealerships' must be a non-empty list when present.")
-            else:
-                for d in dealers:
-                    if not isinstance(d, dict) or not d.get("name") or not d.get("websiteUrl") or not d.get("listingsUrl"):
-                        errors.append(f"'equipment.dealerships' entry '{d.get('name', '?') if isinstance(d, dict) else '?'}' must include name, websiteUrl, and listingsUrl.")
-
-    if "rentalRates" in edition:
-        rr = edition["rentalRates"]
-        if not isinstance(rr, dict) or not isinstance(rr.get("zones"), list) or len(rr["zones"]) == 0:
-            errors.append("'rentalRates' must contain a non-empty 'zones' list.")
+        dealers = eq.get("dealerships")
+        if not isinstance(dealers, list) or len(dealers) == 0:
+            errors.append("'equipment.dealerships' must be a non-empty list.")
         else:
-            for z in rr["zones"]:
-                r_low, r_avg, r_high = z.get("rentLow"), z.get("rentAvg"), z.get("rentHigh")
-                if not (isinstance(r_low, (int, float)) and isinstance(r_avg, (int, float)) and isinstance(r_high, (int, float)) and r_low <= r_avg <= r_high):
-                    errors.append(f"'rentalRates' zone '{z.get('zone', '?')}' must satisfy rentLow <= rentAvg <= rentHigh.")
+            for d in dealers:
+                if not isinstance(d, dict) or not d.get("name") or not d.get("websiteUrl") or not d.get("listingsUrl"):
+                    errors.append(f"'equipment.dealerships' entry '{d.get('name', '?') if isinstance(d, dict) else '?'}' must include name, websiteUrl, and listingsUrl.")
 
-    if require_scheduler and not isinstance(edition.get("scheduler"), dict):
-        errors.append("Missing 'scheduler' object.")
+    rr = edition.get("rentalRates")
+    if not isinstance(rr, dict):
+        errors.append("'rentalRates' must be an object.")
+    else:
+        if not isinstance(rr.get("machineryRentals"), list) or len(rr["machineryRentals"]) == 0:
+            errors.append("'rentalRates.machineryRentals' must be a non-empty list.")
+        zones = rr.get("zones")
+        if not isinstance(zones, list) or len(zones) == 0:
+            errors.append("'rentalRates.zones' must be a non-empty list.")
+        else:
+            seen_rz = {z.get("zone") for z in zones if isinstance(z, dict)}
+            missing_rz = {"brown", "dark_brown", "black"} - seen_rz
+            if missing_rz:
+                errors.append(f"'rentalRates.zones' missing soil zone coverage: {sorted(missing_rz)}")
+            for z in zones:
+                r_low, r_avg, r_high = z.get("rentLow"), z.get("rentAvg"), z.get("rentHigh")
+                if not (_is_num(r_low) and _is_num(r_avg) and _is_num(r_high) and r_low <= r_avg <= r_high):
+                    errors.append(f"'rentalRates' zone '{z.get('zone', '?')}' must satisfy rentLow <= rentAvg <= rentHigh.")
 
     if isinstance(crops, dict) and (crops.get("pdqRegional") is not None or crops.get("iceFutures") is not None):
         m_errs, _ = verify_market_integrity(edition, baseline=baseline, allow_large_move=allow_large_move)
@@ -175,7 +285,7 @@ def validate_archive(target: Path) -> int:
 
     seen_ids: set[str] = set()
     for idx, edition in enumerate(archive):
-        errs = validate_edition(edition, require_scheduler=False)
+        errs = validate_edition(edition)
         if errs:
             print(f"ERROR in edition index {idx}: " + "; ".join(errs), file=sys.stderr)
             return 1
@@ -206,14 +316,152 @@ def replace_element_inner_html(doc: str, elem_id: str, new_text: str) -> str:
     return updated
 
 
+def replace_tbody_html(doc: str, tbody_id: str, rows_html: str) -> str:
+    pattern = re.compile(
+        rf'(<tbody\b[^>]*\bid="{re.escape(tbody_id)}"[^>]*>)[\s\S]*?(</tbody>)'
+    )
+    updated, count = pattern.subn(lambda m: f"{m.group(1)}{rows_html}{m.group(2)}", doc, count=1)
+    if count != 1:
+        raise RuntimeError(f"Expected 1 tbody with id='{tbody_id}' in index.html, found {count}")
+    return updated
+
+
+def _esc(val: object) -> str:
+    return html_lib.escape(str(val if val is not None else ""), quote=True)
+
+
+def _tone_cls(tone: object) -> str:
+    if tone == "success":
+        return "badge-success"
+    if tone == "warning":
+        return "badge-warning"
+    if tone == "error":
+        return "badge-error"
+    if tone == "primary":
+        return "badge-primary"
+    return "badge-neutral"
+
+
+def _fmt_cad(val: object) -> str:
+    try:
+        return f"${int(round(float(val))):,}"
+    except (TypeError, ValueError):
+        return "n/a"
+
+
+def _prerender_tables(doc: str, latest: dict) -> str:
+    # 1. crops-tbody
+    crops_rows = (latest.get("crops") or {}).get("rows") or []
+    crops_html = "".join(
+        f"<tr><td><strong>{_esc(r.get('crop'))}</strong></td>"
+        f'<td class="mono"><div>{_esc(r.get("bid"))}</div></td>'
+        f"<td><div>{_esc(r.get('basisNote'))}</div></td>"
+        f'<td><span class="badge {_tone_cls(r.get("tone"))}" style="margin-bottom:4px;">{_esc(r.get("signal"))}</span><div>{_esc(r.get("advice"))}</div></td></tr>'
+        for r in crops_rows
+    )
+    doc = replace_tbody_html(doc, "crops-tbody", crops_html)
+
+    # 2. sls-weights-tbody
+    sls_rows = (latest.get("livestock") or {}).get("slsWeights") or []
+    sls_html = "".join(
+        f"<tr><td><strong>{_esc(w.get('weight'))}</strong></td>"
+        f'<td class="mono">{_esc(w.get("steers"))}</td>'
+        f'<td class="mono">{_esc(w.get("heifers"))}</td></tr>'
+        for w in sls_rows
+    )
+    doc = replace_tbody_html(doc, "sls-weights-tbody", sls_html)
+
+    # 3. fertilizers-tbody
+    fert_rows = (latest.get("inputBaselines") or {}).get("fertilizers") or []
+    fert_html = "".join(
+        f"<tr><td><strong>{_esc(f.get('nutrient'))}</strong></td>"
+        f'<td class="mono">{_esc(f.get("usdShortTon"))}</td>'
+        f'<td class="mono"><strong>{_esc(f.get("estCadTonne"))}</strong></td>'
+        f'<td><span class="badge {_tone_cls(f.get("tone"))}">{_esc(f.get("yoy"))}</span></td>'
+        f"<td>{_esc(f.get('expectation'))}</td></tr>"
+        for f in fert_rows
+    )
+    doc = replace_tbody_html(doc, "fertilizers-tbody", fert_html)
+
+    # 4. promos-tbody
+    promo_rows = (latest.get("inputs") or {}).get("promos") or []
+    promo_html = "".join(
+        f"<tr><td><strong>{_esc(p.get('program'))}</strong></td>"
+        f'<td class="mono">{_esc(p.get("window"))}</td>'
+        f"<td>{_esc(p.get('offer'))}</td><td>{_esc(p.get('tip'))}</td></tr>"
+        for p in promo_rows
+    )
+    doc = replace_tbody_html(doc, "promos-tbody", promo_html)
+
+    # 5. equipment-rentals-tbody
+    mach_rows = (latest.get("rentalRates") or {}).get("machineryRentals") or []
+    mach_html = "".join(
+        f"<tr><td><strong>{_esc(m.get('operation'))}</strong></td>"
+        f'<td class="mono">{_esc(m.get("brownLow"))}</td>'
+        f'<td class="mono your-zone-col"><strong>{_esc(m.get("darkBrownMid"))}</strong></td>'
+        f'<td class="mono">{_esc(m.get("blackHigh"))}</td>'
+        f'<td class="mono">{_esc(m.get("hourly"))}</td>'
+        f"<td>{_esc(m.get('note'))}</td></tr>"
+        for m in mach_rows
+    )
+    doc = replace_tbody_html(doc, "equipment-rentals-tbody", mach_html)
+
+    # 6. equipment-prices-tbody
+    eq_rows = (latest.get("equipment") or {}).get("rows") or []
+    eq_html = "".join(
+        f"<tr><td><strong>{_esc(r.get('name'))}</strong><span class=\"price-sub\">{_esc(r.get('models'))}</span></td>"
+        f'<td class="mono"><strong>{_fmt_cad(r.get("low"))}</strong></td>'
+        f'<td class="mono"><strong>{_fmt_cad(r.get("avg"))}</strong></td>'
+        f'<td class="mono"><strong>{_fmt_cad(r.get("high"))}</strong></td>'
+        f'<td><span class="badge {_tone_cls(r.get("tone"))}">{_esc(r.get("trend"))}</span><div>{_esc(r.get("advice"))}</div></td></tr>'
+        for r in eq_rows
+    )
+    doc = replace_tbody_html(doc, "equipment-prices-tbody", eq_html)
+
+    # 7. dealership-prices-tbody
+    dealers = (latest.get("equipment") or {}).get("dealerships") or []
+    dealer_html = "".join(
+        f"<tr><td><strong>{_esc(d.get('name'))}</strong><span class=\"price-sub\">{_esc(d.get('locations'))}</span></td>"
+        f'<td><strong class="mono">{_esc(d.get("combinesRange"))}</strong></td>'
+        f'<td><strong class="mono">{_esc(d.get("tractorsRange"))}</strong></td>'
+        f"<td>{_esc(d.get('otherNote'))}</td>"
+        f'<td><a class="source-pill" href="{_esc(d.get("websiteUrl"))}" target="_blank" rel="noopener noreferrer">Dealer Site &#8599;</a></td></tr>'
+        for d in dealers
+    )
+    doc = replace_tbody_html(doc, "dealership-prices-tbody", dealer_html)
+
+    # 8. deadlines-tbody
+    deadlines = latest.get("deadlines") or []
+    dl_html = "".join(
+        f'<tr><td class="mono">{_esc(d.get("label"))}</td>'
+        f'<td><span class="badge badge-neutral">{_esc(d.get("date"))}</span></td>'
+        f"<td><strong>{_esc(d.get('program'))}</strong></td>"
+        f"<td>{_esc(d.get('action'))}</td></tr>"
+        for d in deadlines
+    )
+    doc = replace_tbody_html(doc, "deadlines-tbody", dl_html)
+
+    # 9. grants-tbody
+    grants = latest.get("grants") or []
+    grants_html = "".join(
+        f"<tr><td><strong>{_esc(g.get('program'))}</strong></td>"
+        f'<td><span class="badge {_tone_cls(g.get("tone"))}">{_esc(g.get("status"))}</span></td>'
+        f"<td>{_esc(g.get('benefit'))}</td><td>{_esc(g.get('rules'))}</td></tr>"
+        for g in grants
+    )
+    doc = replace_tbody_html(doc, "grants-tbody", grants_html)
+    return doc
+
+
 def sync_seo_files(archive: list[dict]) -> None:
     if not archive or not isinstance(archive[0], dict):
         return
     latest = archive[0]
     meta = latest.get("meta") or {}
     weather = latest.get("weather") or {}
+    wa = latest.get("weather_alerts") or {}
 
-    raw_id = str(meta.get("id") or "")
+    raw_id = str(latest.get("issue_date") or meta.get("id") or "")
     lastmod = raw_id if re.match(r"^\d{4}-\d{2}-\d{2}$", raw_id) else datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     sitemap_xml = (
@@ -237,18 +485,21 @@ def sync_seo_files(archive: list[dict]) -> None:
     issue_str = f"Issue #{issue_num} · {week_label}" if issue_num and week_label else week_label
 
     updates = [
+        ("zone-summary-issue-badge", issue_str),
+        ("zone-summary-alert-badge", wa.get("badge") or "Env. Canada SK"),
         ("hero-issue", issue_str),
         ("hero-season", meta.get("seasonLabel") or ""),
         ("hero-headline", meta.get("headline") or ""),
         ("hero-deck", meta.get("deck") or ""),
         ("hero-caption", meta.get("heroCaption") or ""),
-        ("weather-alert-title", weather.get("alertTitle") or ""),
-        ("weather-alert-summary", weather.get("alertBody") or ""),
+        ("weather-alert-title", wa.get("headline") or weather.get("alertTitle") or ""),
+        ("weather-alert-summary", wa.get("summary") or weather.get("alertBody") or ""),
     ]
     for elem_id, text in updates:
         if text:
             doc = replace_element_inner_html(doc, elem_id, text)
 
+    doc = _prerender_tables(doc, latest)
     atomic_write_text(index_path, doc)
 
 
@@ -265,7 +516,7 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     editions = load_json(target_editions)
 
     asset_specs = {
-        "bale-twine-logo.jpg": ((704, 200), 88),
+        "bale-twine-logo.png": ((640, 180), 95),
         "hero-prairie.jpg": ((960, 540), 78),
         "markets-grain-cattle.jpg": ((800, 450), 74),
         "inputs-seeding-sk.jpg": ((800, 450), 74),
@@ -302,17 +553,25 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     if ljs_count != 1:
         raise RuntimeError("Could not locate Leaflet JS script tag in index.html")
 
-    for fname in re.findall(r'src="\./assets/([^"]+)"', html):
+    for raw_ref in re.findall(r'src="\./assets/([^"]+)"', html):
+        fname = raw_ref.split("?", 1)[0]
         src_path = SITE_DIR / "assets" / fname
         if not src_path.exists():
             raise RuntimeError(f"Referenced asset not found: {src_path}")
         size, quality = asset_specs.get(fname, ((800, 450), 74))
         with Image.open(src_path) as im:
-            rgb = im.convert("RGB").resize(size, Image.Resampling.LANCZOS)
             buf = io.BytesIO()
-            rgb.save(buf, format="JPEG", quality=quality, optimize=True)
+            if src_path.suffix.lower() == ".png":
+                rgba = im.convert("RGBA")
+                rgba.thumbnail(size, Image.Resampling.LANCZOS)
+                rgba.save(buf, format="PNG", optimize=True)
+                mime = "image/png"
+            else:
+                rgb = im.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+                rgb.save(buf, format="JPEG", quality=quality, optimize=True)
+                mime = "image/jpeg"
             b64 = base64.b64encode(buf.getvalue()).decode("ascii")
-        html = html.replace(f'src="./assets/{fname}"', f'src="data:image/jpeg;base64,{b64}"')
+        html = html.replace(f'src="./assets/{raw_ref}"', f'src="data:{mime};base64,{b64}"')
 
     if 'src="./assets/' in html:
         raise RuntimeError("Unbundled ./assets/ reference remained in standalone HTML artifact")
@@ -365,6 +624,40 @@ def verify_markets_cmd(target: Path, allow_large_move: bool = False) -> int:
     return 0
 
 
+def dry_run_cmd(edition_path: Path | None, target: Path, allow_large_move: bool = False) -> int:
+    archive: list[dict] = []
+    if target.exists():
+        loaded = load_json(target)
+        if not isinstance(loaded, list) or len(loaded) == 0:
+            print(f"ERROR: Target {target} must be a non-empty JSON array.", file=sys.stderr)
+            return 1
+        archive = loaded
+
+    if edition_path is not None:
+        if not edition_path.exists():
+            print(f"ERROR: Edition file not found: {edition_path}", file=sys.stderr)
+            return 1
+        candidate = load_json(edition_path)
+        baseline = archive[0] if archive else None
+    else:
+        if not archive:
+            print(f"ERROR: Target not found: {target}", file=sys.stderr)
+            return 1
+        candidate = archive[0]
+        baseline = archive[1] if len(archive) > 1 else None
+
+    errs = validate_edition(candidate, baseline=baseline, allow_large_move=allow_large_move)
+    if errs:
+        print("DRY-RUN VALIDATION FAILED:\n  - " + "\n  - ".join(errs), file=sys.stderr)
+        return 1
+    meta = candidate.get("meta") or {}
+    print(
+        f"DRY-RUN PASSED: Issue #{meta.get('issueNumber', '?')} ({meta.get('id', '?')}) — "
+        "schema, non-empty arrays, anti-leak check, and market integrity gate all passed (no files modified)."
+    )
+    return 0
+
+
 def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False) -> int:
     if not new_edition_path.exists():
         print(f"ERROR: New edition file not found: {new_edition_path}", file=sys.stderr)
@@ -383,16 +676,12 @@ def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False
     baseline = archive[0] if archive else None
     errs = validate_edition(
         new_edition,
-        require_scheduler=False,
         baseline=baseline,
         allow_large_move=allow_large_move,
     )
     if errs:
         print("ERROR validating new edition:\n  - " + "\n  - ".join(errs), file=sys.stderr)
         return 1
-
-    if "scheduler" not in new_edition and archive and isinstance(archive[0].get("scheduler"), dict):
-        new_edition["scheduler"] = archive[0]["scheduler"]
 
     new_id = new_edition["meta"]["id"]
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -463,10 +752,11 @@ def sync_db_cmd(target: Path, trigger_source: str = "manual", with_live_boc: boo
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate, publish, or bundle Bale Twine editions.")
     parser.add_argument("edition", nargs="?", help="Path to new weekly edition JSON file.")
+    parser.add_argument("--dry-run", action="store_true", help="Validate edition & hard market gate without writing files.")
     parser.add_argument("--validate", action="store_true", help="Validate existing editions.json archive.")
     parser.add_argument("--verify-markets", action="store_true", help="Run hard market integrity gate on latest edition.")
-    parser.add_argument("--allow-large-move", action="store_true", help="Downgrade >15%% price jump errors to warnings after 2-source cross-check.")
-    parser.add_argument("--sync-seo", action="store_true", help="Sync sitemap.xml and static HTML metadata from latest edition.")
+    parser.add_argument("--allow-large-move", action="store_true", help="Downgrade >15%% price jump errors to warnings after 2-source check.")
+    parser.add_argument("--sync-seo", action="store_true", help="Sync sitemap.xml, pre-rendered tables, and static HTML metadata from latest edition.")
     parser.add_argument("--build-artifact", action="store_true", help="Build standalone interactive HTML artifact.")
     parser.add_argument("--sync-db", action="store_true", help="Ingest latest edition into data/bale_twine.db and export data/history/*.json.")
     parser.add_argument("--trigger-source", type=str, default="manual", help="Trigger source tag for --sync-db.")
@@ -475,6 +765,8 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=ARTIFACT_HTML, help="Standalone HTML artifact output path.")
     args = parser.parse_args()
 
+    if args.dry_run:
+        return dry_run_cmd(Path(args.edition) if args.edition else None, args.target, allow_large_move=args.allow_large_move)
     if args.validate:
         return validate_archive(args.target)
     if args.verify_markets:

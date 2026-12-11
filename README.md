@@ -19,9 +19,12 @@ An automated weekly web application built specifically for Saskatchewan mixed fa
 - `app.js` — Cache-busted `data/editions.json` loader, profile personalizer, dealership filter/search, deal checkers, and persistent checklists
 - `data/editions.json` — Weekly edition archive starting with Issue #1 (`2026-12-10` — Week of December 10, 2026)
 - `scripts/publish_edition.py` — Atomic validator & publisher that prepends each Monday's weekly issue into `data/editions.json`, syncs SEO metadata, and builds the standalone HTML bundle
+- `assets/bale-twine-logo.png`, `assets/bale-twine-og.jpg` — Custom festive Bale Twine brand logo and social preview artwork
 - `assets/hero-prairie.jpg` — Custom golden-hour Saskatchewan prairie landscape photograph
-- `.nojekyll`, `sitemap.xml`, `robots.txt` — GitHub Pages static serving and search engine indexing files
+- `.nojekyll`, `sitemap.xml`, `robots.txt`, `LICENSE` — GitHub Pages static serving, search engine indexing, and proprietary rights files
 
-## Automatic Weekly Updates
-Scheduled updates (`Trigger ID: f6c2b0b7-3cc6-5a98-802c-0a15a7e286d5`) run every **Monday at 7:00 AM Saskatchewan time (`America/Regina`, CST year-round)** alongside daily verification checks (`Trigger ID: bfe9de1d-777c-5eeb-b07c-b49d24f73181`) so `data/editions.json` and live GitHub Pages stay accurate automatically.
+## Weekly Update Cadence
+Editions are published and verified on a recurring schedule every **Monday at 7:00 AM Saskatchewan time (`America/Regina`, CST year-round)** with daily market and weather verification checks so `data/editions.json` and live GitHub Pages stay current automatically.
 
+## Copyright & Proprietary Notice
+Copyright © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved. See [`LICENSE`](./LICENSE) for full proprietary terms covering source code, visual assets, layout, and original editorial compilation.

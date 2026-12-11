@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved.
 """Deterministic market data fetcher and hard verification gate for Bale Twine."""
 
 from __future__ import annotations

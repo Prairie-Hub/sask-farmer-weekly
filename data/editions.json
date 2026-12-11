@@ -10,6 +10,62 @@
       "headline": "Rate Hikes, Canola Cuts, and Your 21-Day Sprint to Year-End",
       "deck": "The Bank of Canada lifted its policy rate to 2.75% yesterday, StatCan shaved 1 million tonnes off Saskatchewan canola, China extended zero-tariff relief on meal and peas through 2028, and SCIC's December 31 cutoff is three weeks out."
     },
+    "issue_date": "2026-12-10",
+    "boc_policy_rate": {
+      "rate": 2.75,
+      "bankRate": 3.00,
+      "changeBps": 25,
+      "asOf": "2026-12-09",
+      "nextDecision": "Jan 27",
+      "sourceLabel": "Bank of Canada",
+      "sourceUrl": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"
+    },
+    "prime_rate": {
+      "rate": 4.95,
+      "locSpread": 0.50,
+      "locRate": 5.45,
+      "asOf": "2026-12-10",
+      "sourceLabel": "Bank of Canada Prime",
+      "sourceUrl": "https://www.bankofcanada.ca/rates/banking-and-financial-statistics/posted-interest-rates-offered-by-chartered-banks/"
+    },
+    "cad_usd": {
+      "usdPerCad": 0.6955,
+      "cadPerUsd": 1.4378,
+      "asOf": "2026-12-10",
+      "sourceLabel": "Bank of Canada FX",
+      "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
+    },
+    "ice_canola_par": {
+      "contract": "Jan '27 (RSF27)",
+      "futuresCadTonne": 783.60,
+      "futuresCadBu": 17.77,
+      "changePct": "+0.66%",
+      "skSpotLowBu": 16.40,
+      "skSpotHighBu": 16.60,
+      "skSpotMidBu": 16.50,
+      "asOf": "2026-12-10",
+      "sourceLabel": "ICE Futures",
+      "sourceUrl": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    "sk_diesel": {
+      "retailCadLitre": 2.16,
+      "guideFarmCadLitre": 1.257,
+      "asOf": "2026-12-07",
+      "note": "Dec 7 (Brent >$90, WTI ~$82)",
+      "sourceLabel": "SK Fuel Tax",
+      "sourceUrl": "https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/tax-information/fuel-tax"
+    },
+    "weather_alerts": {
+      "active": true,
+      "badge": "Winter Storm Alert",
+      "severity": "error",
+      "asOf": "2026-12-11",
+      "headline": "Environment Canada Winter Storm Alert — Fri–Sat Dec 11–12 Heavy Snow (Up to 10 cm) & 90–100 km/h Winds",
+      "triggerSummary": "Up to 10 cm · 90–100 km/h SW Sat · -20°C",
+      "summary": "Updated Dec 11 (ECCC): Potent winter storm hits southern & western Saskatchewan Friday evening through Saturday. Snow starts ~4 PM in Saskatoon and ~7 PM in Regina (up to 10 cm central/south, 15 cm north) with 90–100 km/h wind gusts across Southwest SK (Kindersley to Maple Creek/Shaunavon) causing blowing snow and heavily reduced visibility before dropping to -17°C (Regina) and -20°C (Saskatoon) Saturday night.",
+      "sourceLabel": "Env. Canada SK",
+      "sourceUrl": "https://weather.gc.ca/?alertTableFilterProv=SK"
+    },
     "macroTicker": [
       {
         "label": "BoC Policy / Prime",
@@ -227,7 +283,7 @@
       "forecastUrl": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
     },
     "inputBaselines": {
-      "note": "DTN Weekly Retail Fertilizer Index (Dec 9, 2026) converted from USD/short ton to Est. Western Canada CAD/metric tonne at 1.4288 USD/CAD × 1.10231 (local SK freight/dealer basis varies ±$50–$100/t). Per-acre crop input baselines from 2026 SK Crop Planning Guide & SeedPrices.ca.",
+      "note": "DTN Weekly Retail Fertilizer Index (Dec 9, 2026) converted from USD/short ton to Est. Western Canada CAD/metric tonne at Dec 9 FX (1.4288 USD/CAD × 1.10231; current BoC Dec 10 FX is 1.4378, ±$6/t; local SK freight/dealer basis varies ±$50–$100/t). Per-acre crop input baselines from 2026 SK Crop Planning Guide & SeedPrices.ca.",
       "fertilizers": [
         {
           "nutrient": "Urea (46-0-0)",
@@ -1054,7 +1110,7 @@
         "day": "Mon",
         "category": "Grain",
         "title": "Weekly Regional Cash & Basis Reset",
-        "detail": "Pull NW/NE/SW/SE SK bids on PDQinfo.ca & Farmbucks; log CAD/USD (0.6999) and ICE Canola Par ($720.12/t, -$40.88/t basis).",
+        "detail": "Pull NW/NE/SW/SE SK bids on PDQinfo.ca & Farmbucks; log BoC CAD/USD (0.6955 / 1.4378) and ICE Jan '27 Canola ($783.60/t vs. PDQ SK $16.40–$16.60/bu).",
         "actionLabel": "PDQinfo.ca",
         "actionUrl": "https://www.pdqinfo.ca/"
       },
@@ -2157,14 +2213,6 @@
         "sourceUrl": "https://www.agribition.com/"
       }
     ],
-    "scheduler": {
-      "triggerId": "f6c2b0b7-3cc6-5a98-802c-0a15a7e286d5",
-      "cron": "0 7 * * 1",
-      "timezone": "America/Regina",
-      "autoUpdate": true,
-      "mode": "Automatic Weekly Publish (GitHub Pages + Standalone Artifact)",
-      "prompt": "Scheduled weekly auto-update task (every Monday 7:00 AM America/Regina CST): Research this week's live Saskatchewan mixed-farm agricultural markets, weather, input baselines, and deadlines, automatically publish the new weekly issue into data/editions.json and rebuild the Bale Twine website (https://prairie-hub.github.io/sask-farmer-weekly/), and summarize this week's Top 5 calls and 14-day deadlines.\n\n1. DETERMINE TIMING & SEASON:\n- Identify today's exact date (YYYY-MM-DD), crop-year week, and Saskatchewan agricultural season (winter planning/shows, spring seeding, in-crop/spraying/LPI calf cutoff, harvest, or fall marketing/auction run).\n- Check whether Saskatchewan CST (UTC-6, no DST) currently lags Alberta Mountain Time by 1 hour (winter Nov-Mar: LPI 3:00 PM-12:00 AM SK CST) or matches Alberta MDT (summer Mar-Nov: LPI 2:00-11:00 PM SK CST).\n\n2. RUN FRESH WEEKLY WEB SEARCHES (always include date and verified source):\n- DEADLINES & BENEFITS (60-DAY HORIZON): SCIC Crop Insurance (Mar 31 apply/change, May 15 Bee, May 21 Camelina/Chickpea, May 30 Corn, May 31 Contract Price Option, Jun 20 final seeding/Establishment, Jun 25 Seeded Acreage/Stored Grain, Sep 30 Forage, Nov 15 Harvest/Fall Seeded, Dec 31 Premium/Claim), AgriStability/AgriInvest (Apr 30 enrol, Jun 30 no-penalty Statement A, Sep 30 final), Advance Payments Program / APP (CCGA/ACC interest-free limits), Sustainable CAP SK rebates (FRWIP 50%/$75k & 90% well decomm, RALP pre-approval, Animal Health & Biosecurity, SWEAP/OFCAF), online Agri-Environmental Risk Assessment, and federal fuel excise/tax news.\n- SASKATCHEWAN WEATHER & SOIL MOISTURE: Environment Canada 7-day forecasts & active weather alerts for Southwest (Swift Current), Central (Saskatoon), South-Central (Regina/Moose Jaw), and East/NE (Yorkton/Melfort), plus seasonal ENSO outlook and AAFC Canadian Drought Monitor / soil moisture & runoff news.\n- GRAIN, OILSEED & PULSE MARKETS + ADVICE: ICE Canola futures & Par/SK basis, PDQinfo.ca regional bids, Bunge/ADM/Viterra/Cargill/Richardson/G3/Farmbucks, Rayglen Commodities, StatPub, My Grain Exchange (canola, CWRS/CNHR wheat, durum, feed/malt barley, oats, brown flax, yellow/green peas, red/large green lentils, chickpeas, mustard), plus carry vs. prime interest math and CGC weekly export/rail movement.\n- LIVESTOCK, AUCTIONS & LPI: Canfax Weekly Cattle Report, Saskatoon Livestock Sales, Heartland Livestock Services, Johnstone Auction Mart, Northern Livestock Sales, DLMS sales, feed barley & hay/forage prices, and SCIC LPI Connect claim/purchase windows.\n- GLOBAL AG NEWS & MACRO: USDA reports, StatCan releases, China/India/US tariff & trade news, South America/Black Sea/EU/Australia weather, US biofuel/45Z policy, Bank of Canada policy & prime rate, CAD/USD FX, WTI/Brent & SK farm diesel, and CN/CPKC rail logistics.\n- CROP INPUT BASELINES & PROMOTIONS: DTN Weekly Retail Fertilizer Index converted to Est. Western Canada CAD/metric tonne using live USD/CAD x 1.10231, SK Crop Planning Guide per-acre baselines, active Western Canada grower rebates & deadlines (BayerValue West, BASF Ag Rewards West, Corteva, Syngenta, BrettYoung, Nufarm/ADAMA/UPL/FMC), cash prepay vs. operating-line/0% APP math, soil testing, SWEAP/4R rebates, and parts/machinery auctions.\n- SASKATCHEWAN CONFERENCES & SHOWS (NEXT 90 DAYS): Western Canadian Crop Production Show, Sask Crops Forum, SCA AGM/Beef events, Feedlot Mgmt School, SSGA, SARM, Canada's Farm Show Regina, Ag in Motion, Agribition, and major bull/bred sales.\n\n3. AUTOMATICALLY PUBLISH EDITION:\n- Match the schema of index 0 in data/editions.json, write the complete weekly JSON to /tmp/new_edition.json, and run python3 scripts/publish_edition.py /tmp/new_edition.json.\n- Commit and push data/editions.json to origin main (Prairie-Hub/sask-farmer-weekly) so GitHub Pages updates live.\n\n4. SUMMARY TO USER:\n- Link https://prairie-hub.github.io/sask-farmer-weekly/, highlight Top 5 Must-Knows This Week and urgent 14-day deadlines, and escape literal `$` as `\\$` in prose."
-    },
     "mainWebsites": [
       {
         "category": "Grain, Oilseed & Pulse Cash Prices",

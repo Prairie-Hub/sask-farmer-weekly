@@ -1,3 +1,4 @@
+/* © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved. */
 body {
   color-scheme: light;
   --bg: #FAF8F3;
@@ -746,7 +747,10 @@ h3 {
 
 .table-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   width: 100%;
+  max-width: 100%;
+  position: relative;
 }
 
 table.data-table {
@@ -1067,62 +1071,6 @@ table.data-table tr:last-child td {
   color: var(--muted);
 }
 
-/* Modals */
-dialog.modal {
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  padding: 0;
-  width: min(740px, calc(100vw - 24px));
-  max-height: calc(100vh - 36px);
-  box-shadow: var(--shadow-md);
-}
-
-dialog.modal::backdrop {
-  background: rgba(23, 21, 18, 0.58);
-  backdrop-filter: blur(2px);
-}
-
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
-}
-
-.modal-body {
-  padding: 18px 20px;
-  overflow-y: auto;
-  max-height: calc(100vh - 140px);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.modal-tabs {
-  display: flex;
-  gap: 8px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 10px;
-}
-
-.code-block {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.5;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  white-space: pre-wrap;
-  max-height: 260px;
-  overflow-y: auto;
-  margin: 0;
-}
-
 .hidden {
   display: none !important;
 }
@@ -1168,10 +1116,6 @@ dialog.modal::backdrop {
   }
   .brand-title {
     font-size: 0.92rem;
-  }
-  .brand-logo-svg {
-    width: 138px;
-    height: 29px;
   }
   .brand-sub {
     font-size: 8.5px;
@@ -1939,31 +1883,15 @@ table.data-table tbody tr:hover {
   border: 0;
 }
 
-.brand-twine-wrap {
-  display: inline-flex;
-  align-items: center;
-  line-height: 1;
-}
-
-.brand-logo-svg {
-  display: block;
-  width: 184px;
-  height: 38px;
-  overflow: visible;
-  transition: transform 180ms ease;
-}
-
-.brand:hover .brand-logo-svg {
-  transform: rotate(-1deg) scale(1.02);
-}
-
 .brand-logo-img {
   display: block;
-  width: 192px;
-  height: 55px;
+  height: 58px;
+  max-height: 64px;
+  width: auto;
   max-width: 100%;
   object-fit: contain;
-  mix-blend-mode: multiply;
+  user-select: none;
+  -webkit-user-drag: none;
   transition: transform 180ms ease;
 }
 
@@ -2407,13 +2335,10 @@ table.data-table tbody tr:hover {
 }
 
 @media (max-width: 640px) {
-  .brand-logo-svg {
-    width: 138px;
-    height: 29px;
-  }
   .brand-logo-img {
-    width: 148px;
     height: 42px;
+    max-height: 44px;
+    width: auto;
   }
   .sk-real-map {
     height: 200px;
@@ -2473,6 +2398,10 @@ table.data-table tbody tr:hover {
 
 .your-zone-row td:first-child {
   box-shadow: inset 3px 0 0 var(--pine);
+}
+
+.focus-match-row td:first-child {
+  box-shadow: inset 3px 0 0 var(--wheat);
 }
 
 .canola-curve-bar {
@@ -2633,11 +2562,69 @@ table.data-table tbody tr:hover {
   }
 }
 
+@media (max-width: 768px) {
+  table.data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 560px;
+  }
+  table.data-table.compact-market-table {
+    min-width: 460px;
+  }
+  table.data-table th:first-child,
+  table.data-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+    min-width: 120px;
+    max-width: 165px;
+    padding-left: 8px;
+    padding-right: 10px;
+    box-shadow: 4px 0 8px -4px rgba(29, 25, 21, 0.14);
+  }
+  table.data-table thead th:first-child {
+    z-index: 3;
+    background: var(--surface);
+  }
+  table.data-table tbody tr:hover td:first-child {
+    background: var(--surface-alt);
+  }
+  table.data-table tr.your-zone-row td:first-child {
+    background: color-mix(in srgb, var(--pine) 9%, var(--surface)) !important;
+    box-shadow: inset 3px 0 0 var(--pine), 4px 0 8px -4px rgba(29, 25, 21, 0.14);
+  }
+  table.data-table tr.focus-match-row td:first-child {
+    box-shadow: inset 3px 0 0 var(--wheat), 4px 0 8px -4px rgba(29, 25, 21, 0.14);
+  }
+  .field,
+  .text-input,
+  .select-input {
+    font-size: 16px;
+    min-height: 42px;
+  }
+  .pill,
+  .btn {
+    min-height: 36px;
+  }
+}
+
 @media (max-width: 640px) {
   .source-guide-grid {
     grid-template-columns: 1fr;
   }
 }
+
+.frame-guard-banner {
+  background: var(--warning-bg);
+  color: var(--ink);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
 
 
 

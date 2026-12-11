@@ -1,9 +1,40 @@
+/* © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved. */
 (function () {
   'use strict';
 
-  const CHECKS_PREFIX = 'prairie_dispatch_checks_';
-  const CUSTOM_TASKS_PREFIX = 'prairie_dispatch_custom_tasks_';
-  const PROFILE_KEY = 'prairie_dispatch_profile_v1';
+  const CANONICAL_SITE_URL = 'https://prairie-hub.github.io/sask-farmer-weekly/';
+  const CHECKS_PREFIX = 'bale_twine_checks_';
+  const CUSTOM_TASKS_PREFIX = 'bale_twine_custom_tasks_';
+  const PROFILE_KEY = 'bale_twine_profile_v1';
+
+  // Anti-iframe / clickjacking guard for live web origins (skipped on localhost / standalone embed)
+  try {
+    const isHttp = window.location.protocol.startsWith('http');
+    const host = window.location.hostname;
+    const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+    if (isHttp && !isLocal && !window.__EMBEDDED_EDITIONS__ && window.top !== window.self) {
+      try {
+        window.top.location = window.self.location;
+      } catch (frameErr) {
+        document.addEventListener('DOMContentLoaded', () => {
+          const banner = document.createElement('div');
+          banner.className = 'frame-guard-banner';
+          banner.innerHTML = `You are viewing Bale Twine inside an external frame. <a href="${CANONICAL_SITE_URL}" target="_top" rel="noopener noreferrer">Open official Bale Twine site &#8599;</a>`;
+          document.body.prepend(banner);
+        });
+      }
+    }
+  } catch (err) {}
+
+  if (typeof console !== 'undefined' && typeof console.info === 'function') {
+    console.info('© 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved.');
+  }
+
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.brand-logo-img')) {
+      e.preventDefault();
+    }
+  });
   const SK_REGIONS = {
     sw: {
       id: 'sw',
@@ -334,8 +365,115 @@
     });
   }
 
+  function getCoreMetrics(ed) {
+    const issueDate = ed?.issue_date || ed?.meta?.id || '';
+    const bocObj = ed?.boc_policy_rate || {};
+    const primeObj = ed?.prime_rate || {};
+    const fxObj = ed?.cad_usd || {};
+    const canolaObj = ed?.ice_canola_par || {};
+    const dieselObj = ed?.sk_diesel || {};
+    const weatherAlertObj = ed?.weather_alerts || {};
+    const firstIce = ed?.crops?.iceFutures?.contracts?.[0] || {};
+    const bocRate = Number.isFinite(Number(bocObj.rate)) ? Number(bocObj.rate) : 2.75;
+    const primeRate = Number.isFinite(Number(primeObj.rate))
+      ? Number(primeObj.rate)
+      : Number((bocRate + 2.20).toFixed(2));
+    const locSpread = Number.isFinite(Number(primeObj.locSpread)) ? Number(primeObj.locSpread) : 0.50;
+    const locRate = Number.isFinite(Number(primeObj.locRate))
+      ? Number(primeObj.locRate)
+      : Number((primeRate + locSpread).toFixed(2));
+    const cadPerUsd = Number.isFinite(Number(fxObj.cadPerUsd)) ? Number(fxObj.cadPerUsd) : 1.4378;
+    const usdPerCad = Number.isFinite(Number(fxObj.usdPerCad))
+      ? Number(fxObj.usdPerCad)
+      : Number((1 / cadPerUsd).toFixed(4));
+    const futuresCadTonne = Number.isFinite(Number(canolaObj.futuresCadTonne))
+      ? Number(canolaObj.futuresCadTonne)
+      : Number(firstIce.cadTonne || 783.60);
+    const futuresCadBu = Number.isFinite(Number(canolaObj.futuresCadBu))
+      ? Number(canolaObj.futuresCadBu)
+      : Number(firstIce.cadBu || (futuresCadTonne / 44.09245).toFixed(2));
+    return {
+      issueDate,
+      bocPolicy: {
+        rate: bocRate,
+        bankRate: Number.isFinite(Number(bocObj.bankRate)) ? Number(bocObj.bankRate) : Number((bocRate + 0.25).toFixed(2)),
+        changeBps: Number.isFinite(Number(bocObj.changeBps)) ? Number(bocObj.changeBps) : 25,
+        asOf: bocObj.asOf || issueDate,
+        nextDecision: bocObj.nextDecision || '',
+        sourceLabel: bocObj.sourceLabel || 'Bank of Canada',
+        sourceUrl: bocObj.sourceUrl || 'https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/'
+      },
+      prime: {
+        rate: primeRate,
+        locSpread,
+        locRate,
+        asOf: primeObj.asOf || issueDate,
+        sourceLabel: primeObj.sourceLabel || 'Bank of Canada Prime',
+        sourceUrl: primeObj.sourceUrl || 'https://www.bankofcanada.ca/rates/banking-and-financial-statistics/posted-interest-rates-offered-by-chartered-banks/'
+      },
+      fx: {
+        cadPerUsd,
+        usdPerCad,
+        asOf: fxObj.asOf || issueDate,
+        liveNote: fxObj.liveNote || '',
+        sourceLabel: fxObj.sourceLabel || 'Bank of Canada FX',
+        sourceUrl: fxObj.sourceUrl || 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/'
+      },
+      canola: {
+        contract: canolaObj.contract || firstIce.contract || "Jan '27",
+        futuresCadTonne,
+        futuresCadBu,
+        changePct: canolaObj.changePct || firstIce.changePct || '',
+        skSpotLowBu: Number.isFinite(Number(canolaObj.skSpotLowBu)) ? Number(canolaObj.skSpotLowBu) : 16.40,
+        skSpotHighBu: Number.isFinite(Number(canolaObj.skSpotHighBu)) ? Number(canolaObj.skSpotHighBu) : 16.60,
+        asOf: canolaObj.asOf || issueDate,
+        sourceLabel: canolaObj.sourceLabel || 'ICE Futures',
+        sourceUrl: canolaObj.sourceUrl || ed?.crops?.iceUrl || 'https://www.ice.com/products/251/Canola-Futures/data'
+      },
+      diesel: {
+        retailCadLitre: Number.isFinite(Number(dieselObj.retailCadLitre)) ? Number(dieselObj.retailCadLitre) : 2.16,
+        guideFarmCadLitre: Number.isFinite(Number(dieselObj.guideFarmCadLitre)) ? Number(dieselObj.guideFarmCadLitre) : 1.257,
+        asOf: dieselObj.asOf || issueDate,
+        note: dieselObj.note || '',
+        sourceLabel: dieselObj.sourceLabel || 'SK Fuel Tax',
+        sourceUrl: dieselObj.sourceUrl || 'https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/tax-information/fuel-tax'
+      },
+      weatherAlerts: {
+        active: Boolean(weatherAlertObj.active ?? true),
+        badge: weatherAlertObj.badge || 'SK Weather',
+        severity: weatherAlertObj.severity || 'warning',
+        asOf: weatherAlertObj.asOf || issueDate,
+        headline: weatherAlertObj.headline || ed?.weather?.alertTitle || 'Environment Canada Farm Weather Advisory',
+        triggerSummary: weatherAlertObj.triggerSummary || '',
+        summary: weatherAlertObj.summary || ed?.weather?.alertBody || '',
+        sourceLabel: weatherAlertObj.sourceLabel || 'Env. Canada SK',
+        sourceUrl: weatherAlertObj.sourceUrl || ed?.weather?.alertUrl || 'https://weather.gc.ca/?alertTableFilterProv=SK'
+      }
+    };
+  }
+
   function renderMacroWire(ed) {
-    const items = ed.macroTicker || [];
+    const core = getCoreMetrics(ed);
+    const items = (ed.macroTicker || []).map((item) => {
+      const copy = { ...item };
+      if (copy.liveKey === 'boc_policy' || /^BoC Policy/i.test(copy.label || '')) {
+        copy.value = `${core.bocPolicy.rate.toFixed(2)}% / ~${core.prime.rate.toFixed(2)}%`;
+        if (core.bocPolicy.liveNote) copy.note = core.bocPolicy.liveNote;
+      } else if (copy.liveKey === 'boc_fx' || /^CAD \/ USD/i.test(copy.label || '')) {
+        copy.label = `CAD / USD (BoC ${core.fx.asOf})`;
+        copy.value = `${core.fx.usdPerCad.toFixed(4)} (${core.fx.cadPerUsd.toFixed(4)})`;
+        if (core.fx.liveNote) {
+          copy.note = core.fx.liveNote;
+          copy.tone = core.fx.cadPerUsd >= 1.38 ? 'success' : 'neutral';
+        }
+      } else if (/^ICE Canola/i.test(copy.label || '')) {
+        copy.value = `$${core.canola.futuresCadTonne.toFixed(2)}/t · $${core.canola.skSpotLowBu.toFixed(2)}–$${core.canola.skSpotHighBu.toFixed(2)}/bu`;
+      } else if (/^SK Retail Diesel/i.test(copy.label || '')) {
+        copy.value = `~$${core.diesel.retailCadLitre.toFixed(2)} / L`;
+      }
+      return copy;
+    });
+
     els.macroWire.innerHTML = items
       .map((item) => {
         const cls = item.tone ? ` tone-${escHtml(item.tone)}` : '';
@@ -931,7 +1069,7 @@
                 <h3>PDQ Saskatchewan Regional Cash Index (CAD/bu &amp; $/t)</h3>
                 <div class="cred-meta">
                   <span class="cred-tier tier-commission">${escHtml(pdq.sourceTier || 'Producer Commission Index')}</span>
-                  <span class="cred-date">As of ${escHtml(pdq.asOf || 'Dec 10, 2026')}</span>
+                  <span class="cred-date">As of ${escHtml(pdq.asOf || getCoreMetrics(ed).issueDate)}</span>
                   ${renderSourceLink(pdq.sourceUrl, 'PDQinfo.ca')}
                   ${renderSourceLink(pdq.dailyReportUrl, 'PDQ Grain Table')}
                   ${renderSourceLink(pdq.canolaCurveUrl, 'PDQ Canola Curve')}
@@ -1028,6 +1166,9 @@
 
     const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
     const focusText = focusLabel(profile.focus);
+    const core = getCoreMetrics(ed);
+    const crownLabel = ed.rentalRates?.crownGrazing ? String(ed.rentalRates.crownGrazing).split('(')[0].trim() : '';
+
     if (headingEl) {
       headingEl.textContent = `${reg.zoneTitle} Summary — ${reg.label}`;
     }
@@ -1039,11 +1180,11 @@
     if (issueBadgeEl) {
       issueBadgeEl.textContent = ed.meta?.issueNumber
         ? `Issue #${ed.meta.issueNumber} · ${ed.meta.weekLabel}`
-        : ed.meta?.weekLabel || '';
+        : ed.meta?.weekLabel || core.issueDate;
     }
     if (alertBadgeEl) {
-      const wBadge = document.getElementById('weather-badge');
-      alertBadgeEl.textContent = wBadge?.textContent || 'Env. Canada SK Weather';
+      alertBadgeEl.textContent = core.weatherAlerts.badge;
+      alertBadgeEl.className = `badge ${toneBadgeClass(core.weatherAlerts.severity)}`;
     }
 
     const wRegions = ed.weather?.regions || [];
@@ -1078,7 +1219,7 @@
       })
       .sort((a, b) => b.net - a.net);
 
-    const topCrop = cropMetrics[0] || { name: 'Canola', unit: 'bu', yield: 42, bid: 16.5, net: 0, beStr: '13.50' };
+    const topCrop = cropMetrics[0] || { name: 'Canola', unit: 'bu', yield: 42, bid: core.canola.skSpotMidBu, net: 0, beStr: '13.50' };
     const runnerCrop = cropMetrics[1] || null;
     const topCropSign = topCrop.net >= 0 ? '+' : '-';
 
@@ -1107,7 +1248,7 @@
     const quadKey = reg.pdqQuadrant || 'nw';
     const quad = ed.crops?.pdqRegional?.quadrants?.[quadKey] || null;
     const iceJan = ed.crops?.iceFutures?.contracts?.[0] || null;
-    const pdqAsOf = ed.crops?.pdqRegional?.asOf || 'Dec 10';
+    const pdqAsOf = ed.crops?.pdqRegional?.asOf || core.issueDate;
     const fedSteer = (ed.livestock?.benchmarks || [])[0] || {};
     const firstDeadline = (ed.deadlines || [])[0] || {};
     const firstGrant = (ed.grants || [])[0] || {};
@@ -1141,7 +1282,7 @@
       <div class="zone-kpi-card">
         <span class="zone-kpi-label">${escHtml(reg.label)} Weather</span>
         <span class="zone-kpi-val" style="font-size:0.92rem;">${escHtml(weatherShort)}</span>
-        <span class="zone-kpi-sub">${escHtml(ed.weather?.alertTitle ? 'Env. Canada statement active' : reg.towns)}</span>
+        <span class="zone-kpi-sub">${escHtml(core.weatherAlerts.active ? core.weatherAlerts.badge : reg.towns)}</span>
       </div>
       <div class="zone-kpi-card">
         <span class="zone-kpi-label">Nearby Dealers &amp; Mart</span>
@@ -1159,7 +1300,7 @@
         <h3>${escHtml(matchedWeather.name || reg.label)}</h3>
         <p class="zone-card-body">${escHtml(matchedWeather.range || '')}</p>
         <ul class="zone-card-list">
-          <li><strong>Zone Impact:</strong> ${escHtml(matchedWeather.impact || ed.weather?.alertBody || '')}</li>
+          <li><strong>Zone Impact:</strong> ${escHtml(matchedWeather.impact || core.weatherAlerts.summary || '')}</li>
           <li><strong>2027 Moisture Carry-In:</strong> ${escHtml(ed.weather?.seasonal?.moistureTitle || 'Check zone moisture Outlook')}</li>
         </ul>
         <div class="zone-card-foot">
@@ -1208,7 +1349,7 @@
         <h3>Land Rent &amp; Local Dealers</h3>
         <ul class="zone-card-list">
           <li><strong>Cropland Rent:</strong> ${fmtCad(rz.rentLow)}–${fmtCad(rz.rentHigh)}/ac (FCC 2.9% guide ${fmtCad(rz.fccModelRent)}/ac)</li>
-          <li><strong>Custom Fieldwork:</strong> ${fmtCad(rz.equipFieldworkLow)}–${fmtCad(rz.equipFieldworkHigh)}/ac · Grazing ${escHtml(rz.grazing || '$10.50/AUM')}</li>
+          <li><strong>Custom Fieldwork:</strong> ${fmtCad(rz.equipFieldworkLow)}–${fmtCad(rz.equipFieldworkHigh)}/ac${rz.grazing || crownLabel ? ` · Grazing ${escHtml(rz.grazing || crownLabel)}` : ''}</li>
           <li><strong>Nearby Networks:</strong> ${escHtml(dealerList.map((d) => d.name).join(' · ') || 'Full SK Directory')}</li>
         </ul>
         <div class="zone-card-foot">
@@ -1284,6 +1425,7 @@
       return;
     }
 
+    const core = getCoreMetrics(ed);
     wrap.classList.remove('hidden');
     const focus = profile.focus || 'mixed';
     if (badge) {
@@ -1327,8 +1469,14 @@
         const badgeText = c.badge || c.tag || c.focusLabel || c.category || focusBadge;
         const titleText = c.title || c.headline || c.topic || '';
         const callText = c.call || c.action || c.verdict || c.stance || '';
-        const triggerText = c.trigger || c.numbers || c.threshold || c.metric || '';
-        const whyText = c.why || c.rationale || c.reason || c.detail || c.summary || '';
+        let triggerText = c.trigger || c.numbers || c.threshold || c.metric || '';
+        let whyText = c.why || c.rationale || c.reason || c.detail || c.summary || '';
+        if (/^Canola$/i.test(titleText)) {
+          triggerText = `ICE Jan $${core.canola.futuresCadTonne.toFixed(2)}/t · PDQ SK $${core.canola.skSpotLowBu.toFixed(2)}–$${core.canola.skSpotHighBu.toFixed(2)}`;
+          whyText = String(whyText).replace(/~\d+\.\d+% prime/, `~${core.prime.rate.toFixed(2)}% prime`);
+        } else if (/^Weather/i.test(titleText) && core.weatherAlerts.triggerSummary) {
+          triggerText = core.weatherAlerts.triggerSummary;
+        }
         const srcHtml = renderSourceLink(c.sourceUrl, c.sourceLabel, true);
         return `
           <article class="call-card${match ? ' call-highlight' : ''}${dim ? ' call-dimmed' : ''}">
@@ -1348,19 +1496,25 @@
   }
 
   function renderWeather(ed) {
+    const core = getCoreMetrics(ed);
     const w = (ed && ed.weather) || {};
     const titleEl = document.getElementById('weather-alert-title');
     const summaryEl = document.getElementById('weather-alert-summary');
+    const badgeEl = document.getElementById('weather-badge');
     const actionsEl = document.getElementById('weather-actions-list');
     const regionsEl = document.getElementById('weather-regions-grid');
     const seasonalEl = document.getElementById('weather-seasonal-grid');
     const alertBox = document.getElementById('weather-alert-box');
 
-    if (titleEl) titleEl.textContent = w.alertTitle || 'Regional Environment Canada Farm Weather Advisory';
-    if (summaryEl) summaryEl.textContent = w.alertBody || '';
+    if (titleEl) titleEl.textContent = core.weatherAlerts.headline;
+    if (summaryEl) summaryEl.textContent = core.weatherAlerts.summary;
+    if (badgeEl) {
+      badgeEl.textContent = core.weatherAlerts.badge;
+      badgeEl.className = `badge ${toneBadgeClass(core.weatherAlerts.severity)}`;
+    }
     if (alertBox) {
       const links = [
-        renderSourceLink(w.alertUrl, 'Active SK Weather Alerts', true),
+        renderSourceLink(core.weatherAlerts.sourceUrl || w.alertUrl, 'Active SK Weather Alerts', true),
         renderSourceLink(w.forecastUrl, 'SK 7-Day Town Forecasts', true)
       ]
         .filter(Boolean)
@@ -1720,10 +1874,13 @@
     }
     renderWeeklyCalls(ed);
     renderWeather(ed);
+    renderCropsTable(ed);
     renderLivestockSales(ed);
     renderRentalZones(ed);
     renderEquipmentRentals(ed);
+    renderEquipmentPrices(ed);
     renderDealershipPrices(ed);
+    renderDeadlinesAndGrants(ed);
     if (options.syncSimulator) {
       initProfitSimulator(ed, true);
       const rentZoneEl = document.getElementById('checker-rent-zone');
@@ -1731,6 +1888,7 @@
         rentZoneEl.value = profile.zone;
         updateEquipChecker(ed);
       }
+      syncCalculatorDefaults(ed, false);
     }
     renderMarketsBenchmarks(ed);
     renderZoneSummary(ed);
@@ -1881,13 +2039,27 @@
     const eq = (ed && ed.equipment) || {};
     const tbody = document.getElementById('equipment-prices-tbody');
     if (!tbody) return;
-    const rows = (eq.rows || []).filter((r) => equipFilter === 'all' || r.category === equipFilter);
+    let rows = (eq.rows || []).filter((r) => equipFilter === 'all' || r.category === equipFilter);
+    const focus = profile.focus || 'mixed';
+    const isEqFocusMatch = (r) => {
+      if (focus === 'cattle') return r.category === 'Hay & Cattle';
+      if (focus === 'grain') return r.category === 'Harvest' || r.category === 'Seeding & Spray' || r.category === 'Tractors';
+      return false;
+    };
+    if (equipFilter === 'all' && focus !== 'mixed') {
+      rows = [...rows.filter(isEqFocusMatch), ...rows.filter((r) => !isEqFocusMatch(r))];
+    }
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="section-sub">No machinery price classes available.</td></tr>';
+      return;
+    }
     tbody.innerHTML = rows
-      .map(
-        (r) => `
-        <tr>
+      .map((r) => {
+        const matched = focus !== 'mixed' && isEqFocusMatch(r);
+        return `
+        <tr class="${matched ? 'focus-match-row' : ''}">
           <td>
-            <strong>${escHtml(r.name)}</strong>
+            <strong>${escHtml(r.name)}</strong>${matched ? ' <span class="badge badge-primary" style="font-size:10px;padding:1px 6px;">Focus Match</span>' : ''}
             <span class="price-sub">${escHtml(r.models)}</span>
           </td>
           <td class="mono" style="white-space:nowrap;">
@@ -1905,8 +2077,8 @@
             ${r.sourceUrl ? `<div style="margin-top:4px;">${renderSourceLink(r.sourceUrl, r.sourceLabel || 'Live SK Listings')}</div>` : ''}
           </td>
         </tr>
-      `
-      )
+      `;
+      })
       .join('');
   }
 
@@ -2170,15 +2342,167 @@
       .join('');
   }
 
+  function syncCalculatorDefaults(ed, forceReset = false) {
+    const core = getCoreMetrics(ed);
+    const primeVal = core.prime.rate;
+    const locVal = core.prime.locRate;
+    const spreadVal = core.prime.locSpread;
+
+    const carrySubEl = document.getElementById('carry-calc-sub');
+    if (carrySubEl) {
+      carrySubEl.textContent = `Test whether deferred delivery beats selling spot against current ~${primeVal.toFixed(2)}% prime interest (BoC ${core.bocPolicy.rate.toFixed(2)}%).`;
+    }
+    if (els.carryRate && (forceReset || els.carryRate.dataset.userEdited !== 'true')) {
+      els.carryRate.value = primeVal.toFixed(2);
+    }
+
+    const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+    const quad = ed?.crops?.pdqRegional?.quadrants?.[reg.pdqQuadrant || 'nw'] || null;
+    const firstPreset = (ed?.crops?.carryPresets || [])[0] || {};
+    const defaultSpot = quad?.canolaCurve?.spot ?? firstPreset.spot ?? core.canola.skSpotMidBu;
+    const defaultDef = quad?.canolaCurve?.may ?? firstPreset.deferred ?? Number((defaultSpot + 0.50).toFixed(2));
+    const defaultMonths = firstPreset.months ?? 5;
+
+    if (els.carrySpot && (forceReset || els.carrySpot.dataset.userEdited !== 'true')) {
+      els.carrySpot.value = Number(defaultSpot).toFixed(2);
+    }
+    if (els.carryDef && (forceReset || els.carryDef.dataset.userEdited !== 'true')) {
+      els.carryDef.value = Number(defaultDef).toFixed(2);
+    }
+    if (els.carryMonths && (forceReset || els.carryMonths.dataset.userEdited !== 'true')) {
+      els.carryMonths.value = String(defaultMonths);
+    }
+
+    const prepLabelEl = document.getElementById('prep-rate-label');
+    if (prepLabelEl) {
+      prepLabelEl.textContent = `Financing Rate (%) — Prime ~${primeVal.toFixed(2)}%`;
+    }
+    const prepPresetEl = document.getElementById('prep-loc-preset');
+    if (prepPresetEl) {
+      prepPresetEl.dataset.rate = locVal.toFixed(2);
+      prepPresetEl.textContent = `LOC (Prime+${spreadVal.toFixed(2)}% = ${locVal.toFixed(2)}%)`;
+    }
+    if (els.prepRate && (forceReset || els.prepRate.dataset.userEdited !== 'true')) {
+      els.prepRate.value = locVal.toFixed(2);
+    }
+
+    updateCarryCalc();
+    updatePrepayCalc();
+  }
+
+  function renderCropsTable(ed) {
+    if (!els.cropsTbody) return;
+    const crops = (ed && ed.crops) || {};
+    const rows = Array.isArray(crops.rows) ? crops.rows : [];
+    const focus = profile.focus || 'mixed';
+    const isCattleCrop = (r) => /barley|feed|oats/i.test(r.crop || '');
+    const ordered =
+      focus === 'cattle'
+        ? [...rows.filter(isCattleCrop), ...rows.filter((r) => !isCattleCrop(r))]
+        : rows;
+
+    els.cropsTbody.innerHTML = ordered
+      .map((r) => {
+        const matched = focus === 'cattle' && isCattleCrop(r);
+        return `
+        <tr class="${matched ? 'focus-match-row' : ''}">
+          <td><strong>${escHtml(r.crop)}</strong>${matched ? ' <span class="badge badge-warning" style="font-size:10px;padding:1px 6px;">Feed Match</span>' : ''}</td>
+          <td class="mono">
+            <div>${escHtml(r.bid)}</div>
+            ${renderCredibilityMeta(r)}
+          </td>
+          <td>
+            <div>${escHtml(r.basisNote)}</div>
+            ${r.officialRef ? `<div class="official-ref-line"><strong>Official ref:</strong> ${escHtml(r.officialRef)}</div>` : ''}
+          </td>
+          <td>
+            <span class="badge ${toneBadgeClass(r.tone)}" style="margin-bottom:4px;">${escHtml(r.signal)}</span>
+            <div>${escHtml(r.advice)}</div>
+          </td>
+        </tr>
+      `;
+      })
+      .join('');
+  }
+
+  function renderDeadlinesAndGrants(ed) {
+    const core = getCoreMetrics(ed);
+    const focus = profile.focus || 'mixed';
+    const baseIso = core.issueDate || ed?.meta?.id || '2026-12-10';
+    const refBase = new Date(`${baseIso}T00:00:00`);
+    const now = new Date();
+    const refDate = now > refBase ? now : refBase;
+
+    const isDeadlineFocusMatch = (d) => {
+      const txt = `${d.program || ''} ${d.action || ''}`;
+      if (focus === 'cattle') return /LPI|Cattle|Livestock|Forage|FRWIP|RALP|Animal/i.test(txt);
+      if (focus === 'grain') return /SCIC Crop|Crops|BrettYoung|Bayer|BASF|Corteva|SWEAP|4R|Seed/i.test(txt);
+      return false;
+    };
+
+    if (els.deadlinesTbody) {
+      els.deadlinesTbody.innerHTML = (ed.deadlines || [])
+        .map((d) => {
+          const target = new Date(`${d.date}T00:00:00`);
+          const diff = Math.ceil((target - refDate) / (1000 * 60 * 60 * 24));
+          const badgeCls = diff <= 30 ? 'badge-error' : diff <= 90 ? 'badge-warning' : 'badge-neutral';
+          const diffLabel = diff < 0 ? 'Passed' : `${diff} days`;
+          const matched = focus !== 'mixed' && isDeadlineFocusMatch(d);
+          return `
+          <tr class="${matched ? 'focus-match-row' : ''}">
+            <td class="mono" style="white-space:nowrap;">${escHtml(d.label)}</td>
+            <td style="white-space:nowrap;"><span class="badge ${badgeCls}">${diffLabel}</span></td>
+            <td>
+              <strong>${escHtml(d.program)}</strong>${matched ? ' <span class="badge badge-primary" style="font-size:10px;padding:1px 6px;">Focus Match</span>' : ''}
+              ${d.sourceUrl ? `<div style="margin-top:3px;">${renderSourceLink(d.sourceUrl, d.sourceLabel || 'Program Portal')}</div>` : ''}
+            </td>
+            <td>${escHtml(d.action)}</td>
+          </tr>
+        `;
+        })
+        .join('');
+    }
+
+    const isGrantFocusMatch = (g) => {
+      const txt = `${g.program || ''} ${g.benefit || ''} ${g.rules || ''}`;
+      if (focus === 'cattle') return /FRWIP|RALP|Animal|Livestock|Water|LPI/i.test(txt);
+      if (focus === 'grain') return /SWEAP|OFCAF|4R|AgriInvest|APP|SCIC/i.test(txt);
+      return false;
+    };
+
+    if (els.grantsTbody) {
+      els.grantsTbody.innerHTML = (ed.grants || [])
+        .map((g) => {
+          const matched = focus !== 'mixed' && isGrantFocusMatch(g);
+          return `
+          <tr class="${matched ? 'focus-match-row' : ''}">
+            <td>
+              <strong>${escHtml(g.program)}</strong>${matched ? ' <span class="badge badge-primary" style="font-size:10px;padding:1px 6px;">Focus Match</span>' : ''}
+              ${g.sourceUrl ? `<div style="margin-top:4px;">${renderSourceLink(g.sourceUrl, g.sourceLabel || 'Apply / Rules')}</div>` : ''}
+            </td>
+            <td><span class="badge ${toneBadgeClass(g.tone)}">${escHtml(g.status)}</span></td>
+            <td>${escHtml(g.benefit)}</td>
+            <td>${escHtml(g.rules)}</td>
+          </tr>
+        `;
+        })
+        .join('');
+    }
+  }
+
   function renderStructuredIssue(ed) {
     els.topFiveWrap.classList.remove('hidden');
     els.structuredBody.classList.remove('hidden');
-    renderWeeklyCalls(ed);
-    renderWeather(ed);
+
+    // Reset calculator manual-edit guards when switching editions
+    ['carry-spot', 'carry-def', 'carry-months', 'carry-rate', 'prep-rate'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) delete el.dataset.userEdited;
+    });
+
     renderInputBaselines(ed);
     initProfitSimulator(ed, false);
     renderEquipmentSection(ed);
-    applyProfile(ed, { syncChecklist: false, syncSimulator: false });
 
     // Top 5
     els.topFiveGrid.innerHTML = (ed.topFive || [])
@@ -2203,7 +2527,6 @@
 
     // Crops
     const crops = ed.crops || {};
-    renderMarketsBenchmarks(ed);
     els.statcanNote.textContent = crops.statcanNote || '';
     if (els.statcanNote) {
       const cropHeaderLinks = [
@@ -2218,27 +2541,7 @@
       upsertLinkRow(els.statcanNote.parentElement, 'statcan-note-links', cropHeaderLinks, 'margin-top:6px;');
     }
 
-    els.cropsTbody.innerHTML = (crops.rows || [])
-      .map(
-        (r) => `
-        <tr>
-          <td><strong>${escHtml(r.crop)}</strong></td>
-          <td class="mono">
-            <div>${escHtml(r.bid)}</div>
-            ${renderCredibilityMeta(r)}
-          </td>
-          <td>
-            <div>${escHtml(r.basisNote)}</div>
-            ${r.officialRef ? `<div class="official-ref-line"><strong>Official ref:</strong> ${escHtml(r.officialRef)}</div>` : ''}
-          </td>
-          <td>
-            <span class="badge ${toneBadgeClass(r.tone)}" style="margin-bottom:4px;">${escHtml(r.signal)}</span>
-            <div>${escHtml(r.advice)}</div>
-          </td>
-        </tr>
-      `
-      )
-      .join('');
+    renderCropsTable(ed);
     els.grainPlaybook.innerHTML = (crops.playbook || []).map((p) => `<li>${escHtml(p)}</li>`).join('');
 
     els.carryPresets.innerHTML = '';
@@ -2248,14 +2551,16 @@
       btn.className = 'pill';
       btn.textContent = p.label;
       btn.addEventListener('click', () => {
-        els.carrySpot.value = p.spot;
-        els.carryDef.value = p.deferred;
+        els.carrySpot.value = Number(p.spot).toFixed(2);
+        els.carryDef.value = Number(p.deferred).toFixed(2);
         els.carryMonths.value = p.months;
+        els.carrySpot.dataset.userEdited = 'true';
+        els.carryDef.dataset.userEdited = 'true';
+        els.carryMonths.dataset.userEdited = 'true';
         updateCarryCalc();
       });
       els.carryPresets.appendChild(btn);
     });
-    updateCarryCalc();
 
     // Livestock
     const liv = ed.livestock || {};
@@ -2349,31 +2654,6 @@
       `
       )
       .join('');
-    updatePrepayCalc();
-
-    // Deadlines with countdown relative to edition date (or today if later)
-    const refBase = new Date(`${ed.meta.id}T00:00:00`);
-    const now = new Date();
-    const refDate = now > refBase ? now : refBase;
-    els.deadlinesTbody.innerHTML = (ed.deadlines || [])
-      .map((d) => {
-        const target = new Date(`${d.date}T00:00:00`);
-        const diff = Math.ceil((target - refDate) / (1000 * 60 * 60 * 24));
-        const badgeCls = diff <= 30 ? 'badge-error' : diff <= 90 ? 'badge-warning' : 'badge-neutral';
-        const diffLabel = diff < 0 ? 'Passed' : `${diff} days`;
-        return `
-          <tr>
-            <td class="mono" style="white-space:nowrap;">${escHtml(d.label)}</td>
-            <td style="white-space:nowrap;"><span class="badge ${badgeCls}">${diffLabel}</span></td>
-            <td>
-              <strong>${escHtml(d.program)}</strong>
-              ${d.sourceUrl ? `<div style="margin-top:3px;">${renderSourceLink(d.sourceUrl, d.sourceLabel || 'Program Portal')}</div>` : ''}
-            </td>
-            <td>${escHtml(d.action)}</td>
-          </tr>
-        `;
-      })
-      .join('');
 
     // Policy Alerts
     els.policyAlertsList.innerHTML = (ed.policyAlerts || [])
@@ -2384,23 +2664,6 @@
           <span>${escHtml(a.body)}</span>
           ${a.sourceUrl ? `<div style="margin-top:6px;">${renderSourceLink(a.sourceUrl, a.sourceLabel || 'Official Notice', true)}</div>` : ''}
         </div>
-      `
-      )
-      .join('');
-
-    // Grants
-    els.grantsTbody.innerHTML = (ed.grants || [])
-      .map(
-        (g) => `
-        <tr>
-          <td>
-            <strong>${escHtml(g.program)}</strong>
-            ${g.sourceUrl ? `<div style="margin-top:4px;">${renderSourceLink(g.sourceUrl, g.sourceLabel || 'Apply / Rules')}</div>` : ''}
-          </td>
-          <td><span class="badge ${toneBadgeClass(g.tone)}">${escHtml(g.status)}</span></td>
-          <td>${escHtml(g.benefit)}</td>
-          <td>${escHtml(g.rules)}</td>
-        </tr>
       `
       )
       .join('');
@@ -2421,10 +2684,11 @@
       })
       .join('');
 
-    // Events & Main Websites
+    // Sync single-source calculators, profile filters, events & links
+    syncCalculatorDefaults(ed, true);
     renderEvents(ed);
     renderMainWebsites(ed);
-    renderZoneSummary(ed);
+    applyProfile(ed, { syncChecklist: false, syncSimulator: false });
   }
 
   function renderActiveEdition() {
@@ -2673,14 +2937,27 @@
 
     // Calculators
     ['carry-spot', 'carry-def', 'carry-months', 'carry-rate', 'carry-storage'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', updateCarryCalc);
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', () => {
+          el.dataset.userEdited = 'true';
+          updateCarryCalc();
+        });
+      }
     });
     ['prep-disc', 'prep-months', 'prep-rate'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', updatePrepayCalc);
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', () => {
+          el.dataset.userEdited = 'true';
+          updatePrepayCalc();
+        });
+      }
     });
     document.querySelectorAll('.prep-preset').forEach((btn) => {
       btn.addEventListener('click', () => {
         els.prepRate.value = btn.dataset.rate;
+        els.prepRate.dataset.userEdited = 'true';
         updatePrepayCalc();
       });
     });
@@ -2716,16 +2993,16 @@
         const rawVal = obs && obs.FXUSDCAD && Number(obs.FXUSDCAD.v);
         const obsDate = obs && obs.d;
         if (obsDate && Number.isFinite(rawVal) && rawVal > 0.5 && rawVal < 2.5) {
-          const fxItem = ed.macroTicker.find((m) => m.liveKey === 'boc_fx' || /^CAD \/ USD/i.test(m.label || ''));
-          if (fxItem) {
-            const cadUsd = (1 / rawVal).toFixed(4);
-            const usdCad = rawVal.toFixed(4);
-            fxItem.label = `CAD / USD (BoC ${obsDate})`;
-            fxItem.value = `${cadUsd} (${usdCad})`;
-            fxItem.note = 'Live Bank of Canada Valet API · supports export cash bids';
-            fxItem.tone = rawVal >= 1.38 ? 'success' : 'neutral';
-            changed = true;
-          }
+          const cadUsd = Number((1 / rawVal).toFixed(4));
+          const usdCad = Number(rawVal.toFixed(4));
+          ed.cad_usd = {
+            ...(ed.cad_usd || {}),
+            usdPerCad: cadUsd,
+            cadPerUsd: usdCad,
+            asOf: obsDate,
+            liveNote: 'Live Bank of Canada Valet API · supports export cash bids'
+          };
+          changed = true;
         }
       }
 
@@ -2740,13 +3017,22 @@
         const pDate = pObs && pObs.d;
         // Dec 9 press release set 2.75%; V39079 effective series lags until > 2026-12-09
         if (pDate && pDate > '2026-12-09' && Number.isFinite(polRate)) {
-          const polItem = ed.macroTicker.find((m) => m.liveKey === 'boc_policy' || /^BoC Policy/i.test(m.label || ''));
-          if (polItem) {
-            const estPrime = (polRate + 2.20).toFixed(2);
-            polItem.value = `${polRate.toFixed(2)}% / ~${estPrime}%`;
-            polItem.note = `Live BoC Valet (${pDate}) · overnight target / est. prime`;
-            changed = true;
-          }
+          const estPrime = Number((polRate + 2.20).toFixed(2));
+          const spread = Number(ed.prime_rate?.locSpread ?? 0.50);
+          ed.boc_policy_rate = {
+            ...(ed.boc_policy_rate || {}),
+            rate: polRate,
+            asOf: pDate,
+            liveNote: `Live BoC Valet (${pDate}) · overnight target / est. prime`
+          };
+          ed.prime_rate = {
+            ...(ed.prime_rate || {}),
+            rate: estPrime,
+            locSpread: spread,
+            locRate: Number((estPrime + spread).toFixed(2)),
+            asOf: pDate
+          };
+          changed = true;
         }
       }
     } catch (err) {
@@ -2757,6 +3043,8 @@
 
     if (changed && getActiveEdition()?.meta?.id === ed.meta?.id) {
       renderMacroWire(ed);
+      renderWeeklyCalls(ed);
+      syncCalculatorDefaults(ed, false);
     }
   }
 

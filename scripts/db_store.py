@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved.
 """Full relational SQLite archive, query interface, and history JSON exporter for Bale Twine."""
 
 from __future__ import annotations
