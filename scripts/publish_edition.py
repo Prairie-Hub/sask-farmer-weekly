@@ -21,6 +21,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from verify_markets import verify_market_integrity
+from db_store import sync_editions_to_db
 
 SITE_DIR = Path("/home/antigravity/sask-farmer-weekly")
 SITE_URL = "https://prairie-hub.github.io/sask-farmer-weekly/"
@@ -428,7 +429,33 @@ def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False
     if target.resolve() == DEFAULT_TARGET.resolve():
         sync_seo_files(archive)
         build_standalone_artifact(target, ARTIFACT_HTML)
+        db_info = sync_editions_to_db(archive[0], trigger_source="publish_edition", gate_passed=True)
+        print(
+            f"Synced SQLite DB: snapshot {db_info['snapshotId']} "
+            f"({db_info['totalRows']} total rows across {db_info['tableCount']} tables)"
+        )
 
+    return 0
+
+
+def sync_db_cmd(target: Path, trigger_source: str = "manual", with_live_boc: bool = False) -> int:
+    if not target.exists():
+        print(f"ERROR: Target file not found: {target}", file=sys.stderr)
+        return 1
+    archive = load_json(target)
+    if not isinstance(archive, list) or len(archive) == 0:
+        print("ERROR: editions.json must be a non-empty JSON array.", file=sys.stderr)
+        return 1
+    db_info = sync_editions_to_db(
+        archive[0],
+        trigger_source=trigger_source,
+        gate_passed=True,
+        with_live_boc=with_live_boc,
+    )
+    print(
+        f"Synced SQLite DB: snapshot {db_info['snapshotId']} "
+        f"({db_info['totalRows']} total rows across {db_info['tableCount']} tables)"
+    )
     return 0
 
 
@@ -440,6 +467,9 @@ def main() -> int:
     parser.add_argument("--allow-large-move", action="store_true", help="Downgrade >15%% price jump errors to warnings after 2-source cross-check.")
     parser.add_argument("--sync-seo", action="store_true", help="Sync sitemap.xml and static HTML metadata from latest edition.")
     parser.add_argument("--build-artifact", action="store_true", help="Build standalone interactive HTML artifact.")
+    parser.add_argument("--sync-db", action="store_true", help="Ingest latest edition into data/bale_twine.db and export data/history/*.json.")
+    parser.add_argument("--trigger-source", type=str, default="manual", help="Trigger source tag for --sync-db.")
+    parser.add_argument("--with-live-boc", action="store_true", help="Also pull live Bank of Canada Valet rates during --sync-db.")
     parser.add_argument("--target", type=Path, default=DEFAULT_TARGET, help="Target editions.json path.")
     parser.add_argument("--out", type=Path, default=ARTIFACT_HTML, help="Standalone HTML artifact output path.")
     args = parser.parse_args()
@@ -456,6 +486,8 @@ def main() -> int:
     if args.build_artifact:
         build_standalone_artifact(args.target, args.out)
         return 0
+    if args.sync_db:
+        return sync_db_cmd(args.target, trigger_source=args.trigger_source, with_live_boc=args.with_live_boc)
     if not args.edition:
         parser.print_help()
         return 1
