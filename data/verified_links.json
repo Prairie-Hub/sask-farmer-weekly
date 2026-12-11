@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11",
+  "notes": "Registry of WAF-protected or datacenter-throttled authoritative agricultural domains verified via browser, Google Browse, or live search indexation. Direct non-WAF HTTP 404/5xx or soft-404 responses always fail unconditionally.",
+  "entries": [
+    {
+      "url": "https://www.agdealer.com/listings/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Saskatchewan farm machinery listings (7,030+ listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/category/tractors/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Saskatchewan tractors listings (747 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/category/harvesting-equipment/subcategory/combines/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Saskatchewan combines listings (1,221 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/category/applicators/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Saskatchewan sprayers/applicators listings (398 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/category/planting-seeding/subcategory/air-drills/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Saskatchewan air drills listings (371 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/category/harvesting-equipment/subcategory/windrowers/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Saskatchewan swathers/windrowers listings (66 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/category/grain-storage-handling/subcategory/grain-carts/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Saskatchewan grain carts listings (79 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/category/hay-forage/subcategory/round-balers/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Saskatchewan round balers listings (104 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/category/hay-forage/subcategory/bale-processors/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Saskatchewan bale processors listings (24 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/category/construction-industrial/subcategory/skid-steers/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Saskatchewan skid steers listings (91 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/dealer/brandt-agriculture/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Brandt Agriculture Saskatchewan AgDealer storefront"
+    },
+    {
+      "url": "https://www.agdealer.com/dealer/pattison-agriculture",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Pattison Agriculture AgDealer storefront (1,655 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/dealer/pattison-agriculture/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Pattison Agriculture Saskatchewan listings (1,435 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/dealer/south-country-equipment-ltd",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "South Country Equipment AgDealer storefront (283 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/dealer/redhead-equipment",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Redhead Equipment AgDealer storefront (986 listings)"
+    },
+    {
+      "url": "https://www.agdealer.com/dealer/youngs-equipment-inc/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Young's Equipment Saskatchewan AgDealer inventory"
+    },
+    {
+      "url": "https://www.agdealer.com/listings/manufacturer/john-deere/dealer/nelson-motors-and-equipment/region/saskatchewan",
+      "domain": "agdealer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Nelson Motors SE Saskatchewan John Deere listings (139 listings)"
+    },
+    {
+      "url": "https://www.marketbook.ca/listings/farm-equipment-for-sale-in-saskatchewan/?Category=464&State=SASKATCHEWAN",
+      "domain": "marketbook.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "live_browser_subagent",
+      "topic": "MarketBook Saskatchewan Farm Equipment For Sale (216,849 listings)"
+    },
+    {
+      "url": "https://www.marketbook.ca/listings/for-sale/rocky-mountain-equipment-saskatoon-saskatchewan/equipment/?LocationID=350013316070",
+      "domain": "marketbook.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Rocky Mountain Equipment Saskatoon MarketBook listings (58 listings)"
+    },
+    {
+      "url": "https://www.marketbook.ca/listings/for-sale/western-sales-1986-ltd-dot/equipment/?DSCompanyID=8960",
+      "domain": "marketbook.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Western Sales (1986) Ltd. MarketBook listings (119 listings)"
+    },
+    {
+      "url": "https://www.rbauction.com/heavy-equipment-auctions",
+      "domain": "rbauction.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Ritchie Bros. Upcoming Heavy & Agricultural Auctions"
+    },
+    {
+      "url": "https://more.brandt.ca/john-deere/",
+      "domain": "more.brandt.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Brandt Agriculture New & Used John Deere Hub"
+    },
+    {
+      "url": "https://www.pattisonag.com/",
+      "domain": "pattisonag.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Pattison Agriculture Official Dealership Website"
+    },
+    {
+      "url": "https://www.southcountry.ca/",
+      "domain": "southcountry.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "live_browser_subagent",
+      "topic": "South Country Equipment Official Website (Cloudflare)"
+    },
+    {
+      "url": "https://www.redheadequipment.ca/",
+      "domain": "redheadequipment.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "live_browser_subagent",
+      "topic": "Redhead Equipment Official Website (Cloudflare)"
+    },
+    {
+      "url": "https://nelsonmotors.com/",
+      "domain": "nelsonmotors.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Nelson Motors & Equipment Official John Deere SE SK Website"
+    },
+    {
+      "url": "https://cawhc.com/",
+      "domain": "cawhc.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Canada West Harvest Centre Official Website"
+    },
+    {
+      "url": "https://cawhc.com/inventory/used-inventory/",
+      "domain": "cawhc.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Canada West Harvest Centre Live Used Equipment Inventory"
+    },
+    {
+      "url": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/",
+      "domain": "bankofcanada.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Bank of Canada Dec 9, 2026 Policy Rate Decision (2.75%)"
+    },
+    {
+      "url": "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/",
+      "domain": "bankofcanada.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Bank of Canada Key Interest Rate Reference"
+    },
+    {
+      "url": "https://www.bankofcanada.ca/rates/banking-and-financial-statistics/posted-interest-rates-offered-by-chartered-banks/",
+      "domain": "bankofcanada.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Bank of Canada Chartered Bank Posted Prime Rate"
+    },
+    {
+      "url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/",
+      "domain": "bankofcanada.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Bank of Canada Daily Exchange Rates"
+    },
+    {
+      "url": "https://www.producer.com",
+      "domain": "producer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "The Western Producer Directory Reference"
+    },
+    {
+      "url": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-10/",
+      "domain": "producer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "PDQ Dec 10, 2026 Western Canadian Canola Cash Curve"
+    },
+    {
+      "url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-110/",
+      "domain": "producer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "PDQ Dec 10, 2026 Daily Grain Prices in Western Canada"
+    },
+    {
+      "url": "https://www.producer.com/livestock/canfax-cattle-market-report-december-10-2026/",
+      "domain": "producer.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Canfax Cattle Market Report Dec 10, 2026"
+    },
+    {
+      "url": "https://www.rayglen.com",
+      "domain": "rayglen.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Rayglen Commodities Official Portal"
+    },
+    {
+      "url": "https://www.rayglen.com/",
+      "domain": "rayglen.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Rayglen Commodities Official Portal"
+    },
+    {
+      "url": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/",
+      "domain": "rayglen.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Rayglen Market Comments December 9, 2026"
+    },
+    {
+      "url": "https://www.scic.ca/calendar/calendars/crop-insurance",
+      "domain": "scic.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "SCIC Crop Insurance Important Dates Calendar"
+    },
+    {
+      "url": "https://www.scic.ca/crop-insurance/prices",
+      "domain": "scic.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "SCIC Crop Insurance Prices"
+    },
+    {
+      "url": "https://www.scic.ca/livestock-price-insurance",
+      "domain": "scic.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "SCIC Livestock Price Insurance (LPI)"
+    },
+    {
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210007701",
+      "domain": "www150.statcan.gc.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "StatCan Table 32-10-0077-01 Farm Product Prices"
+    },
+    {
+      "url": "https://www.canada.ca/en/global-affairs/news/2026/11/minister-sidhu-announces-extension-of-favourable-market-access-for-canadian-canola-meal-peas-lobsters-and-crab-through-2028.html",
+      "domain": "canada.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Global Affairs Canada China Canola Meal & Peas 2028 Extension"
+    },
+    {
+      "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-carbon-rebate/what-changed.html",
+      "domain": "canada.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "CRA Fuel Charge & Canada Carbon Rebate Ended"
+    },
+    {
+      "url": "https://saskoilseeds.com/",
+      "domain": "saskoilseeds.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "SaskOilseeds Official Website"
+    },
+    {
+      "url": "https://aginmotion.ca",
+      "domain": "aginmotion.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Ag in Motion Official Website"
+    },
+    {
+      "url": "https://aginmotion.ca/",
+      "domain": "aginmotion.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Ag in Motion Official Website"
+    },
+    {
+      "url": "https://sarm.ca/",
+      "domain": "sarm.ca",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Saskatchewan Association of Rural Municipalities (SARM)"
+    },
+    {
+      "url": "https://www.agribition.com/",
+      "domain": "agribition.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "live_browser_subagent",
+      "topic": "Canadian Western Agribition Official Website"
+    },
+    {
+      "url": "https://www.cropproductionshow.com",
+      "domain": "cropproductionshow.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Western Canadian Crop Production Show (Jan 12-14, 2027 Saskatoon)"
+    },
+    {
+      "url": "https://www.cropproductionshow.com/",
+      "domain": "cropproductionshow.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Western Canadian Crop Production Show (Jan 12-14, 2027 Saskatoon)"
+    },
+    {
+      "url": "https://www.statpub.com",
+      "domain": "statpub.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "StatPub Specialty Crops & Pulses Market Directory"
+    },
+    {
+      "url": "https://www.statpub.com/",
+      "domain": "statpub.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "StatPub Specialty Crops & Pulses Market Directory"
+    },
+    {
+      "url": "https://skstockgrowers.com/",
+      "domain": "skstockgrowers.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Saskatchewan Stock Growers Association (SSGA)"
+    },
+    {
+      "url": "https://www.cropweek.com/",
+      "domain": "cropweek.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_search",
+      "topic": "Saskatchewan Crop Production Week"
+    },
+    {
+      "url": "https://www.saskatoonlivestocksales.com",
+      "domain": "saskatoonlivestocksales.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Saskatoon Livestock Sales Official Website"
+    },
+    {
+      "url": "https://www.saskatoonlivestocksales.com/",
+      "domain": "saskatoonlivestocksales.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Saskatoon Livestock Sales Official Website"
+    },
+    {
+      "url": "https://www.saskatoonlivestocksales.com/market-report/",
+      "domain": "saskatoonlivestocksales.com",
+      "verifiedAt": "2026-12-11",
+      "verifiedVia": "google_browse",
+      "topic": "Saskatoon Livestock Sales Live Ring Market Report (Dec 8, 2026: 1,555 head)"
+    }
+  ]
+}

@@ -13,7 +13,7 @@
     "issue_date": "2026-12-10",
     "boc_policy_rate": {
       "rate": 2.75,
-      "bankRate": 3.00,
+      "bankRate": 3.0,
       "changeBps": 25,
       "asOf": "2026-12-09",
       "nextDecision": "Jan 27",
@@ -22,7 +22,7 @@
     },
     "prime_rate": {
       "rate": 4.95,
-      "locSpread": 0.50,
+      "locSpread": 0.5,
       "locRate": 5.45,
       "asOf": "2026-12-10",
       "sourceLabel": "Bank of Canada Prime",
@@ -37,12 +37,12 @@
     },
     "ice_canola_par": {
       "contract": "Jan '27 (RSF27)",
-      "futuresCadTonne": 783.60,
+      "futuresCadTonne": 783.6,
       "futuresCadBu": 17.77,
       "changePct": "+0.66%",
-      "skSpotLowBu": 16.40,
-      "skSpotHighBu": 16.60,
-      "skSpotMidBu": 16.50,
+      "skSpotLowBu": 16.4,
+      "skSpotHighBu": 16.6,
+      "skSpotMidBu": 16.5,
       "asOf": "2026-12-10",
       "sourceLabel": "ICE Futures",
       "sourceUrl": "https://www.ice.com/products/251/Canola-Futures/data"
@@ -53,7 +53,7 @@
       "asOf": "2026-12-07",
       "note": "Dec 7 (Brent >$90, WTI ~$82)",
       "sourceLabel": "SK Fuel Tax",
-      "sourceUrl": "https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/tax-information/fuel-tax"
+      "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions"
     },
     "weather_alerts": {
       "active": true,
@@ -107,7 +107,7 @@
         "note": "Dec 7 (Brent >$90, WTI ~$82)",
         "tone": "warning",
         "sourceLabel": "SK Fuel Tax",
-        "sourceUrl": "https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/tax-information/fuel-tax"
+        "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions"
       },
       {
         "label": "LPI Winter SK Hours",
@@ -125,7 +125,7 @@
         "title": "21 Days to Dec 31 SCIC & Tax Year-End",
         "summary": "Pay 2026 SCIC Crop Insurance premiums and submit any remaining yield or unharvested claims by December 31, 2026. Lock in calendar-year farm input prepays and CCA machinery purchases before year-end.",
         "sourceLabel": "SCIC Portal",
-        "sourceUrl": "https://www.scic.ca/"
+        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
         "num": "02",
@@ -141,7 +141,7 @@
         "title": "SK Canola Cut 7.8% to 11.65 MMT; Wheat 17.9 MMT",
         "summary": "StatCan's final 2026 estimate pulled 1 million tonnes out of Saskatchewan canola (38.8 bu/ac average) despite 13.2M harvested acres. Watch firmer crusher basis and Feb–Mar carry bids ($16.87/bu at ADM Watson).",
         "sourceLabel": "StatCan Field Crops",
-        "sourceUrl": "https://www.statcan.gc.ca/"
+        "sourceUrl": "https://www150.statcan.gc.ca/n1/daily-quotidien/261204/dq261204b-eng.htm"
       },
       {
         "num": "04",
@@ -149,7 +149,7 @@
         "title": "China Extends 0% Meal & Pea Relief; India Pulse Talks",
         "summary": "China extended 0% tariff relief on Canadian canola meal and peas through 2028 (canola seed remains ~14.9%). As of Dec 10, India and Canada are actively negotiating duty-free quotas for Canadian lentils and yellow peas.",
         "sourceLabel": "Western Producer",
-        "sourceUrl": "https://www.producer.com/"
+        "sourceUrl": "https://www.canada.ca/en/global-affairs/news/2026/11/minister-sidhu-announces-extension-of-favourable-market-access-for-canadian-canola-meal-peas-lobsters-and-crab-through-2028.html"
       },
       {
         "num": "05",
@@ -210,7 +210,7 @@
         "trigger": "MAP ~$1,580/t · Urea ~$1,032/t CAD",
         "why": "MAP crossed $1,003 USD/ton (+9% YoY) on Moroccan supply squeeze—pull soil tests before buying P; layer urea on dips.",
         "sourceLabel": "DTN Fertilizer",
-        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
       },
       {
         "topic": "Weather & Deadlines",
@@ -239,7 +239,7 @@
           "range": "Fri eve snow onset → Sat 90–100 km/h gusts & heavy bursts of snow (up to 10 cm) → Sat night -16°C to -18°C",
           "impact": "ECCC highlights SW of North Battleford, Kindersley, Maple Creek & Shaunavon for strongest 90–100 km/h Saturday winds and severe blowing snow.",
           "sourceLabel": "Env. Canada SW",
-          "sourceUrl": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
+          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=50.288,-107.794"
         },
         {
           "name": "Central (Saskatoon / Rosetown)",
@@ -266,7 +266,7 @@
           "range": "Fri night snow (up to 10 cm; 15 cm north/Churchill) → Sat gusty & blowing snow → Sat–Sun -18°C to -22°C",
           "impact": "System weakens slightly moving east but still brings blowing snow through Saturday; monitor tough 2026 bin grain.",
           "sourceLabel": "Env. Canada East SK",
-          "sourceUrl": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
+          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=51.214,-102.463"
         }
       ],
       "seasonal": {
@@ -293,7 +293,7 @@
           "tone": "success",
           "expectation": "Sideways-to-mixed winter; better crop-value ratio than MAP — layer 25–40% on dips.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
           "asOf": "Dec 9, 2026",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
@@ -306,7 +306,7 @@
           "tone": "warning",
           "expectation": "Lowest cost per lb of N despite 2026 Iran/Hormuz jump; book fall/spring allocation early if equipped.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
           "asOf": "Dec 9, 2026",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
@@ -319,7 +319,7 @@
           "tone": "error",
           "expectation": "Tightest nutrient through Feb 2027 (Canada/U.S. competing for Moroccan supply) — soil-test to trim excess P.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
           "asOf": "Dec 9, 2026",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
@@ -332,7 +332,7 @@
           "tone": "warning",
           "expectation": "Elevated alongside MAP; compare starter P efficiency vs. broadcast.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
           "asOf": "Dec 9, 2026",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
@@ -345,7 +345,7 @@
           "tone": "neutral",
           "expectation": "SK-mined supply is stable; monitor U.S.–Canada tariff headlines for basis shifts.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
           "asOf": "Dec 9, 2026",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
@@ -358,7 +358,7 @@
           "tone": "neutral",
           "expectation": "Highest $/lb N; reserve for top-dress/split-N passes (watch Feb 3 SWEAP split-N rebate).",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
           "asOf": "Dec 9, 2026",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
@@ -370,21 +370,21 @@
           "value": "$84.35 – $87.00 / ac",
           "note": "2026 SK Crop Planning Guide; offset with BrettYoung $25–$50/bag or Bayer/BASF/Corteva stacking.",
           "sourceLabel": "SK Seed Guide",
-          "sourceUrl": "https://saskseed.ca/"
+          "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner"
         },
         {
           "label": "Cereal / Pulse / Flax Seed",
           "value": "$17.32 – $36.67 / ac",
           "note": "Barley ~$17–$22, Wheat ~$21–$27, Flax ~$28, Peas/Lentils ~$28–$37; test farm-saved germ/disease.",
           "sourceLabel": "SK Seed Guide",
-          "sourceUrl": "https://saskseed.ca/"
+          "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner"
         },
         {
           "label": "Crop Protection (Chem)",
           "value": "$55 – $95 / ac",
           "note": "Varies by soil zone & fungicide pass; compare generic actives vs. stacked rebates.",
           "sourceLabel": "SK Ag Info",
-          "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+          "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner"
         },
         {
           "label": "Hail & SCIC Multi-Peril",
@@ -398,7 +398,7 @@
           "value": "~$2.16/L retail SK (Dec 7)",
           "note": "Purple fuel saves SK provincial tax; watch Apr 1, 2027 federal excise relief expiry.",
           "sourceLabel": "SK Fuel Tax",
-          "sourceUrl": "https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/tax-information/fuel-tax"
+          "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions"
         },
         {
           "label": "Operating Credit",
@@ -408,8 +408,8 @@
           "sourceUrl": "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/"
         }
       ],
-      "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
-      "skGuideUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+      "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
+      "skGuideUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner"
     },
     "cropBudgets": {
       "ureaCadTonne": 1032,
@@ -756,7 +756,7 @@
       "fccUrl": "https://www.fcc-fac.ca/en/knowledge/economics/2025-farmland-rental-rates",
       "extracreUrl": "https://auction.extracre.com/page/post-2026-07-03",
       "skGuideUrl": "https://publications.saskatchewan.ca/#/products/76527",
-      "crownUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+      "crownUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crown-lands/agricultural-crown-land/lease-crown-land"
     },
     "equipment": {
       "note": "Saskatchewan dealer & marketplace CAD pricing benchmarked Dec 10, 2026 across 25+ SK towns on AgDealer (Swift Current, Maple Creek, Weyburn, Estevan, Radville, Assiniboia, Regina, Emerald Park, Southey, Moose Jaw, Davidson, Dundurn, Saskatoon, Watrous, Humboldt, Rosthern, Wynyard, Kelvington, Yorkton, Moosomin, Redvers, Balcarres, Kamsack, Kindersley, Kyle, North Battleford, Prince Albert, Melfort, Nipawin, Paradise Hill), paired with FCC's Dec 9, 2026 Farm Equipment Outlook.",
@@ -765,10 +765,10 @@
           "title": "FCC 2027 Machinery Floor",
           "badge": "Dec 9 Outlook",
           "tone": "warning",
-          "body": "FCC projects Canadian new machinery sales stabilizing within ±2% in 2027 (4WD -8.6%, Combines -0.6%, 100+ HP +0.2%) — still 10–30% below 5-year averages.",
+          "body": "FCC projects Canadian new machinery sales stabilizing within ±2% in 2027 (4WD -8.3%, Combines -0.6%, 100+ HP +0.2%) — still 10–30% below 5-year averages.",
           "advice": "Late-model used (<5 yrs) is gaining share; ask your accountant about the federal Productivity Mega Deduction.",
           "sourceLabel": "FCC Economics",
-          "sourceUrl": "https://www.fcc-fac.ca/en/knowledge/economics/farmland-values-report"
+          "sourceUrl": "https://www.fcc-fac.ca/en/knowledge/economics/farm-equipment-outlook-2027"
         },
         {
           "title": "SK Farmland Rent Spread",
@@ -884,7 +884,7 @@
           "tone": "success",
           "advice": "Straight-cutting canola keeps 2009–2014 MacDon M100/M155 & JD W150 units reasonable ($83k–$130k).",
           "sourceLabel": "Live SK Listings",
-          "sourceUrl": "https://www.agdealer.com/listings/category/harvesting-equipment/region/saskatchewan"
+          "sourceUrl": "https://www.agdealer.com/listings/category/harvesting-equipment/subcategory/windrowers/region/saskatchewan"
         },
         {
           "id": "grain-carts",
@@ -900,7 +900,7 @@
           "tone": "neutral",
           "advice": "Tracked 2,000+ bu carts command $205k–$300k; 1,000–1,500 bu wheeled carts ($59k–$137k) stretch combine hours fast.",
           "sourceLabel": "Live SK Listings",
-          "sourceUrl": "https://www.agdealer.com/listings/category/harvesting-equipment/region/saskatchewan"
+          "sourceUrl": "https://www.agdealer.com/listings/category/grain-storage-handling/subcategory/grain-carts/region/saskatchewan"
         },
         {
           "id": "round-balers",
@@ -916,7 +916,7 @@
           "tone": "warning",
           "advice": "Strong beef margins keep 2021–2023 560M & 605N pull-types tight at $57k–$84k; verify bale count & belts.",
           "sourceLabel": "Live SK Listings",
-          "sourceUrl": "https://www.agdealer.com/listings/category/hay-forage/region/saskatchewan"
+          "sourceUrl": "https://www.agdealer.com/listings/category/hay-forage/subcategory/round-balers/region/saskatchewan"
         },
         {
           "id": "bale-processors",
@@ -932,7 +932,7 @@
           "tone": "warning",
           "advice": "Most 2012–2022 Highline CFR650/BP660 units cluster at $19k–$30k across Humboldt, Radville, Estevan & Emerald Park.",
           "sourceLabel": "Live SK Listings",
-          "sourceUrl": "https://www.agdealer.com/listings/category/hay-forage/region/saskatchewan"
+          "sourceUrl": "https://www.agdealer.com/listings/category/hay-forage/subcategory/bale-processors/region/saskatchewan"
         },
         {
           "id": "skid-steers",
@@ -948,32 +948,32 @@
           "tone": "neutral",
           "advice": "Clean 2023–2024 JD 324G units cluster at $68k–$75k (Regina/Saskatoon/Melfort); high-flow 332G/S76 push $95k–$102k.",
           "sourceLabel": "Live SK Listings",
-          "sourceUrl": "https://www.agdealer.com/listings/region/saskatchewan"
+          "sourceUrl": "https://www.agdealer.com/listings/category/construction-industrial/subcategory/skid-steers/region/saskatchewan"
         }
       ],
       "auctions": [
         {
           "text": "Dec 14–16, 2026 — Ritchie Bros. Edmonton/Nisku Prairie Sale (benchmark winter pricing for SK tractors & harvest iron)",
           "sourceLabel": "Ritchie Bros.",
-          "sourceUrl": "https://www.rbauction.com/cp/agriculture"
+          "sourceUrl": "https://www.rbauction.com/heavy-equipment-auctions"
         },
         {
           "text": "Dec 15–16 & Dec 22, 2026 — Indian Head Yellow/Tools Timed Online & Bodnarus Saskatoon Timed Online Auction",
-          "sourceLabel": "AgDealer SK",
-          "sourceUrl": "https://www.agdealer.com/listings/region/saskatchewan"
+          "sourceLabel": "Bodnarus Live Auctions",
+          "sourceUrl": "https://bodnarus.liveauctiongroup.com/"
         },
         {
           "text": "Jan 12, 2027 — Pilot Butte / Regina Mid-Monthly Vehicles & Equipment Auction",
-          "sourceLabel": "MarketBook SK",
-          "sourceUrl": "https://www.marketbook.ca/listings/for-sale/saskatchewan"
+          "sourceLabel": "McDougall Auctioneers",
+          "sourceUrl": "https://mcdougallauction.com/"
         },
         {
           "text": "Feb–Mar 2027 — Ritchie Bros. / Kramer Spring SK Farm Auctions (North Battleford, Melfort, Saskatoon, Regina, Rockglen & Leader)",
           "sourceLabel": "Ritchie Bros. Ag",
-          "sourceUrl": "https://www.rbauction.com/cp/agriculture"
+          "sourceUrl": "https://www.rbauction.com/heavy-equipment-auctions"
         }
       ],
-      "fccUrl": "https://www.fcc-fac.ca/en/knowledge/economics/farmland-values-report",
+      "fccUrl": "https://www.fcc-fac.ca/en/knowledge/economics/farm-equipment-outlook-2027",
       "agdealerUrl": "https://www.agdealer.com/listings/region/saskatchewan",
       "dealerships": [
         {
@@ -986,8 +986,8 @@
           "tractorsRange": "$244,900 – $1,125,000",
           "tractorsNote": "2010 9630 ($244.9k) · 2022–23 6175M/6R 155–175 ($343k–$438k) · 2025 9R 540 ($869k) · 2024 9RX 590 ($1,125k). Compact 2025R/4044M $38k–$65k.",
           "otherNote": "Broad northern & central SK used Deere fleet with dealer service histories.",
-          "websiteUrl": "https://more.brandt.ca/john-deere/used/",
-          "listingsUrl": "https://www.agdealer.com/listings/dealer/brandt-agriculture/category/tractors/region/saskatchewan"
+          "websiteUrl": "https://more.brandt.ca/john-deere/",
+          "listingsUrl": "https://www.agdealer.com/dealer/brandt-agriculture/region/saskatchewan"
         },
         {
           "name": "Pattison Agriculture",
@@ -999,7 +999,7 @@
           "tractorsRange": "$134,500 – $970,000",
           "tractorsNote": "2014 MF 6616 Swift Current ($134.5k) · 2025 Versatile 620DT ($820k) · 2024 JD 9RX 640 ($925k–$970k).",
           "otherNote": "1,440+ SK listings: SP Sprayers $60.9k–$1,053.8k (2010 Patriot 4420 to 2026 JD 616R); Air Drills $127.5k–$376.4k.",
-          "websiteUrl": "https://www.agdealer.com/dealer/pattison-agriculture",
+          "websiteUrl": "https://www.pattisonag.com/",
           "listingsUrl": "https://www.agdealer.com/listings/dealer/pattison-agriculture/region/saskatchewan"
         },
         {
@@ -1039,7 +1039,7 @@
           "tractorsNote": "2010 Case IH 485W Preeceville ($203.6k) · 2011 NH T9.615 Saskatoon ($283.8k) · Late-model high-HP units up to $893k.",
           "otherNote": "Large Western Canadian CNH inventory with cross-branch Saskatchewan transfers.",
           "websiteUrl": "https://rockymtn.com/used-equipment/",
-          "listingsUrl": "https://rockymtn.com/locations/saskatoon/"
+          "listingsUrl": "https://www.marketbook.ca/listings/for-sale/rocky-mountain-equipment-saskatoon-saskatchewan/equipment/?LocationID=350013316070"
         },
         {
           "name": "Young's Equipment Inc.",
@@ -1052,7 +1052,7 @@
           "tractorsNote": "9 Saskatchewan Case IH stores carrying Steiger 4WD, Magnum & Maxxum tractors plus winter inspection specials.",
           "otherNote": "Premier Bourgault air drill hub: $143k–$654.5k (2018–24 3320/3330/3420 w/ carts); Seed Hawk $278k; MacDon FD145 $98k–$106.5k.",
           "websiteUrl": "https://youngs.ca/sales/used-equipment",
-          "listingsUrl": "https://www.agdealer.com/listings/dealer/youngs-equipment-inc/category/planting-seeding/subcategory/air-drills/region/saskatchewan"
+          "listingsUrl": "https://www.agdealer.com/dealer/youngs-equipment-inc/region/saskatchewan"
         },
         {
           "name": "Western Sales (1986) Ltd.",
@@ -1091,7 +1091,7 @@
           "tractorsNote": "5 dedicated SK locations for CLAAS harvesters, forage choppers, high-HP tractors & CEMOS support.",
           "otherNote": "Specialized high-throughput LEXION Terra Trac & Horsch/MacDon lineup.",
           "websiteUrl": "https://cawhc.com/",
-          "listingsUrl": "https://www.agdealer.com/dealer/canada-west-harvest-centre"
+          "listingsUrl": "https://cawhc.com/inventory/used-inventory/"
         }
       ]
     },
@@ -1121,7 +1121,7 @@
         "title": "Global Trade & Rail Logistics Scan",
         "detail": "Review CGC weekly export movement, CN/CPKC car supply, and overnight China/India pulse and canola headlines.",
         "actionLabel": "Western Producer",
-        "actionUrl": "https://www.producer.com/"
+        "actionUrl": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-11-19"
       },
       {
         "id": "m4",
@@ -1166,7 +1166,7 @@
         "title": "Shop Wide Yellow Pea Regional Spreads",
         "detail": "Collect 3+ quotes (crusher, port, Rayglen/broker) — SK yellow pea bids show a $3.62/bu spread ($7.59–$11.21/bu).",
         "actionLabel": "Rayglen Pulses",
-        "actionUrl": "https://www.rayglen.com/"
+        "actionUrl": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/"
       },
       {
         "id": "w1",
@@ -1229,7 +1229,7 @@
         "title": "Prepay vs. Borrowing Math & Farm Fuel Check",
         "detail": "Test input prepays against ~5.45% LOC vs. 0% APP; check bulk purple diesel (~$2.16/L retail) and winter parts/machinery promos.",
         "actionLabel": "CCGA 0% APP",
-        "actionUrl": "https://www.ccga.ca/"
+        "actionUrl": "https://www.ccga.ca/cash-advance"
       },
       {
         "id": "th4",
@@ -1247,7 +1247,7 @@
         "title": "URGENT: Dec 31 SCIC Premium & Claim Cutoff",
         "detail": "Pay 2026 SCIC Crop Insurance premiums in full and file any remaining 2026 yield or unharvested claims before Dec 31.",
         "actionLabel": "SCIC Portal",
-        "actionUrl": "https://www.scic.ca/"
+        "actionUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
         "id": "f2",
@@ -1256,7 +1256,7 @@
         "title": "Year-End Tax Prepays, CCA & 2026 APP Audit",
         "detail": "Meet accountant on Dec 31 tax prepays/CCA purchases; review 2026 APP limits ($250k non-canola / $500k canola interest-free).",
         "actionLabel": "CCGA APP Limits",
-        "actionUrl": "https://www.ccga.ca/"
+        "actionUrl": "https://www.ccga.ca/cash-advance"
       },
       {
         "id": "f3",
@@ -1265,7 +1265,7 @@
         "title": "Sustainable CAP Grant & Risk Assessment Prep",
         "detail": "Complete free online SK Agri-Environmental Risk Assessment (replaced EFP) and gather quotes for FRWIP (50% water) or RALP pre-approval.",
         "actionLabel": "SK Ag CAP Guide",
-        "actionUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+        "actionUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers"
       },
       {
         "id": "f4",
@@ -1283,7 +1283,7 @@
         "title": "Bin Temperature, Aeration & Sample Walk",
         "detail": "Read bin cables, aerate any tough/warm 2026 grain pockets, and verify upcoming elevator delivery grades and trucking.",
         "actionLabel": "SK Ag Handbook",
-        "actionUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+        "actionUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/field-crops"
       },
       {
         "id": "f6",
@@ -1292,7 +1292,7 @@
         "title": "Herd Health, CCIA RFID Tags & Biosecurity",
         "detail": "Verify CCIA tag inventory before shipping, inspect winter waterers/windbreaks, and check Animal Health & Biosecurity rebate eligibility.",
         "actionLabel": "SK Biosecurity",
-        "actionUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+        "actionUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers/animal-health-and-biosecurity-program"
       }
     ],
     "crops": {
@@ -1795,7 +1795,7 @@
           "body": "DTN early-Dec survey shows 5 of 8 fertilizers eased slightly MoM after 2026 Hormuz spikes. Urea remains relatively more affordable against crop prices than phosphate.",
           "advice": "Layer spring N needs on dips or match partial tons with forward grain sales; prep for Feb 3 SWEAP split-N rebate.",
           "sourceLabel": "DTN Retail Fert",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
         },
         {
           "title": "Phosphate (MAP/DAP) & Potash",
@@ -1804,7 +1804,7 @@
           "body": "Phosphate affordability remains tight across Western Canada, prompting application scrutiny. Potash faces Canada–U.S. trade policy watch heading into 2027.",
           "advice": "Review 2026 soil lab results before locking full-rate MAP; trim P on high-testing fields and evaluate starter bands.",
           "sourceLabel": "DTN Retail Fert",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
         },
         {
           "title": "Farm Fuel & Excise Watch",
@@ -1813,7 +1813,7 @@
           "body": "SK retail diesel eased to ~$2.16/L (Dec 7) from $2.66/L Sept highs; Brent >$90/bbl keeps energy risk alive. Federal carbon fuel charge ended Apr 2025.",
           "advice": "Keep SK Fuel Tax Exemption Permit current for purple diesel; watch Apr 1, 2027 scheduled return of full federal excise tax.",
           "sourceLabel": "SK Fuel Exemption",
-          "sourceUrl": "https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/tax-information/fuel-tax"
+          "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions"
         }
       ],
       "promos": [
@@ -1839,7 +1839,7 @@
           "offer": "Tiered grower rewards across qualifying BASF herbicides, fungicides & seed treatments",
           "tip": "Run the BASF Reward Calculator and compare InVigor + chem stacking against generic actives.",
           "sourceLabel": "BASF AgSolutions West",
-          "sourceUrl": "https://agriculture.basf.ca/west/invigor-hybrid-canola.html"
+          "sourceUrl": "https://agriculture.basf.ca/west/programs/ag-rewards.html"
         },
         {
           "program": "Corteva Flex+ & Range/Pasture",
@@ -1855,7 +1855,7 @@
           "offer": "Portfolio crop protection & seed care rebates (auto-enrolled if paid a 2026 cheque)",
           "tip": "Ask your Syngenta rep about family-farm householding to group purchases into higher reward tiers.",
           "sourceLabel": "Syngenta Canada",
-          "sourceUrl": "https://www.syngenta.ca/"
+          "sourceUrl": "https://www.syngenta.ca/partnerprogram/westindex"
         }
       ]
     },
@@ -1866,7 +1866,7 @@
         "program": "SCIC Crop Insurance Premiums & Claims + Tax Year-End",
         "action": "Pay 2026 premiums in full & submit final claims; complete calendar-year tax prepays & CCA purchases.",
         "sourceLabel": "SCIC Portal",
-        "sourceUrl": "https://www.scic.ca/"
+        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
         "date": "2027-01-12",
@@ -1922,7 +1922,7 @@
         "program": "SCIC Crop Insurance Contract Change Deadline",
         "action": "Apply, reinstate, cancel, or modify 2027 Crop Insurance contracts & coverage levels.",
         "sourceLabel": "SCIC Crop Ins.",
-        "sourceUrl": "https://www.scic.ca/"
+        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
         "date": "2027-04-01",
@@ -1930,7 +1930,7 @@
         "program": "Federal Fuel Excise Relief Expiry & 2027 APP Opening",
         "action": "Check bulk fuel rates before excise relief ends; apply for 2027 APP cash advances.",
         "sourceLabel": "CCGA APP · SK Tax",
-        "sourceUrl": "https://www.ccga.ca/"
+        "sourceUrl": "https://www.ccga.ca/cash-advance/dates-and-deadlines"
       },
       {
         "date": "2027-04-30",
@@ -1938,7 +1938,7 @@
         "program": "2027 AgriStability Enrolment + FRWIP Dam Pre-Approval",
         "action": "Enrol for 2027 AgriStability; submit FRWIP small-dam & water project pre-approval applications.",
         "sourceLabel": "AAFC / FRWIP",
-        "sourceUrl": "https://agriculture.canada.ca/en/programs"
+        "sourceUrl": "https://agriculture.canada.ca/en/programs/agristability"
       },
       {
         "date": "2027-05-31",
@@ -1946,7 +1946,7 @@
         "program": "SCIC Bee (15), Camelina/Chickpea (21), Corn (30), Contract Price Option (31)",
         "action": "Lock Contract Price Option on eligible contracted acres by May 31.",
         "sourceLabel": "SCIC Contracts",
-        "sourceUrl": "https://www.scic.ca/"
+        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
         "date": "2027-06-25",
@@ -1954,7 +1954,7 @@
         "program": "SCIC Final Seeding (Jun 20) & Seeded Acreage Report (Jun 25)",
         "action": "Submit Seeded Acreage Report & Stored Grain Declaration by Jun 25 to protect claim eligibility.",
         "sourceLabel": "SCIC Acreage",
-        "sourceUrl": "https://www.scic.ca/"
+        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
         "date": "2027-06-30",
@@ -1962,7 +1962,7 @@
         "program": "2026 AgriStability & AgriInvest Statement A (No Penalty)",
         "action": "Submit via AgConnect/SCIC without penalty ($500/mo late penalty starts Jul 1; final cutoff Sep 30).",
         "sourceLabel": "AAFC AgriStability",
-        "sourceUrl": "https://agriculture.canada.ca/en/programs"
+        "sourceUrl": "https://agriculture.canada.ca/en/programs/agristability"
       },
       {
         "date": "2027-09-30",
@@ -1970,7 +1970,7 @@
         "program": "SCIC Forage Report + Final 2026 AgriStability + Syngenta Reg",
         "action": "Final 2026 tax/AgriStability filing deadline & Syngenta Partner online registration.",
         "sourceLabel": "SCIC · Syngenta",
-        "sourceUrl": "https://www.scic.ca/"
+        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
         "date": "2027-11-15",
@@ -1978,7 +1978,7 @@
         "program": "SCIC Harvest Production Declaration & Fall Seeded Report",
         "action": "Submit 2027 harvest yields & fall rye/winter wheat seeded acres.",
         "sourceLabel": "SCIC Harvest",
-        "sourceUrl": "https://www.scic.ca/"
+        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
         "date": "2028-02-01",
@@ -1986,7 +1986,7 @@
         "program": "Sustainable CAP Final Rebate Claim Deadline",
         "action": "Submit final paid claims for 2023–2028 FRWIP, RALP & Biosecurity projects.",
         "sourceLabel": "SK CAP Programs",
-        "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+        "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers"
       }
     ],
     "grants": [
@@ -1997,7 +1997,7 @@
         "benefit": "Up to $1,000,000 total; 2026 program year sets $250,000 interest-free (non-canola) & $500,000 interest-free (canola)",
         "rules": "Up to 18 months repayment (crops) / 24 months (cattle & bison) via CCGA, ACC, etc.",
         "sourceLabel": "CCGA APP Portal",
-        "sourceUrl": "https://www.ccga.ca/"
+        "sourceUrl": "https://www.ccga.ca/cash-advance"
       },
       {
         "program": "FRWIP (Water Infrastructure)",
@@ -2006,7 +2006,7 @@
         "benefit": "50% rebate up to $75,000 (wells, dugouts, buried pipelines, small dams); 90% up to $10,000/project well decommissioning",
         "rules": "Build-then-claim for wells/dugouts/pipelines; small dams require pre-approval by Apr 30, 2027. Claims due Feb 1, 2028.",
         "sourceLabel": "SK Water Rebate",
-        "sourceUrl": "https://publications.saskatchewan.ca/#/products/120274"
+        "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers/farm-and-ranch-water-infrastructure-program"
       },
       {
         "program": "RALP (Resilient Ag Landscapes)",
@@ -2015,7 +2015,7 @@
         "benefit": "Grazing cross-fencing (60%, $3,231/km, to $20k); cropland to tame forage (50%, $30k–$60k); wintering sites (60%, to $50k)",
         "rules": "Must obtain pre-approval BEFORE starting work (old boundary fence replacements excluded).",
         "sourceLabel": "SK Ag Programs",
-        "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+        "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers/resilient-agricultural-landscapes-program"
       },
       {
         "program": "Animal Health & Biosecurity",
@@ -2024,7 +2024,7 @@
         "benefit": "Cost-share rebate on livestock handling systems, RFID readers & biosecurity fencing",
         "rules": "Build-then-claim; new-entrant path under $50k income available via SK Ag Knowledge Centre (1-866-457-2377).",
         "sourceLabel": "SK Ag Portal",
-        "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+        "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers/animal-health-and-biosecurity-program"
       },
       {
         "program": "SWEAP / OFCAF (Watersheds)",
@@ -2050,19 +2050,19 @@
         "title": "EFP Decommissioned → Online Agri-Environmental Risk Assessment",
         "body": "Saskatchewan retired the old Environmental Farm Plan on Dec 31, 2024. Complete the free online Agri-Environmental Risk Assessment before applying for FRWIP, RALP, or AgriInvest matching funds.",
         "sourceLabel": "SK Risk Assessment",
-        "sourceUrl": "https://agriculture.canada.ca/en/programs/agriinvest"
+        "sourceUrl": "https://agriculture.canada.ca/en/programs/agriinvest/resources/agriinvest-fact-sheets"
       },
       {
         "title": "Federal Fuel Charge & Carbon Rebate Ended",
         "body": "Federal consumer carbon pricing ended Apr 1, 2025 (repealed Mar 2026). 2024–25 was the final Return of Fuel Charge Proceeds to Farmers Tax Credit. Watch Apr 1, 2027 for scheduled return of full federal fuel excise tax rates.",
         "sourceLabel": "SK Fuel Tax Info",
-        "sourceUrl": "https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/tax-information/fuel-tax"
+        "sourceUrl": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-carbon-rebate/what-changed.html"
       },
       {
         "title": "SaskCanola + SaskFlax Amalgamated into SaskOilseeds",
         "body": "Merged Aug 2024 to represent SK canola and flax growers jointly. SaskOilseeds' AGM runs Jan 13, 2027 at Sask Crops Forum in Saskatoon.",
         "sourceLabel": "SaskCrops Forum",
-        "sourceUrl": "https://www.saskcrops.com/"
+        "sourceUrl": "https://saskoilseeds.com/"
       }
     ],
     "globalNews": [
@@ -2076,19 +2076,19 @@
         "title": "China Extends 0% Canola Meal & Pea Relief Through 2028",
         "body": "Canada–China agreement suspended 100% tariffs on canola meal and peas through 2028, restoring SK pea shipments. However, canola seed still faces ~14.9% combined tariff (5 yrs), canola oil 100%, and pork 25%.",
         "sourceLabel": "Western Producer",
-        "sourceUrl": "https://www.producer.com/"
+        "sourceUrl": "https://www.canada.ca/en/global-affairs/news/2026/11/minister-sidhu-announces-extension-of-favourable-market-access-for-canadian-canola-meal-peas-lobsters-and-crab-through-2028.html"
       },
       {
         "title": "India–Canada Negotiating Duty-Free Pulse Quotas (Dec 10)",
         "body": "India currently levies 30% on yellow peas and 10% on lentils (with Australia holding a half-tariff quota), but Dec 10 reports confirm India is considering duty-free import quotas for Canadian lentils and yellow peas under a bilateral trade pact.",
         "sourceLabel": "StatPub · Rayglen",
-        "sourceUrl": "https://www.statpub.com/"
+        "sourceUrl": "https://www.benefitsandpensionsmonitor.com/investments/emerging-markets/canada-india-trade-deal-india-seeks-us100-billion-plus-investment-pledge/394553"
       },
       {
         "title": "Hormuz Energy Risk & U.S. Biofuel / Tariff Policy",
         "body": "Brent crude above $90/bbl and Strait of Hormuz transit tension drove 2026 urea and diesel volatility. Keep tracking U.S. tariff exposure on Canadian potash/cattle and U.S. 45Z Clean Fuel Production Credit rules for canola oil.",
         "sourceLabel": "DTN Ag News",
-        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/world-policy/article/2026/12/10/wti-slips-rallying-dollar-offsets"
       }
     ],
     "events": [
@@ -2296,17 +2296,17 @@
           {
             "name": "MarketBook Saskatchewan",
             "desc": "CAD pricing for combines, tractors, drills, sprayers & grain carts",
-            "url": "https://www.marketbook.ca/listings/for-sale/saskatchewan"
+            "url": "https://www.marketbook.ca/listings/farm-equipment-for-sale-in-saskatchewan/?Category=464&State=SASKATCHEWAN"
           },
           {
             "name": "Brandt Agriculture (Deere)",
             "desc": "Used John Deere iron across Saskatoon, PA, Melfort, Watrous & Rosthern",
-            "url": "https://more.brandt.ca/john-deere/used/"
+            "url": "https://more.brandt.ca/john-deere/"
           },
           {
             "name": "Pattison Agriculture (Deere)",
             "desc": "SW & East-Central SK used iron portfolio (1,440+ SK listings)",
-            "url": "https://www.agdealer.com/dealer/pattison-agriculture"
+            "url": "https://www.pattisonag.com/"
           },
           {
             "name": "South Country Equipment (Deere)",
@@ -2324,9 +2324,9 @@
             "url": "https://rockymtn.com/used-equipment/"
           },
           {
-            "name": "Young's Equipment · Western Sales · Nelson · CWHC",
-            "desc": "Direct regional links in the Dealership Table above or Ritchie Bros. Ag",
-            "url": "https://www.rbauction.com/cp/agriculture"
+            "name": "Ritchie Bros. Agriculture Auctions",
+            "desc": "Upcoming Western Canada & SK farm machinery auctions",
+            "url": "https://www.rbauction.com/heavy-equipment-auctions"
           }
         ]
       },
@@ -2343,7 +2343,7 @@
           {
             "name": "DTN Retail Fertilizer Trends",
             "desc": "Weekly Urea, NH3, MAP, DAP, Potash & UAN retail fertilizer index",
-            "url": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+            "url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
           },
           {
             "name": "SK Custom & Machinery Rental Guide",
@@ -2361,7 +2361,7 @@
             "url": "https://www.fcc-fac.ca/en/knowledge/economics/2025-farmland-rental-rates"
           },
           {
-            "name": "BayerValue · BrettYoung · BASF · Corteva",
+            "name": "BayerValue West Rebates",
             "desc": "GrowerPrograms (Bayer), BrettYoung Bonus 2, BASF & Corteva Flex+ links",
             "url": "https://www.cropscience.bayer.ca/rewards/bayervalue"
           }
@@ -2385,12 +2385,12 @@
           {
             "name": "CCGA Advance Payments Program (APP)",
             "desc": "0% interest-free cash advance applications ($250k / $500k canola)",
-            "url": "https://www.ccga.ca/"
+            "url": "https://www.ccga.ca/cash-advance"
           },
           {
             "name": "SK Ministry of Agriculture CAP Programs",
             "desc": "FRWIP water rebates, RALP, Animal Health & Knowledge Centre (1-866-457-2377)",
-            "url": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers"
+            "url": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers"
           },
           {
             "name": "AAFC AgriStability & AgriInvest",
@@ -2398,7 +2398,7 @@
             "url": "https://agriculture.canada.ca/en/programs/agriinvest"
           },
           {
-            "name": "SWEAP (SK Watersheds) & SaskCrops Shows",
+            "name": "SWEAP / OFCAF (SK Watersheds)",
             "desc": "Split-N/soil-mapping cost share (Feb 3) plus Jan Saskatoon show passes",
             "url": "https://saskwatersheds.ca/programs/"
           }

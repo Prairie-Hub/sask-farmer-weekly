@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-11T20:06:48Z",
+  "generatedAtUtc": "2026-12-11T21:00:36Z",
   "alerts": [
     {
       "snapshot_date": "2026-12-10",
@@ -78,7 +78,7 @@
       "forecast_range": "Fri night snow (up to 10 cm; 15 cm north/Churchill) → Sat gusty & blowing snow → Sat–Sun -18°C to -22°C",
       "impact": "System weakens slightly moving east but still brings blowing snow through Saturday; monitor tough 2026 bin grain.",
       "source_label": "Env. Canada East SK",
-      "source_url": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
+      "source_url": "https://weather.gc.ca/en/location/index.html?coords=51.214,-102.463"
     },
     {
       "snapshot_date": "2026-12-11",
@@ -89,7 +89,7 @@
       "forecast_range": "Fri eve snow onset → Sat 90–100 km/h gusts & heavy bursts of snow (up to 10 cm) → Sat night -16°C to -18°C",
       "impact": "ECCC highlights SW of North Battleford, Kindersley, Maple Creek & Shaunavon for strongest 90–100 km/h Saturday winds and severe blowing snow.",
       "source_label": "Env. Canada SW",
-      "source_url": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
+      "source_url": "https://weather.gc.ca/en/location/index.html?coords=50.288,-107.794"
     },
     {
       "snapshot_date": "2026-12-11",

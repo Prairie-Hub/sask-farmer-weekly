@@ -22,6 +22,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from verify_markets import verify_market_integrity
+from verify_links import verify_edition_links, verify_repo_links
 from db_store import sync_editions_to_db
 
 SITE_DIR = Path("/home/antigravity/sask-farmer-weekly")
@@ -259,6 +260,9 @@ def validate_edition(
         m_errs, _ = verify_market_integrity(edition, baseline=baseline, allow_large_move=allow_large_move)
         errors.extend(m_errs)
 
+    l_errs, _, _ = verify_edition_links(edition, live=False)
+    errors.extend(l_errs)
+
     return errors
 
 
@@ -274,7 +278,7 @@ def atomic_write_json(target: Path, data: object) -> None:
     atomic_write_text(target, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
-def validate_archive(target: Path) -> int:
+def validate_archive(target: Path, offline: bool = False) -> int:
     if not target.exists():
         print(f"ERROR: Target file not found: {target}", file=sys.stderr)
         return 1
@@ -295,10 +299,18 @@ def validate_archive(target: Path) -> int:
             return 1
         seen_ids.add(ed_id)
 
+    link_errs, link_warns, link_summary = verify_repo_links(editions_path=target, live=not offline)
+    for w in link_warns:
+        print(f"WARNING: {w}", file=sys.stderr)
+    if link_errs:
+        print("ERROR in link credibility gate:\n  - " + "\n  - ".join(link_errs), file=sys.stderr)
+        return 1
+
     latest = archive[0]["meta"]
     print(
         f"VALID: {len(archive)} edition(s) in {target}. "
-        f"Latest = Issue #{latest.get('issueNumber', '?')} ({latest['id']} — {latest['weekLabel']})"
+        f"Latest = Issue #{latest.get('issueNumber', '?')} ({latest['id']} — {latest['weekLabel']}); "
+        f"links={link_summary['uniqueUrls']} verified"
     )
     return 0
 
@@ -624,7 +636,23 @@ def verify_markets_cmd(target: Path, allow_large_move: bool = False) -> int:
     return 0
 
 
-def dry_run_cmd(edition_path: Path | None, target: Path, allow_large_move: bool = False) -> int:
+def verify_links_cmd(target: Path, offline: bool = False) -> int:
+    errs, warns, summary = verify_repo_links(editions_path=target, live=not offline)
+    for w in warns:
+        print(f"WARNING: {w}", file=sys.stderr)
+    if errs:
+        print("LINK CREDIBILITY GATE FAILED:\n  - " + "\n  - ".join(errs), file=sys.stderr)
+        return 1
+    mode = "OFFLINE STATIC" if offline else "LIVE + STATIC"
+    print(
+        f"LINK CREDIBILITY GATE PASSED ({mode}): {summary['uniqueUrls']} unique URLs "
+        f"({summary['okCount']} HTTP 200/API OK, {summary['verifiedWafCount']} verified WAF, "
+        f"{summary['failCount']} failed, {len(warns)} warning(s))."
+    )
+    return 0
+
+
+def dry_run_cmd(edition_path: Path | None, target: Path, allow_large_move: bool = False, offline: bool = False) -> int:
     archive: list[dict] = []
     if target.exists():
         loaded = load_json(target)
@@ -647,18 +675,23 @@ def dry_run_cmd(edition_path: Path | None, target: Path, allow_large_move: bool 
         baseline = archive[1] if len(archive) > 1 else None
 
     errs = validate_edition(candidate, baseline=baseline, allow_large_move=allow_large_move)
+    if not offline and isinstance(candidate, dict):
+        l_errs, l_warns, _ = verify_edition_links(candidate, live=True)
+        for w in l_warns:
+            print(f"WARNING: {w}", file=sys.stderr)
+        errs.extend(l_errs)
     if errs:
         print("DRY-RUN VALIDATION FAILED:\n  - " + "\n  - ".join(errs), file=sys.stderr)
         return 1
     meta = candidate.get("meta") or {}
     print(
         f"DRY-RUN PASSED: Issue #{meta.get('issueNumber', '?')} ({meta.get('id', '?')}) — "
-        "schema, non-empty arrays, anti-leak check, and market integrity gate all passed (no files modified)."
+        "schema, non-empty arrays, anti-leak check, market integrity gate, and link credibility gate all passed (no files modified)."
     )
     return 0
 
 
-def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False) -> int:
+def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False, offline: bool = False) -> int:
     if not new_edition_path.exists():
         print(f"ERROR: New edition file not found: {new_edition_path}", file=sys.stderr)
         return 1
@@ -679,6 +712,11 @@ def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False
         baseline=baseline,
         allow_large_move=allow_large_move,
     )
+    if not offline and isinstance(new_edition, dict):
+        l_errs, l_warns, _ = verify_edition_links(new_edition, live=True)
+        for w in l_warns:
+            print(f"WARNING: {w}", file=sys.stderr)
+        errs.extend(l_errs)
     if errs:
         print("ERROR validating new edition:\n  - " + "\n  - ".join(errs), file=sys.stderr)
         return 1
@@ -752,9 +790,11 @@ def sync_db_cmd(target: Path, trigger_source: str = "manual", with_live_boc: boo
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate, publish, or bundle Bale Twine editions.")
     parser.add_argument("edition", nargs="?", help="Path to new weekly edition JSON file.")
-    parser.add_argument("--dry-run", action="store_true", help="Validate edition & hard market gate without writing files.")
-    parser.add_argument("--validate", action="store_true", help="Validate existing editions.json archive.")
+    parser.add_argument("--dry-run", action="store_true", help="Validate edition, hard market gate & link gate without writing files.")
+    parser.add_argument("--validate", action="store_true", help="Validate existing editions.json archive and links.")
     parser.add_argument("--verify-markets", action="store_true", help="Run hard market integrity gate on latest edition.")
+    parser.add_argument("--verify-links", action="store_true", help="Run full-repo link credibility & soft-404 verification gate.")
+    parser.add_argument("--offline", action="store_true", help="Skip live HTTP probing in link credibility checks (static rules still run).")
     parser.add_argument("--allow-large-move", action="store_true", help="Downgrade >15%% price jump errors to warnings after 2-source check.")
     parser.add_argument("--sync-seo", action="store_true", help="Sync sitemap.xml, pre-rendered tables, and static HTML metadata from latest edition.")
     parser.add_argument("--build-artifact", action="store_true", help="Build standalone interactive HTML artifact.")
@@ -766,11 +806,13 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.dry_run:
-        return dry_run_cmd(Path(args.edition) if args.edition else None, args.target, allow_large_move=args.allow_large_move)
+        return dry_run_cmd(Path(args.edition) if args.edition else None, args.target, allow_large_move=args.allow_large_move, offline=args.offline)
     if args.validate:
-        return validate_archive(args.target)
+        return validate_archive(args.target, offline=args.offline)
     if args.verify_markets:
         return verify_markets_cmd(args.target, allow_large_move=args.allow_large_move)
+    if args.verify_links:
+        return verify_links_cmd(args.target, offline=args.offline)
     if args.sync_seo:
         archive = load_json(args.target)
         sync_seo_files(archive)
@@ -784,7 +826,7 @@ def main() -> int:
     if not args.edition:
         parser.print_help()
         return 1
-    return publish(Path(args.edition), args.target, allow_large_move=args.allow_large_move)
+    return publish(Path(args.edition), args.target, allow_large_move=args.allow_large_move, offline=args.offline)
 
 
 if __name__ == "__main__":

@@ -436,7 +436,7 @@
         asOf: dieselObj.asOf || issueDate,
         note: dieselObj.note || '',
         sourceLabel: dieselObj.sourceLabel || 'SK Fuel Tax',
-        sourceUrl: dieselObj.sourceUrl || 'https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/tax-information/fuel-tax'
+        sourceUrl: dieselObj.sourceUrl || 'https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions'
       },
       weatherAlerts: {
         active: Boolean(weatherAlertObj.active ?? true),

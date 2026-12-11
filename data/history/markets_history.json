@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-11T20:06:48Z",
+  "generatedAtUtc": "2026-12-11T21:00:36Z",
   "iceFutures": [
     {
       "as_of_date": "2026-12-10",
@@ -339,7 +339,7 @@
       "est_cad_tonne": "~$1,032 CAD/t",
       "yoy": "+12% YoY (eased MoM)",
       "source_tier": "U.S. Retail Index (FX Est.)",
-      "source_url": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
@@ -349,7 +349,7 @@
       "est_cad_tonne": "~$1,592 CAD/t",
       "yoy": "+17% YoY",
       "source_tier": "U.S. Retail Index (FX Est.)",
-      "source_url": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
@@ -359,7 +359,7 @@
       "est_cad_tonne": "~$1,580 CAD/t",
       "yoy": "+9% YoY (4-yr high)",
       "source_tier": "U.S. Retail Index (FX Est.)",
-      "source_url": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
@@ -369,7 +369,7 @@
       "est_cad_tonne": "~$1,490 CAD/t",
       "yoy": "+3% YoY (eased MoM)",
       "source_tier": "U.S. Retail Index (FX Est.)",
-      "source_url": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
@@ -379,7 +379,7 @@
       "est_cad_tonne": "~$799 CAD/t",
       "yoy": "+4% YoY",
       "source_tier": "U.S. Retail Index (FX Est.)",
-      "source_url": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
@@ -389,7 +389,7 @@
       "est_cad_tonne": "~$673 / $762 CAD/t",
       "yoy": "+2% / +4% YoY",
       "source_tier": "U.S. Retail Index (FX Est.)",
-      "source_url": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     }
   ]
 }
