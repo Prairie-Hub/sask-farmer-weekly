@@ -613,19 +613,42 @@
       skMap.attributionControl.setPrefix(false);
     }
 
-    const cartoTiles = window.L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
-      maxZoom: 18,
-      attribution: '&copy; OpenStreetMap &middot; CARTO'
-    }).addTo(skMap);
-
-    let osmFallbackAdded = false;
-    cartoTiles.on('tileerror', () => {
-      if (osmFallbackAdded || !skMap) return;
-      osmFallbackAdded = true;
-      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const esriStreetTiles = window.L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {
         maxZoom: 18,
-        attribution: '&copy; OpenStreetMap contributors'
+        attribution: 'Tiles &copy; Esri'
+      }
+    ).addTo(skMap);
+
+    let topoFallbackAdded = false;
+    esriStreetTiles.on('tileerror', () => {
+      if (topoFallbackAdded || !skMap) return;
+      topoFallbackAdded = true;
+      window.L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 18,
+          attribution: 'Tiles &copy; Esri'
+        }
+      ).addTo(skMap);
+    });
+
+    [
+      ['Swift Current', [50.288, -107.794]],
+      ['Saskatoon', [52.133, -106.670]],
+      ['Regina', [50.445, -104.619]],
+      ['Yorkton', [51.214, -102.463]],
+      ['Melfort', [52.860, -104.610]]
+    ].forEach(([name, coords]) => {
+      window.L.marker(coords, {
+        interactive: false,
+        keyboard: false,
+        icon: window.L.divIcon({
+          className: 'sk-city-label',
+          html: escHtml(name),
+          iconSize: null
+        })
       }).addTo(skMap);
     });
 
@@ -2519,6 +2542,9 @@
         const subEl = document.getElementById(rawHash);
         if (subEl) subEl.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 60);
+    } else if (rawHash) {
+      requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+      setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }), 80);
     }
   }
 
