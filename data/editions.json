@@ -14,34 +14,36 @@
       {
         "label": "BoC Policy / Prime",
         "value": "2.75% / ~4.95%",
-        "note": "+25 bps Dec 9 (2nd hike; next Jan 27)",
+        "note": "+25 bps Dec 9 (Bank Rate 3.00%; next Jan 27)",
         "tone": "warning",
         "sourceLabel": "Bank of Canada",
-        "sourceUrl": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"
+        "sourceUrl": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/",
+        "liveKey": "boc_policy"
       },
       {
-        "label": "CAD / USD (Dec 9)",
-        "value": "0.6999 (1.4288)",
-        "note": "Sub-70¢ loonie supports cash bids",
+        "label": "CAD / USD (BoC Dec 10)",
+        "value": "0.6955 (1.4378)",
+        "note": "Official BoC daily avg · supports export cash bids",
         "tone": "success",
-        "sourceLabel": "BoC FX Rates",
-        "sourceUrl": "https://www.bankofcanada.ca/rates/"
+        "sourceLabel": "Bank of Canada FX",
+        "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/",
+        "liveKey": "boc_fx"
       },
       {
-        "label": "ICE Canola Par (Dec 8)",
-        "value": "$720.12 / t",
-        "note": "-$40.88/t basis · SK crop cut to 11.65 MMT",
-        "tone": "neutral",
-        "sourceLabel": "PDQinfo Cash",
-        "sourceUrl": "https://www.pdqinfo.ca/"
-      },
-      {
-        "label": "AB Fed Steers (Dec 10)",
-        "value": "$287.47 / cwt",
-        "note": "Canfax: Fall run ending · Feeders +$5/cwt",
+        "label": "ICE Canola / PDQ SK (Dec 10)",
+        "value": "$783.60/t · $16.40–$16.60/bu",
+        "note": "ICE Jan '27 (+0.66%) · PDQ 4-quadrant SK cash",
         "tone": "success",
-        "sourceLabel": "Canfax Report",
-        "sourceUrl": "https://canfax.ca/resources/reports/daily-cattle-report.html"
+        "sourceLabel": "ICE Futures",
+        "sourceUrl": "https://www.ice.com/products/251/Canola-Futures/data"
+      },
+      {
+        "label": "AB Fed Cattle (Canfax Dec 7)",
+        "value": "$475–$480/cwt rail",
+        "note": "+$2–$3/cwt WoW · Prior wk live avg $287.47/cwt",
+        "tone": "success",
+        "sourceLabel": "Canfax / ABP",
+        "sourceUrl": "https://abpdaily.com/checking-in-with-abp/report-for-the-week-of-december-7-2026/"
       },
       {
         "label": "SK Retail Diesel",
@@ -108,40 +110,40 @@
         "focus": "grain",
         "action": "DEFER / TARGET",
         "tone": "success",
-        "trigger": "Target $16.85–$17.25/bu",
-        "why": "StatCan cut SK canola 7.8% to 11.65 MMT; Watson Feb–Mar carry (+$0.47/bu) beats ~4.95% prime holding cost.",
-        "sourceLabel": "PDQinfo & Farmbucks",
-        "sourceUrl": "https://www.pdqinfo.ca/"
+        "trigger": "ICE Jan $783.60/t · PDQ SK $16.40–$16.60",
+        "why": "StatCan cut SK canola 7.8% to 11.65 MMT; PDQ May–Jul carry (+$0.44 to +$0.61/bu across SK) beats ~4.95% prime holding cost.",
+        "sourceLabel": "PDQ & ICE Futures",
+        "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-10/"
       },
       {
         "topic": "Wheat & Barley",
         "focus": "grain",
         "action": "TEST MALT / PROTEIN",
         "tone": "warning",
-        "trigger": "Barley ~$5.62 · Wheat $6.12–$7.23",
-        "why": "Wet harvest left tight malt selection—test barley before selling feed; check CWRS protein spreads on PDQinfo.",
-        "sourceLabel": "PDQinfo SK Bids",
-        "sourceUrl": "https://www.pdqinfo.ca/"
+        "trigger": "PDQ CWRS $7.87–$8.49 · SK Barley $4.75–$5.00",
+        "why": "CGC notes only 79% of CWRS graded top-2 (vs 92% avg); submit barley samples for malt ($5.52–$6.69/bu) before selling SK feed.",
+        "sourceLabel": "PDQ Dec 10 Grain",
+        "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-110/"
       },
       {
         "topic": "Flax & Pulses",
         "focus": "grain",
         "action": "HOLD FLAX / SHOP PEAS",
         "tone": "primary",
-        "trigger": "Flax +$1.27 Q1 · Peas $3.62 spread",
-        "why": "Moose Jaw Jan–Feb flax pays $16.78 vs $15.51 spot; shop 3+ pea buyers & watch Dec 10 India duty-free quota talks.",
-        "sourceLabel": "Rayglen Commodities",
-        "sourceUrl": "https://www.rayglen.com/"
+        "trigger": "PDQ Peas $10.10–$10.36 · Flax $16.00–$16.75",
+        "why": "Rayglen pegs #1 flax $16.00–$16.75 FOB (Q1 $16.78 del); #2 yellow peas lead greens by ~$1.50/bu ahead of Ottawa–Delhi quota talks.",
+        "sourceLabel": "Rayglen Dec 9 Report",
+        "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/"
       },
       {
         "topic": "Cattle & LPI",
         "focus": "cattle",
         "action": "CHECK LPI 3 PM SK",
         "tone": "warning",
-        "trigger": "Fed $287.47 · Feeders +$5/cwt",
-        "why": "Fall run wrapping up; SK winter LPI runs 3 PM–midnight CST (Mon claims, Tue–Thu buys). Watch Fri/Sat bred sales.",
-        "sourceLabel": "Canfax & SCIC LPI",
-        "sourceUrl": "https://canfax.ca/resources/reports/daily-cattle-report.html"
+        "trigger": "AB Dressed $475–$480 · LPI Jun $309/$454",
+        "why": "Canfax Dec 7 fed bids gained $2–$3/cwt after $287.47 live lows; SK winter LPI runs 3 PM–midnight CST (Mon claims, Tue–Thu buys).",
+        "sourceLabel": "Canfax / ABP Daily",
+        "sourceUrl": "https://abpdaily.com/checking-in-with-abp/report-for-the-week-of-december-7-2026/"
       },
       {
         "topic": "Fertilizer & Inputs",
@@ -235,7 +237,10 @@
           "tone": "success",
           "expectation": "Sideways-to-mixed winter; better crop-value ratio than MAP — layer 25–40% on dips.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "asOf": "Dec 9, 2026",
+          "sourceTier": "U.S. Retail Index (FX Est.)",
+          "sourceTierTone": "warning"
         },
         {
           "nutrient": "Anhydrous Ammonia (82-0-0)",
@@ -245,7 +250,10 @@
           "tone": "warning",
           "expectation": "Lowest cost per lb of N despite 2026 Iran/Hormuz jump; book fall/spring allocation early if equipped.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "asOf": "Dec 9, 2026",
+          "sourceTier": "U.S. Retail Index (FX Est.)",
+          "sourceTierTone": "warning"
         },
         {
           "nutrient": "MAP Phosphate (11-52-0)",
@@ -255,7 +263,10 @@
           "tone": "error",
           "expectation": "Tightest nutrient through Feb 2027 (Canada/U.S. competing for Moroccan supply) — soil-test to trim excess P.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "asOf": "Dec 9, 2026",
+          "sourceTier": "U.S. Retail Index (FX Est.)",
+          "sourceTierTone": "warning"
         },
         {
           "nutrient": "DAP Phosphate (18-46-0)",
@@ -265,7 +276,10 @@
           "tone": "warning",
           "expectation": "Elevated alongside MAP; compare starter P efficiency vs. broadcast.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "asOf": "Dec 9, 2026",
+          "sourceTier": "U.S. Retail Index (FX Est.)",
+          "sourceTierTone": "warning"
         },
         {
           "nutrient": "Potash MOP (0-0-60)",
@@ -275,7 +289,10 @@
           "tone": "neutral",
           "expectation": "SK-mined supply is stable; monitor U.S.–Canada tariff headlines for basis shifts.",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "asOf": "Dec 9, 2026",
+          "sourceTier": "U.S. Retail Index (FX Est.)",
+          "sourceTierTone": "warning"
         },
         {
           "nutrient": "UAN28 / UAN32 Liquid",
@@ -285,7 +302,10 @@
           "tone": "neutral",
           "expectation": "Highest $/lb N; reserve for top-dress/split-N passes (watch Feb 3 SWEAP split-N rebate).",
           "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley"
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/author?authorFullName=Todd+Neeley",
+          "asOf": "Dec 9, 2026",
+          "sourceTier": "U.S. Retail Index (FX Est.)",
+          "sourceTierTone": "warning"
         }
       ],
       "perAcreBaselines": [
@@ -343,7 +363,7 @@
           "id": "canola",
           "name": "Canola",
           "unit": "bu",
-          "currentBid": 16.4,
+          "currentBid": 16.5,
           "scicBase": 14.06,
           "zones": {
             "brown": {
@@ -376,7 +396,7 @@
           "id": "cwrs",
           "name": "CWRS Spring Wheat",
           "unit": "bu",
-          "currentBid": 6.85,
+          "currentBid": 8.19,
           "scicBase": 6.92,
           "zones": {
             "brown": {
@@ -409,7 +429,7 @@
           "id": "flax",
           "name": "Brown Flax",
           "unit": "bu",
-          "currentBid": 16.78,
+          "currentBid": 16.38,
           "scicBase": 16.52,
           "zones": {
             "brown": {
@@ -442,7 +462,7 @@
           "id": "peas",
           "name": "Yellow Peas",
           "unit": "bu",
-          "currentBid": 9.4,
+          "currentBid": 10.3,
           "scicBase": 7.67,
           "zones": {
             "brown": {
@@ -475,7 +495,7 @@
           "id": "lentils",
           "name": "Red Lentils",
           "unit": "lb",
-          "currentBid": 0.26,
+          "currentBid": 0.21,
           "scicBase": 0.24,
           "zones": {
             "brown": {
@@ -508,7 +528,7 @@
           "id": "barley",
           "name": "Feed Barley",
           "unit": "bu",
-          "currentBid": 5.62,
+          "currentBid": 5.0,
           "scicBase": 4.79,
           "zones": {
             "brown": {
@@ -1223,72 +1243,128 @@
       "statcanNote": "StatCan Final 2026 Estimate (Dec 4): Canada canola cut to 20.29 MMT; SK canola down 7.8% vs Sept (-6.3% YoY) to 11.65 MMT (38.8 bu/ac on 13.2M acres). SK wheat down 4.4% YoY to 17.9 MMT (50.7 bu/ac). Canada barley raised to 10.59 MMT.",
       "rows": [
         {
-          "crop": "Canola (#1 NCC)",
-          "bid": "$720.12/t Par ($16.33/bu eq.) · ADM Watson: $16.40 Dec / $16.51 Jan / $16.87 Feb–Mar",
-          "basisNote": "ICE Dec 8 close (-$40.88/t basis vs Jan '27). SK canola crop cut ~1 MMT by StatCan.",
-          "advice": "Scale GTC target orders at $16.85–$17.25/bu; Watson +$0.47/bu Dec→Feb/Mar carry beats ~4.95% interest + storage.",
-          "signal": "Bullish Basis/Carry",
+          "crop": "Canola (#1 Canada)",
+          "bid": "PDQ SK Spot $16.40–$16.60/bu ($717.11–$726.69/t) · May $16.84–$17.11/bu",
+          "asOf": "Dec 10, 2026",
+          "sourceTier": "Producer Commission Index",
+          "sourceTierTone": "success",
+          "basisNote": "ICE Jan '27 $783.60/t, Mar '27 $793.60/t, May '27 $800.30/t (~-$52 to -$66/t SK basis). StatCan cut SK canola to 11.65 MMT.",
+          "officialRef": "AAFC 2026/27 avg forecast: $805/t Track Vancouver (record 14.0 Mt crush).",
+          "advice": "Use PDQ May–Jul carry (+$0.44 to +$0.61/bu across SK) vs ~4.95% prime (~$0.11/bu/mo cost) and scale GTC targets above $17.00/bu.",
+          "signal": "PDQ Carry Watch",
           "tone": "success",
-          "sourceLabel": "PDQinfo & Farmbucks",
-          "sourceUrl": "https://www.pdqinfo.ca/"
+          "sourceLabel": "PDQ Dec 10 Canola",
+          "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-10/"
         },
         {
-          "crop": "Spring Wheat (1 CNHR / CWRS)",
-          "bid": "$6.12 – $7.23 / bu (Bunge SK Dec 10, 1 CNHR 13.0)",
-          "basisNote": "SK 2026 wheat crop: 17.9 MMT (-4.4% YoY; 50.7 bu/ac on 13.0M acres).",
-          "advice": "Compare NW/NE/SW/SE SK bids on PDQinfo.ca; test bins for protein & fusarium before contracting to maximize grade spreads.",
+          "crop": "Spring Wheat (1 CWRS 13.5%)",
+          "bid": "PDQ SK $289.10–$312.05/t ($7.87–$8.49/bu) · CPSR 11.5% $6.64–$7.04/bu",
+          "asOf": "Dec 10, 2026",
+          "sourceTier": "Producer Commission Index",
+          "sourceTierTone": "success",
+          "basisNote": "NW SK $8.49 · NE SK $8.36 · SW SK $8.05 · SE SK $7.87/bu (Rayglen del ~$8.20/bu). CGC: only 79% CWRS graded top-2 (vs 92% 5-yr avg).",
+          "officialRef": "AAFC 2026/27 SK producer spot forecast: $295/t ($8.03/bu).",
+          "advice": "Test bins for protein & fusarium—tight top-grade supply supports protein premiums over feed wheat ($6.00–$6.50/bu).",
           "signal": "Protein Spreads",
           "tone": "warning",
-          "sourceLabel": "PDQinfo SK Cash",
-          "sourceUrl": "https://www.pdqinfo.ca/"
+          "sourceLabel": "PDQ Dec 10 Grain",
+          "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-110/"
         },
         {
-          "crop": "Brown Flax (1 CW)",
-          "bid": "$15.47 – $16.90 / bu (Bunge SK Dec 10)",
-          "basisNote": "Moose Jaw: Nov–Dec $15.51 → Jan–Feb $16.78 (+$1.27/bu); Fairlight Jan–Apr $16.74.",
-          "advice": "Avoid Dec spot unless cash-forced—Moose Jaw Jan–Feb carry pays ~$1.27/bu (~8.2% return in ~60 days).",
-          "signal": "Strong Q1 Carry",
+          "crop": "Durum (1 CWAD 13.0%)",
+          "bid": "PDQ SK $296.03–$301.47/t ($8.06–$8.20/bu) · Spring del $8.50–$9.00+ FOB",
+          "asOf": "Dec 10, 2026",
+          "sourceTier": "Producer Commission Index",
+          "sourceTierTone": "success",
+          "basisNote": "SE SK $8.20 · SW SK $8.07 · NW SK $8.06/bu. CGC: only 51% CWAD graded top-2 (vs 70% 5-yr avg); avg protein 12.9%.",
+          "officialRef": "AAFC 2026/27 SK producer spot forecast: $290/t ($7.89/bu).",
+          "advice": "Avoid Dec–Jan spot discounts ($1.00–$1.50/bu under spring); target deferred spring/summer contracts for top-2 high-protein durum.",
+          "signal": "Spring Deferral",
           "tone": "success",
-          "sourceLabel": "Farmbucks Bids",
-          "sourceUrl": "https://farmbucks.com/"
+          "sourceLabel": "PDQ Dec 10 & Rayglen",
+          "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-110/"
         },
         {
-          "crop": "Yellow Peas",
-          "bid": "$7.59 – $11.21 / bu (Bunge SK Dec 10)",
-          "basisNote": "Wide $3.62/bu regional/spec spread. China 0% tariff extended to 2028; India 30% tariff.",
-          "advice": "Shop 3+ buyers (crusher, port, Rayglen/broker). Watch Dec 10 Canada–India duty-free pulse quota talks closely.",
-          "signal": "Shop 3+ Buyers",
+          "crop": "Yellow & Green Peas (#2)",
+          "bid": "PDQ SK Yellow $370.98–$380.81/t ($10.10–$10.36/bu) · Rayglen del ~$10.50/bu",
+          "asOf": "Dec 10, 2026",
+          "sourceTier": "Producer Commission Index",
+          "sourceTierTone": "success",
+          "basisNote": "NW/NE/SW SK $10.35–$10.36 · SE SK $10.10/bu. Green peas ~$9.00/bu FOB farm; maples ~$10.00/bu. China 0% tariff through 2028; India 30%.",
+          "officialRef": "Verified across PDQ elevator averages & Rayglen Saskatoon broker desk.",
+          "advice": "Yellows now trade at a ~$1.50/bu premium to greens—price yellows into steady winter demand and watch Canada–India quota talks.",
+          "signal": "Yellows Lead",
           "tone": "primary",
-          "sourceLabel": "Rayglen Commodities",
-          "sourceUrl": "https://www.rayglen.com/"
+          "sourceLabel": "PDQ Dec 10 & Rayglen",
+          "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-110/"
         },
         {
-          "crop": "Feed Barley",
-          "bid": "~$5.62 / bu (My Grain Exchange Dec 8)",
-          "basisNote": "7-day trend softer after StatCan raised Canada barley to 10.59 MMT; US corn near par.",
-          "advice": "Wet/delayed 2026 harvest tightened malt selection—submit malt samples before pricing into the feed market.",
+          "crop": "Brown Flax (#1 CW)",
+          "bid": "$16.00 – $16.75 / bu FOB farm (SK) · Deferred Jan–Feb up to $16.78/bu del",
+          "asOf": "Dec 9, 2026",
+          "sourceTier": "Licensed SK Broker",
+          "sourceTierTone": "primary",
+          "basisNote": "StatCan cut flax output 9% YoY, but carryover is highest since 2020/21 and Kazakhstan supply caps rallies.",
+          "officialRef": "Cross-checked: Rayglen Saskatoon FOB farm ($16.00–$16.75) vs Moose Jaw elevator Q1 ($16.78).",
+          "advice": "Capture Q1 deferred carry where offered rather than spot discounting; post firm FOB farm targets near $16.75–$17.00/bu.",
+          "signal": "Q1 Carry / Firm Targets",
+          "tone": "success",
+          "sourceLabel": "Rayglen Dec 9 Report",
+          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/"
+        },
+        {
+          "crop": "Feed & Malt Barley",
+          "bid": "SK Feed $4.75 – $5.00 / bu FOB farm · Malt $5.52 – $6.69 / bu",
+          "asOf": "Dec 9, 2026",
+          "sourceTier": "Licensed SK Broker",
+          "sourceTierTone": "primary",
+          "basisNote": "Alberta feedlot bids $5.30–$6.40/bu; StatCan raised Canada barley to 10.59 MMT keeping nearby feed covered.",
+          "officialRef": "AAFC 2026/27 Lethbridge feed barley benchmark: $305/t ($6.64/bu delivered AB).",
+          "advice": "Submit malt samples before pricing into feed—malt spread pays $0.75–$1.70/bu over SK feed barley.",
           "signal": "Test Malt First",
           "tone": "warning",
-          "sourceLabel": "Grain Update",
-          "sourceUrl": "https://www.canadiancattlemen.ca/market-update/daily-grain-prices-in-western-canada-107/"
+          "sourceLabel": "Rayglen Dec 9 Report",
+          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/"
         },
         {
-          "crop": "Lentils, Oats, Chickpeas & Mustard",
-          "bid": "Check StatPub & Rayglen weekly spot bids",
-          "basisNote": "India levies 10% on lentils (Australia has 50%-tariff quota); Dec 10 Ottawa–Delhi quota talks active.",
-          "advice": "Leave GTC targets above spot in case Canada–India trade deal delivers duty-free lentil & pea quotas.",
-          "signal": "Trade Catalyst Watch",
+          "crop": "Lentils, Oats, Mustard & Chickpeas",
+          "bid": "Red Lentils $0.20–$0.22/lb · #2 Lg Green ~$0.30/lb · Oats $4.75–$5.00 del",
+          "asOf": "Dec 9, 2026",
+          "sourceTier": "Licensed SK Broker",
+          "sourceTierTone": "primary",
+          "basisNote": "Yellow mustard $0.40–$0.41/lb · Brown/Oriental $0.36–$0.38/lb · Kabuli $0.28–$0.315/lb · Desi $0.34–$0.35/lb · Canaryseed ~$0.20/lb FOB farm.",
+          "officialRef": "Actual Saskatoon broker trade bids (Dec 9); India 10% lentil tariff & Australian competition active.",
+          "advice": "Sell into firm #2 large green offers (~$0.30/lb) before buyers fill; watch Ottawa–Delhi duty-free pulse talks and 2027 Act of God mustard contracts.",
+          "signal": "Specialty Offers",
           "tone": "primary",
-          "sourceLabel": "StatPub Specialty",
-          "sourceUrl": "https://www.statpub.com/"
+          "sourceLabel": "Rayglen Dec 9 Report",
+          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/"
         }
       ],
       "carryPresets": [
         {
-          "label": "Watson Canola (Dec→Mar)",
+          "label": "SW SK PDQ Canola (Spot→May)",
+          "spot": 16.55,
+          "deferred": 17.05,
+          "months": 5
+        },
+        {
+          "label": "SE SK PDQ Canola (Spot→May)",
+          "spot": 16.6,
+          "deferred": 17.11,
+          "months": 5
+        },
+        {
+          "label": "NW SK PDQ Canola (Spot→May)",
           "spot": 16.4,
-          "deferred": 16.87,
-          "months": 3
+          "deferred": 16.84,
+          "months": 5
+        },
+        {
+          "label": "NE SK PDQ Canola (Spot→Jul)",
+          "spot": 16.46,
+          "deferred": 17.03,
+          "months": 7
         },
         {
           "label": "Moose Jaw Flax (Dec→Feb)",
@@ -1299,13 +1375,218 @@
       ],
       "playbook": [
         "Set GTC target orders ahead of holiday slowdowns (Dec 24–Jan 2) when elevator logistics thin out.",
-        "At ~4.95% big-bank prime, holding $16.40/bu canola costs ~$0.068/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Defer only when carry beats ~$0.11/bu/mo or use 0% APP.",
-        "Leverage the sub-70¢ CAD (0.6999) when evaluating deferred USD-linked basis levels and grade/protein blending opportunities."
+        "At ~4.95% big-bank prime, holding $16.50/bu canola costs ~$0.068/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Defer only when PDQ 4-quadrant carry beats ~$0.11/bu/mo or use 0% APP.",
+        "Track the BoC CAD/USD rate (0.6955 / 1.4378 Dec 10 official avg) alongside ICE futures when judging local SK basis spreads and protein premiums."
       ],
-      "statcanUrl": "https://www.statcan.gc.ca/"
+      "statcanUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210007701",
+      "aafcUrl": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-11-19",
+      "iceUrl": "https://www.ice.com/products/251/Canola-Futures/data",
+      "pdqDailyUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-110/",
+      "pdqCanolaUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-10/",
+      "iceFutures": {
+        "asOf": "Dec 10, 2026 (15-min delayed)",
+        "sourceLabel": "ICE Futures U.S.",
+        "sourceTier": "Official Exchange",
+        "sourceUrl": "https://www.ice.com/products/251/Canola-Futures/data",
+        "contracts": [
+          {
+            "contract": "Jan '27",
+            "cadTonne": 783.6,
+            "cadBu": 17.77,
+            "changePct": "+0.66%",
+            "volume": "31,671"
+          },
+          {
+            "contract": "Mar '27",
+            "cadTonne": 793.6,
+            "cadBu": 18.0,
+            "changePct": "+0.81%",
+            "volume": "49,714"
+          },
+          {
+            "contract": "May '27",
+            "cadTonne": 800.3,
+            "cadBu": 18.15,
+            "changePct": "+0.92%",
+            "volume": "17,382"
+          },
+          {
+            "contract": "Jul '27",
+            "cadTonne": 801.2,
+            "cadBu": 18.17,
+            "changePct": "+0.97%",
+            "volume": "3,274"
+          },
+          {
+            "contract": "Nov '27",
+            "cadTonne": 770.2,
+            "cadBu": 17.47,
+            "changePct": "+0.79%",
+            "volume": "1,174"
+          }
+        ]
+      },
+      "pdqRegional": {
+        "asOf": "Dec 10, 2026",
+        "sourceLabel": "PDQ (Alberta Grains / SaskCanola / SaskWheat)",
+        "sourceTier": "Producer Commission Index",
+        "sourceUrl": "https://www.pdqinfo.ca/",
+        "dailyReportUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-110/",
+        "canolaCurveUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-10/",
+        "quadrants": {
+          "nw": {
+            "label": "NW Sask",
+            "areas": "Saskatoon, Battleford & Lloydminster",
+            "canolaTonne": 717.11,
+            "canolaBu": 16.4,
+            "canolaCurve": {
+              "spot": 16.4,
+              "jan": 16.44,
+              "feb": 16.6,
+              "mar": 16.62,
+              "may": 16.84,
+              "jul": 16.85,
+              "sep": 15.41
+            },
+            "cwrsTonne": 312.05,
+            "cwrsBu": 8.49,
+            "cwadTonne": 296.03,
+            "cwadBu": 8.06,
+            "cpsrTonne": 258.77,
+            "cpsrBu": 7.04,
+            "peasTonne": 380.81,
+            "peasBu": 10.36
+          },
+          "sw": {
+            "label": "SW Sask",
+            "areas": "Swift Current, Kindersley & Maple Creek",
+            "canolaTonne": 724.5,
+            "canolaBu": 16.55,
+            "canolaCurve": {
+              "spot": 16.55,
+              "jan": 16.6,
+              "feb": 16.78,
+              "mar": 16.75,
+              "may": 17.05,
+              "jul": 17.16,
+              "sep": 15.8
+            },
+            "cwrsTonne": 295.65,
+            "cwrsBu": 8.05,
+            "cwadTonne": 296.62,
+            "cwadBu": 8.07,
+            "cpsrTonne": 254.23,
+            "cpsrBu": 6.92,
+            "peasTonne": 380.28,
+            "peasBu": 10.35
+          },
+          "ne": {
+            "label": "NE Sask",
+            "areas": "Melfort, Tisdale & Prince Albert",
+            "canolaTonne": 719.97,
+            "canolaBu": 16.46,
+            "canolaCurve": {
+              "spot": 16.46,
+              "jan": 16.5,
+              "feb": 16.64,
+              "mar": 16.65,
+              "may": 16.85,
+              "jul": 17.03,
+              "sep": 15.55
+            },
+            "cwrsTonne": 307.19,
+            "cwrsBu": 8.36,
+            "cwadTonne": null,
+            "cwadBu": null,
+            "cpsrTonne": 243.85,
+            "cpsrBu": 6.64,
+            "peasTonne": 380.63,
+            "peasBu": 10.36
+          },
+          "se": {
+            "label": "SE Sask",
+            "areas": "Regina, Moose Jaw, Weyburn & Yorkton",
+            "canolaTonne": 726.69,
+            "canolaBu": 16.6,
+            "canolaCurve": {
+              "spot": 16.6,
+              "jan": 16.68,
+              "feb": 16.82,
+              "mar": 16.82,
+              "may": 17.11,
+              "jul": 17.2,
+              "sep": 15.95
+            },
+            "cwrsTonne": 289.1,
+            "cwrsBu": 7.87,
+            "cwadTonne": 301.47,
+            "cwadBu": 8.2,
+            "cpsrTonne": 246.21,
+            "cpsrBu": 6.7,
+            "peasTonne": 370.98,
+            "peasBu": 10.1
+          }
+        }
+      },
+      "sourceGuide": [
+        {
+          "title": "ICE Futures U.S. — Canola (RS)",
+          "tier": "Official Exchange",
+          "tierTone": "success",
+          "cadence": "Daily / 15-min delayed",
+          "covers": "Global canola price discovery (Jan '27 – Mar '28 contracts, CAD/tonne).",
+          "url": "https://www.ice.com/products/251/Canola-Futures/data",
+          "linkLabel": "ICE Canola Futures"
+        },
+        {
+          "title": "PDQ (Price & Data Quotes)",
+          "tier": "Producer Commission Index",
+          "tierTone": "success",
+          "cadence": "Daily elevator close",
+          "covers": "4-quadrant Saskatchewan regional elevator cash averages (CWRS, CWAD, CPSR, Canola, Yellow Peas).",
+          "url": "https://www.pdqinfo.ca/",
+          "linkLabel": "PDQinfo Portal"
+        },
+        {
+          "title": "AAFC, CGC & Statistics Canada",
+          "tier": "Government / Crown",
+          "tierTone": "success",
+          "cadence": "Monthly & seasonal",
+          "covers": "Crop-year SK spot averages, Harvest Sample grade/protein surveys, & Table 32-10-0077-01 farm prices.",
+          "url": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-11-19",
+          "linkLabel": "AAFC Field Crop Outlook"
+        },
+        {
+          "title": "Rayglen Commodities (Saskatoon)",
+          "tier": "Licensed SK Broker",
+          "tierTone": "primary",
+          "cadence": "Weekly SK trade report",
+          "covers": "Non-futures FOB farm bids for lentils, peas, flax, mustard, chickpeas, canaryseed & barley.",
+          "url": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/",
+          "linkLabel": "Rayglen Market Report"
+        },
+        {
+          "title": "Canfax & SCIC LPI Connect",
+          "tier": "Industry & Crown Index",
+          "tierTone": "success",
+          "cadence": "Daily / Weekly cattle",
+          "covers": "Western Canadian fed steer/heifer settlements, cull cows, boxed beef cutouts & LPI floor indices.",
+          "url": "https://abpdaily.com/checking-in-with-abp/report-for-the-week-of-december-7-2026/",
+          "linkLabel": "Canfax Weekly Report"
+        },
+        {
+          "title": "SLS Saskatoon & Heartland SK",
+          "tier": "Direct SK Auction Ring",
+          "tierTone": "primary",
+          "cadence": "Sale-day auction results",
+          "covers": "Actual Saskatchewan ring weights and head counts across Saskatoon, Yorkton, Swift Current & Moose Jaw.",
+          "url": "https://www.saskatoonlivestocksales.com/market-report/",
+          "linkLabel": "SLS Ring Report"
+        }
+      ]
     },
     "livestock": {
-      "summaryDate": "Saskatoon Livestock Sales (Week of Dec 8, 1,555 head) & Canfax Report (Dec 10, 2026)",
+      "summaryDate": "Saskatoon Livestock Sales (Wk of Dec 8, 1,555 head) · Canfax Weekly (Wk of Dec 7) · LPI Index (Dec 4)",
       "slsWeights": [
         {
           "weight": "300 lb",
@@ -1345,52 +1626,76 @@
       ],
       "benchmarks": [
         {
-          "label": "AB Fed Steers (Canfax Dec 10)",
-          "value": "$287.47 / cwt (steady; near annual lows)",
-          "sourceLabel": "Canfax",
-          "sourceUrl": "https://canfax.ca/resources/reports/daily-cattle-report.html"
+          "label": "AB Fed Cattle — Dressed & Live Trend",
+          "value": "$475–$480/cwt del (+$2–$3/cwt live WoW) · U.S. FOB $295/cwt",
+          "asOf": "Wk of Dec 7, 2026",
+          "sourceTier": "Industry Benchmark",
+          "sourceTierTone": "success",
+          "sourceLabel": "Canfax / ABP Daily",
+          "sourceUrl": "https://abpdaily.com/checking-in-with-abp/report-for-the-week-of-december-7-2026/"
         },
         {
-          "label": "AB Fed Heifers (Canfax Dec 10)",
-          "value": "$283.20 / cwt (+$2.86 WoW)",
-          "sourceLabel": "Canfax",
-          "sourceUrl": "https://canfax.ca/resources/reports/daily-cattle-report.html"
+          "label": "AB Fed Steers & Heifers (Prior Wk Avg)",
+          "value": "Steers $287.47 · Heifers $283.20 / cwt (+$2.86 WoW)",
+          "asOf": "Wk ending Nov 27",
+          "sourceTier": "Industry Benchmark",
+          "sourceTierTone": "success",
+          "sourceLabel": "Canfax / Western Producer",
+          "sourceUrl": "https://www.producer.com/livestock/canfax-cattle-market-report-december-10-2026/"
         },
         {
-          "label": "D1 / D2 Cull Cows (SLS / Canfax)",
-          "value": "$1.90 – $2.20/lb (AB D2 $205.31/cwt)",
-          "sourceLabel": "SLS Report",
-          "sourceUrl": "https://www.saskatoonlivestocksales.com/"
+          "label": "SCIC / Western LPI Coverage Index",
+          "value": "Mar 1 '27: Fed $288 / Feeder $452 · Jun 21: Fed $309 / Feeder $454",
+          "asOf": "Dec 4, 2026",
+          "sourceTier": "Government / Crown",
+          "sourceTierTone": "success",
+          "sourceLabel": "LPI Index (ABP / SCIC)",
+          "sourceUrl": "https://abpdaily.com/checking-in-with-abp/report-for-the-week-of-december-7-2026/"
         },
         {
-          "label": "D3 Cows / Feeder Cows",
-          "value": "$1.50 – $2.00/lb ($177.75/cwt) / $2.15 – $2.50/lb",
-          "sourceLabel": "Canfax",
-          "sourceUrl": "https://canfax.ca/"
+          "label": "D1 / D2 Cull Cows (SLS Ring & Canfax)",
+          "value": "$1.90 – $2.20 / lb SLS · AB D2 $205.31/cwt (+$50 vs East)",
+          "asOf": "Dec 8, 2026",
+          "sourceTier": "Direct SK Auction Ring",
+          "sourceTierTone": "primary",
+          "sourceLabel": "SLS Market Report",
+          "sourceUrl": "https://www.saskatoonlivestocksales.com/market-report/"
         },
         {
-          "label": "Mature Bulls (SLS Dec 8)",
-          "value": "$2.20 – $2.40 / lb",
-          "sourceLabel": "SLS Report",
-          "sourceUrl": "https://www.saskatoonlivestocksales.com/"
+          "label": "D3 Cows / Feeder Cows (SLS Ring)",
+          "value": "D3 $1.50–$2.00/lb ($177.75 AB) · Feeder Cows $2.15–$2.50/lb",
+          "asOf": "Dec 8, 2026",
+          "sourceTier": "Direct SK Auction Ring",
+          "sourceTierTone": "primary",
+          "sourceLabel": "SLS Market Report",
+          "sourceUrl": "https://www.saskatoonlivestocksales.com/market-report/"
         },
         {
-          "label": "Bred Cows (SLS Dec 8)",
-          "value": "Good $6,400–$8,000 · Med $5,000–$6,300 / head",
-          "sourceLabel": "SLS Sales",
-          "sourceUrl": "https://www.saskatoonlivestocksales.com/"
+          "label": "Mature Bulls & Bred Cows (SLS Ring)",
+          "value": "Bulls $2.20–$2.40/lb · Bred Good $6,400–$8,000 / Med $5,000–$6,300",
+          "asOf": "Dec 8, 2026",
+          "sourceTier": "Direct SK Auction Ring",
+          "sourceTierTone": "primary",
+          "sourceLabel": "SLS Market Report",
+          "sourceUrl": "https://www.saskatoonlivestocksales.com/market-report/"
         },
         {
-          "label": "U.S. Choice / Select Cutout",
-          "value": "$355–$360 / cwt Choice · ~$345 / cwt Select",
-          "sourceLabel": "Canfax Daily",
-          "sourceUrl": "https://canfax.ca/resources/reports/daily-cattle-report.html"
+          "label": "U.S. Choice / Select Beef Cutout",
+          "value": "Choice $355–$360/cwt · Select ~$345/cwt ($12 spread)",
+          "asOf": "Wk ending Nov 27",
+          "sourceTier": "Industry Benchmark",
+          "sourceTierTone": "success",
+          "sourceLabel": "Canfax / USDA",
+          "sourceUrl": "https://www.producer.com/livestock/canfax-cattle-market-report-december-10-2026/"
         },
         {
-          "label": "Fall Run Volume (Canfax)",
-          "value": "48,315 head AB (-4% vs 5-yr avg); feeders +$5/cwt",
-          "sourceLabel": "Canfax",
-          "sourceUrl": "https://canfax.ca/"
+          "label": "Western Auction Volume & Feeder Tone",
+          "value": "48,315 head AB (-4% vs 5-yr avg); Wk Dec 7 calves steady, steers -$5 / heifers +$5",
+          "asOf": "Wk of Dec 7, 2026",
+          "sourceTier": "Industry Benchmark",
+          "sourceTierTone": "success",
+          "sourceLabel": "Canfax Weekly",
+          "sourceUrl": "https://abpdaily.com/checking-in-with-abp/report-for-the-week-of-december-7-2026/"
         }
       ],
       "upcomingSales": [
@@ -1421,8 +1726,8 @@
         "purchaseWindow": "Tue / Wed / Thu: 3:00 PM – 12:00 AM SK CST (Winter) / 2:00–11:00 PM SK CST (Summer). Feeder & Fed open year-round (12–36 wks; 60 continuous days ownership).",
         "calfWindow": "LPI Calf Seasonal Window: February to mid-June 2027 (covers calves marketed Sept–Feb) via LPI Connect."
       },
-      "slsUrl": "https://www.saskatoonlivestocksales.com/",
-      "canfaxUrl": "https://canfax.ca/resources/reports/daily-cattle-report.html",
+      "slsUrl": "https://www.saskatoonlivestocksales.com/market-report/",
+      "canfaxUrl": "https://abpdaily.com/checking-in-with-abp/report-for-the-week-of-december-7-2026/",
       "lpiUrl": "https://www.scic.ca/livestock-price-insurance"
     },
     "inputs": {

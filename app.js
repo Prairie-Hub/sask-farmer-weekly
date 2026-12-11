@@ -27,6 +27,7 @@
         [49.00, -104.85]
       ],
       weatherMatch: /Southwest|Swift Current|Maple Creek/i,
+      pdqQuadrant: 'sw',
       dealerMatch: /Swift Current|Maple Creek|Shaunavon|Assiniboia|Kyle|Kindersley/i,
       martMatch: /Heartland|Swift Current|Moose Jaw|Johnstone/i
     },
@@ -54,6 +55,7 @@
         [51.52, -109.10]
       ],
       weatherMatch: /Central.*Saskatoon|Rosetown/i,
+      pdqQuadrant: 'nw',
       dealerMatch: /Saskatoon|Rosetown|Biggar|Davidson|Watrous|Rosthern|Outlook|Central Butte|Elrose|Kindersley|Unity|Humboldt/i,
       martMatch: /Saskatoon|SLS|Presort|Moose Jaw/i
     },
@@ -81,6 +83,7 @@
         [50.20, -106.05]
       ],
       weatherMatch: /South-Central|Regina|Moose Jaw/i,
+      pdqQuadrant: 'se',
       dealerMatch: /Regina|Emerald Park|Moose Jaw|Weyburn|Raymore|Southey|Mossbank|Montmartre|Avonlea|Estevan|Oxbow|Radville|Redvers|Carlyle|Windthorst|Chamberlin|Moosomin/i,
       martMatch: /Johnstone|Moose Jaw|Heartland/i
     },
@@ -112,6 +115,7 @@
         [52.52, -108.45]
       ],
       weatherMatch: /East|Northeast|Yorkton|Melfort|Black/i,
+      pdqQuadrant: 'ne',
       dealerMatch: /Yorkton|Melfort|Prince Albert|Humboldt|Wynyard|Kelvington|Preeceville|Moosomin|N\. Battleford|PA/i,
       martMatch: /Yorkton|Heartland|Prince Albert|PA\b/i
     }
@@ -246,6 +250,25 @@
     if (!isSafeUrl(url)) return '';
     const cls = pill ? 'source-pill' : 'source-link';
     return `<a class="${cls}" href="${escHtml(url.trim())}" target="_blank" rel="noopener noreferrer">${escHtml(label || 'Source')} &#8599;</a>`;
+  }
+
+  function credTierClass(tierText, tone) {
+    const t = String(tierText || '').toLowerCase();
+    if (t.includes('u.s.') || t.includes('est') || tone === 'warning') return 'tier-estimate';
+    if (t.includes('commission')) return 'tier-commission';
+    if (t.includes('broker') || t.includes('auction') || t.includes('ring')) return 'tier-broker';
+    return 'tier-official';
+  }
+
+  function renderCredibilityMeta(item) {
+    if (!item) return '';
+    const tier = item.sourceTier
+      ? `<span class="cred-tier ${credTierClass(item.sourceTier, item.sourceTierTone)}">${escHtml(item.sourceTier)}</span>`
+      : '';
+    const asOf = item.asOf ? `<span class="cred-date">As of ${escHtml(item.asOf)}</span>` : '';
+    const src = isSafeUrl(item.sourceUrl) ? renderSourceLink(item.sourceUrl, item.sourceLabel || 'Source') : '';
+    if (!tier && !asOf && !src) return '';
+    return `<div class="cred-meta">${tier}${asOf}${src}</div>`;
   }
 
   function upsertLinkRow(parentEl, rowId, linksHtml, extraStyle = 'margin-top:6px;') {
@@ -829,6 +852,171 @@
     }
   }
 
+  function renderMarketsBenchmarks(ed) {
+    const stripEl = document.getElementById('markets-benchmarks-strip');
+    const sourcesEl = document.getElementById('market-sources-grid');
+    const crops = (ed && ed.crops) || {};
+    const ice = crops.iceFutures || null;
+    const pdq = crops.pdqRegional || null;
+    const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+    const activeQuadKey = reg.pdqQuadrant || 'nw';
+
+    if (stripEl) {
+      const iceCard = ice && Array.isArray(ice.contracts)
+        ? `
+          <article class="panel benchmark-card">
+            <div class="section-header" style="margin-bottom:8px;">
+              <div>
+                <h3>ICE Canola Futures (#1 RS)</h3>
+                ${renderCredibilityMeta(ice)}
+              </div>
+              <span class="badge badge-success">Exchange Curve</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact-market-table">
+                <thead>
+                  <tr>
+                    <th>Contract</th>
+                    <th class="num-col">CAD / t</th>
+                    <th class="num-col">CAD / bu</th>
+                    <th class="num-col">Chg</th>
+                    <th class="num-col">Vol</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ice.contracts
+                    .map(
+                      (c) => `
+                      <tr>
+                        <td><strong>${escHtml(c.contract)}</strong></td>
+                        <td class="mono num-col">$${Number(c.cadTonne).toFixed(2)}</td>
+                        <td class="mono num-col">$${Number(c.cadBu).toFixed(2)}</td>
+                        <td class="mono num-col" style="color:var(--success);">${escHtml(c.changePct)}</td>
+                        <td class="mono num-col">${escHtml(c.volume)}</td>
+                      </tr>
+                    `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+            <p class="section-sub" style="margin-top:8px;font-size:12px;">World canola futures benchmark. Subtract your local elevator's basis (typically -$52 to -$66/t across SK) against Spot/Jan to verify cash bids.</p>
+          </article>
+        `
+        : '';
+
+      let pdqCard = '';
+      if (pdq && pdq.quadrants) {
+        const quadKeys = ['nw', 'sw', 'ne', 'se'];
+        const activeQuad = pdq.quadrants[activeQuadKey] || pdq.quadrants.nw;
+        const fmtPdqCell = (bu, tonne) => {
+          if (bu == null || tonne == null) return '<span class="muted">N/A</span>';
+          return `<div><strong>$${Number(bu).toFixed(2)}</strong><span class="pdq-sub">($${Number(tonne).toFixed(0)}/t)</span></div>`;
+        };
+        const curve = (activeQuad && activeQuad.canolaCurve) || {};
+        const curvePairs = [
+          ['Spot', curve.spot],
+          ['Jan', curve.jan],
+          ['Feb', curve.feb],
+          ['Mar', curve.mar],
+          ['May', curve.may],
+          ['Jul', curve.jul],
+          ['Sep', curve.sep]
+        ].filter((pair) => Number.isFinite(Number(pair[1])));
+
+        pdqCard = `
+          <article class="panel benchmark-card">
+            <div class="section-header" style="margin-bottom:8px;">
+              <div>
+                <h3>PDQ Saskatchewan Regional Cash Index (CAD/bu &amp; $/t)</h3>
+                <div class="cred-meta">
+                  <span class="cred-tier tier-commission">${escHtml(pdq.sourceTier || 'Producer Commission Index')}</span>
+                  <span class="cred-date">As of ${escHtml(pdq.asOf || 'Dec 10, 2026')}</span>
+                  ${renderSourceLink(pdq.sourceUrl, 'PDQinfo.ca')}
+                  ${renderSourceLink(pdq.dailyReportUrl, 'PDQ Grain Table')}
+                  ${renderSourceLink(pdq.canolaCurveUrl, 'PDQ Canola Curve')}
+                </div>
+              </div>
+              <span class="badge badge-primary">${escHtml(activeQuad?.label || reg.label)} Focus</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact-market-table">
+                <thead>
+                  <tr>
+                    <th>SK Quadrant</th>
+                    <th class="num-col">1 CWRS 13.5</th>
+                    <th class="num-col">1 CWAD 13.0</th>
+                    <th class="num-col">1 CPSR 11.5</th>
+                    <th class="num-col">#1 Canola</th>
+                    <th class="num-col">#2 Y. Peas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${quadKeys
+                    .map((qk) => {
+                      const q = pdq.quadrants[qk];
+                      if (!q) return '';
+                      const isMatch = qk === activeQuadKey;
+                      return `
+                        <tr class="${isMatch ? 'your-zone-row' : ''}">
+                          <td>
+                            <div>${escHtml(q.label)}${isMatch ? ' <span class="badge badge-primary" style="margin-left:4px;font-size:10px;padding:1px 6px;">Your Region</span>' : ''}</div>
+                            <div class="pdq-sub">${escHtml(q.areas || '')}</div>
+                          </td>
+                          <td class="mono num-col">${fmtPdqCell(q.cwrsBu, q.cwrsTonne)}</td>
+                          <td class="mono num-col">${fmtPdqCell(q.cwadBu, q.cwadTonne)}</td>
+                          <td class="mono num-col">${fmtPdqCell(q.cpsrBu, q.cpsrTonne)}</td>
+                          <td class="mono num-col">${fmtPdqCell(q.canolaBu, q.canolaTonne)}</td>
+                          <td class="mono num-col">${fmtPdqCell(q.peasBu, q.peasTonne)}</td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+            ${
+              curvePairs.length
+                ? `
+              <div class="canola-curve-bar">
+                <span class="canola-curve-title">${escHtml(activeQuad.label)} PDQ Canola Deferred Curve:</span>
+                <div class="canola-curve-chips">
+                  ${curvePairs
+                    .map(([mo, val]) => `<span class="curve-chip"><span>${escHtml(mo)}</span> <strong class="mono">$${Number(val).toFixed(2)}</strong></span>`)
+                    .join('')}
+                </div>
+              </div>
+            `
+                : ''
+            }
+          </article>
+        `;
+      }
+
+      stripEl.innerHTML = `${iceCard}${pdqCard}`;
+      stripEl.style.display = iceCard || pdqCard ? '' : 'none';
+    }
+
+    if (sourcesEl) {
+      const guide = Array.isArray(crops.sourceGuide) ? crops.sourceGuide : [];
+      sourcesEl.innerHTML = guide
+        .map(
+          (g) => `
+          <div class="source-guide-card">
+            <div class="source-guide-top">
+              <strong>${escHtml(g.title)}</strong>
+              <span class="cred-tier ${credTierClass(g.tier, g.tierTone)}">${escHtml(g.tier)}</span>
+            </div>
+            <div class="source-guide-cadence">${escHtml(g.cadence)}</div>
+            <p class="source-guide-covers">${escHtml(g.covers)}</p>
+            ${g.url ? `<div style="margin-top:auto;padding-top:4px;">${renderSourceLink(g.url, g.linkLabel || 'Open Official Feed', true)}</div>` : ''}
+          </div>
+        `
+        )
+        .join('');
+    }
+  }
+
   function renderZoneSummary(ed) {
     const headingEl = document.getElementById('zone-summary-heading');
     const subEl = document.getElementById('zone-summary-sub');
@@ -890,7 +1078,7 @@
       })
       .sort((a, b) => b.net - a.net);
 
-    const topCrop = cropMetrics[0] || { name: 'Canola', unit: 'bu', yield: 42, bid: 16.4, net: 0, beStr: '13.50' };
+    const topCrop = cropMetrics[0] || { name: 'Canola', unit: 'bu', yield: 42, bid: 16.5, net: 0, beStr: '13.50' };
     const runnerCrop = cropMetrics[1] || null;
     const topCropSign = topCrop.net >= 0 ? '+' : '-';
 
@@ -916,12 +1104,28 @@
 
     const topCanola = (ed.crops?.rows || [])[0] || {};
     const topWheat = (ed.crops?.rows || [])[1] || {};
+    const quadKey = reg.pdqQuadrant || 'nw';
+    const quad = ed.crops?.pdqRegional?.quadrants?.[quadKey] || null;
+    const iceJan = ed.crops?.iceFutures?.contracts?.[0] || null;
+    const pdqAsOf = ed.crops?.pdqRegional?.asOf || 'Dec 10';
     const fedSteer = (ed.livestock?.benchmarks || [])[0] || {};
     const firstDeadline = (ed.deadlines || [])[0] || {};
     const firstGrant = (ed.grants || [])[0] || {};
     const firstEvent = (ed.events || [])[0] || {};
     const ureaLine = (ed.inputBaselines?.fertilizers || [])[0] || {};
     const firstCall = (ed.weeklyCalls || [])[0] || {};
+
+    const marketsCardBody = quad
+      ? `
+          <li><strong>Canola (${escHtml(quad.label)} PDQ):</strong> $${Number(quad.canolaBu).toFixed(2)}/bu spot ($${Number(quad.canolaTonne).toFixed(0)}/t) · May $${Number(quad.canolaCurve?.may || quad.canolaBu).toFixed(2)}${iceJan ? ` · ICE Jan $${Number(iceJan.cadTonne).toFixed(0)}/t` : ''}</li>
+          <li><strong>Wheat &amp; Peas (${escHtml(quad.label)} PDQ):</strong> 1 CWRS $${Number(quad.cwrsBu).toFixed(2)}/bu · ${quad.cwadBu ? `Durum $${Number(quad.cwadBu).toFixed(2)}/bu · ` : ''}Yellow Peas $${Number(quad.peasBu).toFixed(2)}/bu</li>
+          <li><strong>Nearest Livestock:</strong> ${escHtml(topSaleText)} (${escHtml(fedSteer.value || 'Canfax active')})</li>
+        `
+      : `
+          <li><strong>Canola:</strong> ${escHtml(topCanola.signal || 'Check Basis')} — ${escHtml(topCanola.bid || '')}</li>
+          <li><strong>CWRS Wheat:</strong> ${escHtml(topWheat.signal || '')} — ${escHtml(topWheat.bid || '')}</li>
+          <li><strong>Nearest Livestock:</strong> ${escHtml(topSaleText)} (${escHtml(fedSteer.value || 'Canfax active')})</li>
+        `;
 
     kpiEl.innerHTML = `
       <div class="zone-kpi-card">
@@ -984,13 +1188,11 @@
       <article class="zone-card">
         <div class="zone-card-head">
           <span class="zone-card-eyebrow">Markets &amp; Local Auction</span>
-          <span class="badge badge-primary">Live Bids</span>
+          <span class="badge badge-primary">${quad ? `PDQ · ${escHtml(pdqAsOf)}` : 'Verified Bids'}</span>
         </div>
         <h3>Grain Carry &amp; ${escHtml(nearestMartName)}</h3>
         <ul class="zone-card-list">
-          <li><strong>Canola:</strong> ${escHtml(topCanola.signal || 'Check Basis')} — ${escHtml(topCanola.bid || '')}</li>
-          <li><strong>CWRS Wheat:</strong> ${escHtml(topWheat.signal || '')} — ${escHtml(topWheat.bid || '')}</li>
-          <li><strong>Nearest Livestock:</strong> ${escHtml(topSaleText)} (${escHtml(fedSteer.value || 'Canfax active')})</li>
+          ${marketsCardBody}
         </ul>
         <div class="zone-card-foot">
           <span class="badge badge-neutral">${localSales.length || sales.length} Listed Sales</span>
@@ -1246,7 +1448,7 @@
           <tr>
             <td>
               <strong>${escHtml(f.nutrient)}</strong>
-              ${f.sourceUrl ? `<div style="margin-top:3px;">${renderSourceLink(f.sourceUrl, f.sourceLabel || 'DTN')}</div>` : ''}
+              ${renderCredibilityMeta(f)}
             </td>
             <td class="mono">${escHtml(f.usdShortTon)}</td>
             <td class="mono"><strong>${escHtml(f.estCadTonne)}</strong></td>
@@ -1530,6 +1732,7 @@
         updateEquipChecker(ed);
       }
     }
+    renderMarketsBenchmarks(ed);
     renderZoneSummary(ed);
   }
 
@@ -2000,13 +2203,15 @@
 
     // Crops
     const crops = ed.crops || {};
+    renderMarketsBenchmarks(ed);
     els.statcanNote.textContent = crops.statcanNote || '';
     if (els.statcanNote) {
       const cropHeaderLinks = [
-        renderSourceLink(crops.statcanUrl, 'StatCan Field Crops', true),
-        renderSourceLink('https://www.pdqinfo.ca/', 'PDQinfo Cash Bids', true),
-        renderSourceLink('https://farmbucks.com/', 'Farmbucks Bids', true),
-        renderSourceLink('https://www.rayglen.com/', 'Rayglen Pulses', true)
+        renderSourceLink(crops.iceUrl || 'https://www.ice.com/products/251/Canola-Futures/data', 'ICE Canola Futures', true),
+        renderSourceLink('https://www.pdqinfo.ca/', 'PDQinfo Cash Index', true),
+        renderSourceLink(crops.aafcUrl || 'https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-11-19', 'AAFC Field Crop Outlook', true),
+        renderSourceLink(crops.statcanUrl, 'StatCan Table 32-10-0077', true),
+        renderSourceLink('https://www.rayglen.com/rayglen-market-comments-december-9-2026/', 'Rayglen Pulses', true)
       ]
         .filter(Boolean)
         .join('');
@@ -2020,9 +2225,12 @@
           <td><strong>${escHtml(r.crop)}</strong></td>
           <td class="mono">
             <div>${escHtml(r.bid)}</div>
-            ${r.sourceUrl ? `<div style="margin-top:4px;">${renderSourceLink(r.sourceUrl, r.sourceLabel || 'Cash Bids')}</div>` : ''}
+            ${renderCredibilityMeta(r)}
           </td>
-          <td>${escHtml(r.basisNote)}</td>
+          <td>
+            <div>${escHtml(r.basisNote)}</div>
+            ${r.officialRef ? `<div class="official-ref-line"><strong>Official ref:</strong> ${escHtml(r.officialRef)}</div>` : ''}
+          </td>
           <td>
             <span class="badge ${toneBadgeClass(r.tone)}" style="margin-bottom:4px;">${escHtml(r.signal)}</span>
             <div>${escHtml(r.advice)}</div>
@@ -2055,8 +2263,10 @@
     if (els.livestockSummaryDate) {
       const livLinks = [
         renderSourceLink(liv.slsUrl, 'SLS Market Report', true),
-        renderSourceLink(liv.canfaxUrl, 'Canfax Daily Report', true),
-        renderSourceLink('https://www.hls.ca/', 'Heartland Livestock', true)
+        renderSourceLink(liv.canfaxUrl, 'Canfax Weekly Report', true),
+        renderSourceLink('https://www.hls.ca/Yorkton/Yorkton.html', 'Heartland Yorkton', true),
+        renderSourceLink('https://www.hls.ca/SwiftCurrent/SwiftCurrent.html', 'Heartland Swift Current', true),
+        renderSourceLink(liv.lpiUrl || 'https://www.scic.ca/livestock-price-insurance', 'SCIC LPI Connect', true)
       ]
         .filter(Boolean)
         .join('');
@@ -2079,7 +2289,7 @@
         <div class="kv-row">
           <div>
             <div>${escHtml(b.label)}</div>
-            ${b.sourceUrl ? renderSourceLink(b.sourceUrl, b.sourceLabel || 'Report') : ''}
+            ${renderCredibilityMeta(b)}
           </div>
           <strong class="mono" style="text-align:right;">${escHtml(b.value)}</strong>
         </div>
@@ -2487,6 +2697,69 @@
     });
   }
 
+  async function hydrateLiveBoCRates(ed) {
+    if (!ed || !Array.isArray(ed.macroTicker)) return;
+    if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') return;
+    if (typeof fetch !== 'function' || typeof AbortController !== 'function') return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    let changed = false;
+    try {
+      const fxResp = await fetch('https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=1', {
+        signal: controller.signal
+      });
+      if (fxResp.ok) {
+        const fxJson = await fxResp.json();
+        const obsList = Array.isArray(fxJson.observations) ? fxJson.observations : [];
+        const obs = obsList.reduce((best, cur) => (!best || (cur.d && cur.d > best.d) ? cur : best), null);
+        const rawVal = obs && obs.FXUSDCAD && Number(obs.FXUSDCAD.v);
+        const obsDate = obs && obs.d;
+        if (obsDate && Number.isFinite(rawVal) && rawVal > 0.5 && rawVal < 2.5) {
+          const fxItem = ed.macroTicker.find((m) => m.liveKey === 'boc_fx' || /^CAD \/ USD/i.test(m.label || ''));
+          if (fxItem) {
+            const cadUsd = (1 / rawVal).toFixed(4);
+            const usdCad = rawVal.toFixed(4);
+            fxItem.label = `CAD / USD (BoC ${obsDate})`;
+            fxItem.value = `${cadUsd} (${usdCad})`;
+            fxItem.note = 'Live Bank of Canada Valet API · supports export cash bids';
+            fxItem.tone = rawVal >= 1.38 ? 'success' : 'neutral';
+            changed = true;
+          }
+        }
+      }
+
+      const polResp = await fetch('https://www.bankofcanada.ca/valet/observations/V39079/json?recent=1', {
+        signal: controller.signal
+      });
+      if (polResp.ok) {
+        const polJson = await polResp.json();
+        const polList = Array.isArray(polJson.observations) ? polJson.observations : [];
+        const pObs = polList.reduce((best, cur) => (!best || (cur.d && cur.d > best.d) ? cur : best), null);
+        const polRate = pObs && pObs.V39079 && Number(pObs.V39079.v);
+        const pDate = pObs && pObs.d;
+        // Dec 9 press release set 2.75%; V39079 effective series lags until > 2026-12-09
+        if (pDate && pDate > '2026-12-09' && Number.isFinite(polRate)) {
+          const polItem = ed.macroTicker.find((m) => m.liveKey === 'boc_policy' || /^BoC Policy/i.test(m.label || ''));
+          if (polItem) {
+            const estPrime = (polRate + 2.20).toFixed(2);
+            polItem.value = `${polRate.toFixed(2)}% / ~${estPrime}%`;
+            polItem.note = `Live BoC Valet (${pDate}) · overnight target / est. prime`;
+            changed = true;
+          }
+        }
+      }
+    } catch (err) {
+      // Fail silently if offline, CORS-blocked, or timed out
+    } finally {
+      clearTimeout(timer);
+    }
+
+    if (changed && getActiveEdition()?.meta?.id === ed.meta?.id) {
+      renderMacroWire(ed);
+    }
+  }
+
   async function init() {
     const savedProfile = safeReadStorage(PROFILE_KEY, null);
     if (savedProfile && typeof savedProfile === 'object') {
@@ -2536,6 +2809,9 @@
     rebuildArchive();
     renderActiveEdition();
     initRealSkMap();
+    if (allEditions[0]) {
+      hydrateLiveBoCRates(allEditions[0]);
+    }
 
     if (initialPage && SUB_ANCHOR_TO_PAGE[rawHash]) {
       setTimeout(() => {

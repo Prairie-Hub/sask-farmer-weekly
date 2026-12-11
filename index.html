@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=20261210-6" />
+  <link rel="stylesheet" href="./styles.css?v=20261210-7" />
 </head>
 <body>
   <header class="site-header">
@@ -401,23 +401,26 @@
             <img src="./assets/markets-grain-cattle.jpg" alt="Saskatchewan hopper grain bins, wooden grain elevator, and black Angus cattle grazing on green prairie pasture" loading="lazy" />
             <figcaption>
               <span>Saskatchewan Grain &amp; Cattle Desk</span>
-              <span>Weekly Cash Bids · Canfax · SCIC LPI Connect</span>
+              <span>ICE Canola · PDQ 4-Quadrant SK · Canfax &amp; SLS</span>
             </figcaption>
           </figure>
+
+          <!-- ICE Futures + PDQ Regional SK Cash Strip -->
+          <div id="markets-benchmarks-strip" class="markets-benchmark-grid"></div>
 
           <!-- Crops + Carry Calculator -->
           <div class="desk-grid">
             <div class="panel">
               <div class="section-header">
                 <h3>Grain, Oilseed &amp; Pulse Benchmarks + Advice</h3>
-                <span class="badge badge-primary">CAD/bu &amp; CAD/t</span>
+                <span class="badge badge-primary">Verified Primary Bids</span>
               </div>
               <div class="table-scroll">
                 <table class="data-table">
                   <thead>
                     <tr>
                       <th>Commodity</th>
-                      <th>Verified Cash Bid</th>
+                      <th>Verified Bid &amp; Source</th>
                       <th>Basis &amp; Supply Note</th>
                       <th>Price Advice</th>
                     </tr>
@@ -434,15 +437,15 @@
               <div class="calc-grid">
                 <div class="calc-field">
                   <label for="carry-spot">Spot Bid ($/bu)</label>
-                  <input id="carry-spot" class="field mono" type="number" step="0.01" value="16.40" />
+                  <input id="carry-spot" class="field mono" type="number" step="0.01" value="16.55" />
                 </div>
                 <div class="calc-field">
                   <label for="carry-def">Deferred Bid ($/bu)</label>
-                  <input id="carry-def" class="field mono" type="number" step="0.01" value="16.87" />
+                  <input id="carry-def" class="field mono" type="number" step="0.01" value="17.05" />
                 </div>
                 <div class="calc-field">
                   <label for="carry-months">Months Held</label>
-                  <input id="carry-months" class="field mono" type="number" step="0.5" value="3" />
+                  <input id="carry-months" class="field mono" type="number" step="0.5" value="5" />
                 </div>
                 <div class="calc-field">
                   <label for="carry-rate">Interest Rate (%)</label>
@@ -515,6 +518,18 @@
               </div>
             </div>
           </div>
+
+          <!-- Market Price Sources & Verification Guide -->
+          <article id="market-sources-panel" class="panel">
+            <div class="section-header">
+              <div>
+                <h3>Market Price Sources &amp; Credibility Guide</h3>
+                <p class="section-sub">Every bid carries its source tier and effective date so you can verify numbers directly at the exchange, commission index, auction ring, or broker desk.</p>
+              </div>
+              <span class="badge badge-success">Verified Primary Feeds</span>
+            </div>
+            <div id="market-sources-grid" class="source-guide-grid"></div>
+          </article>
         </div>
       </section>
 
@@ -1078,6 +1093,6 @@
   </footer>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./app.js?v=20261210-6"></script>
+  <script src="./app.js?v=20261210-7"></script>
 </body>
 </html>
