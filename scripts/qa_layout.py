@@ -1,0 +1,363 @@
+#!/usr/bin/env python3
+# © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
+"""Pre-launch desktop & mobile layout, visual, overlap, and asset QA gate."""
+
+from __future__ import annotations
+
+import argparse
+import http.server
+import json
+from pathlib import Path
+import socketserver
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+SITE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SITE_DIR / "scripts"))
+from sync_static_html import TARGET_IDS  # noqa: E402
+
+PAGES = [
+    "summary",
+    "this-week",
+    "checklist",
+    "weather",
+    "markets",
+    "inputs",
+    "equipment",
+    "grants",
+    "events",
+    "websites",
+]
+
+EXPECTED_SLOTS = {
+    "summary": ["summary-prairie-sk.jpg"],
+    "this-week": ["hero-prairie.jpg"],
+    "checklist": ["checklist-farm-desk.jpg"],
+    "weather": ["weather-sk-outlook.jpg", "weather-weekly-news.jpg"],
+    "markets": ["markets-grain-cattle.jpg"],
+    "inputs": ["inputs-seeding-sk.jpg"],
+    "equipment": ["equipment-iron-sk.jpg"],
+    "grants": ["grants-policy-sk.jpg"],
+    "events": ["events-agshow-sk.jpg"],
+    "websites": ["websites-portals-sk.jpg"],
+}
+
+CALC_OUTPUT_IDS = ["carry-output", "sim-output", "prepay-output", "checker-output"]
+
+
+def latest_issue_version() -> str:
+    editions = json.loads((SITE_DIR / "data" / "editions.json").read_text(encoding="utf-8"))
+    if not editions:
+        raise RuntimeError("data/editions.json is empty")
+    meta = editions[0].get("meta") or {}
+    return str((meta.get("images") or {}).get("version") or meta.get("id") or "")
+
+
+def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
+    expected_ver = latest_issue_version()
+    errors: list[str] = []
+
+    httpd = None
+    if target_url is None:
+        class QuietHandler(http.server.SimpleHTTPRequestHandler):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, directory=str(SITE_DIR), **kwargs)
+
+            def log_message(self, fmt, *args):
+                pass
+
+        httpd = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
+        port = httpd.server_address[1]
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        base_url = f"http://127.0.0.1:{port}/index.html"
+        local_prefix = f"http://127.0.0.1:{port}"
+    else:
+        base_url = target_url
+        local_prefix = None
+
+    if screenshots_dir:
+        screenshots_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+
+            # 1. No-JS static verification
+            ctx_nojs = browser.new_context(viewport={"width": 1280, "height": 900}, java_script_enabled=False)
+            p_nojs = ctx_nojs.new_page()
+            if local_prefix:
+                p_nojs.route(
+                    "**/*",
+                    lambda r: r.continue_()
+                    if r.request.url.startswith(local_prefix) or r.request.url.startswith("data:")
+                    else r.abort(),
+                )
+            p_nojs.goto(base_url, wait_until="domcontentloaded")
+            empty_nojs = p_nojs.evaluate(
+                """(ids) => ids.filter(id => {
+                    const el = document.getElementById(id);
+                    return !el || !el.textContent.trim();
+                })""",
+                TARGET_IDS,
+            )
+            if empty_nojs:
+                errors.append(f"[no-js] Empty containers: {empty_nojs}")
+            ctx_nojs.close()
+
+            # 2. Desktop & Mobile full interactive + visual layout verification
+            for label, vp in [("desktop", {"width": 1280, "height": 900}), ("mobile", {"width": 390, "height": 844})]:
+                ctx = browser.new_context(viewport=vp)
+                page = ctx.new_page()
+                console_errs: list[str] = []
+                page_errs: list[str] = []
+                failed_local: list[str] = []
+
+                page.on("console", lambda m: console_errs.append(m.text) if m.type == "error" else None)
+                page.on("pageerror", lambda e: page_errs.append(str(e)))
+
+                if local_prefix:
+                    page.route(
+                        "**/*",
+                        lambda r: r.continue_()
+                        if r.request.url.startswith(local_prefix) or r.request.url.startswith("data:")
+                        else r.abort(),
+                    )
+                    page.on(
+                        "response",
+                        lambda resp: failed_local.append(f"{resp.status} {resp.url}")
+                        if resp.url.startswith(local_prefix) and resp.status >= 400
+                        else None,
+                    )
+                else:
+                    page.on(
+                        "response",
+                        lambda resp: failed_local.append(f"{resp.status} {resp.url}")
+                        if resp.url.startswith("https://baler-twine.pages.dev") and resp.status >= 400
+                        else None,
+                    )
+
+                page.goto(base_url, wait_until="load")
+                page.wait_for_timeout(450)
+
+                # Verify stylesheet actually loaded (no unstyled cold-load collapse)
+                styled_check = page.evaluate(
+                    """() => {
+                        const sheets = Array.from(document.styleSheets).map(s => s.href || '');
+                        const activePages = document.querySelectorAll('.page-view.is-active-page').length;
+                        const hiddenPages = Array.from(document.querySelectorAll('.page-view:not(.is-active-page)'))
+                            .filter(el => getComputedStyle(el).display !== 'none').length;
+                        return {hasStylesCss: sheets.some(h => h.includes('styles.css')), activePages, hiddenPages};
+                    }"""
+                )
+                if not styled_check["hasStylesCss"] or styled_check["activePages"] != 1 or styled_check["hiddenPages"] != 0:
+                    errors.append(f"[{label}] Stylesheet/SPA page visibility failure: {styled_check}")
+
+                # Verify all 50 containers populated
+                empty_js = page.evaluate(
+                    """(ids) => ids.filter(id => {
+                        const el = document.getElementById(id);
+                        return !el || !el.textContent.trim();
+                    })""",
+                    TARGET_IDS,
+                )
+                if empty_js:
+                    errors.append(f"[{label}] Empty JS containers: {empty_js}")
+
+                # Verify all 4 calculator outputs populated
+                calc_lens = page.evaluate(
+                    """(ids) => ids.map(id => {
+                        const el = document.getElementById(id);
+                        return {id, len: el ? el.textContent.trim().length : 0};
+                    })""",
+                    CALC_OUTPUT_IDS,
+                )
+                for c in calc_lens:
+                    if c["len"] < 15:
+                        errors.append(f"[{label}] Calculator output '{c['id']}' too short ({c['len']} chars)")
+
+                # Verify mobile #summary starts visibly above the fold
+                if label == "mobile":
+                    summary_top = page.evaluate(
+                        "() => Math.round(document.getElementById('summary').getBoundingClientRect().top)"
+                    )
+                    if summary_top > 520:
+                        errors.append(f"[mobile] #summary pushed too far down the fold (top={summary_top}px > 520px)")
+
+                    # Verify mobile drawer overlays without pushing layout when opened
+                    drawer_check = page.evaluate(
+                        """() => {
+                            const btn = document.getElementById('mobile-menu-btn');
+                            const hdr = document.querySelector('.site-header');
+                            const drw = document.getElementById('mobile-drawer');
+                            btn.click();
+                            const hRect = hdr.getBoundingClientRect();
+                            const dRect = drw.getBoundingClientRect();
+                            const pos = getComputedStyle(drw).position;
+                            btn.click();
+                            return {pos, hdrBottom: Math.round(hRect.bottom), drwTop: Math.round(dRect.top), drwW: Math.round(dRect.width)};
+                        }"""
+                    )
+                    if drawer_check["pos"] != "absolute" or drawer_check["drwTop"] < drawer_check["hdrBottom"] - 2:
+                        errors.append(f"[mobile] Mobile drawer overlay mispositioned: {drawer_check}")
+
+                # Verify sticky-filter-bar never overlaps site-header when scrolled
+                page.evaluate("window.scrollTo(0, 260);")
+                page.wait_for_timeout(150)
+                overlap = page.evaluate(
+                    """() => {
+                        const hdr = document.querySelector('.site-header');
+                        const bar = document.getElementById('sticky-filter-bar');
+                        const hRect = hdr.getBoundingClientRect();
+                        const bRect = bar.getBoundingClientRect();
+                        const bPos = getComputedStyle(bar).position;
+                        const selects = Array.from(bar.querySelectorAll('select')).map(s => {
+                            const r = s.getBoundingClientRect();
+                            return {id: s.id, width: Math.round(r.width), right: Math.round(r.right)};
+                        });
+                        return {
+                            bPos,
+                            hdrBottom: Math.round(hRect.bottom),
+                            barTop: Math.round(bRect.top),
+                            barRight: Math.round(bRect.right),
+                            innerW: window.innerWidth,
+                            selects
+                        };
+                    }"""
+                )
+                if overlap["bPos"] == "sticky" and overlap["barTop"] < overlap["hdrBottom"] - 1:
+                    errors.append(
+                        f"[{label}] #sticky-filter-bar overlaps .site-header "
+                        f"(barTop={overlap['barTop']}px < hdrBottom={overlap['hdrBottom']}px)"
+                    )
+                for sel in overlap["selects"]:
+                    if sel["right"] > overlap["innerW"] + 1:
+                        errors.append(f"[{label}] Select #{sel['id']} overflows viewport right ({sel['right']} > {overlap['innerW']})")
+                    if label == "mobile" and sel["width"] < 140:
+                        errors.append(f"[mobile] Select #{sel['id']} too narrow ({sel['width']}px < 140px), likely truncating label")
+
+                if screenshots_dir:
+                    page.screenshot(path=str(screenshots_dir / f"{label}_summary_scrolled.png"))
+                    page.evaluate("window.scrollTo(0, 0);")
+                    page.wait_for_timeout(120)
+                    page.screenshot(path=str(screenshots_dir / f"{label}_summary_top.png"))
+
+                # Walk every one of the 10 pages
+                for pg in PAGES:
+                    page.evaluate(f"window.location.hash = '#{pg}'; window.scrollTo(0, 0);")
+                    page.wait_for_timeout(160)
+                    info = page.evaluate(
+                        """async (pg) => {
+                            const sec = document.querySelector(`section[data-page="${pg}"]`);
+                            const imgs = Array.from(sec.querySelectorAll('img'));
+                            for (const img of imgs) {
+                                img.scrollIntoView({behavior: 'instant', block: 'center'});
+                                if (!img.complete) {
+                                    await new Promise((r) => {
+                                        img.addEventListener('load', r, {once: true});
+                                        img.addEventListener('error', r, {once: true});
+                                        setTimeout(r, 4000);
+                                    });
+                                }
+                            }
+                            window.scrollTo(0, 0);
+                            return {
+                                scrollW: document.documentElement.scrollWidth,
+                                innerW: window.innerWidth,
+                                imgs: imgs.map(i => {
+                                    const r = i.getBoundingClientRect();
+                                    return {
+                                        src: i.getAttribute('src') || '',
+                                        complete: i.complete,
+                                        naturalWidth: i.naturalWidth,
+                                        naturalHeight: i.naturalHeight,
+                                        renderedH: Math.round(r.height),
+                                        renderedW: Math.round(r.width)
+                                    };
+                                })
+                            };
+                        }""",
+                        pg,
+                    )
+                    if info["scrollW"] > info["innerW"]:
+                        errors.append(f"[{label}] Horizontal overflow on #{pg}: scrollW={info['scrollW']} > innerW={info['innerW']}")
+
+                    for fn in EXPECTED_SLOTS[pg]:
+                        matches = [im for im in info["imgs"] if fn in im["src"]]
+                        if not matches:
+                            errors.append(f"[{label}] #{pg} missing expected image {fn}")
+                            continue
+                        for im in matches:
+                            if expected_ver and f"?v={expected_ver}" not in im["src"]:
+                                errors.append(f"[{label}] #{pg} {fn} missing ?v={expected_ver} ({im['src']})")
+                            if not im["complete"] or im["naturalWidth"] < 1280:
+                                errors.append(f"[{label}] #{pg} {fn} failed load or low-res: {im}")
+                            if im["renderedH"] < 125:
+                                errors.append(f"[{label}] #{pg} {fn} squished banner height ({im['renderedH']}px < 125px)")
+
+                    if pg == "checklist":
+                        ck = page.evaluate(
+                            """() => {
+                                const ids = ['toggle-hide-done-btn', 'reset-checklist-btn'];
+                                return ids.map(id => {
+                                    const el = document.getElementById(id);
+                                    const r = el.getBoundingClientRect();
+                                    return {id, right: Math.round(r.right), innerW: window.innerWidth};
+                                });
+                            }"""
+                        )
+                        for b in ck:
+                            if b["right"] > b["innerW"] + 1:
+                                errors.append(f"[{label}] #checklist button #{b['id']} clips right edge ({b['right']} > {b['innerW']})")
+
+                    if pg == "markets":
+                        pad = page.evaluate(
+                            """() => {
+                                const td = document.querySelector('#markets .your-zone-row td:first-child');
+                                if (!td) return null;
+                                return parseFloat(getComputedStyle(td).paddingLeft || '0');
+                            }"""
+                        )
+                        if pad is not None and pad < 8:
+                            errors.append(f"[{label}] #markets .your-zone-row td:first-child paddingLeft={pad}px < 8px (clips accent bar)")
+
+                    if screenshots_dir and pg in ("weather", "markets", "checklist"):
+                        page.screenshot(path=str(screenshots_dir / f"{label}_{pg}.png"))
+
+                real_console_errs = [e for e in console_errs if "ERR_FAILED" not in e]
+                if real_console_errs:
+                    errors.append(f"[{label}] Console errors: {real_console_errs}")
+                if page_errs:
+                    errors.append(f"[{label}] Page errors: {page_errs}")
+                if failed_local:
+                    errors.append(f"[{label}] Failed HTTP responses: {failed_local}")
+
+                ctx.close()
+            browser.close()
+    finally:
+        if httpd is not None:
+            httpd.shutdown()
+
+    if errors:
+        print("LAYOUT QA FAILED:\n  - " + "\n  - ".join(errors), file=sys.stderr)
+        return 1
+
+    print(
+        f"LAYOUT QA PASSED ({base_url}): Desktop 1280x900 + Mobile 390x844 + No-JS — "
+        f"10/10 pages, 11/11 banners (?v={expected_ver}, >=1280px, >=125px tall), "
+        f"0 overlaps, 0 overflows, 0 console/page errors, 4/4 calculators populated."
+    )
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Pre-launch desktop/mobile visual & layout QA gate for Baler Twine.")
+    parser.add_argument("--url", help="Optional live URL to test instead of local repo HTTP server.")
+    parser.add_argument("--screenshots-dir", type=Path, help="Optional directory to save desktop/mobile QA screenshots.")
+    args = parser.parse_args()
+    return run_qa(args.url, args.screenshots_dir)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

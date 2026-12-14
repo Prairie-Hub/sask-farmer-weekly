@@ -3158,24 +3158,23 @@
           attribution: 'Tiles &copy; Esri'
         }
       ).addTo(skMap);
-    });
-
-    [
-      ['Swift Current', [50.288, -107.794]],
-      ['Saskatoon', [52.133, -106.670]],
-      ['Regina', [50.445, -104.619]],
-      ['Yorkton', [51.214, -102.463]],
-      ['Melfort', [52.860, -104.610]]
-    ].forEach(([name, coords]) => {
-      window.L.marker(coords, {
-        interactive: false,
-        keyboard: false,
-        icon: window.L.divIcon({
-          className: 'sk-city-label',
-          html: escHtml(name),
-          iconSize: null
-        })
-      }).addTo(skMap);
+      [
+        ['Swift Current', [50.15, -108.35]],
+        ['Saskatoon', [52.28, -106.67]],
+        ['Regina', [50.45, -104.25]],
+        ['Yorkton', [51.35, -102.25]],
+        ['Melfort', [53.05, -104.61]]
+      ].forEach(([name, coords]) => {
+        window.L.marker(coords, {
+          interactive: false,
+          keyboard: false,
+          icon: window.L.divIcon({
+            className: 'sk-city-label',
+            html: escHtml(name),
+            iconSize: null
+          })
+        }).addTo(skMap);
+      });
     });
 
     Object.values(SK_REGIONS).forEach((reg) => {
@@ -3252,11 +3251,19 @@
     return 'summary';
   }
 
+  function syncHeaderOffset() {
+    const hdr = document.querySelector('.site-header');
+    if (hdr) {
+      document.documentElement.style.setProperty('--header-h', `${Math.ceil(hdr.getBoundingClientRect().height)}px`);
+    }
+  }
+
   function updateFarmSelectorShell() {
     const shell = document.getElementById('farm-selector-shell');
     const toggleBtn = document.getElementById('farm-map-toggle-btn');
     if (!shell) return;
-    const isSummary = activePageId === 'summary';
+    const isNarrow = window.innerWidth <= 900;
+    const isSummary = activePageId === 'summary' && !isNarrow;
     if (isSummary) {
       shell.classList.remove('is-compact', 'is-expanded');
       farmMapExpanded = false;
@@ -5511,7 +5518,18 @@
 
     const rawHash = window.location.hash.replace(/^#/, '');
     const initialPage = resolvePageId(rawHash);
+    syncHeaderOffset();
     setActivePage(initialPage, { updateHash: false, scrollTop: false });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        syncHeaderOffset();
+        updateFarmSelectorShell();
+        refreshMapSize();
+      }, 90);
+    });
 
     bindEvents();
     rebuildArchive();
