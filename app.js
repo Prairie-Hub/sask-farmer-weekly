@@ -4958,24 +4958,29 @@
         (w) => `
         <tr>
           <td><strong>${escHtml(w.weight)}</strong></td>
-          <td class="mono">${escHtml(w.steers)}</td>
-          <td class="mono">${escHtml(w.heifers)}</td>
+          <td class="mono num-col">${escHtml(w.steers)}</td>
+          <td class="mono num-col">${escHtml(w.heifers)}</td>
         </tr>
       `
       )
       .join('');
     els.livestockBenchmarks.innerHTML = (liv.benchmarks || [])
-      .map(
-        (b) => `
-        <div class="kv-row">
-          <div>
-            <div>${escHtml(b.label)}</div>
-            ${renderCredibilityMeta(b)}
-          </div>
-          <strong class="mono" style="text-align:right;">${escHtml(b.value)}</strong>
-        </div>
-      `
-      )
+      .map((b) => {
+        const parts = String(b.value || '')
+          .split(/\s*·\s*/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+        const valHtml = parts.length
+          ? parts.map((p) => `<div class="livestock-bench-line">${escHtml(p)}</div>`).join('')
+          : `<div class="livestock-bench-line">${escHtml(b.value)}</div>`;
+        return `
+        <article class="livestock-bench-card">
+          <div class="livestock-bench-title">${escHtml(b.label)}</div>
+          <div class="livestock-bench-vals mono">${valHtml}</div>
+          ${renderCredibilityMeta(b)}
+        </article>
+      `;
+      })
       .join('');
     renderLivestockSales(ed);
     if (liv.lpi) {

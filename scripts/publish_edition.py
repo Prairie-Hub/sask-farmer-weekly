@@ -377,8 +377,8 @@ def _prerender_tables(doc: str, latest: dict) -> str:
     sls_rows = (latest.get("livestock") or {}).get("slsWeights") or []
     sls_html = "".join(
         f"<tr><td><strong>{_esc(w.get('weight'))}</strong></td>"
-        f'<td class="mono">{_esc(w.get("steers"))}</td>'
-        f'<td class="mono">{_esc(w.get("heifers"))}</td></tr>'
+        f'<td class="mono num-col">{_esc(w.get("steers"))}</td>'
+        f'<td class="mono num-col">{_esc(w.get("heifers"))}</td></tr>'
         for w in sls_rows
     )
     doc = replace_tbody_html(doc, "sls-weights-tbody", sls_html)
