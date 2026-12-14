@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-11T21:00:36Z",
+  "generatedAtUtc": "2026-12-14T03:12:00Z",
   "iceFutures": [
     {
       "as_of_date": "2026-12-10",
@@ -166,7 +166,7 @@
       "label": "USD/CAD",
       "value": 1.4378,
       "cad_usd": 0.6955,
-      "source_url": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=3"
+      "source_url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
     },
     {
       "obs_date": "2026-12-10",
@@ -175,6 +175,14 @@
       "value": 2.75,
       "cad_usd": null,
       "source_url": "https://www.bankofcanada.ca/valet/observations/V39079/json?recent=3"
+    },
+    {
+      "obs_date": "2026-12-11",
+      "series_id": "FXUSDCAD",
+      "label": "USD/CAD",
+      "value": 1.4371,
+      "cad_usd": 0.6958,
+      "source_url": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=3"
     }
   ],
   "cropCashBids": [

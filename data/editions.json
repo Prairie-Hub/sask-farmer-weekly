@@ -162,74 +162,58 @@
     ],
     "weeklyCalls": [
       {
-        "topic": "Canola",
+        "topic": "Grain (Canola & Wheat)",
         "focus": "grain",
-        "action": "DEFER / TARGET",
+        "badge": "Grain",
+        "action": "DEFER CANOLA / TEST PROTEIN",
         "tone": "success",
-        "trigger": "ICE Jan $783.60/t · PDQ SK $16.40–$16.60",
-        "why": "StatCan cut SK canola 7.8% to 11.65 MMT; PDQ May–Jul carry (+$0.44 to +$0.61/bu across SK) beats ~4.95% prime holding cost.",
+        "trigger": "PDQ SK Canola $16.40–$16.60 · CWRS $7.87–$8.49",
+        "why": "StatCan cut SK canola 7.8% to 11.65 MMT; May–Jul carry (+$0.44 to +$0.61/bu) beats ~4.95% prime holding cost. Test CWRS & barley for top-2 protein/malt premiums.",
         "sourceLabel": "PDQ & ICE Futures",
         "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-10/"
       },
       {
-        "topic": "Wheat & Barley",
-        "focus": "grain",
-        "action": "TEST MALT / PROTEIN",
-        "tone": "warning",
-        "trigger": "PDQ CWRS $7.87–$8.49 · SK Barley $4.75–$5.00",
-        "why": "CGC notes only 79% of CWRS graded top-2 (vs 92% avg); submit barley samples for malt ($5.52–$6.69/bu) before selling SK feed.",
-        "sourceLabel": "PDQ Dec 10 Grain",
-        "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-110/"
-      },
-      {
-        "topic": "Flax & Pulses",
-        "focus": "grain",
-        "action": "HOLD FLAX / SHOP PEAS",
-        "tone": "primary",
-        "trigger": "PDQ Peas $10.10–$10.36 · Flax $16.00–$16.75",
-        "why": "Rayglen pegs #1 flax $16.00–$16.75 FOB (Q1 $16.78 del); #2 yellow peas lead greens by ~$1.50/bu ahead of Ottawa–Delhi quota talks.",
-        "sourceLabel": "Rayglen Dec 9 Report",
-        "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/"
-      },
-      {
-        "topic": "Cattle & LPI",
+        "topic": "Cattle & LPI Windows",
         "focus": "cattle",
-        "action": "CHECK LPI 3 PM SK",
+        "badge": "Cattle",
+        "action": "LOCK LPI 3 PM SK CST",
         "tone": "warning",
         "trigger": "AB Dressed $475–$480 · LPI Jun $309/$454",
-        "why": "Canfax Dec 7 fed bids gained $2–$3/cwt after $287.47 live lows; SK winter LPI runs 3 PM–midnight CST (Mon claims, Tue–Thu buys).",
-        "sourceLabel": "Canfax / ABP Daily",
+        "why": "Canfax fed bids rose $2–$3/cwt as fall auction runs wind down. SK winter LPI shifts +1 hr (3:00 PM–12:00 AM CST): file claims Monday, buy Tue–Thu.",
+        "sourceLabel": "Canfax / SCIC LPI",
         "sourceUrl": "https://abpdaily.com/checking-in-with-abp/report-for-the-week-of-december-7-2026/"
       },
       {
-        "topic": "Fertilizer & Inputs",
+        "topic": "Inputs (Fertilizer & Seed)",
         "focus": "grain",
-        "badge": "Inputs & Finance",
-        "action": "CUT MAP / LAYER N",
+        "badge": "Inputs",
+        "action": "TRIM MAP / LAYER UREA",
         "tone": "error",
         "trigger": "MAP ~$1,580/t · Urea ~$1,032/t CAD",
-        "why": "MAP crossed $1,003 USD/ton (+9% YoY) on Moroccan supply squeeze—pull soil tests before buying P; layer urea on dips.",
+        "why": "MAP hit $1,003 USD/ton (+9% YoY) on tight Moroccan supply—soil-test before booking P, layer 25–40% urea on dips, and stack 2027 early-book seed rebates.",
         "sourceLabel": "DTN Fertilizer",
         "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
       },
       {
-        "topic": "Weather & Deadlines",
+        "topic": "Cashflow & Year-End Credit",
         "focus": "mixed",
-        "action": "STORM FRI–SAT + DEC 31",
-        "tone": "error",
-        "trigger": "Up to 10 cm · 90–100 km/h SW Sat · -20°C",
-        "why": "ECCC Dec 11 update: snow arrives ~4 PM Saskatoon / ~7 PM Regina with 90–100 km/h SW gusts Sat; pay 2026 SCIC premiums/claims by Dec 31.",
-        "sourceLabel": "Env. Canada SK",
-        "sourceUrl": "https://weather.gc.ca/?alertTableFilterProv=SK"
+        "badge": "Cashflow",
+        "action": "USE 0% APP / PAY SCIC DEC 31",
+        "tone": "primary",
+        "trigger": "BoC 2.75% · Prime ~4.95% · LOC ~5.45%",
+        "why": "BoC hike lifts operating line costs; lean on 0% APP ($250k non-canola / $500k canola), clear 2026 SCIC premiums & claims by Dec 31, and run prepay vs. borrowing math.",
+        "sourceLabel": "Bank of Canada / CCGA",
+        "sourceUrl": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"
       }
     ],
     "weather": {
       "alertTitle": "Environment Canada Winter Storm Alert — Fri–Sat Dec 11–12 Heavy Snow (Up to 10 cm) & 90–100 km/h Winds",
       "alertBody": "Updated Dec 11 (ECCC): Potent winter storm hits southern & western Saskatchewan Friday evening through Saturday. Snow starts ~4 PM in Saskatoon and ~7 PM in Regina (up to 10 cm central/south, 15 cm north) with 90–100 km/h wind gusts across Southwest SK (Kindersley to Maple Creek/Shaunavon) causing blowing snow and heavily reduced visibility before dropping to -17°C (Regina) and -20°C (Saskatoon) Saturday night.",
       "farmActions": [
-        "Grain Hauling: Finish urgent elevator deliveries early Friday before ~4 PM Saskatoon / ~7 PM Regina snow onset and Saturday blowing-snow whiteouts.",
-        "Cattle & Waterers: Add extra bedding behind windbreaks Friday afternoon and verify heated waterer elements ahead of Saturday's 90–100 km/h SW gusts and -17°C to -20°C plunge.",
-        "Bins & Travel: Keep winter emergency kits in farm trucks, monitor highway visibility Saturday, and run bin cooling fans only once dry cold air settles behind the storm."
+        "Grain Hauling & Roads: Finish urgent elevator deliveries early Friday before ~4 PM Saskatoon / ~7 PM Regina snow onset and Saturday blowing-snow whiteouts.",
+        "Cattle Bedding & Heated Waterers: Roll extra straw behind windbreaks Friday afternoon and verify heated waterer elements/floats before 90–100 km/h SW gusts and -20°C windchill.",
+        "Diesel, Block Heaters & Yard Trucks: Treat bulk farm diesel with winter anti-gel, plug in loader/feed tractors, and stock winter survival kits in farm pickups.",
+        "Bin Monitoring & Aeration: Check bin cables for warm spots and run cooling fans only after dry cold air settles behind the snow system."
       ],
       "regions": [
         {
@@ -617,15 +601,15 @@
     },
     "rentalRates": {
       "note": "Cultivated cash rent ranges synthesized from 750+ transacted SK leases across 92 RMs (ExtrAcre 2025/26), FCC 2025/26 SK rent-to-price ratio (2.90%; land +9.4% in 2025, +6.7% YoY H1 2026), and 2026 SK Crop Planning Guide. Machinery custom & bare rental rates from SK Ministry of Agriculture 2026–2027 Farm Machinery Custom and Rental Rate Guide ($28/hr labour, $1.257/L farm diesel, 6.25% interest, 15% margin).",
-      "crownGrazing": "$10.50 / AUM (2026 SK Crown formula; +20%/yr increase cap; cultivated Crown +45%)",
+      "crownGrazing": "$10.50 / AUM (2026 SK Crown formula; +20%/yr cap)",
       "zones": [
         {
           "zone": "brown",
           "zoneLabel": "Brown Soil Zone (Southwest & West-Central)",
           "regions": "Swift Current · Maple Creek · Kindersley",
-          "rentLow": 45,
-          "rentAvg": 62,
-          "rentHigh": 90,
+          "rentLow": 55,
+          "rentAvg": 65,
+          "rentHigh": 75,
           "fccModelRent": 91,
           "landValue": "$2,600 – $3,136 / ac",
           "grazing": "$10.50 / AUM Crown (private varies locally)",
@@ -640,9 +624,9 @@
           "zone": "dark_brown",
           "zoneLabel": "Dark Brown Soil Zone (Central & South-Central)",
           "regions": "Saskatoon · Rosetown · Regina · Moose Jaw",
-          "rentLow": 78,
-          "rentAvg": 84,
-          "rentHigh": 140,
+          "rentLow": 75,
+          "rentAvg": 90,
+          "rentHigh": 105,
           "fccModelRent": 105,
           "landValue": "$3,000 – $3,800 / ac",
           "grazing": "$10.50 / AUM Crown (private varies locally)",
@@ -657,9 +641,9 @@
           "zone": "black",
           "zoneLabel": "Black Soil Zone (Northeast, Northwest & East-Central)",
           "regions": "Melfort · Tisdale · Yorkton · Humboldt · SE",
-          "rentLow": 85,
-          "rentAvg": 102,
-          "rentHigh": 163,
+          "rentLow": 95,
+          "rentAvg": 115,
+          "rentHigh": 135,
           "fccModelRent": 98,
           "landValue": "$3,371 – $4,800+ / ac",
           "grazing": "$10.50 / AUM Crown (private varies locally)",
@@ -1100,199 +1084,73 @@
         "id": "m1",
         "day": "Mon",
         "category": "Livestock",
-        "title": "SCIC LPI Claim Window Check (3:00 PM – 12:00 AM SK CST)",
-        "detail": "Check LPI Connect Monday settlement prices if any Feeder or Fed cattle policy is in its final 4-week claim window.",
-        "actionLabel": "LPI Connect",
+        "title": "Check SCIC LPI Claim Window (3:00 PM–12:00 AM SK CST)",
+        "detail": "Review active fed/feeder policies in their final 4 weeks during Saskatchewan winter CST hours.",
+        "actionLabel": "SCIC LPI Connect",
         "actionUrl": "https://www.scic.ca/livestock-price-insurance"
       },
       {
         "id": "m2",
         "day": "Mon",
         "category": "Grain",
-        "title": "Weekly Regional Cash & Basis Reset",
-        "detail": "Pull NW/NE/SW/SE SK bids on PDQinfo.ca & Farmbucks; log BoC CAD/USD (0.6955 / 1.4378) and ICE Jan '27 Canola ($783.60/t vs. PDQ SK $16.40–$16.60/bu).",
+        "title": "Reset Weekly PDQ Cash Bids & Local Elevator Basis",
+        "detail": "Compare PDQ SK spot vs. May–Jul deferred canola carry ($16.40–$17.11/bu) and CWRS protein spreads.",
         "actionLabel": "PDQinfo.ca",
         "actionUrl": "https://www.pdqinfo.ca/"
-      },
-      {
-        "id": "m3",
-        "day": "Mon",
-        "category": "Grain",
-        "title": "Global Trade & Rail Logistics Scan",
-        "detail": "Review CGC weekly export movement, CN/CPKC car supply, and overnight China/India pulse and canola headlines.",
-        "actionLabel": "Western Producer",
-        "actionUrl": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-11-19"
-      },
-      {
-        "id": "m4",
-        "day": "Mon",
-        "category": "Deadlines",
-        "title": "Prime Rate & Operating Cash Flow Review",
-        "detail": "Confirm your lender's updated prime (~4.95% after Dec 9 BoC hike to 2.75%) and shift eligible borrowing to 0% APP where possible.",
-        "actionLabel": "BoC Prime & APP",
-        "actionUrl": "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/"
       },
       {
         "id": "t1",
         "day": "Tue",
         "category": "Livestock",
-        "title": "SCIC LPI Purchase Window — Day 1 (3:00 PM – 12:00 AM SK CST)",
-        "detail": "Review Tuesday LPI Feeder & Fed forward price tables on LPI Connect (remember 60-day continuous ownership rule).",
-        "actionLabel": "LPI Tables",
-        "actionUrl": "https://www.scic.ca/livestock-price-insurance"
+        "title": "Review LPI Purchase Window (Tue–Thu) & SLS / Heartland Ring",
+        "detail": "Price feeder/fed floor coverage via LPI Connect (3 PM–midnight SK CST) and check SLS/Heartland Tuesday runs.",
+        "actionLabel": "SLS Market Report",
+        "actionUrl": "https://www.saskatoonlivestocksales.com/market-report/"
       },
       {
         "id": "t2",
         "day": "Tue",
-        "category": "Livestock",
-        "title": "SK Auction Mart Watch & Presort Prep",
-        "detail": "Track Heartland Swift Current (Tue 9 AM) & SLS Dec 8 benchmarks ($6.10–$6.89/lb 500-wt steers); prep loads for Dec 15 SLS Presort.",
-        "actionLabel": "HLS Swift Current",
-        "actionUrl": "https://www.hls.ca/"
-      },
-      {
-        "id": "t3",
-        "day": "Tue",
         "category": "Grain",
-        "title": "Target Orders & Carry Calculator Check",
-        "detail": "Place firm GTC target orders on canola ($16.85–$17.25/bu) and check Jan–Feb flax carry (+$1.27/bu Moose Jaw) against interest cost.",
-        "actionLabel": "Farmbucks Bids",
-        "actionUrl": "https://farmbucks.com/"
-      },
-      {
-        "id": "t4",
-        "day": "Tue",
-        "category": "Grain",
-        "title": "Shop Wide Yellow Pea Regional Spreads",
-        "detail": "Collect 3+ quotes (crusher, port, Rayglen/broker) — SK yellow pea bids show a $3.62/bu spread ($7.59–$11.21/bu).",
-        "actionLabel": "Rayglen Pulses",
-        "actionUrl": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/"
+        "title": "Run Canola & Durum Carry Math Against 4.95% Prime",
+        "detail": "Set GTC target orders above $17.00/bu canola and avoid steep Dec–Jan spot durum discounts.",
+        "actionLabel": "Canola Bids",
+        "actionUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-10/"
       },
       {
         "id": "w1",
         "day": "Wed",
-        "category": "Livestock",
-        "title": "SCIC LPI Purchase Window — Day 2 & Yorkton Sale Check",
-        "detail": "Monitor Wednesday LPI coverage (3 PM–midnight SK CST) and Heartland Yorkton regular sale prices.",
-        "actionLabel": "Heartland Yorkton",
-        "actionUrl": "https://www.hls.ca/"
-      },
-      {
-        "id": "w2",
-        "day": "Wed",
-        "category": "Livestock",
-        "title": "Feed Ration & Malt Barley Sample Audit",
-        "detail": "Audit feed barley (~$5.62/bu) & winter hay/mineral supplies; submit damp/tough 2026 barley samples for malt selection before feeding.",
-        "actionLabel": "SaskBarley / PDQ",
-        "actionUrl": "https://www.pdqinfo.ca/"
-      },
-      {
-        "id": "w3",
-        "day": "Wed",
         "category": "Inputs",
-        "title": "2027 Crop Input Rebate Stacking Audit",
-        "detail": "Map seed + chem bundles across BayerValue West (Mar 12), BrettYoung Bonus 2 (Mar 5), BASF Ag Rewards, Corteva Flex+, and Syngenta Partner.",
-        "actionLabel": "BayerValue West",
-        "actionUrl": "https://www.cropscience.bayer.ca/rewards/bayervalue"
-      },
-      {
-        "id": "w4",
-        "day": "Wed",
-        "category": "Inputs",
-        "title": "Soil Test & Phosphate/Nitrogen Plan Review",
-        "detail": "Review 2026 soil lab results before locking expensive MAP/DAP phosphate; compare urea value and prep split-N plan for Feb 3 SWEAP intake.",
-        "actionLabel": "SWEAP Reopening",
-        "actionUrl": "https://saskwatersheds.ca/programs/"
+        "title": "Audit 2027 Seed/Chem Rebates & Soil-Test Phosphate Rates",
+        "detail": "Compare BayerValue, BrettYoung, BASF, and Corteva stacking tiers; trim excess MAP (~$1,580 CAD/t).",
+        "actionLabel": "DTN Fertilizer",
+        "actionUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
       },
       {
         "id": "th1",
         "day": "Thu",
-        "category": "Livestock",
-        "title": "SCIC LPI Final Weekly Purchase Window & Canfax Report",
-        "detail": "Finalize any weekly cattle coverage (3 PM–midnight SK CST) and review Thursday's Canfax Weekly Cattle Market Report.",
-        "actionLabel": "Canfax Report",
-        "actionUrl": "https://canfax.ca/resources/reports/daily-cattle-report.html"
-      },
-      {
-        "id": "th2",
-        "day": "Thu",
-        "category": "Grain",
-        "title": "USDA Export Sales & Dec 10 WASDE Digest",
-        "detail": "Check 7:30 AM SK USDA weekly export sales, South American soy crop estimates, and Soyoil/ICE Canola crush reaction.",
-        "actionLabel": "USDA WASDE",
-        "actionUrl": "https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report"
-      },
-      {
-        "id": "th3",
-        "day": "Thu",
         "category": "Inputs",
-        "title": "Prepay vs. Borrowing Math & Farm Fuel Check",
-        "detail": "Test input prepays against ~5.45% LOC vs. 0% APP; check bulk purple diesel (~$2.16/L retail) and winter parts/machinery promos.",
-        "actionLabel": "CCGA 0% APP",
+        "title": "Test Cash Prepay Discount vs. 5.45% LOC / 0% APP Advance",
+        "detail": "Confirm 0% Advance Payments Program room ($250k / $500k canola) before locking calendar-year prepays.",
+        "actionLabel": "CCGA APP Portal",
         "actionUrl": "https://www.ccga.ca/cash-advance"
-      },
-      {
-        "id": "th4",
-        "day": "Thu",
-        "category": "Livestock",
-        "title": "Weekend Bred Cow & Heifer Sale Prep",
-        "detail": "Review catalogues and set max bids for Fri Dec 11 SLS Bred Sale and Sat Dec 12 Johnstone Auction Bred Sale (Good breds $6,400–$8,000).",
-        "actionLabel": "SLS & Johnstone",
-        "actionUrl": "https://www.saskatoonlivestocksales.com/"
       },
       {
         "id": "f1",
         "day": "Fri",
         "category": "Deadlines",
-        "title": "URGENT: Dec 31 SCIC Premium & Claim Cutoff",
-        "detail": "Pay 2026 SCIC Crop Insurance premiums in full and file any remaining 2026 yield or unharvested claims before Dec 31.",
-        "actionLabel": "SCIC Portal",
+        "title": "URGENT: Clear Dec 31 SCIC Premiums, Claims & Year-End Tax",
+        "detail": "Pay 2026 SCIC Crop Insurance balances, file final yield/unharvested claims, and finalize CCA purchases.",
+        "actionLabel": "SCIC Calendar",
         "actionUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
         "id": "f2",
         "day": "Fri",
         "category": "Deadlines",
-        "title": "Year-End Tax Prepays, CCA & 2026 APP Audit",
-        "detail": "Meet accountant on Dec 31 tax prepays/CCA purchases; review 2026 APP limits ($250k non-canola / $500k canola interest-free).",
-        "actionLabel": "CCGA APP Limits",
-        "actionUrl": "https://www.ccga.ca/cash-advance"
-      },
-      {
-        "id": "f3",
-        "day": "Fri",
-        "category": "Deadlines",
-        "title": "Sustainable CAP Grant & Risk Assessment Prep",
-        "detail": "Complete free online SK Agri-Environmental Risk Assessment (replaced EFP) and gather quotes for FRWIP (50% water) or RALP pre-approval.",
-        "actionLabel": "SK Ag CAP Guide",
-        "actionUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers"
-      },
-      {
-        "id": "f4",
-        "day": "Fri",
-        "category": "Deadlines",
-        "title": "Register for Jan 12–14 Saskatoon Shows",
-        "detail": "Lock in FREE producer registration for Jan 12–13 Sask Crops Forum, register for Crop Production Show, and book hotels early.",
-        "actionLabel": "SaskCrops Forum",
-        "actionUrl": "https://www.saskcrops.com/"
-      },
-      {
-        "id": "f5",
-        "day": "Fri",
-        "category": "Grain",
-        "title": "Bin Temperature, Aeration & Sample Walk",
-        "detail": "Read bin cables, aerate any tough/warm 2026 grain pockets, and verify upcoming elevator delivery grades and trucking.",
-        "actionLabel": "SK Ag Handbook",
-        "actionUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/field-crops"
-      },
-      {
-        "id": "f6",
-        "day": "Fri",
-        "category": "Livestock",
-        "title": "Herd Health, CCIA RFID Tags & Biosecurity",
-        "detail": "Verify CCIA tag inventory before shipping, inspect winter waterers/windbreaks, and check Animal Health & Biosecurity rebate eligibility.",
-        "actionLabel": "SK Biosecurity",
-        "actionUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers/animal-health-and-biosecurity-program"
+        "title": "Winter Storm Yard Prep & Bin Temperature Walk",
+        "detail": "Top up cattle bedding/waterers, anti-gel farm diesel, and inspect stored grain before -20°C cold snap.",
+        "actionLabel": "Env. Canada SK",
+        "actionUrl": "https://weather.gc.ca/?alertTableFilterProv=SK"
       }
     ],
     "crops": {
@@ -1756,24 +1614,24 @@
       ],
       "upcomingSales": [
         {
-          "text": "Dec 11 (Fri): Saskatoon Livestock Sales Bred Cow & Heifer Sale",
-          "sourceLabel": "SLS Calendar",
+          "text": "SLS (Saskatoon Livestock Sales): Tue Regular & Presort Cattle Sales (Sun 1–9 PM drop-off) · Fri Bred Cow & Heifer Specials.",
+          "sourceLabel": "SLS Saskatoon",
           "sourceUrl": "https://www.saskatoonlivestocksales.com/"
         },
         {
-          "text": "Dec 12 (Sat): Johnstone Auction Mart Bred Cow/Heifer Sale (Moose Jaw)",
+          "text": "Heartland Livestock Services: Tue Swift Current (9:00 AM) · Wed Yorkton & Moose Jaw · Thu Prince Albert regular cattle rings.",
+          "sourceLabel": "Heartland Livestock",
+          "sourceUrl": "https://www.hls.ca/"
+        },
+        {
+          "text": "Johnstone Auction Mart (Moose Jaw): Regular weekly feeder/slaughter sales + Saturday Bred Cow & Heifer feature rings.",
           "sourceLabel": "Johnstone Auction",
           "sourceUrl": "https://www.johnstoneauction.ca/"
         },
         {
-          "text": "Dec 15 (Tue): SLS Presort Sale (Sunday drop-off 1:00–9:00 PM)",
-          "sourceLabel": "SLS Presort",
-          "sourceUrl": "https://www.saskatoonlivestocksales.com/"
-        },
-        {
-          "text": "Weekly Regulars: Heartland Swift Current (Tue 9 AM), Heartland Yorkton (Wed), Moose Jaw & PA. CCIA RFID tags mandatory.",
-          "sourceLabel": "Heartland Livestock",
-          "sourceUrl": "https://www.hls.ca/"
+          "text": "Northern Livestock Sales (Lloydminster / Prince Albert / Meadow Lake): Tue–Thu weekly presort, feeder & bred cattle rings (CCIA RFID mandatory).",
+          "sourceLabel": "Northern Livestock",
+          "sourceUrl": "https://www.northernlivestocksales.ca/"
         }
       ],
       "lpi": {
@@ -2067,28 +1925,28 @@
     ],
     "globalNews": [
       {
-        "title": "USDA Dec 10 WASDE & Weekly Export Sales",
-        "body": "Traders watched South American soybean production forecasts (Brazil ~185.6 MMT, Argentina ~50.3 MMT), U.S. soy carryout (~297 mbu), and fresh Chinese buying (132,000 MT U.S. soybeans reported Dec 10). Soyoil futures directly drive ICE canola crush margins.",
-        "sourceLabel": "USDA WASDE",
-        "sourceUrl": "https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report"
-      },
-      {
-        "title": "China Extends 0% Canola Meal & Pea Relief Through 2028",
-        "body": "Canada–China agreement suspended 100% tariffs on canola meal and peas through 2028, restoring SK pea shipments. However, canola seed still faces ~14.9% combined tariff (5 yrs), canola oil 100%, and pork 25%.",
-        "sourceLabel": "Western Producer",
+        "title": "China Extends 0% Canola Meal & Pea Tariff Relief Through 2028",
+        "body": "Canada–China agreement suspended 100% tariffs on Canadian canola meal and peas through 2028, restoring SK yellow pea shipments. Canola seed still carries ~14.9% combined tariff, canola oil 100%, and pork 25%.",
+        "sourceLabel": "Global Affairs Canada",
         "sourceUrl": "https://www.canada.ca/en/global-affairs/news/2026/11/minister-sidhu-announces-extension-of-favourable-market-access-for-canadian-canola-meal-peas-lobsters-and-crab-through-2028.html"
       },
       {
-        "title": "India–Canada Negotiating Duty-Free Pulse Quotas (Dec 10)",
-        "body": "India currently levies 30% on yellow peas and 10% on lentils (with Australia holding a half-tariff quota), but Dec 10 reports confirm India is considering duty-free import quotas for Canadian lentils and yellow peas under a bilateral trade pact.",
-        "sourceLabel": "StatPub · Rayglen",
+        "title": "Bank of Canada Lifts Policy Rate to 2.75% (Prime ~4.95%)",
+        "body": "Consecutive 25-bps BoC rate hikes push farm operating LOCs near ~5.45% while CAD/USD near 0.6955 (1.4378 USD/CAD) cushions export grain basis. Re-check grain carry and cash input prepay math against 0% APP advances.",
+        "sourceLabel": "Bank of Canada",
+        "sourceUrl": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"
+      },
+      {
+        "title": "India–Canada Negotiating Duty-Free Pulse Quotas",
+        "body": "India currently levies 30% on yellow peas and 10% on lentils, but Dec 10 trade talks confirm Ottawa and Delhi are discussing duty-free import quotas for Canadian lentils and yellow peas—a major 2027 SK pulse catalyst.",
+        "sourceLabel": "Trade & Pulse Desk",
         "sourceUrl": "https://www.benefitsandpensionsmonitor.com/investments/emerging-markets/canada-india-trade-deal-india-seeks-us100-billion-plus-investment-pledge/394553"
       },
       {
-        "title": "Hormuz Energy Risk & U.S. Biofuel / Tariff Policy",
-        "body": "Brent crude above $90/bbl and Strait of Hormuz transit tension drove 2026 urea and diesel volatility. Keep tracking U.S. tariff exposure on Canadian potash/cattle and U.S. 45Z Clean Fuel Production Credit rules for canola oil.",
-        "sourceLabel": "DTN Ag News",
-        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/world-policy/article/2026/12/10/wti-slips-rallying-dollar-offsets"
+        "title": "USDA WASDE, Energy & Biofuel Policy Watch",
+        "body": "South American soybean forecasts (Brazil ~185.6 MMT, Argentina ~50.3 MMT) and U.S. 45Z Clean Fuel Credit rules steer ICE canola crush margins, while Brent crude above $90/bbl keeps urea and farm diesel elevated.",
+        "sourceLabel": "USDA WASDE · DTN",
+        "sourceUrl": "https://www.usda.gov/about-usda/general-information/staff-offices/office-chief-economist/commodity-markets/wasde-report"
       }
     ],
     "events": [

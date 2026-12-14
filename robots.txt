@@ -25,4 +25,4 @@ Allow: /
 Disallow: /scripts/
 Disallow: /data/bale_twine.db
 
-Sitemap: https://prairie-hub.github.io/sask-farmer-weekly/sitemap.xml
+Sitemap: https://baler-twine.pages.dev/sitemap.xml

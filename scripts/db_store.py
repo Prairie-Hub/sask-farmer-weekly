@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved.
-"""Full relational SQLite archive, query interface, and history JSON exporter for Bale Twine."""
+# © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
+"""Full relational SQLite archive, query interface, and history JSON exporter for Baler Twine."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from verify_markets import fetch_boc_valet
 
-SITE_DIR = Path("/home/antigravity/sask-farmer-weekly")
+SITE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DB = SITE_DIR / "data" / "bale_twine.db"
 DEFAULT_EDITIONS = SITE_DIR / "data" / "editions.json"
 DEFAULT_HISTORY_DIR = SITE_DIR / "data" / "history"
@@ -1288,7 +1288,7 @@ def _load_edition_from_file(src: Path) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Manage Bale Twine historical SQLite database and exports.")
+    parser = argparse.ArgumentParser(description="Manage Baler Twine historical SQLite database and exports.")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="SQLite DB path.")
     parser.add_argument("--init", action="store_true", help="Initialize database schema.")
     parser.add_argument("--ingest", action="store_true", help="Ingest latest edition from --source into DB.")

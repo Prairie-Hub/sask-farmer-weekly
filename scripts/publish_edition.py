@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved.
-"""Validate, publish, and bundle Bale Twine editions into data/editions.json and the standalone website artifact."""
+# © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
+"""Validate, publish, and bundle Baler Twine editions into data/editions.json and the standalone website artifact."""
 
 from __future__ import annotations
 
@@ -25,12 +25,12 @@ from verify_markets import verify_market_integrity
 from verify_links import verify_edition_links, verify_repo_links
 from db_store import sync_editions_to_db
 
-SITE_DIR = Path("/home/antigravity/sask-farmer-weekly")
-SITE_URL = "https://prairie-hub.github.io/sask-farmer-weekly/"
+SITE_DIR = Path(__file__).resolve().parent.parent
+SITE_URL = "https://baler-twine.pages.dev/"
 DEFAULT_TARGET = SITE_DIR / "data" / "editions.json"
 ARTIFACT_HTML = Path(
     "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/"
-    "eb2a51a7-3ca7-49f4-85b9-b15f6844c7af/bale_twine_website.html"
+    "609e55a1-560a-4b38-83a9-31f72830ca1c/baler_twine_website.html"
 )
 
 REQUIRED_KEYS = (
@@ -465,6 +465,33 @@ def _prerender_tables(doc: str, latest: dict) -> str:
     return doc
 
 
+def sync_weekly_issue_and_inline(archive: list[dict]) -> None:
+    if not archive or not isinstance(archive[0], dict):
+        return
+    latest = archive[0]
+    atomic_write_json(SITE_DIR / "data" / "weekly-issue.json", latest)
+
+    app_path = SITE_DIR / "app.js"
+    if not app_path.exists():
+        return
+    src = app_path.read_text(encoding="utf-8")
+    start_marker = "  const INLINE_WEEKLY_ISSUE = "
+    end_marker = (
+        "\n\n  // Graceful sunset redirect"
+        if "\n\n  // Graceful sunset redirect" in src
+        else "\n\n  // Anti-iframe / clickjacking guard"
+    )
+    if start_marker not in src or end_marker not in src:
+        return
+    s_idx = src.index(start_marker)
+    e_idx = src.index(end_marker, s_idx)
+    weekly_js = json.dumps(latest, ensure_ascii=False, indent=2)
+    weekly_js_indented = "\n".join(
+        ("  " + line if i > 0 else line) for i, line in enumerate(weekly_js.splitlines())
+    )
+    atomic_write_text(app_path, src[:s_idx] + start_marker + weekly_js_indented + ";" + src[e_idx:])
+
+
 def sync_seo_files(archive: list[dict]) -> None:
     if not archive or not isinstance(archive[0], dict):
         return
@@ -475,6 +502,8 @@ def sync_seo_files(archive: list[dict]) -> None:
 
     raw_id = str(latest.get("issue_date") or meta.get("id") or "")
     lastmod = raw_id if re.match(r"^\d{4}-\d{2}-\d{2}$", raw_id) else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    sync_weekly_issue_and_inline(archive)
 
     sitemap_xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -491,6 +520,7 @@ def sync_seo_files(archive: list[dict]) -> None:
 
     index_path = SITE_DIR / "index.html"
     doc = index_path.read_text(encoding="utf-8")
+    doc = re.sub(r'("dateModified"\s*:\s*")\d{4}-\d{2}-\d{2}(")', rf"\g<1>{lastmod}\g<2>", doc)
 
     issue_num = meta.get("issueNumber")
     week_label = meta.get("weekLabel") or ""
@@ -528,7 +558,7 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     editions = load_json(target_editions)
 
     asset_specs = {
-        "bale-twine-logo.png": ((640, 180), 95),
+        "baler-twine-logo.png": ((640, 180), 95),
         "hero-prairie.jpg": ((960, 540), 78),
         "markets-grain-cattle.jpg": ((800, 450), 74),
         "inputs-seeding-sk.jpg": ((800, 450), 74),
@@ -788,7 +818,7 @@ def sync_db_cmd(target: Path, trigger_source: str = "manual", with_live_boc: boo
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate, publish, or bundle Bale Twine editions.")
+    parser = argparse.ArgumentParser(description="Validate, publish, or bundle Baler Twine editions.")
     parser.add_argument("edition", nargs="?", help="Path to new weekly edition JSON file.")
     parser.add_argument("--dry-run", action="store_true", help="Validate edition, hard market gate & link gate without writing files.")
     parser.add_argument("--validate", action="store_true", help="Validate existing editions.json archive and links.")

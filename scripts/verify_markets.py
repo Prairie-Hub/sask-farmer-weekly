@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved.
-"""Deterministic market data fetcher and hard verification gate for Bale Twine."""
+# © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
+"""Deterministic market data fetcher and hard verification gate for Baler Twine."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import sys
 import urllib.error
 import urllib.request
 
-SITE_DIR = Path("/home/antigravity/sask-farmer-weekly")
+SITE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_EDITIONS = SITE_DIR / "data" / "editions.json"
 
 BU_PER_TONNE = {

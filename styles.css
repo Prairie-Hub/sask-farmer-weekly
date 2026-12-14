@@ -1,4 +1,4 @@
-/* © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved. */
+/* © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved. */
 body {
   color-scheme: light;
   --bg: #FAF8F3;
@@ -37,7 +37,7 @@ body {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 88px;
+  scroll-padding-top: 122px;
 }
 
 body {
@@ -1878,7 +1878,7 @@ table.data-table tbody tr:hover {
   }
 }
 
-/* Custom Clumsy Bale-Twine Logo, Banners, Icons, Multi-Page Views & Real Leaflet SK Map */
+/* Custom Clumsy Baler-Twine Logo, Banners, Icons, Multi-Page Views & Real Leaflet SK Map */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -2683,6 +2683,305 @@ table.data-table tbody tr:hover {
   text-align: center;
 }
 
+/* Compact Sticky Top Filter Bar (Soil Zone + Operation) */
+.print-masthead {
+  display: none;
+}
 
+.sticky-filter-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 1150;
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(29, 25, 21, 0.04);
+}
 
+.sticky-filter-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 6px 0;
+}
 
+.sticky-filter-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.sticky-filter-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.sticky-filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sticky-select {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.sticky-select:focus {
+  outline: none;
+  border-color: var(--pine);
+  box-shadow: 0 0 0 2px rgba(27, 82, 53, 0.14);
+}
+
+.sticky-filter-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.sticky-filter-status {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pine);
+  background: var(--primary-bg);
+  border: 1px solid color-mix(in srgb, var(--pine) 25%, transparent);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.btn-sm {
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+.btn-print {
+  border-color: var(--pine);
+  color: var(--pine);
+  background: var(--surface);
+}
+
+.btn-print:hover {
+  background: var(--primary-bg);
+  border-color: var(--pine-hover);
+  color: var(--pine-hover);
+}
+
+@media (max-width: 768px) {
+  .sticky-filter-bar {
+    top: 58px;
+  }
+  .sticky-filter-inner {
+    gap: 6px 10px;
+    padding: 5px 0;
+  }
+  .sticky-filter-status {
+    display: none;
+  }
+  .sticky-select {
+    font-size: 12.5px;
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  .sticky-filter-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sticky-filter-item {
+    flex: 1 1 46%;
+  }
+  .sticky-select {
+    width: 100%;
+  }
+  .sticky-filter-meta {
+    display: none;
+  }
+}
+
+/* Clean Print / Save Brief Stylesheet */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #111111 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.45 !important;
+  }
+
+  .print-masthead {
+    display: flex !important;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 0 8px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #1B5235;
+    font-family: var(--font-serif);
+    font-size: 13pt;
+    color: #1B5235;
+  }
+
+  .print-masthead span {
+    font-family: var(--font-mono);
+    font-size: 9pt;
+    color: #555555;
+  }
+
+  .site-header,
+  .sticky-filter-bar,
+  .farm-selector-shell,
+  .quick-launch-bar,
+  .page-pager-wrap,
+  .twine-divider,
+  .mobile-drawer,
+  .btn,
+  .pill,
+  .custom-task-form,
+  .dealer-toolbar,
+  .checker-tabs,
+  .preset-row,
+  .section-banner,
+  .hero-actions,
+  .frame-guard-banner,
+  .footer-grid {
+    display: none !important;
+  }
+
+  main,
+  .section-block,
+  .wire-bar {
+    overflow: visible !important;
+  }
+
+  .wire-bar {
+    background: #FFFFFF !important;
+    border: 1px solid #CCCCCC !important;
+    margin-bottom: 10px;
+  }
+
+  .wire-scroll {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    overflow: visible !important;
+  }
+
+  .wire-item {
+    border-right: 1px solid #DDDDDD !important;
+    border-bottom: 1px solid #DDDDDD !important;
+    padding: 6px 8px !important;
+  }
+
+  .page-view {
+    display: block !important;
+    opacity: 1 !important;
+    animation: none !important;
+    padding: 12px 0 !important;
+    border-bottom: 1px solid #D4CFC4 !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .panel,
+  .zone-card,
+  .dispatch-item,
+  .call-card,
+  .weather-alert,
+  .weather-region,
+  .rental-zone-card,
+  .calc-output,
+  .sim-output,
+  .event-card,
+  .website-cat-card,
+  .zone-kpi-card {
+    background: #FFFFFF !important;
+    border: 1px solid #CCCCCC !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .desk-grid,
+  .sim-grid,
+  .markets-benchmark-grid,
+  .hero-grid,
+  .livestock-split {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .top-five-grid,
+  .calls-grid,
+  .zone-summary-grid,
+  .rental-zones-grid,
+  .two-col,
+  .three-col,
+  .events-grid,
+  .websites-grid,
+  .checklist-items {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .table-scroll {
+    overflow: visible !important;
+  }
+
+  table.data-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+    font-size: 9pt !important;
+  }
+
+  table.data-table th:first-child,
+  table.data-table td:first-child {
+    position: static !important;
+    box-shadow: none !important;
+    border-right: none !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    background: transparent !important;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: #111111 !important;
+    text-decoration: none !important;
+  }
+
+  .site-footer {
+    background: #FFFFFF !important;
+    padding: 12px 0 0 !important;
+    border-top: 1px solid #CCCCCC !important;
+  }
+}

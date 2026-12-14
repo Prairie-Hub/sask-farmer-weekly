@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# © 2026 Bale Twine — Saskatchewan Farm Weekly. All Rights Reserved.
-"""Link credibility, topic-match, and soft-404 verification gate for Bale Twine."""
+# © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
+"""Link credibility, topic-match, and soft-404 verification gate for Baler Twine."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-SITE_DIR = Path("/home/antigravity/sask-farmer-weekly")
+SITE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_EDITIONS = SITE_DIR / "data" / "editions.json"
 DEFAULT_INDEX = SITE_DIR / "index.html"
 DEFAULT_APP_JS = SITE_DIR / "app.js"
@@ -36,7 +36,7 @@ SKIP_HOSTS = (
     "schema.org",
     "w3.org",
     "www.w3.org",
-    "prairie-hub.github.io",
+    "baler-twine.pages.dev",
 )
 
 SOFT_404_PHRASES = (
@@ -468,7 +468,7 @@ def verify_repo_links(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify all Bale Twine links for reachability, soft-404s, and topic match.")
+    parser = argparse.ArgumentParser(description="Verify all Baler Twine links for reachability, soft-404s, and topic match.")
     parser.add_argument("--editions", type=Path, default=DEFAULT_EDITIONS, help="Path to editions.json")
     parser.add_argument("--index", type=Path, default=DEFAULT_INDEX, help="Path to index.html")
     parser.add_argument("--app-js", type=Path, default=DEFAULT_APP_JS, help="Path to app.js")
