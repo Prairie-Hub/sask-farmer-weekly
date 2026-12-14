@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "issues": [
+    {
+      "issueId": "2026-12-14",
+      "season": "Early Winter · Mid-December",
+      "generatedAtUtc": "2026-12-14T16:22:12Z",
+      "slots": {
+        "summary": {
+          "filename": "summary-prairie-sk.jpg",
+          "theme": "Snow-dusted Saskatchewan farm quarters, gravel grid road & yard bins",
+          "promptSummary": "Aerial-horizon photograph of snow-dusted Saskatchewan agricultural quarters divided by a grid road, shelterbelts, and tidy farmyard grain bins",
+          "alt": "Aerial-horizon view of snow-dusted Saskatchewan grain quarters divided by a straight grid road, shelterbelts, and tidy steel farmyard grain bins",
+          "width": 1280,
+          "height": 720,
+          "bytes": 161059,
+          "sha256": "1a350f21269f9679437943884d416d2d402c623309e9d58ab4d62ead07d26dab"
+        },
+        "hero": {
+          "filename": "hero-prairie.jpg",
+          "theme": "Snow-drifted SK farmyard bins & stubble field at mid-December sunrise",
+          "promptSummary": "SK mixed-farmyard galvanized grain bins along snow-packed lane with harvested stubble, shelterbelt, and low golden December sunrise",
+          "alt": "Saskatchewan farmyard galvanized grain bins along a snow-packed lane beside snow-dusted stubble fields and spruce windbreak at crisp mid-December sunrise",
+          "width": 1344,
+          "height": 756,
+          "bytes": 231191,
+          "sha256": "09ab822bc30a087a86a6e75303d9f8ccf4605d139b24ba54c521a01dd79140e7"
+        },
+        "checklist": {
+          "filename": "checklist-farm-desk.jpg",
+          "theme": "SK farm office ledger, brass grain probe & mug overlooking winter bins",
+          "promptSummary": "Oak farm desk with ledger book, calculator, brass grain probe, and steaming mug beside frosted window framing grain bins",
+          "alt": "Working Saskatchewan farm desk with blank ledger notebook, calculator, brass grain probe, and steaming coffee mug beside a frosted window overlooking grain bins",
+          "width": 1280,
+          "height": 720,
+          "bytes": 172093,
+          "sha256": "07e62569fce9af9a0dc8832ce9ea9fc4432b5d59273b89901cea9ca383a35b10"
+        },
+        "weather": {
+          "filename": "weather-sk-outlook.jpg",
+          "theme": "Hoarfrost fence posts & stubble under incoming SK winter clipper clouds",
+          "promptSummary": "Hoarfrost-coated fence posts and tall stubble along a snow-drifted SK grid road beneath slate-grey winter clipper storm clouds",
+          "alt": "Hoarfrost-coated prairie fence posts and golden stubble beside a snow-drifted Saskatchewan grid road beneath approaching grey winter storm clouds",
+          "width": 1280,
+          "height": 720,
+          "bytes": 190609,
+          "sha256": "eef59cd9250c172c7f7b107f4fc651e6392a8a24d0a464c04c61517fcd290650"
+        },
+        "weather_news": {
+          "filename": "weather-weekly-news.jpg",
+          "theme": "SK inland concrete terminal & hopper railcars loading Dec export pulses & grain",
+          "promptSummary": "Saskatchewan concrete inland grain terminal loading long string of covered hopper railcars on snowy prairie siding for export trade",
+          "alt": "Saskatchewan concrete inland grain terminal loading covered hopper railcars with winter export grain and pulse crops along snow-dusted prairie rail tracks",
+          "width": 1280,
+          "height": 720,
+          "bytes": 189831,
+          "sha256": "745d98f6d0ae6e21a49bfd2b05705177c4d1ea15e99741e9c56ec02a9fdfae3f"
+        },
+        "markets": {
+          "filename": "markets-grain-cattle.jpg",
+          "theme": "Super-B grain semi at steel elevator & Black Angus herd on winter hay",
+          "promptSummary": "Super-B grain trailer parked at rural steel terminal behind snow-covered paddock of Black Angus cattle feeding on round hay bales",
+          "alt": "Saskatchewan super-B grain semi parked beside a snow-dusted rural elevator while Black Angus beef cattle feed on round hay bales behind wooden windbreaks",
+          "width": 1280,
+          "height": 720,
+          "bytes": 198256,
+          "sha256": "95a9a9bfe979c8032abbc9c32a5f70de8c6707af773a3f76c226c2c01c919714"
+        },
+        "inputs": {
+          "filename": "inputs-seeding-sk.jpg",
+          "theme": "SK farmer inspecting winter soil samples beside bulk fertilizer hopper bins",
+          "promptSummary": "Farmer in insulated winter coveralls inspecting sealed soil-test sample bags on pickup tailgate beside snow-dusted white bulk fertilizer bins",
+          "alt": "Saskatchewan farmer in winter coveralls inspecting soil sample bags on a pickup tailgate in front of snow-dusted white bulk fertilizer hopper bins and steel farm shop",
+          "width": 1280,
+          "height": 720,
+          "bytes": 182443,
+          "sha256": "c9f8f4ce3c236fe70b22aa3a8939e3446f87535d664b4d2cf223a54e3c65f0dc"
+        },
+        "equipment": {
+          "filename": "equipment-iron-sk.jpg",
+          "theme": "SK dealership lineup of 4WD articulated tractors & folded air drills in winter snow",
+          "promptSummary": "Rural SK machinery dealership yard with row of 4WD articulated tractors and folded air drills parked on packed winter snow outside shop bay",
+          "alt": "Rural Saskatchewan dealership yard with lined-up four-wheel-drive tractors and folded air-drill seeders on packed white snow outside a steel service shop",
+          "width": 1280,
+          "height": 720,
+          "bytes": 177604,
+          "sha256": "3fe13ecc5357936be57c5bda3d437eee462e196390bf96787fb4e24321d1ee4c"
+        },
+        "grants": {
+          "filename": "grants-policy-sk.jpg",
+          "theme": "Frozen SK farm dugout, solar livestock pump & spruce shelterbelt fence",
+          "promptSummary": "Frozen Saskatchewan dugout with solar livestock watering system, spruce and caragana shelterbelt, and pasture fence in winter snow",
+          "alt": "Frozen Saskatchewan farm water conservation dugout with solar livestock watering system, spruce shelterbelt, and perimeter barbed-wire pasture fence in snow",
+          "width": 1280,
+          "height": 720,
+          "bytes": 226089,
+          "sha256": "77c9f42bdf55b063d10d88f4d0305d378280ce94a802b2590908357e6122d2d3"
+        },
+        "events": {
+          "filename": "events-agshow-sk.jpg",
+          "theme": "Interior of SK winter farm trade show hall with sprayers, augers & growers",
+          "promptSummary": "Bright Saskatchewan winter agricultural trade show arena showing gleaming display sprayers, grain augers, and farmers conversing in wide aisles",
+          "alt": "Bright Saskatchewan winter agricultural trade show floor showing display sprayers and grain augers alongside growers talking in the aisles",
+          "width": 1280,
+          "height": 720,
+          "bytes": 215947,
+          "sha256": "9ebb73d7dc7a83dd0ef05bd3bdb269446031bcb4d2f0e6f27c4f97714af4931e"
+        },
+        "websites": {
+          "filename": "websites-portals-sk.jpg",
+          "theme": "SK shop office laptop beside frosted window overlooking yard grain bins",
+          "promptSummary": "Clean laptop, tablet, binder, and thermos on an oak shop desk beside a window overlooking snow-covered Saskatchewan grain bins",
+          "alt": "Saskatchewan farm shop office laptop and tablet by a frosty window framing snow-covered grain bins and wide prairie fields",
+          "width": 1280,
+          "height": 720,
+          "bytes": 158822,
+          "sha256": "3c21eec01afb6259482ccdcb4d5bdb2f3ea9768f59bdf1567451c5c783ddde77"
+        }
+      }
+    },
+    {
+      "issueId": "2026-12-10",
+      "season": "Early Winter · Issue #1 Baseline",
+      "generatedAtUtc": "2026-12-14T16:13:05Z",
+      "slots": {
+        "hero": {
+          "filename": "hero-prairie.jpg",
+          "theme": "Saskatchewan summer sunrise canola, wheat & Black Angus pasture",
+          "promptSummary": "Wide editorial photograph of golden canola and wheat beside green pasture with Black Angus cattle and grain bins at sunrise",
+          "alt": "Saskatchewan golden canola and wheat fields beside green pasture with Black Angus cattle and distant grain bins at sunrise",
+          "width": 1344,
+          "height": 756,
+          "bytes": 763438,
+          "sha256": "6a9f23844fbd78281c4eea08435d900677c2de184d50bcf23575df0840078d8b"
+        },
+        "markets": {
+          "filename": "markets-grain-cattle.jpg",
+          "theme": "Saskatchewan elevator, hopper bins & cattle pasture",
+          "promptSummary": "Wide photograph of Saskatchewan hopper bins, wooden grain elevator, and black Angus cattle grazing pasture",
+          "alt": "Saskatchewan hopper grain bins, wooden grain elevator, and black Angus cattle grazing on green prairie pasture",
+          "width": 1280,
+          "height": 720,
+          "bytes": 184131,
+          "sha256": "a4807fb548b3010d97ecbabdd522ccae635c1b72f87168b0be4fefee0db1d21d"
+        },
+        "inputs": {
+          "filename": "inputs-seeding-sk.jpg",
+          "theme": "Saskatchewan air seeder drill in prairie seeding light",
+          "promptSummary": "Wide photograph of modern Saskatchewan air seeder drill crossing dark prairie soil under wide skies",
+          "alt": "Modern Saskatchewan air seeder drill crossing dark prairie soil under wide living skies",
+          "width": 1280,
+          "height": 720,
+          "bytes": 154321,
+          "sha256": "3f4af0bd3c474401166eaebc5f1925378a8506923a6498ae212b7f50daae26c4"
+        },
+        "equipment": {
+          "filename": "equipment-iron-sk.jpg",
+          "theme": "Saskatchewan farmyard combines & 4WD tractor",
+          "promptSummary": "Wide photograph of combine harvesters and 4WD prairie tractor parked on a Saskatchewan farmyard",
+          "alt": "Modern combine harvesters and 4WD prairie tractor parked on a Saskatchewan farmyard",
+          "width": 1280,
+          "height": 720,
+          "bytes": 187596,
+          "sha256": "6c9ea3644c10e60bb0804a5208f7352c528be249fc5f40f524bd2117729c599c"
+        }
+      }
+    }
+  ]
+}

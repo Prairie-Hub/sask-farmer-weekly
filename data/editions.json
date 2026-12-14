@@ -9,7 +9,68 @@
       "seasonLabel": "2026/27 Crop Year · Mid-December Year-End Sprint",
       "headline": "Canada–India CEPA Pulse Breakthrough, Oil-Led Canola Dip, and 17 Days to Dec 31",
       "deck": "Ottawa and New Delhi wrapped free-trade talks Dec 12 with preferential pulse access in view, Friday's 6% crude oil plunge dragged ICE canola down $20.90/t to $763.30/t, SK diesel fell under $2.00/L in Regina & Saskatoon, and SCIC's Dec 31 cutoff is 17 days out.",
-      "heroCaption": "Saskatchewan Mixed-Farm Desk · Canada–India CEPA talks concluded Dec 12; ICE Jan canola closed $763.30/t Dec 11 on crude selloff; AB direct fed cattle firm at $480/cwt rail."
+      "heroCaption": "Saskatchewan Mixed-Farm Desk · Canada–India CEPA talks concluded Dec 12; ICE Jan canola closed $763.30/t Dec 11 on crude selloff; AB direct fed cattle firm at $480/cwt rail.",
+      "images": {
+        "version": "2026-12-14",
+        "season": "Early Winter · Mid-December",
+        "summary": {
+          "path": "./assets/summary-prairie-sk.jpg?v=2026-12-14",
+          "theme": "Snow-dusted Saskatchewan farm quarters, gravel grid road & yard bins",
+          "alt": "Aerial-horizon view of snow-dusted Saskatchewan grain quarters divided by a straight grid road, shelterbelts, and tidy steel farmyard grain bins"
+        },
+        "hero": {
+          "path": "./assets/hero-prairie.jpg?v=2026-12-14",
+          "theme": "Snow-drifted SK farmyard bins & stubble field at mid-December sunrise",
+          "alt": "Saskatchewan farmyard galvanized grain bins along a snow-packed lane beside snow-dusted stubble fields and spruce windbreak at crisp mid-December sunrise"
+        },
+        "checklist": {
+          "path": "./assets/checklist-farm-desk.jpg?v=2026-12-14",
+          "theme": "SK farm office ledger, brass grain probe & mug overlooking winter bins",
+          "alt": "Working Saskatchewan farm desk with blank ledger notebook, calculator, brass grain probe, and steaming coffee mug beside a frosted window overlooking grain bins"
+        },
+        "weather": {
+          "path": "./assets/weather-sk-outlook.jpg?v=2026-12-14",
+          "theme": "Hoarfrost fence posts & stubble under incoming SK winter clipper clouds",
+          "caption": "Post-Storm -27°C Chill → Tue Clipper & El Niño Watch",
+          "alt": "Hoarfrost-coated prairie fence posts and golden stubble beside a snow-drifted Saskatchewan grid road beneath approaching grey winter storm clouds"
+        },
+        "weather_news": {
+          "path": "./assets/weather-weekly-news.jpg?v=2026-12-14",
+          "theme": "SK inland concrete terminal & hopper railcars loading Dec export pulses & grain",
+          "caption": "Canada–India CEPA Pulse Breakthrough & Oil-Led Canola Dip",
+          "alt": "Saskatchewan concrete inland grain terminal loading covered hopper railcars with winter export grain and pulse crops along snow-dusted prairie rail tracks"
+        },
+        "markets": {
+          "path": "./assets/markets-grain-cattle.jpg?v=2026-12-14",
+          "theme": "Super-B grain semi at steel elevator & Black Angus herd on winter hay",
+          "alt": "Saskatchewan super-B grain semi parked beside a snow-dusted rural elevator while Black Angus beef cattle feed on round hay bales behind wooden windbreaks"
+        },
+        "inputs": {
+          "path": "./assets/inputs-seeding-sk.jpg?v=2026-12-14",
+          "theme": "SK farmer inspecting winter soil samples beside bulk fertilizer hopper bins",
+          "alt": "Saskatchewan farmer in winter coveralls inspecting soil sample bags on a pickup tailgate in front of snow-dusted white bulk fertilizer hopper bins and steel farm shop"
+        },
+        "equipment": {
+          "path": "./assets/equipment-iron-sk.jpg?v=2026-12-14",
+          "theme": "SK dealership lineup of 4WD articulated tractors & folded air drills in winter snow",
+          "alt": "Rural Saskatchewan dealership yard with lined-up four-wheel-drive tractors and folded air-drill seeders on packed white snow outside a steel service shop"
+        },
+        "grants": {
+          "path": "./assets/grants-policy-sk.jpg?v=2026-12-14",
+          "theme": "Frozen SK farm dugout, solar livestock pump & spruce shelterbelt fence",
+          "alt": "Frozen Saskatchewan farm water conservation dugout with solar livestock watering system, spruce shelterbelt, and perimeter barbed-wire pasture fence in snow"
+        },
+        "events": {
+          "path": "./assets/events-agshow-sk.jpg?v=2026-12-14",
+          "theme": "Interior of SK winter farm trade show hall with sprayers, augers & growers",
+          "alt": "Bright Saskatchewan winter agricultural trade show floor showing display sprayers and grain augers alongside growers talking in the aisles"
+        },
+        "websites": {
+          "path": "./assets/websites-portals-sk.jpg?v=2026-12-14",
+          "theme": "SK shop office laptop beside frosted window overlooking yard grain bins",
+          "alt": "Saskatchewan farm shop office laptop and tablet by a frosty window framing snow-covered grain bins and wide prairie fields"
+        }
+      }
     },
     "issue_date": "2026-12-14",
     "boc_policy_rate": {

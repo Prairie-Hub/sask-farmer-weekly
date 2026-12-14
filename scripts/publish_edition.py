@@ -526,6 +526,19 @@ def sync_seo_files(archive: list[dict]) -> None:
     week_label = meta.get("weekLabel") or ""
     issue_str = f"Issue #{issue_num} · {week_label}" if issue_num and week_label else week_label
 
+    meta_images = meta.get("images") if isinstance(meta.get("images"), dict) else {}
+    weather_img_cap = (
+        (meta_images.get("weather") or {}).get("caption")
+        or (meta_images.get("weather") or {}).get("theme")
+        or wa.get("badge")
+        or ""
+    )
+    news_img_cap = (
+        (meta_images.get("weather_news") or {}).get("caption")
+        or (meta_images.get("weather_news") or {}).get("theme")
+        or ((latest.get("globalNews") or [{}])[0].get("title") or "")
+    )
+
     updates = [
         ("zone-summary-issue-badge", issue_str),
         ("zone-summary-alert-badge", wa.get("badge") or "Env. Canada SK"),
@@ -534,6 +547,8 @@ def sync_seo_files(archive: list[dict]) -> None:
         ("hero-headline", meta.get("headline") or ""),
         ("hero-deck", meta.get("deck") or ""),
         ("hero-caption", meta.get("heroCaption") or ""),
+        ("weather-banner-caption", weather_img_cap),
+        ("weather-news-caption", news_img_cap),
         ("weather-alert-title", wa.get("headline") or weather.get("alertTitle") or ""),
         ("weather-alert-summary", wa.get("summary") or weather.get("alertBody") or ""),
     ]
@@ -542,7 +557,67 @@ def sync_seo_files(archive: list[dict]) -> None:
             doc = replace_element_inner_html(doc, elem_id, text)
 
     doc = _prerender_tables(doc, latest)
+    doc = _sync_editorial_images(doc, latest, lastmod)
     atomic_write_text(index_path, doc)
+
+
+EDITORIAL_IMAGE_SLOTS = {
+    "summary": "summary-prairie-sk.jpg",
+    "hero": "hero-prairie.jpg",
+    "checklist": "checklist-farm-desk.jpg",
+    "weather": "weather-sk-outlook.jpg",
+    "weather_news": "weather-weekly-news.jpg",
+    "markets": "markets-grain-cattle.jpg",
+    "inputs": "inputs-seeding-sk.jpg",
+    "equipment": "equipment-iron-sk.jpg",
+    "grants": "grants-policy-sk.jpg",
+    "events": "events-agshow-sk.jpg",
+    "websites": "websites-portals-sk.jpg",
+}
+
+
+def _sync_editorial_images(doc: str, latest: dict, lastmod: str) -> str:
+    meta = latest.get("meta") or {}
+    meta_images = meta.get("images") if isinstance(meta.get("images"), dict) else {}
+    version = str(meta_images.get("version") or lastmod or "").strip()
+
+    hist_slots: dict[str, dict] = {}
+    hist_path = SITE_DIR / "data" / "image_history.json"
+    if hist_path.exists():
+        try:
+            hist = load_json(hist_path)
+            ed_id = str(meta.get("id") or lastmod or "")
+            issues = hist.get("issues") if isinstance(hist, dict) else []
+            match = next((e for e in (issues or []) if isinstance(e, dict) and e.get("issueId") == ed_id), None)
+            if not match and issues:
+                match = issues[0]
+            if isinstance(match, dict) and isinstance(match.get("slots"), dict):
+                hist_slots = match["slots"]
+        except (ValueError, OSError):
+            hist_slots = {}
+
+    for slot, filename in EDITORIAL_IMAGE_SLOTS.items():
+        alt_text = ""
+        if isinstance(meta_images.get(slot), dict):
+            alt_text = str(meta_images[slot].get("alt") or "").strip()
+        if not alt_text and isinstance(hist_slots.get(slot), dict):
+            alt_text = str(hist_slots[slot].get("alt") or "").strip()
+
+        img_re = re.compile(
+            rf'(<img\b[^>]*\bsrc=")\./assets/{re.escape(filename)}(?:\?[^"]*)?("[^>]*>)'
+        )
+
+        def _rewrite_img(m: re.Match[str], fn: str = filename, ver: str = version, new_alt: str = alt_text) -> str:
+            tag = f"{m.group(1)}./assets/{fn}?v={_esc(ver)}{m.group(2)}" if ver else m.group(0)
+            if new_alt:
+                tag = re.sub(r'(\balt=")[^"]*(")', lambda am: f"{am.group(1)}{_esc(new_alt)}{am.group(2)}", tag, count=1)
+            return tag
+
+        doc, count = img_re.subn(_rewrite_img, doc, count=1)
+        if count != 1:
+            raise RuntimeError(f"Expected 1 <img> with src='./assets/{filename}' in index.html, found {count}")
+
+    return doc
 
 
 def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: Path = ARTIFACT_HTML) -> None:
@@ -559,10 +634,17 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
 
     asset_specs = {
         "baler-twine-logo.png": ((640, 180), 95),
+        "summary-prairie-sk.jpg": ((720, 405), 72),
         "hero-prairie.jpg": ((960, 540), 78),
+        "checklist-farm-desk.jpg": ((720, 405), 72),
+        "weather-sk-outlook.jpg": ((720, 405), 72),
+        "weather-weekly-news.jpg": ((720, 405), 72),
         "markets-grain-cattle.jpg": ((800, 450), 74),
         "inputs-seeding-sk.jpg": ((800, 450), 74),
         "equipment-iron-sk.jpg": ((800, 450), 74),
+        "grants-policy-sk.jpg": ((720, 405), 72),
+        "events-agshow-sk.jpg": ((720, 405), 72),
+        "websites-portals-sk.jpg": ((720, 405), 72),
     }
 
     # Remove external Google Fonts links so CSP inside the artifact iframe stays clean
