@@ -2277,14 +2277,6 @@
     ]
   };
 
-  // Graceful sunset redirect from legacy GitHub Pages host to Cloudflare Pages
-  try {
-    if (window.location.hostname === 'prairie-hub.github.io') {
-      window.location.replace(CANONICAL_SITE_URL + (window.location.hash || ''));
-      return;
-    }
-  } catch (err) {}
-
   // Anti-iframe / clickjacking guard for live web origins (skipped on localhost / standalone embed)
   try {
     const isHttp = window.location.protocol.startsWith('http');
