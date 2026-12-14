@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-14T03:12:00Z",
+  "generatedAtUtc": "2026-12-14T13:06:34Z",
   "alerts": [
     {
       "snapshot_date": "2026-12-10",
@@ -30,6 +30,17 @@
       "alert_body": "Updated Dec 11 (ECCC): Potent winter storm hits southern & western Saskatchewan Friday evening through Saturday. Snow starts ~4 PM in Saskatoon and ~7 PM in Regina (up to 10 cm central/south, 15 cm north) with 90–100 km/h wind gusts across Southwest SK (Kindersley to Maple Creek/Shaunavon) causing blowing snow and heavily reduced visibility before dropping to -17°C (Regina) and -20°C (Saskatoon) Saturday night.",
       "farm_actions_json": "[\"Grain Hauling & Roads: Finish urgent elevator deliveries early Friday before ~4 PM Saskatoon / ~7 PM Regina snow onset and Saturday blowing-snow whiteouts.\", \"Cattle Bedding & Heated Waterers: Roll extra straw behind windbreaks Friday afternoon and verify heated waterer elements/floats before 90–100 km/h SW gusts and -20°C windchill.\", \"Diesel, Block Heaters & Yard Trucks: Treat bulk farm diesel with winter anti-gel, plug in loader/feed tractors, and stock winter survival kits in farm pickups.\", \"Bin Monitoring & Aeration: Check bin cables for warm spots and run cooling fans only after dry cold air settles behind the snow system.\"]",
       "enso_title": "2026–27 Winter Outlook: Strong / 'Super' El Niño (Environment Canada, Dec 4–8)",
+      "moisture_title": "Soil Moisture Carry-In & 2027 Spring Watch (AAFC Drought Monitor & SK Final Crop Report)",
+      "alert_url": "https://weather.gc.ca/?alertTableFilterProv=SK",
+      "forecast_url": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
+    },
+    {
+      "snapshot_date": "2026-12-14",
+      "edition_id": "2026-12-14",
+      "alert_title": "Post-Storm Arctic Chill (-27°C to -30°C Wind Chills Mon AM) → Tue Rain/Snow Clipper & Mild Fri",
+      "alert_body": "Updated Dec 14 (ECCC): No active Saskatchewan weather warnings after the weekend storm cleared. Bitter Monday morning wind chills (-27°C Saskatoon, -28°C Yorkton, frostbite risk) ease Tuesday as a quick clipper brings +3°C rain flipping to windy snow (-8°C) in SW SK and Tuesday night snow/flurries across Central, South-Central, and East SK before dry seasonal weather returns Wed–Fri.",
+      "farm_actions_json": "[\"Post-Storm Yard & Bin Pads: Clear weekend drifts from bin pads, feed alleys, and grain chutes Monday while cold air keeps snow dry before Tuesday's thaw/freeze.\", \"Tuesday Rain-to-Snow Refreeze (SW/South): Watch for slick grid roads Tuesday night as Swift Current flips from +3°C rain to -8°C windy snow—time hauling accordingly.\", \"Cattle Bedding & Heated Waterers: Inspect heated waterer floats/elements and refresh straw bedding after -27°C to -30°C Monday morning wind chills.\", \"Bin Aeration & Snowpack Watch: Run cooling fans on tough 2026 grain during dry Wed–Thu air (-6°C to -15°C) and preserve snow-trapping stubble against El Niño thaws.\"]",
+      "enso_title": "2026–27 Winter Outlook: Strong / 'Super' El Niño (ECCC & AAFC Dec 11)",
       "moisture_title": "Soil Moisture Carry-In & 2027 Spring Watch (AAFC Drought Monitor & SK Final Crop Report)",
       "alert_url": "https://weather.gc.ca/?alertTableFilterProv=SK",
       "forecast_url": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
@@ -126,45 +137,45 @@
     },
     {
       "snapshot_date": "2026-12-14",
-      "edition_id": "2026-12-10",
+      "edition_id": "2026-12-14",
       "region_name": "East / Northeast (Yorkton / Melfort)",
       "soil_zone": "black",
       "zone_label": "Black Soil Zone",
-      "forecast_range": "Fri night snow (up to 10 cm; 15 cm north/Churchill) → Sat gusty & blowing snow → Sat–Sun -18°C to -22°C",
-      "impact": "System weakens slightly moving east but still brings blowing snow through Saturday; monitor tough 2026 bin grain.",
+      "forecast_range": "Mon -10°C (AM WC -28, night -15°C) → Tue -4°C (snow & wind overnight -5°C) → Wed -4°C windy → Thu -8°C (-17°C night) → Fri -6°C",
+      "impact": "Sharp Monday AM frostbite wind chills (-28°C) and Tuesday night snow; use dry Wed–Thu cold air to check tough bin grain.",
       "source_label": "Env. Canada East SK",
-      "source_url": "https://weather.gc.ca/en/location/index.html?coords=51.214,-102.463"
+      "source_url": "https://weather.gc.ca/en/location/index.html?coords=51.210,-102.449"
     },
     {
       "snapshot_date": "2026-12-14",
-      "edition_id": "2026-12-10",
+      "edition_id": "2026-12-14",
       "region_name": "Southwest (Swift Current / Maple Creek)",
       "soil_zone": "brown",
       "zone_label": "Brown Soil Zone",
-      "forecast_range": "Fri eve snow onset → Sat 90–100 km/h gusts & heavy bursts of snow (up to 10 cm) → Sat night -16°C to -18°C",
-      "impact": "ECCC highlights SW of North Battleford, Kindersley, Maple Creek & Shaunavon for strongest 90–100 km/h Saturday winds and severe blowing snow.",
+      "forecast_range": "Mon -1°C (AM WC -18, 30% flurries) → Tue +3°C rain turning to windy snow (-8°C) → Wed–Thu sunny -4°C to -3°C → Fri +3°C",
+      "impact": "Watch flash refreeze Tuesday night after +3°C rain drops to -8°C with wind; sunny mid-week ideal for yard work & hauling.",
       "source_label": "Env. Canada SW",
-      "source_url": "https://weather.gc.ca/en/location/index.html?coords=50.288,-107.794"
+      "source_url": "https://weather.gc.ca/en/location/index.html?coords=50.28,-107.79"
     },
     {
       "snapshot_date": "2026-12-14",
-      "edition_id": "2026-12-10",
+      "edition_id": "2026-12-14",
       "region_name": "Central (Saskatoon / Rosetown)",
       "soil_zone": "dark_brown",
       "zone_label": "Dark Brown Soil Zone",
-      "forecast_range": "Fri +1°C (snow ~4 PM, blowing snow overnight) → Sat up to 10 cm total → Sat night -20°C",
-      "impact": "Finish hauling before 4 PM Fri snow arrival; prepare yard waterers, bedding & tractors for -20°C Saturday night.",
+      "forecast_range": "Mon -9°C (AM WC -27, frostbite risk) → Tue -2°C (60% flurries, windy night -8°C) → Wed–Thu -6°C to -8°C (lows -15°C) → Fri -3°C",
+      "impact": "Cold Monday morning starts (-27 wind chill); strong hauling window Mon afternoon & Wed–Fri around Tuesday evening flurries.",
       "source_label": "Env. Canada Saskatoon",
       "source_url": "https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659"
     },
     {
       "snapshot_date": "2026-12-14",
-      "edition_id": "2026-12-10",
+      "edition_id": "2026-12-14",
       "region_name": "South-Central (Regina / Moose Jaw)",
       "soil_zone": "dark_brown",
       "zone_label": "Dark Brown Soil Zone",
-      "forecast_range": "Fri +5°C windy (snow ~7 PM) → Sat up to 10 cm & blowing snow → Sat night -17°C",
-      "impact": "Sharp +5°C to -17°C drop; check road visibility before Saturday Dec 12 Johnstone Auction livestock transport.",
+      "forecast_range": "Mon -9°C (clear night -12°C) → Tue -3°C (60% flurries, snow & wind overnight -7°C) → Wed–Thu -4°C to -3°C → Fri +1°C",
+      "impact": "Clear post-storm roads Monday & Wed–Fri; schedule grain/livestock deliveries around Tuesday night snow before Friday's +1°C thaw.",
       "source_label": "Env. Canada Regina",
       "source_url": "https://weather.gc.ca/en/location/index.html?coords=50.450,-104.617"
     }

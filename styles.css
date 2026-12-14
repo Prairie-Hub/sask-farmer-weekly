@@ -2319,8 +2319,12 @@ table.data-table tbody tr:hover {
 
 .footer-twine-mark {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   vertical-align: middle;
 }
 

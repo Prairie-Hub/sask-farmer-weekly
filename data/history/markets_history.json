@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-14T03:12:00Z",
+  "generatedAtUtc": "2026-12-14T13:06:34Z",
   "iceFutures": [
     {
       "as_of_date": "2026-12-10",
@@ -53,6 +53,61 @@
       "cad_bu": 17.47,
       "change_pct": "+0.79%",
       "volume": "1,174",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026 (Close)",
+      "contract": "Jan '27",
+      "cad_tonne": 763.3,
+      "cad_bu": 17.31,
+      "change_pct": "-2.67%",
+      "volume": "22,370",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026 (Close)",
+      "contract": "Mar '27",
+      "cad_tonne": 773.7,
+      "cad_bu": 17.55,
+      "change_pct": "-2.58%",
+      "volume": "93,167 tot",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026 (Close)",
+      "contract": "May '27",
+      "cad_tonne": 780.6,
+      "cad_bu": 17.7,
+      "change_pct": "-2.52%",
+      "volume": "—",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026 (Close)",
+      "contract": "Jul '27",
+      "cad_tonne": 781.8,
+      "cad_bu": 17.73,
+      "change_pct": "-2.46%",
+      "volume": "—",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026 (Close)",
+      "contract": "Nov '27",
+      "cad_tonne": 753.2,
+      "cad_bu": 17.08,
+      "change_pct": "-2.33%",
+      "volume": "—",
       "source_tier": "Official Exchange",
       "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
     }
@@ -149,6 +204,98 @@
       "curve_sep": 15.8,
       "source_tier": "Producer Commission Index",
       "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "quadrant": "ne",
+      "quadrant_label": "NE Sask",
+      "canola_tonne": 706.05,
+      "canola_bu": 16.01,
+      "cwrs_tonne": 312.96,
+      "cwrs_bu": 8.52,
+      "cwad_tonne": null,
+      "cwad_bu": null,
+      "cpsr_tonne": 244.91,
+      "cpsr_bu": 6.67,
+      "peas_tonne": 380.63,
+      "peas_bu": 10.36,
+      "curve_spot": 16.01,
+      "curve_jan": 16.05,
+      "curve_mar": 16.2,
+      "curve_may": 16.42,
+      "curve_jul": 16.65,
+      "curve_sep": 15.2,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "quadrant": "nw",
+      "quadrant_label": "NW Sask",
+      "canola_tonne": 706.31,
+      "canola_bu": 16.02,
+      "cwrs_tonne": 317.41,
+      "cwrs_bu": 8.64,
+      "cwad_tonne": 296.43,
+      "cwad_bu": 8.07,
+      "cpsr_tonne": 259.89,
+      "cpsr_bu": 7.07,
+      "peas_tonne": 380.81,
+      "peas_bu": 10.36,
+      "curve_spot": 16.02,
+      "curve_jan": 16.06,
+      "curve_mar": 16.24,
+      "curve_may": 16.47,
+      "curve_jul": 16.54,
+      "curve_sep": 15.13,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "quadrant": "se",
+      "quadrant_label": "SE Sask",
+      "canola_tonne": 713.61,
+      "canola_bu": 16.18,
+      "cwrs_tonne": 294.37,
+      "cwrs_bu": 8.01,
+      "cwad_tonne": 301.74,
+      "cwad_bu": 8.21,
+      "cpsr_tonne": 250.05,
+      "cpsr_bu": 6.81,
+      "peas_tonne": 370.98,
+      "peas_bu": 10.1,
+      "curve_spot": 16.18,
+      "curve_jan": 16.27,
+      "curve_mar": 16.41,
+      "curve_may": 16.71,
+      "curve_jul": 16.86,
+      "curve_sep": 15.64,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "quadrant": "sw",
+      "quadrant_label": "SW Sask",
+      "canola_tonne": 711.69,
+      "canola_bu": 16.14,
+      "cwrs_tonne": 300.94,
+      "cwrs_bu": 8.19,
+      "cwad_tonne": 296.83,
+      "cwad_bu": 8.08,
+      "cpsr_tonne": 255.5,
+      "cpsr_bu": 6.95,
+      "peas_tonne": 383.04,
+      "peas_bu": 10.42,
+      "curve_spot": 16.14,
+      "curve_jan": 16.2,
+      "curve_mar": 16.35,
+      "curve_may": 16.67,
+      "curve_jul": 16.83,
+      "curve_sep": 15.5,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
     }
   ],
   "fxRates": [
@@ -182,7 +329,7 @@
       "label": "USD/CAD",
       "value": 1.4371,
       "cad_usd": 0.6958,
-      "source_url": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=3"
+      "source_url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
     }
   ],
   "cropCashBids": [
@@ -262,6 +409,72 @@
       "source_tier": "Producer Commission Index",
       "source_label": "PDQ Dec 10 & Rayglen",
       "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-110/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "crop": "Canola (#1 Canada)",
+      "bid": "PDQ SK Spot $16.01–$16.18/bu ($706.05–$713.61/t) · May $16.42–$16.71/bu",
+      "signal": "Hold / Carry Watch",
+      "official_ref": "AAFC 2026/27 avg forecast: $805/t Track Vancouver (next AAFC S&D Dec 18).",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ Dec 11 Canola",
+      "source_url": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-11/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "crop": "Durum (1 CWAD 13.0%)",
+      "bid": "PDQ SK $296.43–$301.74/t ($8.07–$8.21/bu) · Spring del $8.50–$9.00+ FOB",
+      "signal": "Spring Deferral",
+      "official_ref": "AAFC 2026/27 SK producer spot forecast: $290/t ($7.89/bu).",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ Dec 11 Grain",
+      "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-111/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "crop": "Feed & Malt Barley",
+      "bid": "SK Feed $4.75 – $5.00 / bu FOB farm · Malt $5.52 – $6.69 / bu",
+      "signal": "Test Malt First",
+      "official_ref": "StatCan Dec 4 raised Canada barley to 10.59 MMT; Dec 11 Western Producer Feed Grain Weekly.",
+      "source_tier": "Licensed SK Broker / WP",
+      "source_label": "WP Feed Weekly Dec 11",
+      "source_url": "https://www.producer.com/daily/feed-grain-weekly-larger-global-barley-crop-expected/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "crop": "Lentils, Oats, Mustard & Chickpeas",
+      "bid": "Red Lentils $0.20–$0.22/lb · #2 Lg Green ~$0.30/lb · Brown Mustard ~$0.37–$0.40/lb",
+      "signal": "EU Mustard / CEPA",
+      "official_ref": "Rayglen Dec 9 FOB bids + WP Dec 11 EU mustard analysis + Dec 12 India–Canada CEPA (lentils currently face 10–11% Indian duty).",
+      "source_tier": "Licensed SK Broker / WP",
+      "source_label": "WP Mustard Dec 11",
+      "source_url": "https://www.producer.com/markets/brown-mustard-prices-respond-to-eu-demand/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "crop": "Spring Wheat (1 CWRS 13.5%)",
+      "bid": "PDQ SK $294.37–$317.41/t ($8.01–$8.64/bu) · CPSR 11.5% $6.67–$7.07/bu",
+      "signal": "Firmed +$0.15/bu",
+      "official_ref": "AAFC 2026/27 SK producer spot forecast: $295/t ($8.03/bu).",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ Dec 11 Grain",
+      "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-111/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "crop": "Yellow & Green Peas (#2)",
+      "bid": "PDQ SK Yellow $370.98–$383.04/t ($10.10–$10.42/bu) · Rayglen del ~$10.50/bu",
+      "signal": "India CEPA Watch",
+      "official_ref": "Verified across PDQ Dec 11 elevator averages, Rayglen broker desk & Dec 12 India CEPA talks.",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ Dec 11 & CEPA",
+      "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-111/"
     }
   ],
   "livestockBenchmarks": [
@@ -291,6 +504,24 @@
       "source_tier": "Government / Crown",
       "source_label": "LPI Index (ABP / SCIC)",
       "source_url": "https://abpdaily.com/checking-in-with-abp/report-for-the-week-of-december-7-2026/"
+    },
+    {
+      "as_of_date": "2026-12-04",
+      "as_of_label": "Wk ending Dec 4",
+      "label": "AB Fed Steers & Heifers (Official Canfax Avg)",
+      "value": "Steers $289.92 (+$2.45) · Heifers $286.55 (+$3.35) / cwt",
+      "source_tier": "Industry Benchmark",
+      "source_label": "Canfax / Western Producer",
+      "source_url": "https://www.producer.com/livestock/canfax-cattle-market-report-december-17-2026/"
+    },
+    {
+      "as_of_date": "2026-12-04",
+      "as_of_label": "Wk ending Dec 4",
+      "label": "Western Feeder Tone",
+      "value": "Steer calves 300–700 lb steady (±$1–$2), >700 lb -$7–$14; heifers +$5/cwt avg",
+      "source_tier": "Industry Benchmark",
+      "source_label": "Canfax / Western Producer",
+      "source_url": "https://www.producer.com/livestock/canfax-cattle-market-report-december-17-2026/"
     },
     {
       "as_of_date": "2026-12-07",
@@ -336,65 +567,119 @@
       "source_tier": "Direct SK Auction Ring",
       "source_label": "SLS Market Report",
       "source_url": "https://www.saskatoonlivestocksales.com/market-report/"
+    },
+    {
+      "as_of_date": "2026-12-10",
+      "as_of_label": "Dec 10, 2026",
+      "label": "SCIC / Western LPI Coverage Index",
+      "value": "Mar 8: Fed $282 / SKMan Feeder $438 · May 31: Fed $302 · Aug 23: SKMan $446",
+      "source_tier": "Government / Crown",
+      "source_label": "LPI Index (ABP / SCIC)",
+      "source_url": "https://abpdaily.com/cattle-report/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "label": "AB Direct Fed Cattle — Dressed & Live Trend",
+      "value": "$480.00/cwt del rail · $293.00/cwt live FOB (U.S. sales)",
+      "source_tier": "Industry Benchmark",
+      "source_label": "Canfax / ABP Daily",
+      "source_url": "https://abpdaily.com/cattle-report/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "label": "D1 / D2 Cull Cows (SLS Ring & Canfax)",
+      "value": "$1.90–$2.20/lb SLS · AB D1/D2 $191–$231/cwt (avg $206.82, +$50 vs ON)",
+      "source_tier": "Industry & SK Ring",
+      "source_label": "ABP / SLS Report",
+      "source_url": "https://abpdaily.com/cattle-report/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "label": "D3 Cows / Feeder Cows (SLS & Canfax)",
+      "value": "D3 $1.50–$2.00/lb SLS ($170–$190 AB) · SK Elec Feeder Cows high $220s/cwt",
+      "source_tier": "Industry & SK Ring",
+      "source_label": "Canfax / Western Producer",
+      "source_url": "https://www.producer.com/livestock/canfax-cattle-market-report-december-17-2026/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "label": "Mature Bulls & Bred Females (SLS & Canfax)",
+      "value": "AB Bulls $226–$252/cwt · Canfax Bred Cows avg $5,500 (+$250) / Heifers $6,100 (+$470)",
+      "source_tier": "Industry & SK Ring",
+      "source_label": "Canfax / Western Producer",
+      "source_url": "https://www.producer.com/livestock/canfax-cattle-market-report-december-17-2026/"
+    },
+    {
+      "as_of_date": "2026-12-11",
+      "as_of_label": "Dec 11, 2026",
+      "label": "U.S. Trade & Cutout Trend",
+      "value": "US Live $208–$212 NE/IA (-$8–$12) · Rail $328–$332 · Cutouts +$7–$9/cwt (Wk Dec 4)",
+      "source_tier": "Industry Benchmark",
+      "source_label": "ABP Cattle Report",
+      "source_url": "https://abpdaily.com/cattle-report/"
     }
   ],
   "fertilizerBaselines": [
     {
       "as_of_date": "2026-12-09",
-      "as_of_label": "Dec 9, 2026",
+      "as_of_label": "Dec 9, 2026 (Dec 11 FX)",
       "nutrient": "Urea (46-0-0)",
       "usd_short_ton": "$655 USD/ton ($0.71/lb N)",
-      "est_cad_tonne": "~$1,032 CAD/t",
+      "est_cad_tonne": "~$1,038 CAD/t",
       "yoy": "+12% YoY (eased MoM)",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
-      "as_of_label": "Dec 9, 2026",
+      "as_of_label": "Dec 9, 2026 (Dec 11 FX)",
       "nutrient": "Anhydrous Ammonia (82-0-0)",
       "usd_short_ton": "$1,011 USD/ton ($0.62/lb N)",
-      "est_cad_tonne": "~$1,592 CAD/t",
+      "est_cad_tonne": "~$1,602 CAD/t",
       "yoy": "+17% YoY",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
-      "as_of_label": "Dec 9, 2026",
+      "as_of_label": "Dec 9, 2026 (Dec 11 FX)",
       "nutrient": "MAP Phosphate (11-52-0)",
       "usd_short_ton": "$1,003 USD/ton",
-      "est_cad_tonne": "~$1,580 CAD/t",
+      "est_cad_tonne": "~$1,589 CAD/t",
       "yoy": "+9% YoY (4-yr high)",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
-      "as_of_label": "Dec 9, 2026",
+      "as_of_label": "Dec 9, 2026 (Dec 11 FX)",
       "nutrient": "DAP Phosphate (18-46-0)",
       "usd_short_ton": "$946 USD/ton",
-      "est_cad_tonne": "~$1,490 CAD/t",
+      "est_cad_tonne": "~$1,499 CAD/t",
       "yoy": "+3% YoY (eased MoM)",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
-      "as_of_label": "Dec 9, 2026",
+      "as_of_label": "Dec 9, 2026 (Dec 11 FX)",
       "nutrient": "Potash MOP (0-0-60)",
       "usd_short_ton": "$507 USD/ton",
-      "est_cad_tonne": "~$799 CAD/t",
+      "est_cad_tonne": "~$803 CAD/t",
       "yoy": "+4% YoY",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
     },
     {
       "as_of_date": "2026-12-09",
-      "as_of_label": "Dec 9, 2026",
+      "as_of_label": "Dec 9, 2026 (Dec 11 FX)",
       "nutrient": "UAN28 / UAN32 Liquid",
       "usd_short_ton": "$427 / $484 USD/ton ($0.76/lb N)",
-      "est_cad_tonne": "~$673 / $762 CAD/t",
+      "est_cad_tonne": "~$676 / $767 CAD/t",
       "yoy": "+2% / +4% YoY",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
