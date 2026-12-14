@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-14T13:31:16Z",
+  "generatedAtUtc": "2026-12-14T22:33:15Z",
   "iceFutures": [
     {
       "as_of_date": "2026-12-10",
@@ -107,6 +107,50 @@
       "cad_tonne": 753.2,
       "cad_bu": 17.08,
       "change_pct": "-2.33%",
+      "volume": "—",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026 (Close)",
+      "contract": "Jan '27",
+      "cad_tonne": 747.3,
+      "cad_bu": 16.95,
+      "change_pct": "-2.10%",
+      "volume": "—",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026 (Close)",
+      "contract": "Mar '27",
+      "cad_tonne": 757.6,
+      "cad_bu": 17.18,
+      "change_pct": "-2.08%",
+      "volume": "—",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026 (Close)",
+      "contract": "May '27",
+      "cad_tonne": 765.1,
+      "cad_bu": 17.35,
+      "change_pct": "-1.99%",
+      "volume": "—",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026 (Close)",
+      "contract": "Jul '27",
+      "cad_tonne": 766.7,
+      "cad_bu": 17.39,
+      "change_pct": "-1.93%",
       "volume": "—",
       "source_tier": "Official Exchange",
       "source_url": "https://www.ice.com/products/251/Canola-Futures/data"
@@ -296,6 +340,98 @@
       "curve_sep": 15.5,
       "source_tier": "Producer Commission Index",
       "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "quadrant": "ne",
+      "quadrant_label": "NE Sask",
+      "canola_tonne": 688.86,
+      "canola_bu": 15.62,
+      "cwrs_tonne": 307.93,
+      "cwrs_bu": 8.38,
+      "cwad_tonne": null,
+      "cwad_bu": null,
+      "cpsr_tonne": 241.31,
+      "cpsr_bu": 6.57,
+      "peas_tonne": 380.63,
+      "peas_bu": 10.36,
+      "curve_spot": 15.62,
+      "curve_jan": 15.66,
+      "curve_mar": 15.8,
+      "curve_may": 16.03,
+      "curve_jul": 16.25,
+      "curve_sep": 14.82,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "quadrant": "nw",
+      "quadrant_label": "NW Sask",
+      "canola_tonne": 686.02,
+      "canola_bu": 15.56,
+      "cwrs_tonne": 312.89,
+      "cwrs_bu": 8.52,
+      "cwad_tonne": 295.51,
+      "cwad_bu": 8.04,
+      "cpsr_tonne": 256.69,
+      "cpsr_bu": 6.99,
+      "peas_tonne": 380.81,
+      "peas_bu": 10.36,
+      "curve_spot": 15.56,
+      "curve_jan": 15.6,
+      "curve_mar": 15.78,
+      "curve_may": 16.01,
+      "curve_jul": 16.06,
+      "curve_sep": 14.67,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "quadrant": "se",
+      "quadrant_label": "SE Sask",
+      "canola_tonne": 695.64,
+      "canola_bu": 15.78,
+      "cwrs_tonne": 289.89,
+      "cwrs_bu": 7.89,
+      "cwad_tonne": 300.5,
+      "cwad_bu": 8.18,
+      "cpsr_tonne": 246.26,
+      "cpsr_bu": 6.7,
+      "peas_tonne": 370.98,
+      "peas_bu": 10.1,
+      "curve_spot": 15.78,
+      "curve_jan": 15.84,
+      "curve_mar": 15.98,
+      "curve_may": 16.29,
+      "curve_jul": 16.42,
+      "curve_sep": 15.22,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "quadrant": "sw",
+      "quadrant_label": "SW Sask",
+      "canola_tonne": 694.3,
+      "canola_bu": 15.75,
+      "cwrs_tonne": 296.45,
+      "cwrs_bu": 8.07,
+      "cwad_tonne": 295.64,
+      "cwad_bu": 8.05,
+      "cpsr_tonne": 251.97,
+      "cpsr_bu": 6.86,
+      "peas_tonne": 383.04,
+      "peas_bu": 10.42,
+      "curve_spot": 15.75,
+      "curve_jan": 15.76,
+      "curve_mar": 15.91,
+      "curve_may": 16.23,
+      "curve_jul": 16.37,
+      "curve_sep": 15.06,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
     }
   ],
   "fxRates": [
@@ -475,6 +611,50 @@
       "source_tier": "Producer Commission Index",
       "source_label": "PDQ Dec 11 & CEPA",
       "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-111/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026",
+      "crop": "Canola (#1 Canada)",
+      "bid": "PDQ SK Spot $15.56–$15.78/bu ($686.02–$695.64/t) · May $16.01–$16.29/bu",
+      "signal": "4-Wk Low / Hold",
+      "official_ref": "AAFC 2026/27 avg forecast: $805/t Track Vancouver (next AAFC S&D Dec 18).",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ Dec 14 Canola",
+      "source_url": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-14/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026",
+      "crop": "Durum (1 CWAD 13.0%)",
+      "bid": "PDQ SK $295.51–$300.50/t ($8.04–$8.18/bu) · Spring del $8.50–$9.00+ FOB",
+      "signal": "Spring Deferral",
+      "official_ref": "AAFC 2026/27 SK producer spot forecast: $290/t ($7.89/bu).",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ Dec 14 Grain",
+      "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026",
+      "crop": "Spring Wheat (1 CWRS 13.5%)",
+      "bid": "PDQ SK $289.89–$312.89/t ($7.89–$8.52/bu) · CPSR 11.5% $6.57–$6.99/bu",
+      "signal": "Eased -$0.13/bu",
+      "official_ref": "AAFC 2026/27 SK producer spot forecast: $295/t ($8.03/bu).",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ Dec 14 Grain",
+      "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026",
+      "crop": "Yellow & Green Peas (#2)",
+      "bid": "PDQ SK Yellow $370.98–$383.04/t ($10.10–$10.42/bu) · Rayglen del ~$10.50/bu",
+      "signal": "India CEPA Watch",
+      "official_ref": "Verified across PDQ Dec 11 elevator averages, Rayglen broker desk & Dec 12 India CEPA talks.",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ Dec 14 & CEPA",
+      "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/"
     }
   ],
   "livestockBenchmarks": [
@@ -621,6 +801,69 @@
       "source_tier": "Industry Benchmark",
       "source_label": "ABP Cattle Report",
       "source_url": "https://abpdaily.com/cattle-report/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026",
+      "label": "AB Direct Fed Cattle — Dressed & Live Trend",
+      "value": "$474.50–$477.50/cwt rail FOB · $293.00/cwt live FOB (U.S. sales)",
+      "source_tier": "Industry Benchmark",
+      "source_label": "Canfax / ABP Daily",
+      "source_url": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Wk of Dec 14, 2026",
+      "label": "AB Fed Steers & Heifers (Official Canfax Avg)",
+      "value": "Live avg ~$285.00/cwt (mostly steady WoW) · 1st-half Jan delivery",
+      "source_tier": "Industry Benchmark",
+      "source_label": "Canfax / ABP Daily",
+      "source_url": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026",
+      "label": "D1 / D2 Cull Cows (SLS Ring & Canfax)",
+      "value": "$1.90–$2.20/lb SLS · AB D2 avg $202.50/cwt (-$4 WoW, range $165–$236; ABP $186–$210)",
+      "source_tier": "Industry & SK Ring",
+      "source_label": "ABP / SLS Report",
+      "source_url": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026",
+      "label": "D3 Cows / Feeder Cows (SLS & Canfax)",
+      "value": "D3 $1.50–$2.00/lb SLS · AB D3 avg $172/cwt (ABP $162–$180/cwt)",
+      "source_tier": "Industry & SK Ring",
+      "source_label": "Canfax / ABP Daily",
+      "source_url": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026",
+      "label": "Mature Bulls & Bred Females (SLS & Canfax)",
+      "value": "AB Bulls avg $228/cwt (+$5 WoW, $190–$274) · Bred Cows $5,450 (top $8,100) / Heifers $6,300 (+$500 YoY)",
+      "source_tier": "Industry & SK Ring",
+      "source_label": "Canfax / ABP Daily",
+      "source_url": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Dec 14, 2026",
+      "label": "U.S. Trade & Cutout Trend",
+      "value": "US Live $208–$212 NE/IA (-$8–$10), $215–$216 TX/KS (-$4–$5) · Rail $328–$335 (-$12–$15)",
+      "source_tier": "Industry Benchmark",
+      "source_label": "ABP Cattle Report",
+      "source_url": "https://abpdaily.com/cattle-report/"
+    },
+    {
+      "as_of_date": "2026-12-14",
+      "as_of_label": "Wk of Dec 14, 2026",
+      "label": "Western Feeder Tone",
+      "value": "Canfax feeders -$7–$9/cwt WoW · AB 850-lb steers -$6 (annual lows) · Elec 900–975 lb Mar/Apr $450–$462/cwt",
+      "source_tier": "Industry Benchmark",
+      "source_label": "Canfax / ABP Daily",
+      "source_url": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
     }
   ],
   "fertilizerBaselines": [

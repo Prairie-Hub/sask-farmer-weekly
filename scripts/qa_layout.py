@@ -352,10 +352,16 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
 
 
 def main() -> int:
+    import subprocess
     parser = argparse.ArgumentParser(description="Pre-launch desktop/mobile visual & layout QA gate for Baler Twine.")
     parser.add_argument("--url", help="Optional live URL to test instead of local repo HTTP server.")
     parser.add_argument("--screenshots-dir", type=Path, help="Optional directory to save desktop/mobile QA screenshots.")
     args = parser.parse_args()
+    audit_script = SITE_DIR / "audit_consistency.py"
+    if audit_script.exists():
+        res = subprocess.run([sys.executable, str(audit_script)], cwd=str(SITE_DIR))
+        if res.returncode != 0:
+            return res.returncode
     return run_qa(args.url, args.screenshots_dir)
 
 
