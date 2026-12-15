@@ -3076,9 +3076,8 @@
 
   const SK_PROVINCE_BORDER = [
     [49.0, -110.005],
-    [60.0, -110.005],
-    [60.0, -102.0],
-    [55.0, -102.0],
+    [54.65, -110.005],
+    [54.65, -101.88],
     [54.0, -101.88],
     [53.0, -101.85],
     [52.0, -101.62],
@@ -3087,8 +3086,8 @@
     [49.0, -101.362]
   ];
   const SK_FIT_BOUNDS = [
-    [48.8, -110.15],
-    [60.2, -101.25]
+    [48.92, -110.08],
+    [54.72, -101.30]
   ];
 
   function refreshMapSize() {
@@ -3098,7 +3097,7 @@
         skMap.invalidateSize();
         const mapEl = document.getElementById('sk-real-map');
         if (mapEl && mapEl.offsetWidth > 0) {
-          skMap.fitBounds(SK_FIT_BOUNDS, { padding: [10, 10], animate: false });
+          skMap.fitBounds(SK_FIT_BOUNDS, { padding: [8, 8], animate: false });
           skMapFitted = true;
         }
       } catch (err) {}
@@ -3112,11 +3111,12 @@
       const base = SK_REGIONS[id];
       const active = id === reg.id;
       layer.setStyle({
-        color: active ? '#F6B05B' : 'rgba(255, 255, 255, 0.72)',
-        weight: active ? 2.6 : 1.3,
-        opacity: active ? 0.98 : 0.75,
+        color: active ? '#F6B05B' : '#FFFFFF',
+        weight: active ? 3.2 : 2.0,
+        opacity: active ? 1 : 0.88,
+        dashArray: active ? null : '5 4',
         fillColor: base.fillColor,
-        fillOpacity: active ? 0.36 : 0.18
+        fillOpacity: active ? 0.34 : 0.16
       });
       if (active && layer.bringToFront) layer.bringToFront();
     });
@@ -3141,8 +3141,8 @@
       boxZoom: false,
       keyboard: false,
       zoomSnap: 0.05,
-      minZoom: 3.5,
-      maxZoom: 8,
+      minZoom: 4,
+      maxZoom: 9,
       attributionControl: true
     });
     if (skMap.attributionControl && skMap.attributionControl.setPrefix) {
@@ -3182,7 +3182,7 @@
       ).addTo(skMap);
     });
 
-    // Inverted mask completely hides Alberta, Manitoba, NWT, and U.S. states outside Saskatchewan
+    // Inverted mask completely hides Alberta, Manitoba, U.S. states, and northern boreal forest outside farmed SK
     const worldOuter = [
       [85, -180],
       [85, 180],
@@ -3197,40 +3197,34 @@
       interactive: false
     }).addTo(skMap);
 
-    // Crisp Saskatchewan provincial silhouette outline
+    // Crisp Agricultural Saskatchewan border outline
     window.L.polygon(SK_PROVINCE_BORDER, {
       pane: 'skMaskPane',
       color: '#1B5235',
-      weight: 2,
-      opacity: 0.92,
+      weight: 2.2,
+      opacity: 0.95,
       fill: false,
       interactive: false
     }).addTo(skMap);
 
-    // Subtle northern Saskatchewan title + clean SK city labels (no duplicate Esri labels)
-    window.L.marker([57.4, -106.0], {
-      interactive: false,
-      keyboard: false,
-      icon: window.L.divIcon({
-        className: 'sk-province-label',
-        html: '<span>SASKATCHEWAN</span>',
-        iconSize: [0, 0]
-      })
-    }).addTo(skMap);
-
+    // Well-spaced Saskatchewan agricultural hubs so farmers can pinpoint their RM & soil-zone cutoff
     [
-      ['Swift Current', [50.25, -108.15]],
-      ['Saskatoon', [52.2, -106.4]],
-      ['Regina', [50.45, -104.55]],
-      ['Yorkton', [51.35, -103.05]],
-      ['Melfort', [53.15, -104.6]]
+      ['Swift Current', [50.28, -107.80]],
+      ['Kindersley', [51.47, -109.16]],
+      ['Saskatoon', [52.13, -106.67]],
+      ['N. Battleford', [52.78, -108.30]],
+      ['Prince Albert', [53.20, -105.75]],
+      ['Melfort', [52.86, -104.61]],
+      ['Regina', [50.45, -104.62]],
+      ['Weyburn', [49.66, -103.85]],
+      ['Yorkton', [51.21, -102.46]]
     ].forEach(([name, coords]) => {
       window.L.marker(coords, {
         interactive: false,
         keyboard: false,
         icon: window.L.divIcon({
           className: 'sk-city-label',
-          html: `<span>${escHtml(name)}</span>`,
+          html: `<span><i></i>${escHtml(name)}</span>`,
           iconSize: [0, 0]
         })
       }).addTo(skMap);
@@ -3239,11 +3233,12 @@
     Object.values(SK_REGIONS).forEach((reg) => {
       const poly = window.L.polygon(reg.polygon, {
         pane: 'skZonesPane',
-        color: 'rgba(255, 255, 255, 0.72)',
-        weight: 1.3,
-        opacity: 0.75,
+        color: '#FFFFFF',
+        weight: 2.0,
+        opacity: 0.88,
+        dashArray: '5 4',
         fillColor: reg.fillColor,
-        fillOpacity: 0.18
+        fillOpacity: 0.16
       }).addTo(skMap);
 
       poly.bindTooltip(`${reg.label} · ${reg.zoneTitle} (Click to select)`, {
@@ -3270,9 +3265,9 @@
     const startLatLng = Array.isArray(profile.pinLatLng) && profile.pinLatLng.length === 2 ? profile.pinLatLng : initialReg.center;
     skFarmPin = window.L.circleMarker(startLatLng, {
       pane: 'skPinPane',
-      radius: 6.5,
+      radius: 7,
       color: '#FFFFFF',
-      weight: 2.2,
+      weight: 2.5,
       fillColor: '#E46B17',
       fillOpacity: 1,
       interactive: false
@@ -3281,7 +3276,7 @@
     skMap.on('click', (e) => {
       if (!e || !e.latlng) return;
       const { lat, lng } = e.latlng;
-      if (lat < 49.0 || lat > 60.0 || lng < -110.01 || lng > -101.35) return;
+      if (lat < 49.0 || lat > 54.65 || lng < -110.01 || lng > -101.35) return;
       const picked = resolveRegionFromLatLng(e.latlng);
       profile.region = picked.id;
       profile.zone = picked.zone;
@@ -3291,10 +3286,10 @@
     });
 
     if (mapEl.offsetWidth > 0) {
-      skMap.fitBounds(SK_FIT_BOUNDS, { padding: [10, 10], animate: false });
+      skMap.fitBounds(SK_FIT_BOUNDS, { padding: [8, 8], animate: false });
       skMapFitted = true;
     } else {
-      skMap.setView([54.5, -105.8], 4.2);
+      skMap.setView([51.8, -105.7], 5.6);
     }
     syncRealSkMap();
     refreshMapSize();
