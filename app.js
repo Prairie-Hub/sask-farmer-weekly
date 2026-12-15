@@ -3101,11 +3101,11 @@
       const base = SK_REGIONS[id];
       const active = id === reg.id;
       layer.setStyle({
-        color: active ? '#1B5235' : base.color,
-        weight: active ? 2.5 : 1.5,
-        opacity: active ? 0.95 : 0.72,
+        color: active ? '#F6B05B' : '#EAE6DC',
+        weight: active ? 2.6 : 1.4,
+        opacity: active ? 0.98 : 0.72,
         fillColor: base.fillColor,
-        fillOpacity: active ? 0.30 : 0.16
+        fillOpacity: active ? 0.34 : 0.20
       });
       if (active && layer.bringToFront) layer.bringToFront();
     });
@@ -3125,58 +3125,68 @@
       zoomControl: true,
       scrollWheelZoom: false,
       minZoom: 4,
-      maxZoom: 10,
+      maxZoom: 12,
       attributionControl: true
     });
     if (skMap.attributionControl && skMap.attributionControl.setPrefix) {
       skMap.attributionControl.setPrefix(false);
     }
 
-    const esriStreetTiles = window.L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    const esriSatTiles = window.L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       {
         maxZoom: 18,
-        attribution: 'Tiles &copy; Esri'
+        attribution: 'Imagery &copy; Esri'
       }
     ).addTo(skMap);
 
-    let topoFallbackAdded = false;
-    esriStreetTiles.on('tileerror', () => {
-      if (topoFallbackAdded || !skMap) return;
-      topoFallbackAdded = true;
+    window.L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 18,
+        opacity: 0.78,
+        pane: 'overlayPane'
+      }
+    ).addTo(skMap);
+
+    let streetFallbackAdded = false;
+    esriSatTiles.on('tileerror', () => {
+      if (streetFallbackAdded || !skMap) return;
+      streetFallbackAdded = true;
       window.L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
         {
           maxZoom: 18,
           attribution: 'Tiles &copy; Esri'
         }
       ).addTo(skMap);
-      [
-        ['Swift Current', [50.15, -108.35]],
-        ['Saskatoon', [52.28, -106.67]],
-        ['Regina', [50.45, -104.25]],
-        ['Yorkton', [51.35, -102.25]],
-        ['Melfort', [53.05, -104.61]]
-      ].forEach(([name, coords]) => {
-        window.L.marker(coords, {
-          interactive: false,
-          keyboard: false,
-          icon: window.L.divIcon({
-            className: 'sk-city-label',
-            html: escHtml(name),
-            iconSize: null
-          })
-        }).addTo(skMap);
-      });
+    });
+
+    [
+      ['Swift Current', [50.15, -108.35]],
+      ['Saskatoon', [52.28, -106.67]],
+      ['Regina', [50.45, -104.25]],
+      ['Yorkton', [51.35, -102.25]],
+      ['Melfort', [53.05, -104.61]]
+    ].forEach(([name, coords]) => {
+      window.L.marker(coords, {
+        interactive: false,
+        keyboard: false,
+        icon: window.L.divIcon({
+          className: 'sk-city-label',
+          html: escHtml(name),
+          iconSize: null
+        })
+      }).addTo(skMap);
     });
 
     Object.values(SK_REGIONS).forEach((reg) => {
       const poly = window.L.polygon(reg.polygon, {
-        color: reg.color,
-        weight: 1.5,
+        color: '#EAE6DC',
+        weight: 1.4,
         opacity: 0.72,
         fillColor: reg.fillColor,
-        fillOpacity: 0.16
+        fillOpacity: 0.20
       }).addTo(skMap);
 
       poly.bindTooltip(`${reg.label} · ${reg.zoneTitle} (Click to select)`, {
