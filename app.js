@@ -3283,6 +3283,12 @@
       farmMapExpanded = false;
     }
 
+    document.body.dataset.activePage = pageMeta.id;
+    const wireBar = document.querySelector('.wire-bar');
+    if (wireBar) {
+      wireBar.hidden = pageMeta.id !== 'summary';
+    }
+
     document.querySelectorAll('.page-view').forEach((sec) => {
       sec.classList.toggle('is-active-page', sec.dataset.page === pageMeta.id);
     });

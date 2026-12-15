@@ -301,10 +301,14 @@ main,
   gap: 8px;
 }
 
-/* Macro Wire Bar */
+/* Macro Wire Bar (Summary tab only) */
 .wire-bar {
   background: var(--surface-alt);
   border-bottom: 1px solid var(--border);
+}
+
+body[data-active-page]:not([data-active-page="summary"]) .wire-bar {
+  display: none;
 }
 
 .wire-scroll {

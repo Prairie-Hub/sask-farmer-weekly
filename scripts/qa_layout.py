@@ -265,6 +265,12 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             return {
                                 scrollW: document.documentElement.scrollWidth,
                                 innerW: window.innerWidth,
+                                wireVisible: (() => {
+                                    const wb = document.querySelector('.wire-bar');
+                                    if (!wb) return false;
+                                    const st = getComputedStyle(wb);
+                                    return !wb.hidden && st.display !== 'none' && wb.getBoundingClientRect().height > 0;
+                                })(),
                                 imgs: imgs.map(i => {
                                     const r = i.getBoundingClientRect();
                                     return {
@@ -282,6 +288,10 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     )
                     if info["scrollW"] > info["innerW"]:
                         errors.append(f"[{label}] Horizontal overflow on #{pg}: scrollW={info['scrollW']} > innerW={info['innerW']}")
+                    if pg == "summary" and not info["wireVisible"]:
+                        errors.append(f"[{label}] #summary expected .wire-bar summary ribbon to be visible")
+                    if pg != "summary" and info["wireVisible"]:
+                        errors.append(f"[{label}] #{pg} expected .wire-bar summary ribbon to be hidden")
 
                     for fn in EXPECTED_SLOTS[pg]:
                         matches = [im for im in info["imgs"] if fn in im["src"]]
