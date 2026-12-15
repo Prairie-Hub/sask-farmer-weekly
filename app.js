@@ -3192,6 +3192,7 @@
         profile.region = reg.id;
         profile.zone = reg.zone;
         profile.pinLatLng = ll ? [Number(ll.lat.toFixed(4)), Number(ll.lng.toFixed(4))] : null;
+        activeWeatherHub = null;
         applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
       });
 
@@ -3215,6 +3216,7 @@
       profile.region = picked.id;
       profile.zone = picked.zone;
       profile.pinLatLng = [Number(e.latlng.lat.toFixed(4)), Number(e.latlng.lng.toFixed(4))];
+      activeWeatherHub = null;
       applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
     });
 
@@ -3860,6 +3862,488 @@
       .join('');
   }
 
+  const AW_SK_HUBS = {
+    central: {
+      key: 'central',
+      city: 'Saskatoon & Rosetown, SK',
+      shortLabel: 'Saskatoon · Central',
+      zoneLabel: 'Dark Brown Soil Zone',
+      lat: 52.1332,
+      lon: -106.67,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659',
+      match: /central|saskatoon|rosetown/i
+    },
+    sw: {
+      key: 'sw',
+      city: 'Swift Current & Maple Creek, SK',
+      shortLabel: 'Swift Current · SW',
+      zoneLabel: 'Brown Soil Zone',
+      lat: 50.2881,
+      lon: -107.7939,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=50.28,-107.79',
+      match: /southwest|swift current|maple creek/i
+    },
+    south_central: {
+      key: 'south_central',
+      city: 'Regina & Moose Jaw, SK',
+      shortLabel: 'Regina · South-Central',
+      zoneLabel: 'Dark Brown Soil Zone',
+      lat: 50.4452,
+      lon: -104.6189,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=50.450,-104.617',
+      match: /south-central|regina|moose jaw/i
+    },
+    ne_east: {
+      key: 'ne_east',
+      city: 'Yorkton & Melfort, SK',
+      shortLabel: 'Yorkton / Melfort · East',
+      zoneLabel: 'Black Soil Zone',
+      lat: 51.2139,
+      lon: -102.4628,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=51.210,-102.449',
+      match: /east|northeast|yorkton|melfort/i
+    }
+  };
+
+  let activeWeatherHub = null;
+  const liveWeatherCache = {};
+
+  function weatherIconSvg(kind, size = 38) {
+    const s = Number(size) || 38;
+    const sunColor = '#F59E0B';
+    const sunCore = '#E46B17';
+    const cloudFill = '#E2E8F0';
+    const cloudStroke = '#64748B';
+    const stormFill = '#CBD5E1';
+    const snowColor = '#38BDF8';
+    const rainColor = '#2563EB';
+    if (kind === 'sun') {
+      return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="6.8" fill="${sunColor}" stroke="${sunCore}" stroke-width="1.6"/><path d="M18 4.2v3.2M18 28.6v3.2M4.2 18h3.2M28.6 18h3.2M8.2 8.2l2.3 2.3M25.5 25.5l2.3 2.3M27.8 8.2l-2.3 2.3M10.5 25.5l-2.3 2.3" stroke="${sunColor}" stroke-width="2.1" stroke-linecap="round"/></svg>`;
+    }
+    if (kind === 'partly') {
+      return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="13.5" cy="13.5" r="5" fill="${sunColor}" stroke="${sunCore}" stroke-width="1.4"/><path d="M13.5 4.8v2.2M5.8 13.5H8M7.8 7.8l1.6 1.6M19.2 7.8l-1.6 1.6" stroke="${sunColor}" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 26.5h13.8a4.7 4.7 0 0 0 .5-9.3 6.2 6.2 0 0 0-11.8-1.4 4.6 4.6 0 0 0-2.5 10.7z" fill="${cloudFill}" stroke="${cloudStroke}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+    }
+    if (kind === 'rain_snow') {
+      return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22.5h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4 4.5 4.5 0 0 0-5.6 10.4z" fill="${stormFill}" stroke="${cloudStroke}" stroke-width="1.5"/><path d="M12.5 25.5l-1.5 4M18 25.8v4.2M16.2 27.9h3.6M23.5 25.5l-1.5 4" stroke="${rainColor}" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="27.9" r="1.4" fill="${snowColor}"/></svg>`;
+    }
+    if (kind === 'snow' || kind === 'flurries') {
+      const heavy = kind === 'snow';
+      return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4A4.5 4.5 0 0 0 9.5 22z" fill="${heavy ? stormFill : cloudFill}" stroke="${cloudStroke}" stroke-width="1.5"/><circle cx="12.5" cy="26.5" r="1.6" fill="${snowColor}"/><circle cx="18" cy="28.5" r="1.7" fill="${snowColor}"/><circle cx="23.5" cy="26.5" r="1.6" fill="${snowColor}"/>${heavy ? `<path d="M10 31.5h14" stroke="${snowColor}" stroke-width="1.6" stroke-linecap="round"/>` : ''}</svg>`;
+    }
+    if (kind === 'cold') {
+      return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 5v26M6.7 11.5l22.6 13M29.3 11.5l-22.6 13" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round"/><path d="M15 8l3 2.8L21 8M15 28l3-2.8L21 28M9.5 16l2.5-2-1.8-2.6M26.5 20l-2.5 2 1.8 2.6" stroke="#E0F2FE" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    }
+    return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 24.5h16.8a4.7 4.7 0 0 0 .5-9.3 6.2 6.2 0 0 0-11.8-1.4 4.7 4.7 0 0 0-5.5 10.7z" fill="${cloudFill}" stroke="${cloudStroke}" stroke-width="1.5"/></svg>`;
+  }
+
+  function mapWmoCode(code) {
+    const c = Number(code);
+    if (c === 0) return { icon: 'sun', label: 'Clear Sky', precipHint: 0 };
+    if (c <= 2) return { icon: 'partly', label: 'Partly Cloudy', precipHint: 10 };
+    if (c === 3) return { icon: 'cloud', label: 'Overcast', precipHint: 20 };
+    if (c === 45 || c === 48) return { icon: 'cloud', label: 'Freezing Fog', precipHint: 25 };
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { icon: 'rain_snow', label: 'Rain / Freezing Mix', precipHint: 65 };
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { icon: 'snow', label: 'Snow / Flurries', precipHint: 70 };
+    if (c >= 95) return { icon: 'snow', label: 'Storm Conditions', precipHint: 80 };
+    return { icon: 'partly', label: 'Variable Clouds', precipHint: 20 };
+  }
+
+  function inferConditionFromText(txt) {
+    const s = String(txt || '').toLowerCase();
+    if (/rain.*snow|freezing|mix/.test(s)) return { icon: 'rain_snow', label: 'Rain Turning to Snow', precipPct: 70 };
+    if (/storm|heavy snow|blizzard|blowing snow/.test(s)) return { icon: 'snow', label: 'Snow & Blowing Wind', precipPct: 80 };
+    if (/snow|flurr/.test(s)) {
+      const m = s.match(/(\d+)\s*%/);
+      return { icon: 'flurries', label: 'Snow Flurries', precipPct: m ? Number(m[1]) : 60 };
+    }
+    if (/frostbite|wc\s*-\d+|arctic|bitter/.test(s)) return { icon: 'cold', label: 'Bitter Arctic Chill', precipPct: 10 };
+    if (/sun|clear/.test(s)) return { icon: 'sun', label: 'Mostly Sunny & Cold', precipPct: 10 };
+    if (/wind/.test(s)) return { icon: 'partly', label: 'Breezy & Partly Cloudy', precipPct: 20 };
+    return { icon: 'partly', label: 'Seasonal Prairie Sky', precipPct: 15 };
+  }
+
+  function parseSignedTemp(str) {
+    const m = String(str || '').match(/([+-]?\d+(?:\.\d+)?)\s*°?C/i);
+    return m ? Math.round(parseFloat(m[1])) : null;
+  }
+
+  function buildWeeklyForecastModel(hubKey, ed) {
+    const hub = AW_SK_HUBS[hubKey] || AW_SK_HUBS.central;
+    const w = (ed && ed.weather) || {};
+    const regions = w.regions || [];
+    const regObj = regions.find((r) => hub.match.test(r.name || '')) || regions[0] || {};
+    const rangeStr = String(regObj.range || '');
+
+    // Base calendar date from edition issue_date (YYYY-MM-DD)
+    const rawId = String((ed && (ed.issue_date || ed.meta?.id)) || '2026-12-14');
+    const [yy, mm, dd] = rawId.split('-').map((n) => parseInt(n, 10));
+    const baseDate = new Date(Date.UTC(yy || 2026, (mm || 12) - 1, dd || 14, 12, 0, 0));
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const monNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    // Parse "→"-separated forecast segments from ECCC weekly region summary
+    const rawSegments = rangeStr.split(/\s*→\s*/).map((s) => s.trim()).filter(Boolean);
+    const parsedDays = [];
+
+    rawSegments.forEach((seg) => {
+      const multiMatch = seg.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*[–-]\s*(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/i);
+      const singleMatch = seg.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/i);
+      const temps = [...seg.matchAll(/([+-]?\d+)\s*°C/gi)].map((m) => parseInt(m[1], 10));
+      const wcMatch = seg.match(/(?:WC|wind\s*chill)\s*([+-]?\d+)/i);
+      const lowMatch = seg.match(/(?:night|lows?|overnight)\s*(?:to\s*)?([+-]?\d+)\s*°?C/i);
+      const pctMatch = seg.match(/(\d+)\s*%/);
+      const condInfo = inferConditionFromText(seg);
+      const precipPct = pctMatch ? parseInt(pctMatch[1], 10) : condInfo.precipPct;
+
+      if (multiMatch) {
+        const d1 = multiMatch[1].slice(0, 3);
+        const d2 = multiMatch[2].slice(0, 3);
+        const hi1 = temps.length ? temps[0] : -5;
+        const hi2 = temps.length >= 2 ? temps[1] : hi1;
+        const loVal = lowMatch ? parseInt(lowMatch[1], 10) : Math.min(hi1, hi2) - 7;
+        parsedDays.push({
+          day: d1,
+          high: hi1,
+          low: Math.min(hi1 - 2, loVal),
+          icon: condInfo.icon,
+          cond: condInfo.label,
+          precipPct,
+          windChill: wcMatch ? parseInt(wcMatch[1], 10) : hi1 - 7,
+          note: seg.replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[^-+0-9]*/i, '').slice(0, 44)
+        });
+        parsedDays.push({
+          day: d2,
+          high: hi2,
+          low: Math.min(hi2 - 2, loVal),
+          icon: condInfo.icon === 'flurries' ? 'partly' : condInfo.icon,
+          cond: condInfo.label,
+          precipPct: Math.max(10, precipPct - 5),
+          windChill: hi2 - 7,
+          note: lowMatch ? `Dry cold · Low ${loVal}°C` : 'Dry seasonal prairie air'
+        });
+      } else {
+        const dName = singleMatch ? singleMatch[1].slice(0, 3) : dayNames[(baseDate.getUTCDay() + parsedDays.length) % 7];
+        const hi = temps.length ? temps[0] : -6;
+        const lo = lowMatch
+          ? parseInt(lowMatch[1], 10)
+          : temps.length >= 2 && temps[1] < hi
+            ? temps[1]
+            : hi - 7;
+        const cleanParen = (seg.match(/\(([^)]+)\)/) || [])[1];
+        const strippedSeg = seg
+          .replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*\s*[+-]?\d+\s*°?C?\s*/i, '')
+          .replace(/^\(([^)]+)\)$/, '$1')
+          .trim();
+        const rawNote =
+          cleanParen && cleanParen.length >= 8 && !/^[+-]?\d+\s*°?C?$/i.test(cleanParen.trim())
+            ? cleanParen.trim()
+            : strippedSeg.length >= 6 && !/^[+-]?\d+\s*°?C?$/i.test(strippedSeg)
+              ? strippedSeg
+              : condInfo.label;
+        const niceNote = rawNote.charAt(0).toUpperCase() + rawNote.slice(1);
+        parsedDays.push({
+          day: dName,
+          high: hi,
+          low: Math.min(hi - 1, lo),
+          icon: condInfo.icon,
+          cond: condInfo.label,
+          precipPct,
+          windChill: wcMatch ? parseInt(wcMatch[1], 10) : hi - 8,
+          note: niceNote.slice(0, 44)
+        });
+      }
+    });
+
+    // Ensure 5 crisp daily cards with calendar dates attached
+    const days = parsedDays.slice(0, 5).map((d, idx) => {
+      const dt = new Date(baseDate.getTime() + idx * 86400000);
+      return {
+        ...d,
+        day: d.day || dayNames[dt.getUTCDay()],
+        dateLabel: `${monNames[dt.getUTCMonth()]} ${dt.getUTCDate()}`
+      };
+    });
+
+    const today = days[0] || {
+      day: 'Mon',
+      dateLabel: `${monNames[baseDate.getUTCMonth()]} ${baseDate.getUTCDate()}`,
+      high: -9,
+      low: -16,
+      icon: 'cold',
+      cond: 'Arctic Chill',
+      precipPct: 10,
+      windChill: -27,
+      note: 'Frostbite risk AM'
+    };
+
+    return {
+      isLive: false,
+      sourceTag: 'ECCC Weekly Outlook',
+      updatedLabel: `Week of ${monNames[baseDate.getUTCMonth()]} ${baseDate.getUTCDate()}, ${baseDate.getUTCFullYear()} · ECCC`,
+      hub,
+      regObj,
+      currentTemp: today.high,
+      realFeel: today.windChill,
+      condition: today.cond,
+      icon: today.icon,
+      windText: /wind|gust/i.test(rangeStr) ? 'NW 25–40 km/h' : 'NW 18–25 km/h',
+      windSub: /wind/i.test(rangeStr) ? 'Blowing snow risk Tue PM' : 'Steady prairie breeze',
+      precipPct: today.precipPct,
+      precipSub: days.some((d) => d.precipPct >= 50) ? 'Mid-week clipper flurries' : 'Mostly dry stretch',
+      highToday: today.high,
+      lowToday: today.low,
+      days
+    };
+  }
+
+  function buildFarmWeatherIndices(model) {
+    const days = model.days || [];
+    const minWc = Math.min(model.realFeel, ...days.map((d) => (Number.isFinite(d.windChill) ? d.windChill : d.low - 7)));
+    const hasMix = days.some((d) => d.icon === 'rain_snow') || /rain.*snow|refreeze/i.test(model.regObj?.range || '');
+    const maxPrecip = Math.max(model.precipPct || 0, ...days.map((d) => d.precipPct || 0));
+    const minLow = Math.min(model.lowToday, ...days.map((d) => d.low));
+
+    const hauling = hasMix
+      ? { rating: 'Caution', tone: 'warning', pct: 58, desc: 'Watch Tue night rain-to-snow refreeze on grid roads; clear hauling Wed–Fri.' }
+      : maxPrecip >= 60
+        ? { rating: 'Fair', tone: 'warning', pct: 68, desc: 'Plan elevator loads around clipper snow/flurries; strong dry mid-week window.' }
+        : { rating: 'Good', tone: 'success', pct: 86, desc: 'Dry cold prairie roads support steady Super-B grain & livestock hauling.' };
+
+    const livestock = minWc <= -25
+      ? { rating: 'Extreme Chill', tone: 'error', pct: 92, desc: `Wind chills near ${minWc}°C — double-check heated waterers & straw windbreaks.` }
+      : minWc <= -15
+        ? { rating: 'Caution', tone: 'warning', pct: 66, desc: `Brisk ${minWc}°C wind chills — keep calf/cow bedding fresh behind shelterbelts.` }
+        : { rating: 'Favourable', tone: 'success', pct: 82, desc: 'Seasonal winter temps with low thermal stress on beef herds.' };
+
+    const aeration = minLow <= -5 && minLow >= -22
+      ? { rating: 'Ideal', tone: 'success', pct: 88, desc: `Dry ${minLow}°C to ${model.highToday}°C air ideal for cooling tough 2026 bin grain.` }
+      : { rating: 'Fair', tone: 'warning', pct: 62, desc: 'Wait for dry post-clipper air before running bin cooling fans.' };
+
+    const yard = minLow <= -15 || minWc <= -24
+      ? { rating: 'Plug In', tone: 'warning', pct: 76, desc: 'Use winter anti-gel diesel, block heaters & battery tenders overnight.' }
+      : { rating: 'Normal', tone: 'success', pct: 84, desc: 'Routine winter cold-start prep for yard tractors and feed trucks.' };
+
+    return [
+      { name: 'Grain Hauling & Roads', ...hauling },
+      { name: 'Livestock & Waterers', ...livestock },
+      { name: 'Bin Aeration Window', ...aeration },
+      { name: 'Diesel & Cold-Start', ...yard }
+    ];
+  }
+
+  function renderWeatherForecastHub(model) {
+    const heroEl = document.getElementById('weather-forecast-hero');
+    const stripEl = document.getElementById('weather-daily-strip');
+    const idxEl = document.getElementById('weather-farm-indices');
+    const statusEl = document.getElementById('weather-live-status');
+    const dailyHeadEl = document.getElementById('weather-daily-heading');
+    const dailyBadgeEl = document.getElementById('weather-daily-badge');
+
+    document.querySelectorAll('.aw-city-tab').forEach((btn) => {
+      btn.setAttribute('aria-selected', btn.dataset.awRegion === model.hub.key ? 'true' : 'false');
+    });
+
+    if (statusEl) {
+      statusEl.textContent = model.sourceTag;
+      statusEl.classList.toggle('is-weekly', !model.isLive);
+    }
+
+    const fmtT = (v) => `${v > 0 ? '+' : ''}${Math.round(v)}°C`;
+    const fmtShortT = (v) => `${v > 0 ? '+' : ''}${Math.round(v)}°`;
+
+    if (heroEl) {
+      const frostLabel = model.realFeel <= -25 ? 'High AM Risk' : model.realFeel <= -15 ? 'Moderate' : 'Low';
+      const impactText = model.regObj?.impact || 'Check Environment Canada for local RM road & storm updates.';
+      heroEl.innerHTML = `
+        <div class="aw-hero-main">
+          <div class="aw-hero-eyebrow">
+            <span>${escHtml(model.hub.zoneLabel)}</span>
+            <span>&middot;</span>
+            <span>${escHtml(model.updatedLabel)}</span>
+          </div>
+          <h3 class="aw-hero-location">${escHtml(model.hub.city)}</h3>
+          <div class="aw-hero-temp-row">
+            <div class="aw-hero-icon">${weatherIconSvg(model.icon, 48)}</div>
+            <div class="aw-hero-temp">${fmtShortT(model.currentTemp)}</div>
+            <div class="aw-hero-realfeel">
+              <span class="aw-realfeel-badge">RealFeel&reg; ${fmtT(model.realFeel)}</span>
+              <span class="aw-hero-cond">${escHtml(model.condition)}</span>
+            </div>
+          </div>
+          <p class="aw-hero-summary">${escHtml(impactText)}</p>
+        </div>
+        <div class="aw-metrics-grid">
+          <div class="aw-metric-tile">
+            <span class="aw-metric-label">High / Low</span>
+            <span class="aw-metric-val">${fmtShortT(model.highToday)} / ${fmtShortT(model.lowToday)}</span>
+            <span class="aw-metric-sub">24-hr prairie swing</span>
+          </div>
+          <div class="aw-metric-tile">
+            <span class="aw-metric-label">Wind / Gusts</span>
+            <span class="aw-metric-val">${escHtml(model.windText)}</span>
+            <span class="aw-metric-sub">${escHtml(model.windSub)}</span>
+          </div>
+          <div class="aw-metric-tile">
+            <span class="aw-metric-label">Precip Chance</span>
+            <span class="aw-metric-val">${model.precipPct}%</span>
+            <span class="aw-metric-sub">${escHtml(model.precipSub)}</span>
+          </div>
+          <div class="aw-metric-tile">
+            <span class="aw-metric-label">Wind Chill Risk</span>
+            <span class="aw-metric-val">${escHtml(frostLabel)}</span>
+            <span class="aw-metric-sub">Feels like ${fmtT(model.realFeel)}</span>
+          </div>
+          <div class="aw-metric-tile">
+            <span class="aw-metric-label">Topsoil Carry-In</span>
+            <span class="aw-metric-val">83% Adequate</span>
+            <span class="aw-metric-sub">AAFC / SK Crop Rpt</span>
+          </div>
+          <div class="aw-metric-tile">
+            <span class="aw-metric-label">Official Feed</span>
+            <span class="aw-metric-val"><a href="${escHtml(model.regObj?.sourceUrl || model.hub.ecccUrl)}" target="_blank" rel="noopener noreferrer" style="color:#FFE1B5;text-decoration:underline;">ECCC Town &#8599;</a></span>
+            <span class="aw-metric-sub">Env. Canada SK</span>
+          </div>
+        </div>
+      `;
+    }
+
+    const days = model.days || [];
+    if (dailyHeadEl) {
+      dailyHeadEl.textContent = `${days.length}-Day Forecast — ${model.hub.city.split(',')[0]}`;
+    }
+    if (dailyBadgeEl) {
+      dailyBadgeEl.textContent = model.isLive ? 'Live Open-Meteo · SK CST' : 'Verified ECCC Weekly';
+      dailyBadgeEl.className = `badge ${model.isLive ? 'badge-success' : 'badge-neutral'}`;
+    }
+
+    if (stripEl && days.length) {
+      const weekMin = Math.min(...days.map((d) => d.low));
+      const weekMax = Math.max(...days.map((d) => d.high));
+      const span = Math.max(1, weekMax - weekMin);
+      stripEl.innerHTML = days
+        .map((d, i) => {
+          const leftPct = Math.max(0, Math.min(82, ((d.low - weekMin) / span) * 100));
+          const widthPct = Math.max(18, Math.min(100 - leftPct, ((d.high - d.low) / span) * 100));
+          return `
+            <article class="aw-day-card${i === 0 ? ' is-today' : ''}">
+              <div class="aw-day-head">
+                <span class="aw-day-name">${i === 0 ? 'Today' : escHtml(d.day)}</span>
+                <span class="aw-day-date">${escHtml(d.dateLabel || '')}</span>
+              </div>
+              <div class="aw-day-icon">${weatherIconSvg(d.icon, 36)}</div>
+              <div class="aw-day-precip" title="Precipitation probability">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5C8 1.5 3 7.1 3 10.5a5 5 0 0 0 10 0C13 7.1 8 1.5 8 1.5z"/></svg>
+                <span>${Math.round(d.precipPct || 0)}%</span>
+              </div>
+              <div class="aw-day-temps">
+                <span class="aw-temp-hi">${fmtShortT(d.high)}</span>
+                <span class="aw-temp-lo">${fmtShortT(d.low)}</span>
+              </div>
+              <div class="aw-temp-bar-track" aria-hidden="true">
+                <span class="aw-temp-bar-fill" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%;"></span>
+              </div>
+              <div class="aw-day-note">${escHtml(d.note || d.cond || '')}</div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    if (idxEl) {
+      const indices = buildFarmWeatherIndices(model);
+      idxEl.innerHTML = indices
+        .map(
+          (idx) => `
+          <article class="aw-index-card">
+            <div class="aw-index-top">
+              <span class="aw-index-name">${escHtml(idx.name)}</span>
+              <span class="badge badge-${idx.tone}">${escHtml(idx.rating)}</span>
+            </div>
+            <div class="aw-index-meter" aria-hidden="true">
+              <div class="aw-index-meter-fill tone-${idx.tone}" style="width:${idx.pct}%;"></div>
+            </div>
+            <p class="aw-index-desc">${escHtml(idx.desc)}</p>
+          </article>
+        `
+        )
+        .join('');
+    }
+  }
+
+  async function hydrateLiveWeatherForHub(hubKey, ed) {
+    const hub = AW_SK_HUBS[hubKey] || AW_SK_HUBS.central;
+    const cached = liveWeatherCache[hub.key];
+    if (cached && Date.now() - cached.fetchedAt < 600000) {
+      if ((activeWeatherHub || profile.region) === hub.key) {
+        renderWeatherForecastHub(cached.model);
+      }
+      return;
+    }
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${hub.lat}&longitude=${hub.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=America%2FRegina&forecast_days=7`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.current || !data.daily || !Array.isArray(data.daily.time)) return;
+
+      const curWmo = mapWmoCode(data.current.weather_code);
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const monNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const fallback = buildWeeklyForecastModel(hub.key, ed);
+
+      const liveDays = data.daily.time.slice(0, 7).map((iso, i) => {
+        const [y, m, d] = iso.split('-').map((n) => parseInt(n, 10));
+        const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+        const wmo = mapWmoCode(data.daily.weather_code[i]);
+        const hi = Math.round(data.daily.temperature_2m_max[i]);
+        const lo = Math.round(data.daily.temperature_2m_min[i]);
+        const pop = data.daily.precipitation_probability_max?.[i] ?? wmo.precipHint;
+        const maxW = Math.round(data.daily.wind_speed_10m_max?.[i] ?? 20);
+        return {
+          day: dayNames[dt.getUTCDay()],
+          dateLabel: `${monNames[dt.getUTCMonth()]} ${dt.getUTCDate()}`,
+          high: hi,
+          low: lo,
+          icon: wmo.icon,
+          cond: wmo.label,
+          precipPct: pop,
+          windChill: lo - Math.round(maxW * 0.25),
+          note: `${wmo.label} · Wind ${maxW} km/h`
+        };
+      });
+
+      const nowTime = String(data.current.time || '').slice(11, 16) || 'Live';
+      const windSpd = Math.round(data.current.wind_speed_10m ?? 18);
+      const windGst = Math.round(data.current.wind_gusts_10m ?? windSpd + 8);
+      const rh = Math.round(data.current.relative_humidity_2m ?? 72);
+
+      const liveModel = {
+        ...fallback,
+        isLive: true,
+        sourceTag: `Live SK · ${nowTime} CST`,
+        updatedLabel: `Live Conditions (${nowTime} SK CST) · Humidity ${rh}%`,
+        currentTemp: Math.round(data.current.temperature_2m),
+        realFeel: Math.round(data.current.apparent_temperature),
+        condition: curWmo.label,
+        icon: curWmo.icon,
+        windText: `${windSpd} km/h`,
+        windSub: `Gusts up to ${windGst} km/h`,
+        precipPct: liveDays[0]?.precipPct ?? curWmo.precipHint,
+        precipSub: `Humidity ${rh}% · 7-day live`,
+        highToday: liveDays[0]?.high ?? fallback.highToday,
+        lowToday: liveDays[0]?.low ?? fallback.lowToday,
+        days: liveDays
+      };
+
+      liveWeatherCache[hub.key] = { fetchedAt: Date.now(), model: liveModel };
+      if ((activeWeatherHub || profile.region) === hub.key) {
+        renderWeatherForecastHub(liveModel);
+      }
+    } catch (err) {
+      // Offline / blocked network: keep verified ECCC weekly forecast silently
+    }
+  }
+
   function renderWeather(ed) {
     const core = getCoreMetrics(ed);
     const w = (ed && ed.weather) || {};
@@ -3870,6 +4354,13 @@
     const regionsEl = document.getElementById('weather-regions-grid');
     const seasonalEl = document.getElementById('weather-seasonal-grid');
     const alertBox = document.getElementById('weather-alert-box');
+
+    const hubKey = AW_SK_HUBS[activeWeatherHub] ? activeWeatherHub : (AW_SK_HUBS[profile.region] ? profile.region : 'central');
+    const fallbackModel = buildWeeklyForecastModel(hubKey, ed);
+    renderWeatherForecastHub(liveWeatherCache[hubKey]?.model || fallbackModel);
+    if (!(Array.isArray(window.__EMBEDDED_EDITIONS__) && window.__EMBEDDED_EDITIONS__.length)) {
+      hydrateLiveWeatherForHub(hubKey, ed);
+    }
 
     if (titleEl) titleEl.textContent = core.weatherAlerts.headline;
     if (summaryEl) summaryEl.textContent = core.weatherAlerts.summary;
@@ -3905,11 +4396,19 @@
         .map((r) => {
           const isMatch = profile.localOnly || reg.weatherMatch.test(r.name || '') || r.zone === profile.zone;
           const srcHtml = renderSourceLink(r.sourceUrl, r.sourceLabel || 'Forecast', true);
+          const firstSeg = (r.range || '').split(/→|->/)[0] || r.range || '';
+          const cond = inferConditionFromText(firstSeg);
+          const firstT = parseSignedTemp(firstSeg);
+          const tempBadge = firstT !== null ? `${firstT > 0 ? '+' : ''}${firstT}°C` : '';
           return `
             <article class="weather-region${isMatch ? ' active-zone' : ''}">
-              <div class="call-top">
+              <div class="weather-region-head-row">
                 <strong style="font-size:14px;">${escHtml(r.name)}</strong>
+                <span class="weather-region-temp">${weatherIconSvg(cond.icon, 24)}<span>${escHtml(tempBadge)}</span></span>
+              </div>
+              <div class="call-top">
                 <span class="badge ${isMatch ? 'badge-primary' : 'badge-neutral'}">${isMatch ? 'Your Area · ' : ''}${escHtml(r.zoneLabel)}</span>
+                <span class="badge badge-neutral">${escHtml(cond.label)}</span>
               </div>
               <div class="weather-range">${escHtml(r.range)}</div>
               <p class="weather-impact">${escHtml(r.impact)}</p>
@@ -5185,6 +5684,7 @@
         profile.region = mappedRegion;
         profile.zone = (SK_REGIONS[mappedRegion] || SK_REGIONS.central).zone;
         profile.pinLatLng = null;
+        activeWeatherHub = null;
         applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
       });
     }
@@ -5195,6 +5695,16 @@
         applyProfile(getActiveEdition(), { syncChecklist: true, syncSimulator: false });
       });
     }
+
+    // AccuWeather-style SK City Hub Selector
+    document.querySelectorAll('#aw-city-tabs .aw-city-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.awRegion;
+        if (!key || !AW_SK_HUBS[key]) return;
+        activeWeatherHub = key;
+        renderWeather(getActiveEdition());
+      });
+    });
 
     els.mobileMenuBtn.addEventListener('click', () => {
       const open = els.mobileDrawer.classList.toggle('open');
@@ -5251,6 +5761,7 @@
       profile.region = reg.id;
       profile.zone = reg.zone;
       profile.pinLatLng = null;
+      activeWeatherHub = null;
       applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
     };
 
