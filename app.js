@@ -3074,6 +3074,27 @@
     return best;
   }
 
+  const SK_PROVINCE_BORDER = [
+    [49.0, -110.005],
+    [60.0, -110.005],
+    [60.0, -102.0],
+    [55.0, -102.0],
+    [54.0, -101.88],
+    [53.0, -101.85],
+    [52.0, -101.62],
+    [51.0, -101.55],
+    [50.0, -101.45],
+    [49.0, -101.362]
+  ];
+  const SK_FIT_BOUNDS = [
+    [48.85, -110.10],
+    [60.12, -101.30]
+  ];
+  const SK_MAX_BOUNDS = [
+    [48.3, -110.8],
+    [60.4, -100.6]
+  ];
+
   function refreshMapSize() {
     if (!skMap) return;
     setTimeout(() => {
@@ -3081,13 +3102,7 @@
         skMap.invalidateSize();
         const mapEl = document.getElementById('sk-real-map');
         if (!skMapFitted && mapEl && mapEl.offsetWidth > 0) {
-          skMap.fitBounds(
-            [
-              [48.95, -110.15],
-              [54.25, -101.25]
-            ],
-            { padding: [6, 6] }
-          );
+          skMap.fitBounds(SK_FIT_BOUNDS, { padding: [8, 8] });
           skMapFitted = true;
         }
       } catch (err) {}
@@ -3126,11 +3141,29 @@
       scrollWheelZoom: false,
       minZoom: 4,
       maxZoom: 12,
+      maxBounds: SK_MAX_BOUNDS,
+      maxBoundsViscosity: 0.9,
       attributionControl: true
     });
     if (skMap.attributionControl && skMap.attributionControl.setPrefix) {
       skMap.attributionControl.setPrefix(false);
     }
+
+    // Layered panes: satellite (200) -> Esri labels (350) -> SK-only mask (420) -> soil zones (450) -> pin (470)
+    const refPane = skMap.createPane('skRefPane');
+    refPane.style.zIndex = 350;
+    refPane.style.pointerEvents = 'none';
+
+    const maskPane = skMap.createPane('skMaskPane');
+    maskPane.style.zIndex = 420;
+    maskPane.style.pointerEvents = 'none';
+
+    const zonesPane = skMap.createPane('skZonesPane');
+    zonesPane.style.zIndex = 450;
+
+    const pinPane = skMap.createPane('skPinPane');
+    pinPane.style.zIndex = 470;
+    pinPane.style.pointerEvents = 'none';
 
     const esriSatTiles = window.L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -3145,7 +3178,7 @@
       {
         maxZoom: 18,
         opacity: 0.78,
-        pane: 'overlayPane'
+        pane: 'skRefPane'
       }
     ).addTo(skMap);
 
@@ -3161,6 +3194,31 @@
         }
       ).addTo(skMap);
     });
+
+    // Inverted mask completely hides Alberta, Manitoba, NWT, and U.S. states outside Saskatchewan
+    const worldOuter = [
+      [85, -180],
+      [85, 180],
+      [-85, 180],
+      [-85, -180]
+    ];
+    window.L.polygon([worldOuter, SK_PROVINCE_BORDER], {
+      pane: 'skMaskPane',
+      stroke: false,
+      fillColor: '#F3EFE6',
+      fillOpacity: 1,
+      interactive: false
+    }).addTo(skMap);
+
+    // Crisp Saskatchewan provincial silhouette outline
+    window.L.polygon(SK_PROVINCE_BORDER, {
+      pane: 'skMaskPane',
+      color: '#1B5235',
+      weight: 2.2,
+      opacity: 0.95,
+      fill: false,
+      interactive: false
+    }).addTo(skMap);
 
     [
       ['Swift Current', [50.15, -108.35]],
@@ -3182,6 +3240,7 @@
 
     Object.values(SK_REGIONS).forEach((reg) => {
       const poly = window.L.polygon(reg.polygon, {
+        pane: 'skZonesPane',
         color: '#EAE6DC',
         weight: 1.4,
         opacity: 0.72,
@@ -3212,6 +3271,7 @@
     const initialReg = SK_REGIONS[profile.region] || SK_REGIONS.central;
     const startLatLng = Array.isArray(profile.pinLatLng) && profile.pinLatLng.length === 2 ? profile.pinLatLng : initialReg.center;
     skFarmPin = window.L.circleMarker(startLatLng, {
+      pane: 'skPinPane',
       radius: 7,
       color: '#FFFFFF',
       weight: 2.5,
@@ -3222,22 +3282,18 @@
 
     skMap.on('click', (e) => {
       if (!e || !e.latlng) return;
+      const { lat, lng } = e.latlng;
+      if (lat < 49.0 || lat > 60.0 || lng < -110.01 || lng > -101.35) return;
       const picked = resolveRegionFromLatLng(e.latlng);
       profile.region = picked.id;
       profile.zone = picked.zone;
-      profile.pinLatLng = [Number(e.latlng.lat.toFixed(4)), Number(e.latlng.lng.toFixed(4))];
+      profile.pinLatLng = [Number(lat.toFixed(4)), Number(lng.toFixed(4))];
       activeWeatherHub = null;
       applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
     });
 
     if (mapEl.offsetWidth > 0) {
-      skMap.fitBounds(
-        [
-          [48.95, -110.15],
-          [54.25, -101.25]
-        ],
-        { padding: [6, 6] }
-      );
+      skMap.fitBounds(SK_FIT_BOUNDS, { padding: [8, 8] });
       skMapFitted = true;
     } else {
       skMap.setView(initialReg.center, 5);
