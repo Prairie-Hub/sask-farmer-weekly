@@ -3087,12 +3087,8 @@
     [49.0, -101.362]
   ];
   const SK_FIT_BOUNDS = [
-    [48.85, -110.10],
-    [60.12, -101.30]
-  ];
-  const SK_MAX_BOUNDS = [
-    [48.3, -110.8],
-    [60.4, -100.6]
+    [48.8, -110.15],
+    [60.2, -101.25]
   ];
 
   function refreshMapSize() {
@@ -3101,8 +3097,8 @@
       try {
         skMap.invalidateSize();
         const mapEl = document.getElementById('sk-real-map');
-        if (!skMapFitted && mapEl && mapEl.offsetWidth > 0) {
-          skMap.fitBounds(SK_FIT_BOUNDS, { padding: [8, 8] });
+        if (mapEl && mapEl.offsetWidth > 0) {
+          skMap.fitBounds(SK_FIT_BOUNDS, { padding: [10, 10], animate: false });
           skMapFitted = true;
         }
       } catch (err) {}
@@ -3116,11 +3112,11 @@
       const base = SK_REGIONS[id];
       const active = id === reg.id;
       layer.setStyle({
-        color: active ? '#F6B05B' : '#EAE6DC',
-        weight: active ? 2.6 : 1.4,
-        opacity: active ? 0.98 : 0.72,
+        color: active ? '#F6B05B' : 'rgba(255, 255, 255, 0.72)',
+        weight: active ? 2.6 : 1.3,
+        opacity: active ? 0.98 : 0.75,
         fillColor: base.fillColor,
-        fillOpacity: active ? 0.34 : 0.20
+        fillOpacity: active ? 0.36 : 0.18
       });
       if (active && layer.bringToFront) layer.bringToFront();
     });
@@ -3137,23 +3133,23 @@
     if (!mapEl) return;
 
     skMap = window.L.map(mapEl, {
-      zoomControl: true,
+      zoomControl: false,
+      dragging: false,
+      touchZoom: false,
+      doubleClickZoom: false,
       scrollWheelZoom: false,
-      minZoom: 4,
-      maxZoom: 12,
-      maxBounds: SK_MAX_BOUNDS,
-      maxBoundsViscosity: 0.9,
+      boxZoom: false,
+      keyboard: false,
+      zoomSnap: 0.05,
+      minZoom: 3.5,
+      maxZoom: 8,
       attributionControl: true
     });
     if (skMap.attributionControl && skMap.attributionControl.setPrefix) {
       skMap.attributionControl.setPrefix(false);
     }
 
-    // Layered panes: satellite (200) -> Esri labels (350) -> SK-only mask (420) -> soil zones (450) -> pin (470)
-    const refPane = skMap.createPane('skRefPane');
-    refPane.style.zIndex = 350;
-    refPane.style.pointerEvents = 'none';
-
+    // Layered panes: satellite (200) -> SK-only mask (420) -> soil zones (450) -> pin (470)
     const maskPane = skMap.createPane('skMaskPane');
     maskPane.style.zIndex = 420;
     maskPane.style.pointerEvents = 'none';
@@ -3170,15 +3166,6 @@
       {
         maxZoom: 18,
         attribution: 'Imagery &copy; Esri'
-      }
-    ).addTo(skMap);
-
-    window.L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-      {
-        maxZoom: 18,
-        opacity: 0.78,
-        pane: 'skRefPane'
       }
     ).addTo(skMap);
 
@@ -3205,7 +3192,7 @@
     window.L.polygon([worldOuter, SK_PROVINCE_BORDER], {
       pane: 'skMaskPane',
       stroke: false,
-      fillColor: '#F3EFE6',
+      fillColor: '#FAF8F3',
       fillOpacity: 1,
       interactive: false
     }).addTo(skMap);
@@ -3214,26 +3201,37 @@
     window.L.polygon(SK_PROVINCE_BORDER, {
       pane: 'skMaskPane',
       color: '#1B5235',
-      weight: 2.2,
-      opacity: 0.95,
+      weight: 2,
+      opacity: 0.92,
       fill: false,
       interactive: false
     }).addTo(skMap);
 
+    // Subtle northern Saskatchewan title + clean SK city labels (no duplicate Esri labels)
+    window.L.marker([57.4, -106.0], {
+      interactive: false,
+      keyboard: false,
+      icon: window.L.divIcon({
+        className: 'sk-province-label',
+        html: '<span>SASKATCHEWAN</span>',
+        iconSize: [0, 0]
+      })
+    }).addTo(skMap);
+
     [
-      ['Swift Current', [50.15, -108.35]],
-      ['Saskatoon', [52.28, -106.67]],
-      ['Regina', [50.45, -104.25]],
-      ['Yorkton', [51.35, -102.25]],
-      ['Melfort', [53.05, -104.61]]
+      ['Swift Current', [50.25, -108.15]],
+      ['Saskatoon', [52.2, -106.4]],
+      ['Regina', [50.45, -104.55]],
+      ['Yorkton', [51.35, -103.05]],
+      ['Melfort', [53.15, -104.6]]
     ].forEach(([name, coords]) => {
       window.L.marker(coords, {
         interactive: false,
         keyboard: false,
         icon: window.L.divIcon({
           className: 'sk-city-label',
-          html: escHtml(name),
-          iconSize: null
+          html: `<span>${escHtml(name)}</span>`,
+          iconSize: [0, 0]
         })
       }).addTo(skMap);
     });
@@ -3241,11 +3239,11 @@
     Object.values(SK_REGIONS).forEach((reg) => {
       const poly = window.L.polygon(reg.polygon, {
         pane: 'skZonesPane',
-        color: '#EAE6DC',
-        weight: 1.4,
-        opacity: 0.72,
+        color: 'rgba(255, 255, 255, 0.72)',
+        weight: 1.3,
+        opacity: 0.75,
         fillColor: reg.fillColor,
-        fillOpacity: 0.20
+        fillOpacity: 0.18
       }).addTo(skMap);
 
       poly.bindTooltip(`${reg.label} · ${reg.zoneTitle} (Click to select)`, {
@@ -3272,9 +3270,9 @@
     const startLatLng = Array.isArray(profile.pinLatLng) && profile.pinLatLng.length === 2 ? profile.pinLatLng : initialReg.center;
     skFarmPin = window.L.circleMarker(startLatLng, {
       pane: 'skPinPane',
-      radius: 7,
+      radius: 6.5,
       color: '#FFFFFF',
-      weight: 2.5,
+      weight: 2.2,
       fillColor: '#E46B17',
       fillOpacity: 1,
       interactive: false
@@ -3293,10 +3291,10 @@
     });
 
     if (mapEl.offsetWidth > 0) {
-      skMap.fitBounds(SK_FIT_BOUNDS, { padding: [8, 8] });
+      skMap.fitBounds(SK_FIT_BOUNDS, { padding: [10, 10], animate: false });
       skMapFitted = true;
     } else {
-      skMap.setView(initialReg.center, 5);
+      skMap.setView([54.5, -105.8], 4.2);
     }
     syncRealSkMap();
     refreshMapSize();
