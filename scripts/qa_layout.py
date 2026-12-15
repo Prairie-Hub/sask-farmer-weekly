@@ -311,18 +311,54 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             if b["right"] > b["innerW"] + 1:
                                 errors.append(f"[{label}] #checklist button #{b['id']} clips right edge ({b['right']} > {b['innerW']})")
 
-                    if pg == "markets":
-                        pad = page.evaluate(
+                    if pg == "weather":
+                        aw_check = page.evaluate(
                             """() => {
-                                const td = document.querySelector('#markets .your-zone-row td:first-child');
-                                if (!td) return null;
-                                return parseFloat(getComputedStyle(td).paddingLeft || '0');
+                                const tabs = Array.from(document.querySelectorAll('#aw-city-tabs .aw-city-tab'));
+                                const results = [];
+                                for (const t of tabs) {
+                                    t.click();
+                                    const heroText = (document.getElementById('weather-forecast-hero')?.textContent || '').trim();
+                                    const dayCards = document.querySelectorAll('#weather-daily-strip .aw-day-card').length;
+                                    const idxCards = document.querySelectorAll('#weather-farm-indices .aw-index-card').length;
+                                    const ovf = document.documentElement.scrollWidth > window.innerWidth;
+                                    results.push({
+                                        key: t.dataset.awRegion || '',
+                                        heroLen: heroText.length,
+                                        dayCards,
+                                        idxCards,
+                                        ovf
+                                    });
+                                }
+                                const centralBtn = document.querySelector('#aw-city-tabs .aw-city-tab[data-aw-region="central"]');
+                                if (centralBtn) centralBtn.click();
+                                window.scrollTo(0, 0);
+                                return {tabCount: tabs.length, results};
                             }"""
                         )
-                        if pad is not None and pad < 8:
-                            errors.append(f"[{label}] #markets .your-zone-row td:first-child paddingLeft={pad}px < 8px (clips accent bar)")
+                        if aw_check["tabCount"] < 4:
+                            errors.append(f"[{label}] #weather expected 4 .aw-city-tab buttons, found {aw_check['tabCount']}")
+                        for r in aw_check["results"]:
+                            if r["heroLen"] < 40 or r["dayCards"] < 5 or r["idxCards"] < 4 or r["ovf"]:
+                                errors.append(f"[{label}] #weather Forecast Hub failure on city '{r['key']}': {r}")
+
+                    if pg == "markets":
+                        mkt = page.evaluate(
+                            """() => {
+                                const td = document.querySelector('#markets .your-zone-row td:first-child');
+                                const pad = td ? parseFloat(getComputedStyle(td).paddingLeft || '0') : null;
+                                const benchCards = document.querySelectorAll('#livestock-benchmarks .livestock-bench-card').length;
+                                return {pad, benchCards};
+                            }"""
+                        )
+                        if mkt["pad"] is not None and mkt["pad"] < 8:
+                            errors.append(f"[{label}] #markets .your-zone-row td:first-child paddingLeft={mkt['pad']}px < 8px (clips accent bar)")
+                        if mkt["benchCards"] < 3:
+                            errors.append(f"[{label}] #markets expected >=3 livestock benchmark cards, found {mkt['benchCards']}")
 
                     if screenshots_dir and pg in ("weather", "markets", "checklist"):
+                        page.evaluate("window.scrollTo(0, 0);")
+                        page.wait_for_timeout(80)
                         page.screenshot(path=str(screenshots_dir / f"{label}_{pg}.png"))
 
                 real_console_errs = [e for e in console_errs if "ERR_FAILED" not in e]
