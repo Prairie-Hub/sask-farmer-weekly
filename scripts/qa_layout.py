@@ -134,7 +134,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     page.on(
                         "response",
                         lambda resp: failed_local.append(f"{resp.status} {resp.url}")
-                        if resp.url.startswith("https://baler-twine.pages.dev") and resp.status >= 400
+                        if resp.url.startswith(("https://balertwine.ca", "https://baler-twine.pages.dev")) and resp.status >= 400
                         else None,
                     )
 

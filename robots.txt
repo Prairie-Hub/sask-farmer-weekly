@@ -25,4 +25,4 @@ Allow: /
 Disallow: /scripts/
 Disallow: /data/bale_twine.db
 
-Sitemap: https://baler-twine.pages.dev/sitemap.xml
+Sitemap: https://balertwine.ca/sitemap.xml

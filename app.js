@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const CANONICAL_SITE_URL = 'https://baler-twine.pages.dev/';
+  const CANONICAL_SITE_URL = 'https://balertwine.ca/';
   const CHECKS_PREFIX = 'baler_twine_checks_';
   const LEGACY_CHECKS_PREFIX = 'bale_twine_checks_';
   const CUSTOM_TASKS_PREFIX = 'baler_twine_custom_tasks_';

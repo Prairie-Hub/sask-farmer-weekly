@@ -1,6 +1,6 @@
 # Baler Twine — Saskatchewan Farm Weekly
 
-**Live Website:** [https://baler-twine.pages.dev/](https://baler-twine.pages.dev/)
+**Live Website:** [https://balertwine.ca/](https://balertwine.ca/)
 
 An automated weekly web application built specifically for Saskatchewan mixed farms (grains, oilseeds, pulses, and cattle/livestock). Designed with semantic HTML5, Vanilla CSS, and Vanilla JavaScript to run cleanly on Cloudflare Pages, desktop, and mobile devices.
 

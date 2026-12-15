@@ -26,7 +26,7 @@ from verify_links import verify_edition_links, verify_repo_links
 from db_store import sync_editions_to_db
 
 SITE_DIR = Path(__file__).resolve().parent.parent
-SITE_URL = "https://baler-twine.pages.dev/"
+SITE_URL = "https://balertwine.ca/"
 DEFAULT_TARGET = SITE_DIR / "data" / "editions.json"
 ARTIFACT_HTML = Path(
     "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/"

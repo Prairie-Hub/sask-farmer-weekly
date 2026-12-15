@@ -36,6 +36,7 @@ SKIP_HOSTS = (
     "schema.org",
     "w3.org",
     "www.w3.org",
+    "balertwine.ca",
     "baler-twine.pages.dev",
 )
 
