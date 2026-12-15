@@ -91,9 +91,9 @@
       "sourceUrl": "https://www.bankofcanada.ca/rates/banking-and-financial-statistics/posted-interest-rates-offered-by-chartered-banks/"
     },
     "cad_usd": {
-      "usdPerCad": 0.6958,
-      "cadPerUsd": 1.4371,
-      "asOf": "2026-12-11",
+      "usdPerCad": 0.6931,
+      "cadPerUsd": 1.4428,
+      "asOf": "2026-12-14",
       "sourceLabel": "Bank of Canada FX",
       "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
     },
@@ -139,9 +139,9 @@
         "liveKey": "boc_policy"
       },
       {
-        "label": "CAD / USD (BoC Dec 11)",
-        "value": "0.6958 (1.4371)",
-        "note": "Official BoC daily avg · supports export cash bids",
+        "label": "CAD / USD (BoC Dec 14)",
+        "value": "0.6931 (1.4428)",
+        "note": "Official BoC Dec 14 (-0.0027) · supports SK export bids",
         "tone": "success",
         "sourceLabel": "Bank of Canada FX",
         "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/",
@@ -269,21 +269,21 @@
       }
     ],
     "weather": {
-      "alertTitle": "Post-Storm Arctic Chill (-27°C to -30°C Wind Chills Mon AM) → Tue Rain/Snow Clipper & Mild Fri",
-      "alertBody": "Updated Dec 14 (ECCC): No active Saskatchewan weather warnings after the weekend storm cleared. Bitter Monday morning wind chills (-27°C Saskatoon, -28°C Yorkton, frostbite risk) ease Tuesday as a quick clipper brings +3°C rain flipping to windy snow (-8°C) in SW SK and Tuesday night snow/flurries across Central, South-Central, and East SK before dry seasonal weather returns Wed–Fri.",
+      "alertTitle": "Tue Dec 15 Clipper: Freezing Rain Risk, Afternoon Snow & NW 50–70 km/h Gusts → Dry Mid-Week",
+      "alertBody": "Updated Dec 15 (ECCC): No active Saskatchewan weather warnings. A fast Tuesday clipper brings +6°C rain flipping to windy snow (-8°C, NW 50–70 km/h, WC -17) in SW SK, plus freezing rain risk and afternoon/evening snow with NW 30–60 km/h gusts across Central and East SK before dry seasonal weather returns Wed–Fri.",
       "farmActions": [
-        "Post-Storm Yard & Bin Pads: Clear weekend drifts from bin pads, feed alleys, and grain chutes Monday while cold air keeps snow dry before Tuesday's thaw/freeze.",
-        "Tuesday Rain-to-Snow Refreeze (SW/South): Watch for slick grid roads Tuesday night as Swift Current flips from +3°C rain to -8°C windy snow—time hauling accordingly.",
-        "Cattle Bedding & Heated Waterers: Inspect heated waterer floats/elements and refresh straw bedding after -27°C to -30°C Monday morning wind chills.",
-        "Bin Aeration & Snowpack Watch: Run cooling fans on tough 2026 grain during dry Wed–Thu air (-6°C to -15°C) and preserve snow-trapping stubble against El Niño thaws."
+        "Tuesday Freezing Rain & Refreeze: Watch for slick highways and grid roads Tuesday afternoon/evening as Swift Current flips from +6°C rain to -8°C windy snow and Saskatoon/Yorkton see freezing rain risk.",
+        "Grain Hauling Window: Finish local elevator hauls before Tuesday afternoon gusts (50–70 km/h SW, 30–50 km/h Central) or shift loads into clear Wed–Fri windows.",
+        "Cattle Bedding & Windbreaks: Check heated waterers and straw bedding ahead of Tuesday night blowing snow and -16°C to -17°C overnight wind chills.",
+        "Bin Aeration & Snowpack Watch: Run cooling fans on tough 2026 grain during dry Wed–Thu air (-5°C to -14°C) and preserve tall stubble against El Niño winter thaws."
       ],
       "regions": [
         {
           "name": "Southwest (Swift Current / Maple Creek)",
           "zone": "brown",
           "zoneLabel": "Brown Soil Zone",
-          "range": "Mon -1°C (AM WC -18, 30% flurries) → Tue +3°C rain turning to windy snow (-8°C) → Wed–Thu sunny -4°C to -3°C → Fri +3°C",
-          "impact": "Watch flash refreeze Tuesday night after +3°C rain drops to -8°C with wind; sunny mid-week ideal for yard work & hauling.",
+          "range": "Tue +6°C (60% rain/snow, NW 50–70 night -8°C) → Wed -4°C (low -11°C) → Thu -3°C (low -11°C) → Fri 0°C (low -7°C) → Sat -2°C",
+          "impact": "Watch flash refreeze Tuesday evening as +6°C rain flips to -8°C snow with NW 50–70 km/h gusts; clear Wed–Fri ideal for hauling.",
           "sourceLabel": "Env. Canada SW",
           "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=50.28,-107.79"
         },
@@ -291,8 +291,8 @@
           "name": "Central (Saskatoon / Rosetown)",
           "zone": "dark_brown",
           "zoneLabel": "Dark Brown Soil Zone",
-          "range": "Mon -9°C (AM WC -27, frostbite risk) → Tue -2°C (60% flurries, windy night -8°C) → Wed–Thu -6°C to -8°C (lows -15°C) → Fri -3°C",
-          "impact": "Cold Monday morning starts (-27 wind chill); strong hauling window Mon afternoon & Wed–Fri around Tuesday evening flurries.",
+          "range": "Tue -1°C (freezing rain risk, PM snow, NW 30–50, low -7°C) → Wed -5°C (sunny, low -14°C) → Thu -9°C (low -12°C) → Fri -4°C (40% flurries) → Sat -5°C",
+          "impact": "Watch midday freezing rain risk and afternoon snow/gusts Tuesday; strong dry hauling & bin-aeration window Wed–Thu.",
           "sourceLabel": "Env. Canada Saskatoon",
           "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659"
         },
@@ -300,8 +300,8 @@
           "name": "South-Central (Regina / Moose Jaw)",
           "zone": "dark_brown",
           "zoneLabel": "Dark Brown Soil Zone",
-          "range": "Mon -9°C (clear night -12°C) → Tue -3°C (60% flurries, snow & wind overnight -7°C) → Wed–Thu -4°C to -3°C → Fri +1°C",
-          "impact": "Clear post-storm roads Monday & Wed–Fri; schedule grain/livestock deliveries around Tuesday night snow before Friday's +1°C thaw.",
+          "range": "Tue -3°C (60% flurries, snow & wind overnight -7°C) → Wed -4°C (sunny, low -11°C) → Thu -3°C (low -11°C) → Fri +1°C → Sat -3°C",
+          "impact": "Plan grain and livestock deliveries around Tuesday evening flurries/wind; dry sunny stretch Wed–Fri before Friday thaw.",
           "sourceLabel": "Env. Canada Regina",
           "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=50.450,-104.617"
         },
@@ -309,8 +309,8 @@
           "name": "East / Northeast (Yorkton / Melfort)",
           "zone": "black",
           "zoneLabel": "Black Soil Zone",
-          "range": "Mon -10°C (AM WC -28, night -15°C) → Tue -4°C (snow & wind overnight -5°C) → Wed -4°C windy → Thu -8°C (-17°C night) → Fri -6°C",
-          "impact": "Sharp Monday AM frostbite wind chills (-28°C) and Tuesday night snow; use dry Wed–Thu cold air to check tough bin grain.",
+          "range": "Tue -2°C (60% flurries, freezing rain risk, evening snow NW 40–60, low -6°C) → Wed -3°C (low -11°C) → Thu -7°C (low -12°C) → Fri -6°C (60% flurries) → Sat -3°C",
+          "impact": "Watch afternoon freezing rain risk and evening blowing snow Tuesday; dry cold air Wed–Thu suits bin cooling.",
           "sourceLabel": "Env. Canada East SK",
           "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=51.210,-102.449"
         }
