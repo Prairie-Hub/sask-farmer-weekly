@@ -91,9 +91,9 @@
       "sourceUrl": "https://www.bankofcanada.ca/rates/banking-and-financial-statistics/posted-interest-rates-offered-by-chartered-banks/"
     },
     "cad_usd": {
-      "usdPerCad": 0.6931,
-      "cadPerUsd": 1.4428,
-      "asOf": "2026-12-14",
+      "usdPerCad": 0.6939,
+      "cadPerUsd": 1.4412,
+      "asOf": "2026-12-15",
       "sourceLabel": "Bank of Canada FX",
       "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
     },
@@ -139,18 +139,18 @@
         "liveKey": "boc_policy"
       },
       {
-        "label": "CAD / USD (BoC Dec 14)",
-        "value": "0.6931 (1.4428)",
-        "note": "Official BoC Dec 14 (-0.0027) · supports SK export bids",
+        "label": "CAD / USD (BoC Dec 15)",
+        "value": "0.6939 (1.4412)",
+        "note": "Official BoC Dec 15 (+0.0008) · supports SK export bids",
         "tone": "success",
         "sourceLabel": "Bank of Canada FX",
         "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/",
         "liveKey": "boc_fx"
       },
       {
-        "label": "ICE Canola / PDQ SK (Dec 14)",
-        "value": "$747.30/t · $15.56–$15.78/bu",
-        "note": "ICE Jan '27 (-$16.00 / -2.10%) · PDQ 4-quadrant SK cash",
+        "label": "ICE Canola / PDQ SK (Dec 16)",
+        "value": "$747.30/t · $15.57–$15.80/bu",
+        "note": "ICE Jan '27 (Dec 14) · PDQ Dec 16 rebound (+30¢ vs Dec 15)",
         "tone": "warning",
         "sourceLabel": "ICE Futures",
         "sourceUrl": "https://www.ice.com/products/251/Canola-Futures/data"
@@ -1358,7 +1358,7 @@
       "aafcUrl": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-11-19",
       "iceUrl": "https://www.ice.com/products/251/Canola-Futures/data",
       "pdqDailyUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/",
-      "pdqCanolaUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-14/",
+      "pdqCanolaUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-16/",
       "iceFutures": {
         "asOf": "Dec 14, 2026 (Close)",
         "sourceLabel": "ICE Futures / AB Canola",
@@ -1396,26 +1396,26 @@
         ]
       },
       "pdqRegional": {
-        "asOf": "Dec 14, 2026",
+        "asOf": "Dec 16, 2026 (Canola) · Dec 14 (Wheat/Peas)",
         "sourceLabel": "PDQ (Alberta Grains / SaskCanola / SaskWheat)",
         "sourceTier": "Producer Commission Index",
         "sourceUrl": "https://www.pdqinfo.ca/",
         "dailyReportUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/",
-        "canolaCurveUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-14/",
+        "canolaCurveUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-16/",
         "quadrants": {
           "nw": {
             "label": "NW Sask",
             "areas": "Saskatoon, Battleford & Lloydminster",
-            "canolaTonne": 686.02,
-            "canolaBu": 15.56,
+            "canolaTonne": 686.52,
+            "canolaBu": 15.57,
             "canolaCurve": {
-              "spot": 15.56,
-              "jan": 15.6,
-              "feb": 15.75,
-              "mar": 15.78,
-              "may": 16.01,
-              "jul": 16.06,
-              "sep": 14.67
+              "spot": 15.57,
+              "jan": 15.61,
+              "feb": 15.77,
+              "mar": 15.8,
+              "may": 16.06,
+              "jul": 16.1,
+              "sep": 14.75
             },
             "cwrsTonne": 312.89,
             "cwrsBu": 8.52,
@@ -1429,16 +1429,16 @@
           "sw": {
             "label": "SW Sask",
             "areas": "Swift Current, Kindersley & Maple Creek",
-            "canolaTonne": 694.3,
-            "canolaBu": 15.75,
+            "canolaTonne": 694.02,
+            "canolaBu": 15.74,
             "canolaCurve": {
-              "spot": 15.75,
+              "spot": 15.74,
               "jan": 15.76,
-              "feb": 15.91,
-              "mar": 15.91,
-              "may": 16.23,
-              "jul": 16.37,
-              "sep": 15.06
+              "feb": 15.92,
+              "mar": 15.92,
+              "may": 16.27,
+              "jul": 16.4,
+              "sep": 15.13
             },
             "cwrsTonne": 296.45,
             "cwrsBu": 8.07,
@@ -1452,16 +1452,16 @@
           "ne": {
             "label": "NE Sask",
             "areas": "Melfort, Tisdale & Prince Albert",
-            "canolaTonne": 688.86,
-            "canolaBu": 15.62,
+            "canolaTonne": 687.84,
+            "canolaBu": 15.6,
             "canolaCurve": {
-              "spot": 15.62,
-              "jan": 15.66,
-              "feb": 15.8,
+              "spot": 15.6,
+              "jan": 15.64,
+              "feb": 15.79,
               "mar": 15.8,
-              "may": 16.03,
-              "jul": 16.25,
-              "sep": 14.82
+              "may": 16.04,
+              "jul": 16.27,
+              "sep": 14.88
             },
             "cwrsTonne": 307.93,
             "cwrsBu": 8.38,
@@ -1475,16 +1475,16 @@
           "se": {
             "label": "SE Sask",
             "areas": "Regina, Moose Jaw, Weyburn & Yorkton",
-            "canolaTonne": 695.64,
-            "canolaBu": 15.78,
+            "canolaTonne": 696.66,
+            "canolaBu": 15.8,
             "canolaCurve": {
-              "spot": 15.78,
-              "jan": 15.84,
-              "feb": 15.97,
-              "mar": 15.98,
-              "may": 16.29,
-              "jul": 16.42,
-              "sep": 15.22
+              "spot": 15.8,
+              "jan": 15.88,
+              "feb": 16.0,
+              "mar": 16.02,
+              "may": 16.35,
+              "jul": 16.45,
+              "sep": 15.29
             },
             "cwrsTonne": 289.89,
             "cwrsBu": 7.89,
