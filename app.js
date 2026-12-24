@@ -13,78 +13,78 @@
   // Inline fallback weekly issue so all containers & calculators render immediately on DOMContentLoaded even offline
   const INLINE_WEEKLY_ISSUE = {
     "meta": {
-      "id": "2026-12-14",
-      "issueNumber": 2,
+      "id": "2026-12-21",
+      "issueNumber": 3,
       "type": "structured",
-      "publishedAt": "2026-12-14T13:06:08Z",
-      "weekLabel": "Week of December 14, 2026",
-      "seasonLabel": "2026/27 Crop Year · Mid-December Year-End Sprint",
-      "headline": "Canada–India CEPA Pulse Breakthrough, Oil-Led Canola Dip, and 17 Days to Dec 31",
-      "deck": "Ottawa and New Delhi wrapped free-trade talks Dec 12 with preferential pulse access in view, Friday's 6% crude oil plunge dragged ICE canola down $20.90/t to $763.30/t, SK diesel fell under $2.00/L in Regina & Saskatoon, and SCIC's Dec 31 cutoff is 17 days out.",
-      "heroCaption": "Saskatchewan Mixed-Farm Desk · Canada–India CEPA talks concluded Dec 12; ICE Jan canola closed $763.30/t Dec 11 on crude selloff; AB direct fed cattle firm at $480/cwt rail.",
+      "publishedAt": "2026-12-21T13:05:28Z",
+      "weekLabel": "Week of December 21, 2026",
+      "seasonLabel": "2026/27 Crop Year · Winter Solstice & Year-End Cutoff",
+      "headline": "Blizzard Grips SK Highways, ICE Canola Rebounds +$40/t Off Lows, and 10 Days to Dec 31",
+      "deck": "Environment Canada winter storm warnings span AB-to-MB with 15–30 cm snow and 60–70 km/h gusts Mon–Tue, ICE Mar canola snapped back +$9.90/t on the week to $784.60/t, DTN urea eased to ~$1,013 CAD/t while MAP ticked up to ~$1,598 CAD/t, and SCIC's Dec 31 cutoff is 10 days away.",
+      "heroCaption": "Saskatchewan Mixed-Farm Desk · ECCC blizzard warnings across Central & Southern SK Mon–Tue; ICE Mar canola closed $784.60/t Dec 18 (+$9.90/t WoW); SLS 805-head Dec 15 sale led by $6,000–$7,200 good bred cows.",
       "images": {
-        "version": "2026-12-14",
-        "season": "Early Winter · Mid-December",
+        "version": "2026-12-21",
+        "season": "Winter Solstice · Holiday Cutoff Week",
         "summary": {
-          "path": "./assets/summary-prairie-sk.jpg?v=2026-12-14",
-          "theme": "Snow-dusted Saskatchewan farm quarters, gravel grid road & yard bins",
-          "alt": "Aerial-horizon view of snow-dusted Saskatchewan grain quarters divided by a straight grid road, shelterbelts, and tidy steel farmyard grain bins"
+          "path": "./assets/summary-prairie-sk.jpg?v=2026-12-21",
+          "theme": "Winter Solstice twilight Saskatchewan farmstead snowdrifts & warm glowing shop lights",
+          "alt": "Saskatchewan prairie farmstead at Winter Solstice twilight blue hour with wind-carved snowdrifts beside a spruce shelterbelt and warm glowing farm shop lights"
         },
         "hero": {
-          "path": "./assets/hero-prairie.jpg?v=2026-12-14",
-          "theme": "Snow-drifted SK farmyard bins & stubble field at mid-December sunrise",
-          "alt": "Saskatchewan farmyard galvanized grain bins along a snow-packed lane beside snow-dusted stubble fields and spruce windbreak at crisp mid-December sunrise"
+          "path": "./assets/hero-prairie.jpg?v=2026-12-21",
+          "theme": "Blowing Dec 21 snow sweeping past SK hopper grain bins & red barn under low solstice sun",
+          "alt": "Blowing December snow sweeping across a Saskatchewan farmyard past galvanized hopper grain bins and a weathered red barn under low Winter Solstice sunlight"
         },
         "checklist": {
-          "path": "./assets/checklist-farm-desk.jpg?v=2026-12-14",
-          "theme": "SK farm office ledger, brass grain probe & mug overlooking winter bins",
-          "alt": "Working Saskatchewan farm desk with blank ledger notebook, calculator, brass grain probe, and steaming coffee mug beside a frosted window overlooking grain bins"
+          "path": "./assets/checklist-farm-desk.jpg?v=2026-12-21",
+          "theme": "Farmhouse kitchen table year-end ledger, kraft tax folders & coffee by frosted window",
+          "alt": "Warm wooden Saskatchewan farmhouse kitchen table at winter dawn with open farm ledger book, brass pen, kraft tax folders, and coffee mug beside a frosted window"
         },
         "weather": {
-          "path": "./assets/weather-sk-outlook.jpg?v=2026-12-14",
-          "theme": "Hoarfrost fence posts & stubble under incoming SK winter clipper clouds",
-          "caption": "Post-Storm -27°C Chill → Tue Clipper & El Niño Watch",
-          "alt": "Hoarfrost-coated prairie fence posts and golden stubble beside a snow-drifted Saskatchewan grid road beneath approaching grey winter storm clouds"
+          "path": "./assets/weather-sk-outlook.jpg?v=2026-12-21",
+          "theme": "Dec 21-22 SK winter blizzard blowing snow across rural grid road & snow fences",
+          "caption": "Dec 21–22 SK Blizzard (15–30 cm) → Arctic Chill & White Christmas",
+          "alt": "Heavy blowing snow drifting across a Saskatchewan rural gravel grid road beside wooden slat snow fences and frosted power poles under a slate-grey blizzard sky"
         },
         "weather_news": {
-          "path": "./assets/weather-weekly-news.jpg?v=2026-12-14",
-          "theme": "SK inland concrete terminal & hopper railcars loading Dec export pulses & grain",
-          "caption": "Canada–India CEPA Pulse Breakthrough & Oil-Led Canola Dip",
-          "alt": "Saskatchewan concrete inland grain terminal loading covered hopper railcars with winter export grain and pulse crops along snow-dusted prairie rail tracks"
+          "path": "./assets/weather-weekly-news.jpg?v=2026-12-21",
+          "theme": "SK canola crush plant & concrete grain silos gleaming in crisp December winter sun",
+          "caption": "ICE Canola Rebounds +$40/t Off Lows & 10 Days to Dec 31 Cutoff",
+          "alt": "Modern Saskatchewan canola crushing facility and concrete grain storage silos steaming gently in crisp December winter sunlight under a clear prairie sky"
         },
         "markets": {
-          "path": "./assets/markets-grain-cattle.jpg?v=2026-12-14",
-          "theme": "Super-B grain semi at steel elevator & Black Angus herd on winter hay",
-          "alt": "Saskatchewan super-B grain semi parked beside a snow-dusted rural elevator while Black Angus beef cattle feed on round hay bales behind wooden windbreaks"
+          "path": "./assets/markets-grain-cattle.jpg?v=2026-12-21",
+          "theme": "Snow-dusted SK cattle auction loading chutes & tandem grain truck under winter sky",
+          "alt": "Saskatchewan livestock auction mart yard in December winter with snow-dusted wooden cattle loading chutes, steel corrals, and a parked white tandem grain truck"
         },
         "inputs": {
-          "path": "./assets/inputs-seeding-sk.jpg?v=2026-12-14",
-          "theme": "SK farmer inspecting winter soil samples beside bulk fertilizer hopper bins",
-          "alt": "Saskatchewan farmer in winter coveralls inspecting soil sample bags on a pickup tailgate in front of snow-dusted white bulk fertilizer hopper bins and steel farm shop"
+          "path": "./assets/inputs-seeding-sk.jpg?v=2026-12-21",
+          "theme": "Heated SK farm shop with stacked 2027 seed totes & bulk fertilizer bins by frosty bay door",
+          "alt": "Heated Saskatchewan farm shop interior with stacked white bulk seed totes on pallets beside galvanized fertilizer bins and an open frost-rimmed bay door"
         },
         "equipment": {
-          "path": "./assets/equipment-iron-sk.jpg?v=2026-12-14",
-          "theme": "SK dealership lineup of 4WD articulated tractors & folded air drills in winter snow",
-          "alt": "Rural Saskatchewan dealership yard with lined-up four-wheel-drive tractors and folded air-drill seeders on packed white snow outside a steel service shop"
+          "path": "./assets/equipment-iron-sk.jpg?v=2026-12-21",
+          "theme": "Warm-lit SK farm shop interior with articulated 4WD tractor & red tool chests in winter",
+          "alt": "Warm-lit Saskatchewan steel farm maintenance shop in winter with a large articulated four-wheel-drive tractor parked beside red rolling tool chests"
         },
         "grants": {
-          "path": "./assets/grants-policy-sk.jpg?v=2026-12-14",
-          "theme": "Frozen SK farm dugout, solar livestock pump & spruce shelterbelt fence",
-          "alt": "Frozen Saskatchewan farm water conservation dugout with solar livestock watering system, spruce shelterbelt, and perimeter barbed-wire pasture fence in snow"
+          "path": "./assets/grants-policy-sk.jpg?v=2026-12-21",
+          "theme": "Snow-covered SK spruce shelterbelt bordering frozen slough & winter cattle hay paddock",
+          "alt": "Snow-covered Saskatchewan spruce and caragana shelterbelt bordering a frozen prairie slough and winter cattle grazing paddock with round hay bales at golden hour"
         },
         "events": {
-          "path": "./assets/events-agshow-sk.jpg?v=2026-12-14",
-          "theme": "Interior of SK winter farm trade show hall with sprayers, augers & growers",
-          "alt": "Bright Saskatchewan winter agricultural trade show floor showing display sprayers and grain augers alongside growers talking in the aisles"
+          "path": "./assets/events-agshow-sk.jpg?v=2026-12-21",
+          "theme": "Snowy winter dusk walkway into glowing SK agricultural exhibition & convention centre",
+          "alt": "Snow-dusted walkway at winter dusk leading into the glowing glass lobby entrance of a modern Saskatchewan agricultural exhibition and convention centre"
         },
         "websites": {
-          "path": "./assets/websites-portals-sk.jpg?v=2026-12-14",
-          "theme": "SK shop office laptop beside frosted window overlooking yard grain bins",
-          "alt": "Saskatchewan farm shop office laptop and tablet by a frosty window framing snow-covered grain bins and wide prairie fields"
+          "path": "./assets/websites-portals-sk.jpg?v=2026-12-21",
+          "theme": "Overhead oak farm desk with market chart tablet, leather notebook, caliper & work gloves",
+          "alt": "Overhead view of a rustic oak Saskatchewan farm desk with a tablet showing abstract market trend lines, leather field notebook, brass caliper, and leather work gloves"
         }
       }
     },
-    "issue_date": "2026-12-14",
+    "issue_date": "2026-12-21",
     "boc_policy_rate": {
       "rate": 2.75,
       "bankRate": 3.0,
@@ -98,28 +98,28 @@
       "rate": 4.95,
       "locSpread": 0.5,
       "locRate": 5.45,
-      "asOf": "2026-12-11",
+      "asOf": "2026-12-16",
       "sourceLabel": "Bank of Canada Prime",
       "sourceUrl": "https://www.bankofcanada.ca/rates/banking-and-financial-statistics/posted-interest-rates-offered-by-chartered-banks/"
     },
     "cad_usd": {
-      "usdPerCad": 0.6939,
-      "cadPerUsd": 1.4412,
-      "asOf": "2026-12-15",
+      "usdPerCad": 0.6932,
+      "cadPerUsd": 1.4426,
+      "asOf": "2026-12-18",
       "sourceLabel": "Bank of Canada FX",
       "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
     },
     "ice_canola_par": {
-      "contract": "Jan '27 (RSF27)",
-      "futuresCadTonne": 747.3,
-      "futuresCadBu": 16.95,
-      "changePct": "-2.10%",
-      "skSpotLowBu": 15.56,
-      "skSpotHighBu": 15.78,
-      "skSpotMidBu": 15.67,
-      "asOf": "2026-12-14",
-      "sourceLabel": "ICE Futures",
-      "sourceUrl": "https://www.ice.com/products/251/Canola-Futures/data"
+      "contract": "Mar '27 (RSH27)",
+      "futuresCadTonne": 784.6,
+      "futuresCadBu": 17.79,
+      "changePct": "+0.73%",
+      "skSpotLowBu": 16.1,
+      "skSpotHighBu": 16.34,
+      "skSpotMidBu": 16.22,
+      "asOf": "2026-12-18",
+      "sourceLabel": "ICE Futures / Western Producer",
+      "sourceUrl": "https://www.producer.com/market-update/ice-review-canola-ends-week-on-firm-footing/"
     },
     "sk_diesel": {
       "retailCadLitre": 1.98,
@@ -130,108 +130,108 @@
       "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions"
     },
     "weather_alerts": {
-      "active": false,
-      "badge": "Cold Snap / Mid-Week Flurries",
-      "severity": "warning",
-      "asOf": "2026-12-14",
-      "headline": "Post-Storm Arctic Chill (-27°C to -30°C Wind Chills Mon AM) → Tue Rain/Snow Clipper & Mild Fri",
-      "triggerSummary": "No ECCC Warnings · Mon AM -28 WC · Tue Snow/Rain · Fri +1°C/+3°C",
-      "summary": "Updated Dec 14 (ECCC): No active Saskatchewan weather warnings after the weekend storm cleared. Bitter Monday morning wind chills (-27°C Saskatoon, -28°C Yorkton, frostbite risk) ease Tuesday as a quick clipper brings +3°C rain flipping to windy snow (-8°C) in SW SK and Tuesday night snow/flurries across Central, South-Central, and East SK before dry seasonal weather returns Wed–Fri.",
+      "active": true,
+      "badge": "Winter Storm Warning",
+      "severity": "error",
+      "asOf": "2026-12-21",
+      "headline": "Major SK Winter Storm Mon–Tue (15–30 cm Snow, 60–70 km/h Gusts) → Mid-Week Arctic Chill",
+      "triggerSummary": "ECCC Winter Storm Warning · 15–30 cm · Whiteout Hwy 1/11/16 · Wed -20°C",
+      "summary": "Updated Dec 21 (ECCC): Winter Storm Warnings stretch across Central and Southern Saskatchewan from the AB border to MB border (Saskatoon, Regina, Swift Current, Moose Jaw, Yorkton, Melfort, Humboldt, Prince Albert; excluding SE corner Weyburn/Estevan). Expect 15–30 cm snow and 60–70 km/h gusts with near-zero visibility on Highways 1, 11, and 16 through Tuesday afternoon before clearing into bitter -15°C to -22°C mid-week cold and a calmer White Christmas.",
       "sourceLabel": "Env. Canada SK",
       "sourceUrl": "https://weather.gc.ca/?alertTableFilterProv=SK"
     },
     "macroTicker": [
       {
         "label": "BoC Policy / Prime",
-        "value": "2.75% / ~4.95%",
-        "note": "+25 bps Dec 9 (Bank Rate 3.00%; next Jan 27)",
+        "value": "2.75% / 4.95%",
+        "note": "Prime 4.95% confirmed Dec 16 · Nov CPI 2.4% (next Jan 27)",
         "tone": "warning",
         "sourceLabel": "Bank of Canada",
         "sourceUrl": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/",
         "liveKey": "boc_policy"
       },
       {
-        "label": "CAD / USD (BoC Dec 15)",
-        "value": "0.6939 (1.4412)",
-        "note": "Official BoC Dec 15 (+0.0008) · supports SK export bids",
+        "label": "CAD / USD (BoC Dec 18)",
+        "value": "0.6932 (1.4426)",
+        "note": "+0.0011 Fri · weak loonie supports Prairie export basis",
         "tone": "success",
         "sourceLabel": "Bank of Canada FX",
         "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/",
-        "liveKey": "boc_fx"
+        "liveKey": "cad_usd"
       },
       {
-        "label": "ICE Canola / PDQ SK (Dec 16)",
-        "value": "$747.30/t · $15.57–$15.80/bu",
-        "note": "ICE Jan '27 (Dec 14) · PDQ Dec 16 rebound (+30¢ vs Dec 15)",
-        "tone": "warning",
-        "sourceLabel": "ICE Futures",
-        "sourceUrl": "https://www.ice.com/products/251/Canola-Futures/data"
-      },
-      {
-        "label": "AB Fed Cattle (Canfax Dec 14)",
-        "value": "$474.50–$477.50 rail · $285 live",
-        "note": "Mostly steady · U.S. FOB $293/cwt · 1st-half Jan del",
+        "label": "ICE Canola / PDQ SK (Dec 18)",
+        "value": "$784.60/t · $16.10–$16.34/bu",
+        "note": "Mar '27 +$5.70 Fri (+$9.90 WoW, +$40 off Dec 15 low)",
         "tone": "success",
-        "sourceLabel": "Canfax / ABP",
+        "sourceLabel": "Western Producer / PDQ",
+        "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-18/"
+      },
+      {
+        "label": "AB Direct Cattle (Canfax Dec 14)",
+        "value": "$474.50–$477.50/cwt rail",
+        "note": "Live avg ~$285 · U.S. FOB $293 · SLS 805 hd Dec 15",
+        "tone": "primary",
+        "sourceLabel": "Canfax / ABP Daily",
         "sourceUrl": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
       },
       {
-        "label": "SK Retail Diesel (Dec 11)",
-        "value": "$1.91–$1.98 / L",
-        "note": "Regina $1.91, Saskatoon $1.98 (WTI $77.20, Brent $84.77)",
+        "label": "DTN Urea / MAP (Dec 16 FX Est.)",
+        "value": "~$1,013 / ~$1,598 CAD/t",
+        "note": "Urea -$18 USD/ton WoW ($637); MAP +1% ($1,005 USD/ton)",
         "tone": "success",
-        "sourceLabel": "SK Fuel Tax",
-        "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions"
+        "sourceLabel": "DTN Fertilizer Index",
+        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher"
       },
       {
-        "label": "LPI Winter SK Hours",
-        "value": "3 PM – Midnight CST",
-        "note": "Mon claims · Tue–Thu buys (+1 hr vs AB)",
-        "tone": "primary",
-        "sourceLabel": "SCIC LPI",
+        "label": "SCIC LPI & Year-End Cutoff",
+        "value": "10 Days to Dec 31",
+        "note": "LPI 3 PM–Midnight SK CST · Note Dec 24–25 holiday hours",
+        "tone": "error",
+        "sourceLabel": "SCIC Portal",
         "sourceUrl": "https://www.scic.ca/livestock-price-insurance"
       }
     ],
     "topFive": [
       {
         "num": "01",
-        "tag": "Trade Breakthrough",
-        "title": "Canada & India Conclude CEPA Talks (Dec 12) With Pulse Access Ahead",
-        "summary": "Ottawa and New Delhi wrapped free-trade negotiations Dec 12 covering >95% of bilateral trade with preferential duty-free pulse quota framework targeting India's 30% yellow pea & 10–11% lentil duties ahead of 2027 signing.",
-        "sourceLabel": "CTV News / CP",
-        "sourceUrl": "https://www.ctvnews.ca/canada/article/canadian-pulse-growers-keen-on-new-economic-partnership-with-india/"
-      },
-      {
-        "num": "02",
         "tag": "Urgent Cutoff",
-        "title": "17 Days to Dec 31 SCIC Premiums, Claims & Tax Year-End",
-        "summary": "Pay 2026 SCIC Crop Insurance premiums in full and submit any remaining yield or unharvested claims by December 31, 2026. Finalize calendar-year input prepays and CCA machinery additions before year-end.",
+        "title": "10 Days to Dec 31 SCIC Premiums, Claims & Tax Year-End",
+        "summary": "With Christmas Eve/Day closures ahead, finalize 2026 SCIC Crop Insurance premium payments, unharvested/yield claims, calendar-year input prepays, and CCA machinery deliveries this week before Dec 31.",
         "sourceLabel": "SCIC Portal",
         "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
       {
+        "num": "02",
+        "tag": "Blizzard Warning",
+        "title": "Major SK Winter Storm Drops 15–30 cm Snow Mon–Tue",
+        "summary": "Environment Canada Winter Storm Warnings span AB-to-MB (Saskatoon, Regina, Swift Current, Yorkton, Melfort) with 60–70 km/h gusts and whiteouts on Hwys 1, 11 & 16. Pause grain hauling until Wed clearing.",
+        "sourceLabel": "Env. Canada SK",
+        "sourceUrl": "https://weather.gc.ca/?alertTableFilterProv=SK"
+      },
+      {
         "num": "03",
-        "tag": "Canola & Energy",
-        "title": "Crude Oil Drop (-7% WoW) Pulls ICE Canola -$20.90/t to $763.30/t",
-        "summary": "Middle East de-risking sent Brent down 6% to $84.77 and WTI to $77.20 Friday, dragging PDQ SK spot canola to $16.01–$16.18/bu even after USDA Dec 10 cut Canadian canola carryout 27% to 1.6 MMT ahead of Dec 18 AAFC.",
-        "sourceLabel": "Western Producer ICE",
-        "sourceUrl": "https://www.producer.com/market-update/ice-closing-review-crude-oil-weakens-canola-most-veg-oils/"
+        "tag": "Canola Rebound",
+        "title": "ICE Mar Canola Jumps +$40/t Off Dec 15 Lows to $784.60/t",
+        "summary": "End-user bargain hunting and +87% WoW weekly exports (153,900 t; YTD 3.5 MMT, +1.0 MMT YoY) lifted PDQ SK spot bids back to $16.10–$16.34/bu with May–Jul carry reaching $16.57–$17.03/bu.",
+        "sourceLabel": "ICE Review Dec 18",
+        "sourceUrl": "https://www.producer.com/market-update/ice-review-canola-ends-week-on-firm-footing/"
       },
       {
         "num": "04",
-        "tag": "Inputs & Fuel",
-        "title": "SK Diesel Drops Under $2.00/L in Regina & Saskatoon; Sulphur Halved",
-        "summary": "Kalibrate Dec 11 puts Regina diesel at $1.91/L and Saskatoon at $1.98/L after ULSD tumbled 7% on the week, while Argus reports global sulphur cut in half from Q3 highs (gradual 2027 phosphate feedstock relief).",
-        "sourceLabel": "Western Producer / DTN",
-        "sourceUrl": "https://www.producer.com/markets/sulphur-prices-plummeting/"
+        "tag": "Fertilizer Mixed",
+        "title": "DTN Urea Eases to ~$1,013 CAD/t; MAP & NH3 Edge Higher",
+        "summary": "Dec 16 DTN index saw Urea dip to $637 USD/ton (~$1,013 CAD/t) and DAP soften to $943 (~$1,499 CAD/t), while MAP ($1,005 / ~$1,598 CAD/t), Potash ($508 / ~$808 CAD/t) and NH3 ($1,013 / ~$1,611 CAD/t) ticked up +1%.",
+        "sourceLabel": "DTN Dec 16 Index",
+        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher"
       },
       {
         "num": "05",
-        "tag": "Cattle & Policy",
-        "title": "AB Fed Rail Hits $480/cwt; SK Legislature Wraps With Farm Files",
-        "summary": "Canfax/ABP Dec 11 prints $480/cwt dressed and $293/cwt live FOB feedlot while SaskMan LPI feeder coverage sits at $438–$446/cwt. SK Ag Minister Marit targets early-January deals on Indian Head/Scott research farms & Farmland Security Act review.",
-        "sourceLabel": "ABP / Canfax Dec 11",
-        "sourceUrl": "https://abpdaily.com/cattle-report/"
+        "tag": "Cattle & Holiday Hours",
+        "title": "Fed Cattle Steady at $474.50–$477.50 Rail; Auction Holiday Pause",
+        "summary": "Canfax reports AB fed cattle steady (~$285 live / $293 U.S. FOB) while heavy feeders softened $6–$9/cwt into year-end. SLS sold 805 head Dec 15 ($6,000–$7,200 good bred cows); verify holiday mart & LPI schedules.",
+        "sourceLabel": "Canfax / ABP Daily",
+        "sourceUrl": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
       }
     ],
     "weeklyCalls": [
@@ -239,63 +239,63 @@
         "topic": "Grain (Canola, Wheat & Pulses)",
         "focus": "grain",
         "badge": "Grain",
-        "action": "HOLD CANOLA / WATCH PULSES",
+        "action": "SCALE TARGETS ON RALLY / HOLD CARRY",
         "tone": "success",
-        "trigger": "PDQ Canola $16.01–$16.18 · CWRS $8.01–$8.64",
-        "why": "Oil-driven -$20.90/t canola dip leaves May–Jul carry (+$0.45 to +$0.64/bu) intact ahead of Dec 18 AAFC; CWRS jumped +$0.14–$0.16/bu; watch yellow pea/lentil buyer repricing post-India CEPA.",
-        "sourceLabel": "PDQ Dec 11 Canola",
-        "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-11/"
+        "trigger": "PDQ Canola $16.10–$16.34 · May–Jul $16.57–$17.03",
+        "why": "Canola bounced +$40/t off Tuesday's 8-month low on strong 3.5 MMT YTD exports. Scale Jan–Jul targets ($16.50–$17.00/bu); yellow peas hold $10.00–$10.50 FOB and #1 CWRS $8.00–$8.52/bu.",
+        "sourceLabel": "PDQ Dec 18 Canola",
+        "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-18/"
       },
       {
-        "topic": "Cattle & LPI Windows",
+        "topic": "Cattle & LPI (Fed, Feeder & Breds)",
         "focus": "cattle",
         "badge": "Cattle",
-        "action": "LOCK LPI 3 PM SK CST",
-        "tone": "warning",
-        "trigger": "AB Rail $480 · Live $293 · SKMan LPI $438–$446",
-        "why": "Western dressed bids firmed to $480/cwt del even as U.S. live cash fell $8–$12/cwt; SK winter LPI runs 3:00 PM–Midnight CST (Mon claims, Tue–Thu buys).",
-        "sourceLabel": "ABP / Canfax Dec 11",
-        "sourceUrl": "https://abpdaily.com/cattle-report/"
+        "action": "WATCH JAN–MAR LPI / PROTECT FEEDERS",
+        "tone": "primary",
+        "trigger": "AB Rail $474.50–$477.50 · SLS 500-lb Steers $590–$704",
+        "why": "December seasonal pressure pulled heavy feeders -$6 to -$9/cwt while Mar/Apr electronic 900–975 lb steers hold $450–$462/cwt premium. Check LPI before holiday hours.",
+        "sourceLabel": "Canfax Dec 14",
+        "sourceUrl": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
       },
       {
-        "topic": "Inputs (Fuel & Fertilizer)",
-        "focus": "grain",
+        "topic": "Inputs & 2027 Fertilizer Prepays",
+        "focus": "mixed",
         "badge": "Inputs",
-        "action": "PRICE BULK DIESEL / TRIM MAP",
-        "tone": "error",
-        "trigger": "SK Diesel $1.91–$1.98/L · MAP ~$1,589/t CAD",
-        "why": "7% weekly crude/ULSD slide dropped Regina & Saskatoon diesel below $2.00/L; global sulphur halved off Q3 peaks—request bulk purple fuel quotes and soil-test before paying peak MAP.",
-        "sourceLabel": "DTN Oil & Fert",
-        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/world-policy/article/2026/12/11/oil-futures-7-week-amid-middle-east"
+        "action": "LAYER UREA DIP / CAP YEAR-END TAX",
+        "tone": "warning",
+        "trigger": "DTN Urea ~$1,013 CAD/t (-$25 WoW) · MAP ~$1,598 CAD/t",
+        "why": "Urea eased to $637 USD/ton ($0.69/lb N) — good window to finish 2026 tax-year N prepays before Dec 31 while staying patient on high-priced MAP ($1,005 USD/ton).",
+        "sourceLabel": "DTN Dec 16",
+        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher"
       },
       {
-        "topic": "Cashflow & Year-End Credit",
+        "topic": "Cashflow, Credit & Dec 31 Cutoff",
         "focus": "mixed",
         "badge": "Cashflow",
-        "action": "17 DAYS TO DEC 31 / USE 0% APP",
-        "tone": "primary",
-        "trigger": "BoC 2.75% · Prime ~4.95% · FX 1.4371",
-        "why": "Clear 2026 SCIC premiums & final claims by Dec 31; tap 0% APP ($250k non-canola / $500k canola) instead of ~5.45% operating lines for year-end prepays.",
-        "sourceLabel": "Bank of Canada / CCGA",
-        "sourceUrl": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"
+        "action": "CLEAR SCIC & TAX BEFORE DEC 24",
+        "tone": "error",
+        "trigger": "10 Days to Dec 31 · Prime 4.95% · BoC FX 1.4426",
+        "why": "Holiday banking hours shorten the last 10 days of 2026. Pay SCIC premiums, confirm APP 0% interest-free advances ($250k/$500k canola), and finalize CCA equipment invoices.",
+        "sourceLabel": "SCIC Portal",
+        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       }
     ],
     "weather": {
-      "alertTitle": "Tue Dec 15 Clipper: Freezing Rain Risk, Afternoon Snow & NW 50–70 km/h Gusts → Dry Mid-Week",
-      "alertBody": "Updated Dec 15 (ECCC): No active Saskatchewan weather warnings. A fast Tuesday clipper brings +6°C rain flipping to windy snow (-8°C, NW 50–70 km/h, WC -17) in SW SK, plus freezing rain risk and afternoon/evening snow with NW 30–60 km/h gusts across Central and East SK before dry seasonal weather returns Wed–Fri.",
+      "alertTitle": "ECCC Winter Storm Warning (Dec 21–22): 15–30 cm Snow & 60–70 km/h Gusts Across Central & Southern SK",
+      "alertBody": "Environment Canada winter storm warnings stretch from the Alberta border to Manitoba border across Saskatoon, Regina, Swift Current, Moose Jaw, Yorkton, Melfort, Humboldt, and Prince Albert (excluding Weyburn/Estevan SE corner). Heavy snow and blowing snow create near-zero visibility on Highways 1, 11, and 16 Monday into Tuesday afternoon, followed by -15°C to -22°C Arctic cold Wed–Thu and calmer -7°C to -12°C White Christmas Friday.",
       "farmActions": [
-        "Tuesday Freezing Rain & Refreeze: Watch for slick highways and grid roads Tuesday afternoon/evening as Swift Current flips from +6°C rain to -8°C windy snow and Saskatoon/Yorkton see freezing rain risk.",
-        "Grain Hauling Window: Finish local elevator hauls before Tuesday afternoon gusts (50–70 km/h SW, 30–50 km/h Central) or shift loads into clear Wed–Fri windows.",
-        "Cattle Bedding & Windbreaks: Check heated waterers and straw bedding ahead of Tuesday night blowing snow and -16°C to -17°C overnight wind chills.",
-        "Bin Aeration & Snowpack Watch: Run cooling fans on tough 2026 grain during dry Wed–Thu air (-5°C to -14°C) and preserve tall stubble against El Niño winter thaws."
+        "Hold all Monday–Tuesday grain truck & cattle liner dispatches on Highways 1, 11, and 16 until plows clear drifts Wednesday.",
+        "Check livestock waterers, windbreaks, and extra straw bedding before 60–70 km/h blizzard gusts and Wednesday's -20°C plunge.",
+        "Fuel snow-clearing loaders/tractors with winter-blended diesel and verify standby generator & shop heater lines ahead of potential rural power outages.",
+        "Keep grain bin aeration fans shut during blowing snow to prevent moisture/snow ingestion into ducts."
       ],
       "regions": [
         {
           "name": "Southwest (Swift Current / Maple Creek)",
           "zone": "brown",
           "zoneLabel": "Brown Soil Zone",
-          "range": "Tue +6°C (60% rain/snow, NW 50–70 night -8°C) → Wed -4°C (low -11°C) → Thu -3°C (low -11°C) → Fri 0°C (low -7°C) → Sat -2°C",
-          "impact": "Watch flash refreeze Tuesday evening as +6°C rain flips to -8°C snow with NW 50–70 km/h gusts; clear Wed–Fri ideal for hauling.",
+          "range": "Mon -11°C (heavy snow 15–25 cm, 65 km/h gusts) → Tue -13°C (blowing snow tapering, low -20°C) → Wed -14°C (clearing, low -21°C) → Thu -9°C (partly cloudy, low -15°C) → Fri -6°C (White Christmas)",
+          "impact": "Heavy snow & whiteouts hit Trans-Canada Hwy 1 Monday morning; secure cattle windbreaks and delay grain hauling until Wednesday morning.",
           "sourceLabel": "Env. Canada SW",
           "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=50.28,-107.79"
         },
@@ -303,28 +303,28 @@
           "name": "Central (Saskatoon / Rosetown)",
           "zone": "dark_brown",
           "zoneLabel": "Dark Brown Soil Zone",
-          "range": "Tue -1°C (freezing rain risk, PM snow, NW 30–50, low -7°C) → Wed -5°C (sunny, low -14°C) → Thu -9°C (low -12°C) → Fri -4°C (40% flurries) → Sat -5°C",
-          "impact": "Watch midday freezing rain risk and afternoon snow/gusts Tuesday; strong dry hauling & bin-aeration window Wed–Thu.",
-          "sourceLabel": "Env. Canada Saskatoon",
-          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659"
+          "range": "Mon -14°C (blizzard 15–30 cm, 60 km/h gusts, WC -25) → Tue -15°C (snow ending PM, low -22°C) → Wed -16°C (sunny/cold, low -23°C) → Thu -11°C (mix sun/cloud, low -17°C) → Fri -8°C (calm, Christmas)",
+          "impact": "Near-zero visibility along Hwy 11 & Yellowhead Hwy 16 Mon–Tue; clear yards Wednesday ahead of -22°C/-23°C overnight lows.",
+          "sourceLabel": "Env. Canada Central",
+          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=52.13,-106.67"
         },
         {
-          "name": "South-Central (Regina / Moose Jaw)",
+          "name": "South-Central & SE (Regina / Moose Jaw / Weyburn)",
           "zone": "dark_brown",
-          "zoneLabel": "Dark Brown Soil Zone",
-          "range": "Tue -3°C (60% flurries, snow & wind overnight -7°C) → Wed -4°C (sunny, low -11°C) → Thu -3°C (low -11°C) → Fri +1°C → Sat -3°C",
-          "impact": "Plan grain and livestock deliveries around Tuesday evening flurries/wind; dry sunny stretch Wed–Fri before Friday thaw.",
+          "zoneLabel": "Dark Brown / SE Transition",
+          "range": "Mon -12°C (15–25 cm Regina/MJ, lighter SE, 60 km/h gusts) → Tue -14°C (blowing snow AM, low -21°C) → Wed -15°C (bright/cold, low -22°C) → Thu -10°C (low -16°C) → Fri -7°C (Christmas Day)",
+          "impact": "Regina–Moose Jaw corridor under Winter Storm Warning (Weyburn/Estevan lighter snow but drifting); expect highway closures Mon night.",
           "sourceLabel": "Env. Canada Regina",
-          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=50.450,-104.617"
+          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=50.45,-104.62"
         },
         {
-          "name": "East / Northeast (Yorkton / Melfort)",
+          "name": "East & Northeast (Yorkton / Melfort / Tisdale)",
           "zone": "black",
           "zoneLabel": "Black Soil Zone",
-          "range": "Tue -2°C (60% flurries, freezing rain risk, evening snow NW 40–60, low -6°C) → Wed -3°C (low -11°C) → Thu -7°C (low -12°C) → Fri -6°C (60% flurries) → Sat -3°C",
-          "impact": "Watch afternoon freezing rain risk and evening blowing snow Tuesday; dry cold air Wed–Thu suits bin cooling.",
-          "sourceLabel": "Env. Canada East SK",
-          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=51.210,-102.449"
+          "range": "Mon -15°C (heavy snow developing, 15–30 cm, 60 km/h gusts) → Tue -16°C (blizzard AM tapering PM, low -24°C) → Wed -17°C (Arctic sun, low -24°C) → Thu -12°C (low -18°C) → Fri -9°C (Christmas Day)",
+          "impact": "Storm peaks Mon night through Tue afternoon along Hwy 16 & Hwy 3 with heavy drifting; top off livestock waterers and bedding before -24°C lows.",
+          "sourceLabel": "Env. Canada East/NE",
+          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=51.21,-102.46"
         }
       ],
       "seasonal": {
@@ -341,82 +341,82 @@
       "forecastUrl": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
     },
     "inputBaselines": {
-      "note": "DTN Weekly Retail Fertilizer Index (Dec 9, 2026) converted from USD/short ton to Est. Western Canada CAD/metric tonne at Dec 11 BoC FX (1.4371 USD/CAD × 1.10231; local SK freight/dealer basis varies ±$50–$100/t). Global sulphur cut in half from Q3 highs signals gradual 2027 P relief.",
+      "note": "DTN Weekly Retail Fertilizer Index (Dec 16, 2026) converted from USD/short ton to Est. Western Canada CAD/metric tonne at Dec 18 BoC FX (1.4426 USD/CAD × 1.10231; local SK freight/dealer basis varies ±$50–$100/t). Urea & DAP eased while MAP, Potash, NH3 & UAN ticked up +1%.",
       "fertilizers": [
         {
           "nutrient": "Urea (46-0-0)",
-          "usdShortTon": "$655 USD/ton ($0.71/lb N)",
-          "estCadTonne": "~$1,038 CAD/t",
-          "yoy": "+12% YoY (eased MoM)",
+          "usdShortTon": "$637 USD/ton ($0.69/lb N)",
+          "estCadTonne": "~$1,013 CAD/t",
+          "yoy": "-1% WoW (softer)",
           "tone": "success",
           "expectation": "Sideways-to-mixed winter; better crop-value ratio than MAP — layer 25–40% on dips.",
-          "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
+          "sourceLabel": "DTN Dec 16",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
           "asOf": "Dec 9, 2026 (Dec 11 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
         },
         {
           "nutrient": "Anhydrous Ammonia (82-0-0)",
-          "usdShortTon": "$1,011 USD/ton ($0.62/lb N)",
-          "estCadTonne": "~$1,602 CAD/t",
-          "yoy": "+17% YoY",
+          "usdShortTon": "$1,013 USD/ton",
+          "estCadTonne": "~$1,611 CAD/t",
+          "yoy": "+1% WoW",
           "tone": "warning",
           "expectation": "Lowest cost per lb of N despite 2026 Iran/Hormuz jump; book fall/spring allocation early if equipped.",
-          "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
+          "sourceLabel": "DTN Dec 16",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
           "asOf": "Dec 9, 2026 (Dec 11 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
         },
         {
           "nutrient": "MAP Phosphate (11-52-0)",
-          "usdShortTon": "$1,003 USD/ton",
-          "estCadTonne": "~$1,589 CAD/t",
-          "yoy": "+9% YoY (4-yr high)",
+          "usdShortTon": "$1,005 USD/ton",
+          "estCadTonne": "~$1,598 CAD/t",
+          "yoy": "+1% WoW (firm)",
           "tone": "error",
           "expectation": "Tightest nutrient into Q1 2027, though Argus Dec 11 reports sulphur halved off Q3 highs — soil-test to trim excess P.",
-          "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
+          "sourceLabel": "DTN Dec 16",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
           "asOf": "Dec 9, 2026 (Dec 11 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
         },
         {
           "nutrient": "DAP Phosphate (18-46-0)",
-          "usdShortTon": "$946 USD/ton",
+          "usdShortTon": "$943 USD/ton",
           "estCadTonne": "~$1,499 CAD/t",
-          "yoy": "+3% YoY (eased MoM)",
+          "yoy": "-1% WoW",
           "tone": "warning",
           "expectation": "Elevated alongside MAP; compare starter P efficiency vs. broadcast.",
-          "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
+          "sourceLabel": "DTN Dec 16",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
           "asOf": "Dec 9, 2026 (Dec 11 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
         },
         {
           "nutrient": "Potash MOP (0-0-60)",
-          "usdShortTon": "$507 USD/ton",
-          "estCadTonne": "~$803 CAD/t",
-          "yoy": "+4% YoY",
+          "usdShortTon": "$508 USD/ton",
+          "estCadTonne": "~$808 CAD/t",
+          "yoy": "+1% WoW",
           "tone": "neutral",
           "expectation": "SK-mined supply stable; new India CEPA could support incremental potash shipments.",
-          "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
+          "sourceLabel": "DTN Dec 16",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
           "asOf": "Dec 9, 2026 (Dec 11 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
         },
         {
           "nutrient": "UAN28 / UAN32 Liquid",
-          "usdShortTon": "$427 / $484 USD/ton ($0.76/lb N)",
-          "estCadTonne": "~$676 / $767 CAD/t",
-          "yoy": "+2% / +4% YoY",
+          "usdShortTon": "$431 USD/ton",
+          "estCadTonne": "~$685 CAD/t",
+          "yoy": "+1% WoW",
           "tone": "neutral",
           "expectation": "Highest $/lb N; reserve for top-dress/split-N passes (watch Feb 3 SWEAP split-N rebate).",
-          "sourceLabel": "DTN Fertilizer",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
+          "sourceLabel": "DTN Dec 16",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
           "asOf": "Dec 9, 2026 (Dec 11 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
           "sourceTierTone": "warning"
@@ -1232,101 +1232,101 @@
       "rows": [
         {
           "crop": "Canola (#1 Canada)",
-          "bid": "PDQ SK Spot $15.56–$15.78/bu ($686.02–$695.64/t) · May $16.01–$16.29/bu",
-          "asOf": "Dec 14, 2026",
+          "bid": "PDQ SK Spot $16.10–$16.34/bu ($710–$720/t) · May $16.57–$16.89 · Jul $16.68–$17.03",
+          "asOf": "Dec 18, 2026",
           "sourceTier": "Producer Commission Index",
           "sourceTierTone": "success",
-          "basisNote": "ICE Jan '27 $747.30/t (-$16.00), Mar '27 $757.60/t, May '27 $765.10/t (~-$52 to -$61/t SK basis). Follow-through soy/vegoil selling pushed Jan to 4-wk low despite USDA 27% carryout cut.",
+          "basisNote": "ICE Mar '27 settled $784.60/t (+$5.70 Fri, +$9.90 WoW, +$40/t off Dec 15 8-mo low). CGC Wk 19 canola exports jumped +87% WoW to 153,900 t (YTD 3.5 MMT, +1.0 MMT YoY).",
           "officialRef": "AAFC 2026/27 avg forecast: $805/t Track Vancouver (next AAFC S&D Dec 18).",
-          "advice": "Two-session selloff pulled SK spot -$0.40 to -$0.46/bu Mon; May–Jul carry (+$0.41 to +$0.64/bu) still covers ~4.95% prime holding cost ahead of Fri Dec 18 AAFC.",
-          "signal": "4-Wk Low / Hold",
+          "advice": "Solid +$0.54/bu weekly cash recovery; scale deferred Mar–Jul targets ($16.50–$17.00/bu) into post-holiday crusher demand.",
+          "signal": "Rebound / Scale Targets",
           "tone": "success",
-          "sourceLabel": "PDQ Dec 14 Canola",
-          "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-14/"
+          "sourceLabel": "PDQ Dec 18 Canola",
+          "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-18/"
         },
         {
           "crop": "Spring Wheat (1 CWRS 13.5%)",
           "bid": "PDQ SK $289.89–$312.89/t ($7.89–$8.52/bu) · CPSR 11.5% $6.57–$6.99/bu",
-          "asOf": "Dec 14, 2026",
+          "asOf": "Dec 16, 2026",
           "sourceTier": "Producer Commission Index",
           "sourceTierTone": "success",
-          "basisNote": "NW SK $8.52 · NE SK $8.38 · SW SK $8.07 · SE SK $7.89/bu (-$0.12 to -$0.14/bu Mon vs Dec 11). CGC: only 79% CWRS graded top-2 (vs 92% 5-yr avg).",
+          "basisNote": "Rayglen Dec 16 indicates CWRS $8.00–$8.25/bu FOB SK (stronger for high protein), CPSR $7.50/bu del Central SK (Apr), Soft White $7.25/bu Jan; large Aussie/Argentine harvest caps futures.",
           "officialRef": "AAFC 2026/27 SK producer spot forecast: $295/t ($8.03/bu).",
           "advice": "Bids pulled back -$4.50 to -$5/t Monday across SK quadrants—test bins for protein & fusarium to capture top-2 premiums.",
           "signal": "Eased -$0.13/bu",
           "tone": "warning",
-          "sourceLabel": "PDQ Dec 14 Grain",
-          "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/"
+          "sourceLabel": "Rayglen Dec 16",
+          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-16-2026/"
         },
         {
           "crop": "Durum (1 CWAD 13.0%)",
           "bid": "PDQ SK $295.51–$300.50/t ($8.04–$8.18/bu) · Spring del $8.50–$9.00+ FOB",
-          "asOf": "Dec 14, 2026",
+          "asOf": "Dec 16, 2026",
           "sourceTier": "Producer Commission Index",
           "sourceTierTone": "success",
-          "basisNote": "SE SK $8.18 · SW SK $8.05 · NW SK $8.04/bu (-$0.03/bu Mon). CGC: only 51% CWAD graded top-2 (vs 70% 5-yr avg); avg protein 12.9%.",
+          "basisNote": "Rayglen Dec 16 notes #1 Durum securing $9.00/bu FOB farm for summer movement; Feed Durum $6.00–$6.25/bu FOB depending on specs.",
           "officialRef": "AAFC 2026/27 SK producer spot forecast: $290/t ($7.89/bu).",
           "advice": "Avoid Dec–Jan spot discounts ($1.00–$1.50/bu under spring); target deferred spring/summer contracts for top-2 high-protein durum.",
           "signal": "Spring Deferral",
           "tone": "success",
-          "sourceLabel": "PDQ Dec 14 Grain",
-          "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/"
+          "sourceLabel": "Rayglen Dec 16",
+          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-16-2026/"
         },
         {
           "crop": "Yellow & Green Peas (#2)",
-          "bid": "PDQ SK Yellow $370.98–$383.04/t ($10.10–$10.42/bu) · Rayglen del ~$10.50/bu",
-          "asOf": "Dec 14, 2026",
+          "bid": "Rayglen Yellow Peas $10.00–$10.50/bu FOB · Green $9.00/bu · Maple $9.00–$9.50/bu",
+          "asOf": "Dec 16, 2026",
           "sourceTier": "Producer Commission Index",
           "sourceTierTone": "success",
-          "basisNote": "SW SK $10.42 · NW/NE SK $10.36 · SE SK $10.10/bu. China 0% tariff through 2028; India–Canada CEPA concluded Dec 12 targeting India's 30% yellow pea levy via duty-free quotas.",
+          "basisNote": "Yellow peas remain the primary buyer focus into winter with strong 2027 certified seed demand; green & maple pea trade quiet into holidays.",
           "officialRef": "Verified across PDQ Dec 11 elevator averages, Rayglen broker desk & Dec 12 India CEPA talks.",
           "advice": "Yellows hold a ~$1.50/bu premium over greens (~$9.00 FOB); watch commercial buyer repricing this week following the Dec 12 Canada–India CEPA breakthrough.",
           "signal": "India CEPA Watch",
           "tone": "primary",
-          "sourceLabel": "PDQ Dec 14 & CEPA",
-          "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/"
+          "sourceLabel": "Rayglen Dec 16",
+          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-16-2026/"
         },
         {
           "crop": "Brown Flax (#1 CW)",
-          "bid": "$16.00 – $16.75 / bu FOB farm (SK) · Deferred Jan–Feb up to $16.78/bu del",
-          "asOf": "Dec 9, 2026",
+          "bid": "Rayglen #1 Brown Flax $16.00–$17.00/bu FOB farm (Jan–Feb) · Yellow $19–$20 targets",
+          "asOf": "Dec 16, 2026",
           "sourceTier": "Licensed SK Broker",
           "sourceTierTone": "primary",
-          "basisNote": "StatCan cut flax output 9% YoY, but carryover is highest since 2020/21 and Kazakhstan supply caps rallies.",
+          "basisNote": "Selective buyer demand; Canadian flax export pace remains >65% below last year, keeping bids range-bound near $16–$17/bu.",
           "officialRef": "Cross-checked: Rayglen Saskatoon FOB farm ($16.00–$16.75) vs Moose Jaw elevator Q1 ($16.78).",
           "advice": "Capture Q1 deferred carry where offered rather than spot discounting; post firm FOB farm targets near $16.75–$17.00/bu.",
           "signal": "Q1 Carry / Firm Targets",
           "tone": "success",
-          "sourceLabel": "Rayglen Dec 9 Report",
-          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-9-2026/"
+          "sourceLabel": "Rayglen Dec 16",
+          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-16-2026/"
         },
         {
           "crop": "Feed & Malt Barley",
-          "bid": "SK Feed $4.75 – $5.00 / bu FOB farm · Malt $5.52 – $6.69 / bu",
-          "asOf": "Dec 11, 2026",
+          "bid": "Rayglen Feed Barley $5.00–$5.25/bu FOB SK (W SK $5.25 · Central $5.15 · E SK $5.00)",
+          "asOf": "Dec 16, 2026",
           "sourceTier": "Licensed SK Broker / WP",
           "sourceTierTone": "primary",
-          "basisNote": "USDA Dec 10 lifted world barley +2 MMT to 163.2 MMT (Australia 20 MMT) & US corn carryout +100 M bu; Lethbridge feed barley steady at C$288–$300/t (US corn ~C$310/t).",
+          "basisNote": "Slipped on ample StatCan barley supply, open early-Dec grazing, and lower USDA U.S. corn export outlook; check bushel weight before pricing.",
           "officialRef": "StatCan Dec 4 raised Canada barley to 10.59 MMT; Dec 11 Western Producer Feed Grain Weekly.",
           "advice": "Feedlots remain well covered Dec–Jan limiting feed barley upside—submit malt samples early to capture the $0.75–$1.70/bu malt premium.",
           "signal": "Test Malt First",
           "tone": "warning",
-          "sourceLabel": "WP Feed Weekly Dec 11",
-          "sourceUrl": "https://www.producer.com/daily/feed-grain-weekly-larger-global-barley-crop-expected/"
+          "sourceLabel": "Rayglen Dec 16",
+          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-16-2026/"
         },
         {
           "crop": "Lentils, Oats, Mustard & Chickpeas",
-          "bid": "Red Lentils $0.20–$0.22/lb · #2 Lg Green ~$0.30/lb · Brown Mustard ~$0.37–$0.40/lb",
-          "asOf": "Dec 11, 2026",
+          "bid": "LGL $0.28–$0.30/lb (top $0.305) · #2 SGL $0.18 · Oats $4.75–$5.00 del · Y. Mustard $0.40–$0.41",
+          "asOf": "Dec 16, 2026",
           "sourceTier": "Licensed SK Broker / WP",
           "sourceTierTone": "primary",
-          "basisNote": "Canada brown mustard captured 55% of EU imports (up from 23% YoY) on Black Sea disruption (WP Dec 11); yellow mustard ~$0.40–$0.41/lb; Kabuli $0.28–$0.315/lb; Oats $4.75–$5.00 del.",
+          "basisNote": "Chickpeas #2 (30% 9mm) $0.29–$0.30/lb; Canaryseed flat $0.20–$0.21/lb; Red lentils stationary on large Australian crop; spot Oats shipping quicker Jan–Feb.",
           "officialRef": "Rayglen Dec 9 FOB bids + WP Dec 11 EU mustard analysis + Dec 12 India–Canada CEPA (lentils currently face 10–11% Indian duty).",
           "advice": "Sell into firm #2 large green ($0.30/lb) and rising brown mustard ($0.38–$0.40/lb) targets; watch lentil buyer bids after the Dec 12 India CEPA conclusion.",
           "signal": "EU Mustard / CEPA",
           "tone": "primary",
-          "sourceLabel": "WP Mustard Dec 11",
-          "sourceUrl": "https://www.producer.com/markets/brown-mustard-prices-respond-to-eu-demand/"
+          "sourceLabel": "Rayglen Dec 16",
+          "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-16-2026/"
         }
       ],
       "carryPresets": [
@@ -1370,64 +1370,64 @@
       "aafcUrl": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-11-19",
       "iceUrl": "https://www.ice.com/products/251/Canola-Futures/data",
       "pdqDailyUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/",
-      "pdqCanolaUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-16/",
+      "pdqCanolaUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-18/",
       "iceFutures": {
-        "asOf": "Dec 14, 2026 (Close)",
-        "sourceLabel": "ICE Futures / AB Canola",
+        "asOf": "Dec 18, 2026 (Close)",
+        "sourceLabel": "ICE Futures / Western Producer",
         "sourceTier": "Official Exchange",
-        "sourceUrl": "https://www.ice.com/products/251/Canola-Futures/data",
+        "sourceUrl": "https://www.producer.com/market-update/ice-review-canola-ends-week-on-firm-footing/",
         "contracts": [
           {
-            "contract": "Jan '27",
-            "cadTonne": 747.3,
-            "cadBu": 16.95,
-            "changePct": "-2.10%",
-            "volume": "—"
-          },
-          {
             "contract": "Mar '27",
-            "cadTonne": 757.6,
-            "cadBu": 17.18,
-            "changePct": "-2.08%",
+            "cadTonne": 784.6,
+            "cadBu": 17.79,
+            "changePct": "+0.73%",
+            "volume": "85,587 total"
+          },
+          {
+            "contract": "Jan '27 (Dec 16 Rayglen)",
+            "cadTonne": 739.3,
+            "cadBu": 16.77,
+            "changePct": "Rebounded",
+            "volume": "Expiring"
+          },
+          {
+            "contract": "May '27 (Dec 16 ref)",
+            "cadTonne": 758.0,
+            "cadBu": 17.19,
+            "changePct": "Firm WoW",
             "volume": "—"
           },
           {
-            "contract": "May '27",
-            "cadTonne": 765.1,
-            "cadBu": 17.35,
-            "changePct": "-1.99%",
-            "volume": "—"
-          },
-          {
-            "contract": "Jul '27",
-            "cadTonne": 766.7,
-            "cadBu": 17.39,
-            "changePct": "-1.93%",
+            "contract": "Jul '27 (PDQ carry)",
+            "cadTonne": 795.0,
+            "cadBu": 18.03,
+            "changePct": "+$0.58–$0.72/bu carry",
             "volume": "—"
           }
         ]
       },
       "pdqRegional": {
-        "asOf": "Dec 16, 2026 (Canola) · Dec 14 (Wheat/Peas)",
+        "asOf": "Dec 18, 2026 (Canola) · Dec 14, 2026 (Cereals/Peas)",
         "sourceLabel": "PDQ (Alberta Grains / SaskCanola / SaskWheat)",
         "sourceTier": "Producer Commission Index",
         "sourceUrl": "https://www.pdqinfo.ca/",
         "dailyReportUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/",
-        "canolaCurveUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-16/",
+        "canolaCurveUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-18/",
         "quadrants": {
           "nw": {
             "label": "NW Sask",
             "areas": "Saskatoon, Battleford & Lloydminster",
-            "canolaTonne": 686.52,
-            "canolaBu": 15.57,
+            "canolaTonne": 709.89,
+            "canolaBu": 16.1,
             "canolaCurve": {
-              "spot": 15.57,
-              "jan": 15.61,
-              "feb": 15.77,
-              "mar": 15.8,
-              "may": 16.06,
-              "jul": 16.1,
-              "sep": 14.75
+              "spot": 16.1,
+              "jan": 16.14,
+              "feb": 16.3,
+              "mar": 16.33,
+              "may": 16.6,
+              "jul": 16.68,
+              "sep": 15.37
             },
             "cwrsTonne": 312.89,
             "cwrsBu": 8.52,
@@ -1441,16 +1441,16 @@
           "sw": {
             "label": "SW Sask",
             "areas": "Swift Current, Kindersley & Maple Creek",
-            "canolaTonne": 694.02,
-            "canolaBu": 15.74,
+            "canolaTonne": 717.38,
+            "canolaBu": 16.27,
             "canolaCurve": {
-              "spot": 15.74,
-              "jan": 15.76,
-              "feb": 15.92,
-              "mar": 15.92,
-              "may": 16.27,
-              "jul": 16.4,
-              "sep": 15.13
+              "spot": 16.27,
+              "jan": 16.29,
+              "feb": 16.45,
+              "mar": 16.45,
+              "may": 16.81,
+              "jul": 16.98,
+              "sep": 15.75
             },
             "cwrsTonne": 296.45,
             "cwrsBu": 8.07,
@@ -1464,16 +1464,16 @@
           "ne": {
             "label": "NE Sask",
             "areas": "Melfort, Tisdale & Prince Albert",
-            "canolaTonne": 687.84,
-            "canolaBu": 15.6,
+            "canolaTonne": 710.77,
+            "canolaBu": 16.12,
             "canolaCurve": {
-              "spot": 15.6,
-              "jan": 15.64,
-              "feb": 15.79,
-              "mar": 15.8,
-              "may": 16.04,
-              "jul": 16.27,
-              "sep": 14.88
+              "spot": 16.12,
+              "jan": 16.16,
+              "feb": 16.32,
+              "mar": 16.32,
+              "may": 16.57,
+              "jul": 16.84,
+              "sep": 15.49
             },
             "cwrsTonne": 307.93,
             "cwrsBu": 8.38,
@@ -1487,16 +1487,16 @@
           "se": {
             "label": "SE Sask",
             "areas": "Regina, Moose Jaw, Weyburn & Yorkton",
-            "canolaTonne": 696.66,
-            "canolaBu": 15.8,
+            "canolaTonne": 720.47,
+            "canolaBu": 16.34,
             "canolaCurve": {
-              "spot": 15.8,
-              "jan": 15.88,
-              "feb": 16.0,
-              "mar": 16.02,
-              "may": 16.35,
-              "jul": 16.45,
-              "sep": 15.29
+              "spot": 16.34,
+              "jan": 16.41,
+              "feb": 16.53,
+              "mar": 16.54,
+              "may": 16.89,
+              "jul": 17.03,
+              "sep": 15.91
             },
             "cwrsTonne": 289.89,
             "cwrsBu": 7.89,
@@ -1567,42 +1567,47 @@
       ]
     },
     "livestock": {
-      "summaryDate": "Canfax / ABP Weekly (Dec 14) · LPI Index (Dec 10) · Saskatoon Livestock Sales (Wk of Dec 8, 1,555 head)",
+      "summaryDate": "SLS Dec 15, 2026 (805 head) · Canfax Dec 14 / ABP Dec 18",
       "slsWeights": [
         {
           "weight": "300 lb",
-          "steers": "$7.49 – $8.08",
-          "heifers": "$6.55 – $7.45"
+          "steers": "$6.35 – $8.04",
+          "heifers": "$6.91 – $7.50"
         },
         {
           "weight": "400 lb",
-          "steers": "$6.76 – $7.60",
-          "heifers": "$5.53 – $6.96"
+          "steers": "$6.85 – $8.04",
+          "heifers": "$5.90 – $6.91"
         },
         {
           "weight": "500 lb",
-          "steers": "$6.10 – $6.89",
-          "heifers": "$5.11 – $6.05"
+          "steers": "$5.90 – $7.04",
+          "heifers": "$5.21 – $6.21"
         },
         {
           "weight": "600 lb",
-          "steers": "$5.14 – $5.84",
-          "heifers": "$4.63 – $5.40"
+          "steers": "$5.20 – $6.07",
+          "heifers": "$4.58 – $5.33"
         },
         {
           "weight": "700 lb",
-          "steers": "$4.80 – $5.31",
-          "heifers": "$4.60 – $5.03"
+          "steers": "$4.84 – $5.58",
+          "heifers": "$4.40 – $4.98"
         },
         {
           "weight": "800 lb",
-          "steers": "$4.30 – $4.55",
+          "steers": "$4.30 – $4.61",
           "heifers": "$4.00 – $4.40"
         },
         {
-          "weight": "900–1000 lb",
-          "steers": "$3.60 – $4.25",
-          "heifers": "$3.60 – $4.20"
+          "weight": "900 lb",
+          "steers": "$4.00 – $4.25",
+          "heifers": "$3.82 – $4.20"
+        },
+        {
+          "weight": "1000 lb",
+          "steers": "$3.60 – $3.85",
+          "heifers": "$3.79 – $3.98"
         }
       ],
       "benchmarks": [
@@ -1635,8 +1640,8 @@
         },
         {
           "label": "D1 / D2 Cull Cows (SLS Ring & Canfax)",
-          "value": "$1.90–$2.20/lb SLS · AB D2 avg $202.50/cwt (-$4 WoW, range $165–$236; ABP $186–$210)",
-          "asOf": "Dec 14, 2026",
+          "value": "SLS D1/D2 Cows $1.90–$2.20/lb · Mature Bulls $2.20–$2.40/lb · AB D2 Avg $202.50/cwt (-$4 WoW)",
+          "asOf": "Dec 15, 2026",
           "sourceTier": "Industry & SK Ring",
           "sourceTierTone": "primary",
           "sourceLabel": "ABP / SLS Report",
@@ -1644,8 +1649,8 @@
         },
         {
           "label": "D3 Cows / Feeder Cows (SLS & Canfax)",
-          "value": "D3 $1.50–$2.00/lb SLS · AB D3 avg $172/cwt (ABP $162–$180/cwt)",
-          "asOf": "Dec 14, 2026",
+          "value": "SLS D1/D2 Cows $1.90–$2.20/lb · Mature Bulls $2.20–$2.40/lb · AB D2 Avg $202.50/cwt (-$4 WoW)",
+          "asOf": "Dec 15, 2026",
           "sourceTier": "Industry & SK Ring",
           "sourceTierTone": "primary",
           "sourceLabel": "Canfax / ABP Daily",
@@ -1653,8 +1658,8 @@
         },
         {
           "label": "Mature Bulls & Bred Females (SLS & Canfax)",
-          "value": "AB Bulls avg $228/cwt (+$5 WoW, $190–$274) · Bred Cows $5,450 (top $8,100) / Heifers $6,300 (+$500 YoY)",
-          "asOf": "Dec 14, 2026",
+          "value": "SLS Good Bred Cows $6,000–$7,200/hd (Med $4,700–$5,900) · Canfax AB Avg $5,450 / Bred Heifers $6,300",
+          "asOf": "Dec 15, 2026",
           "sourceTier": "Industry & SK Ring",
           "sourceTierTone": "primary",
           "sourceLabel": "Canfax / ABP Daily",
@@ -1998,28 +2003,28 @@
     ],
     "globalNews": [
       {
-        "title": "Canada & India Conclude CEPA Negotiations (Dec 12) With Pulse Access Framework",
-        "body": "Prime Ministers Carney and Modi concluded free-trade talks cutting tariffs on >95% of goods and outlining duty-free pulse import quotas targeting India's 30% yellow pea & 10–11% lentil duties ahead of 2027 signing.",
-        "sourceLabel": "CTV News / CP",
-        "sourceUrl": "https://www.ctvnews.ca/canada/article/canadian-pulse-growers-keen-on-new-economic-partnership-with-india/"
-      },
-      {
-        "title": "Crude Oil Tumbles 7% on Middle East De-Risking; Diesel & Vegoils Slide",
-        "body": "WTI crude settled at $77.20/bbl (-7% WoW) and Brent at $84.77 (-6% Fri) after U.S. War Powers vote and Israeli leadership shift, dragging ULSD diesel -7% and weighing heavily on ICE canola & CBOT soyoil.",
-        "sourceLabel": "DTN Oil Update",
-        "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/news/world-policy/article/2026/12/11/oil-futures-7-week-amid-middle-east"
-      },
-      {
-        "title": "USDA Cuts Canadian Canola Stocks 27% While Lifting Global Barley & Corn",
-        "body": "Dec 10 USDA WASDE cut Canada 2026/27 canola carryout 27% to 1.6 MMT (output 21.3 MMT vs StatCan 20.29 MMT), while raising world barley to 163.2 MMT (Australia 20 MMT) and U.S. corn carryout by 100 M bu.",
+        "title": "ICE Canola Rebounds +$40/t Off 8-Month Lows as Exports Surge +87% WoW",
+        "body": "CGC Week 19 data showed 153,900 t of weekly canola exports (YTD 3.5 MMT, +1.0 MMT ahead of last year) and 8.5 MMT YTD producer deliveries, lifting Mar '27 canola to $784.60/t Dec 18.",
         "sourceLabel": "Western Producer",
-        "sourceUrl": "https://www.producer.com/daily/feed-grain-weekly-larger-global-barley-crop-expected/"
+        "sourceUrl": "https://www.producer.com/market-update/ice-review-canola-ends-week-on-firm-footing/"
       },
       {
-        "title": "BoC at 2.75% (Prime ~4.95%) & China 0% Meal/Pea Relief Through 2028",
-        "body": "BoC policy hike puts operating LOCs near ~5.45% while CAD/USD at 0.6958 (1.4371 BoC Dec 11) cushions export grain basis; China extended 0% canola meal and pea tariff relief through 2028.",
+        "title": "U.S. Launches Compliance Review of JBS & National Beef Amid Record Carcass Weights",
+        "body": "Canfax flags a newly announced U.S. government compliance review of JBS Foods and National Beef alongside record-heavy Western Canadian steer carcass weights and larger Dec 1 AB/SK cattle-on-feed.",
+        "sourceLabel": "Canfax / ABP Daily",
+        "sourceUrl": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/"
+      },
+      {
+        "title": "Canada–India CEPA Pulse Framework & Rising 2027 Canola Acreage Expectations",
+        "body": "Post-Dec 12 Canada–India trade talks continue to anchor 2027 yellow pea seed interest ($10.00–$10.50 FOB) while analysts project higher 2027 Western Canadian canola acres despite Southern Hemisphere wheat competition.",
+        "sourceLabel": "Rayglen / WP",
+        "sourceUrl": "https://www.rayglen.com/rayglen-market-comments-december-16-2026/"
+      },
+      {
+        "title": "BoC Prime Confirmed 4.95% (Dec 16) With Nov CPI at 2.4% & Loonie at 0.6932",
+        "body": "Following December's 25-bps rate hike to 2.75% (next decision Jan 27, 2027), chartered bank prime sits at 4.95% while USD/CAD at 1.4426 cushions Prairie grain & cattle basis.",
         "sourceLabel": "Bank of Canada",
-        "sourceUrl": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"
+        "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
       }
     ],
     "events": [
@@ -2494,7 +2499,8 @@
     { id: 'equipment', label: 'Equipment', title: 'Dealership Iron & Rentals' },
     { id: 'grants', label: 'Grants', title: 'Deadlines, Grants & Trade' },
     { id: 'events', label: 'Events', title: '2027 Farm Shows & AGMs' },
-    { id: 'websites', label: 'Main Websites', title: 'Main SK Farm Websites' }
+    { id: 'websites', label: 'Main Websites', title: 'Main SK Farm Websites' },
+    { id: 'subscribe', label: 'Subscribe', title: 'Subscribe & Member Login' }
   ];
   const SUB_ANCHOR_TO_PAGE = {
     'top-five-wrap': 'this-week',
@@ -6106,6 +6112,7 @@
     });
 
     bindEvents();
+    initSubscribeModule();
     rebuildArchive();
     renderActiveEdition();
     updateCarryCalc();
@@ -6152,6 +6159,756 @@
       requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
       setTimeout(() => window.scrollTo({ top: 0, behavior: 'auto' }), 80);
     }
+  }
+
+  function initSubscribeModule() {
+    const STORAGE_KEY = 'bt_subscriber_v1';
+    const DISMISS_KEY = 'bt_auth_modal_dismissed_v1';
+
+    const authView = document.getElementById('sub-auth-view');
+    const memberView = document.getElementById('sub-member-view');
+    const form = document.getElementById('subscribe-form');
+    const emailInput = document.getElementById('sub-email');
+    const pwWrap = document.getElementById('sub-password-wrap');
+    const pwInput = document.getElementById('sub-password');
+    const nameInput = document.getElementById('sub-name');
+    const zoneSelect = document.getElementById('sub-zone');
+    const opSelect = document.getElementById('sub-operation');
+    const consentInput = document.getElementById('sub-consent');
+    const joinFields = document.getElementById('sub-join-fields');
+    const submitBtn = document.getElementById('sub-submit-btn');
+    const feedback = document.getElementById('sub-feedback');
+    const dividerLabel = document.getElementById('sub-divider-label');
+    const modeTabs = document.querySelectorAll('.sub-mode-tab[data-sub-mode]');
+    const providerBtns = document.querySelectorAll('[data-sub-provider]');
+
+    const memberEmailEl = document.getElementById('sub-member-email');
+    const memberBadge = document.getElementById('sub-member-status-badge');
+    const memberNameInput = document.getElementById('sub-member-name');
+    const memberZoneSelect = document.getElementById('sub-member-zone');
+    const memberOpSelect = document.getElementById('sub-member-op');
+    const prefsForm = document.getElementById('sub-prefs-form');
+    const memberFeedback = document.getElementById('sub-member-feedback');
+    const signOutBtn = document.getElementById('sub-signout-btn');
+    const unsubBtn = document.getElementById('sub-unsub-btn');
+
+    // First-visit popup modal elements
+    const modal = document.getElementById('auth-modal');
+    const modalForm = document.getElementById('auth-modal-form');
+    const modalEmail = document.getElementById('modal-email');
+    const modalPwWrap = document.getElementById('modal-password-wrap');
+    const modalPw = document.getElementById('modal-password');
+    const modalJoinExtra = document.getElementById('modal-join-extra');
+    const modalZone = document.getElementById('modal-zone');
+    const modalOp = document.getElementById('modal-op');
+    const modalScale = document.getElementById('modal-scale');
+    const modalTown = document.getElementById('modal-town');
+    const modalConsent = document.getElementById('modal-consent');
+    const modalFeedback = document.getElementById('modal-feedback');
+    const modalSubmit = document.getElementById('modal-submit-btn');
+    const modalDivider = document.getElementById('modal-divider-label');
+    const modalModeTabs = document.querySelectorAll('[data-modal-mode]');
+    const modalProviderBtns = document.querySelectorAll('[data-modal-provider]');
+
+    if (!authView || !memberView || !form) return;
+
+    let mode = 'join';
+    let provider = 'account';
+    let modalMode = 'join';
+    let modalProvider = 'account';
+    let currentMember = null;
+    const GOOGLE_CLIENT_ID = '635729868191-91j47k3rt4cqsqfggf9b9o79hj1r7n0e.apps.googleusercontent.com';
+    let googleInitialized = false;
+
+    async function handleGoogleCredential(response) {
+      if (!response || !response.credential) return;
+      const isModalOpen = Boolean(modal && !modal.classList.contains('hidden'));
+      const activeFeedback = isModalOpen ? modalFeedback : feedback;
+      clearFeedback(activeFeedback);
+      try {
+        const res = await fetch('/api/google-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            credential: response.credential,
+            soilZone: (isModalOpen ? modalZone?.value : zoneSelect?.value) || profile.zone || 'dark_brown',
+            operation: (isModalOpen ? modalOp?.value : opSelect?.value) || profile.focus || 'mixed',
+            farmScale: modalScale ? modalScale.value : '',
+            town: modalTown ? modalTown.value.trim() : '',
+            signupSource: isModalOpen ? 'google_popup' : 'google_onetap_or_tab',
+          }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) {
+          throw new Error((data && data.error) || 'Google sign-in verification failed.');
+        }
+        currentMember = data.subscriber;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
+          localStorage.setItem(DISMISS_KEY, '1');
+        } catch { /* ignore */ }
+        applyMemberToSiteProfile(currentMember);
+        renderState();
+        closeModal(true);
+        showFeedback(
+          memberFeedback,
+          `Verified with Google! Signed in as ${currentMember.email} — Sunday 9:00 PM SK CST briefs are active.`,
+          false
+        );
+      } catch (err) {
+        showFeedback(activeFeedback, err.message || 'Unable to verify Google sign-in right now.', true);
+      }
+    }
+
+    function initGoogleIdentity(attempt = 0) {
+      if (googleInitialized) return;
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        googleInitialized = true;
+        try {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredential,
+            auto_select: false,
+            cancel_on_tap_outside: true,
+          });
+          const modalSlot = document.getElementById('modal-google-btn');
+          if (modalSlot) {
+            modalSlot.innerHTML = '';
+            window.google.accounts.id.renderButton(modalSlot, {
+              type: 'standard',
+              theme: 'outline',
+              size: 'large',
+              text: 'continue_with',
+              shape: 'rectangular',
+              width: Math.min(360, Math.max(260, (modalSlot.parentElement?.clientWidth || 340))),
+            });
+          }
+          const tabSlot = document.getElementById('tab-google-btn');
+          if (tabSlot) {
+            tabSlot.innerHTML = '';
+            window.google.accounts.id.renderButton(tabSlot, {
+              type: 'standard',
+              theme: 'outline',
+              size: 'large',
+              text: 'continue_with',
+              shape: 'rectangular',
+              width: Math.min(360, Math.max(260, (tabSlot.parentElement?.clientWidth || 340))),
+            });
+          }
+          if (!currentMember && !navigator.webdriver) {
+            window.google.accounts.id.prompt();
+          }
+        } catch { /* ignore offline GSI errors */ }
+      } else if (attempt < 30) {
+        setTimeout(() => initGoogleIdentity(attempt + 1), 200);
+      }
+    }
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) currentMember = JSON.parse(raw);
+    } catch {
+      currentMember = null;
+    }
+
+    function showFeedback(el, msg, isError) {
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden', 'is-success', 'is-error');
+      el.classList.add(isError ? 'is-error' : 'is-success');
+    }
+
+    function clearFeedback(el) {
+      if (!el) return;
+      el.textContent = '';
+      el.classList.add('hidden');
+      el.classList.remove('is-success', 'is-error');
+    }
+
+    function applyMemberToSiteProfile(sub) {
+      if (!sub) return;
+      const z = sub.soilZone || 'dark_brown';
+      const op = sub.operation || 'mixed';
+      const reg = sub.region || (z === 'brown' ? 'sw' : z === 'black' ? 'ne_east' : 'central');
+      if (SK_REGIONS[reg]) {
+        profile.region = reg;
+        profile.zone = SK_REGIONS[reg].zone;
+      }
+      if (op === 'mixed' || op === 'grain' || op === 'cattle') {
+        profile.focus = op;
+      }
+      try {
+        localStorage.setItem('sfw_profile_v1', JSON.stringify(profile));
+      } catch { /* ignore */ }
+      if (typeof renderActiveEdition === 'function') {
+        renderActiveEdition();
+      }
+    }
+
+    function updateNavLabel() {
+      const navLink = document.querySelector('.main-nav a.nav-subscribe-link');
+      if (!navLink) return;
+      navLink.textContent = currentMember && currentMember.status === 'active' ? 'Member ✓' : 'Sign In';
+    }
+
+    function closeModal(markDismissed) {
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (markDismissed) {
+        try {
+          localStorage.setItem(DISMISS_KEY, '1');
+        } catch { /* ignore */ }
+      }
+    }
+
+    function openModal() {
+      if (!modal) return;
+      if (modalZone) modalZone.value = profile.zone || 'dark_brown';
+      if (modalOp) modalOp.value = profile.focus || 'mixed';
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderState() {
+      if (zoneSelect) zoneSelect.value = profile.zone || 'dark_brown';
+      if (opSelect) opSelect.value = profile.focus || 'mixed';
+
+      if (currentMember && currentMember.email) {
+        authView.classList.add('hidden');
+        memberView.classList.remove('hidden');
+        if (memberEmailEl) memberEmailEl.textContent = currentMember.email;
+        if (memberNameInput) memberNameInput.value = currentMember.name || '';
+        if (memberZoneSelect) memberZoneSelect.value = currentMember.soilZone || profile.zone || 'dark_brown';
+        if (memberOpSelect) memberOpSelect.value = currentMember.operation || profile.focus || 'mixed';
+        if (memberBadge) {
+          const isActive = currentMember.status !== 'unsubscribed';
+          memberBadge.textContent = isActive ? 'Subscribed · Weekly Email Active' : 'Paused · Unsubscribed';
+          memberBadge.className = `badge ${isActive ? 'badge-success' : 'badge-warning'}`;
+        }
+        if (unsubBtn) {
+          unsubBtn.textContent = currentMember.status === 'unsubscribed' ? 'Re-Subscribe' : 'Unsubscribe';
+        }
+      } else {
+        authView.classList.remove('hidden');
+        memberView.classList.add('hidden');
+      }
+      updateNavLabel();
+    }
+
+    function syncTabFormLabels() {
+      if (pwWrap) pwWrap.classList.toggle('hidden', provider !== 'account');
+      if (joinFields) joinFields.classList.toggle('hidden', mode === 'login');
+      if (dividerLabel) {
+        dividerLabel.textContent =
+          provider === 'gmail' ? 'Continue with your Gmail address' : 'Sign in or register with a Baler Twine account';
+      }
+      if (emailInput) {
+        emailInput.placeholder = provider === 'gmail' ? 'yourname@gmail.com' : 'you@farmdomain.ca';
+      }
+      if (submitBtn) {
+        if (mode === 'login') {
+          submitBtn.textContent = provider === 'gmail' ? 'Sign In with Gmail' : 'Sign In to Baler Twine';
+        } else {
+          submitBtn.textContent = provider === 'gmail' ? 'Continue with Gmail & Subscribe Free' : 'Create Baler Twine Account & Subscribe';
+        }
+      }
+    }
+
+    function syncModalLabels() {
+      if (modalPwWrap) modalPwWrap.classList.toggle('hidden', modalProvider !== 'account');
+      if (modalJoinExtra) modalJoinExtra.classList.toggle('hidden', modalMode === 'login');
+      if (modalDivider) {
+        modalDivider.textContent =
+          modalProvider === 'gmail' ? 'Continue with your Gmail address' : 'Use your own Baler Twine email & password';
+      }
+      if (modalEmail) {
+        modalEmail.placeholder = modalProvider === 'gmail' ? 'yourname@gmail.com' : 'you@farmdomain.ca';
+      }
+      if (modalSubmit) {
+        if (modalMode === 'login') {
+          modalSubmit.textContent = modalProvider === 'gmail' ? 'Sign In with Gmail' : 'Sign In to Baler Twine';
+        } else {
+          modalSubmit.textContent = modalProvider === 'gmail' ? 'Continue with Gmail & Subscribe Free' : 'Create Account & Subscribe Free';
+        }
+      }
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode === 'login' ? 'login' : 'join';
+      modeTabs.forEach((btn) => {
+        const active = btn.dataset.subMode === mode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      syncTabFormLabels();
+      clearFeedback(feedback);
+    }
+
+    function setProvider(nextProvider) {
+      provider = nextProvider === 'account' ? 'account' : 'gmail';
+      providerBtns.forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.subProvider === provider);
+      });
+      syncTabFormLabels();
+    }
+
+    function setModalMode(nextMode) {
+      modalMode = nextMode === 'login' ? 'login' : 'join';
+      modalModeTabs.forEach((btn) => {
+        const active = btn.dataset.modalMode === modalMode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      syncModalLabels();
+      clearFeedback(modalFeedback);
+    }
+
+    function setModalProvider(nextProvider) {
+      modalProvider = nextProvider === 'account' ? 'account' : 'gmail';
+      modalProviderBtns.forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.modalProvider === modalProvider);
+      });
+      syncModalLabels();
+    }
+
+    async function handleAuthSubmit(opts) {
+      const {
+        isLogin,
+        authMethod,
+        email,
+        password,
+        name,
+        soilZone,
+        operation,
+        farmScale,
+        town,
+        consent,
+        signupSource,
+        feedbackEl,
+        btnEl,
+        onNeedsPassword,
+        onNotFound,
+        onSuccess,
+      } = opts;
+
+      clearFeedback(feedbackEl);
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(cleanEmail)) {
+        showFeedback(feedbackEl, 'Please enter a valid email address.', true);
+        return;
+      }
+      if (authMethod === 'account' && (!password || password.length < 6)) {
+        showFeedback(feedbackEl, 'Please enter a password of at least 6 characters.', true);
+        return;
+      }
+      if (!isLogin && !consent) {
+        showFeedback(feedbackEl, 'Please check the consent box to receive the free Sunday weekly brief.', true);
+        return;
+      }
+
+      if (btnEl) btnEl.disabled = true;
+      try {
+        const endpoint = isLogin ? '/api/login' : '/api/subscribe';
+        const payload = isLogin
+          ? { email: cleanEmail, password: password || '', authMethod }
+          : {
+              email: cleanEmail,
+              password: password || '',
+              authMethod,
+              name: name || '',
+              soilZone: soilZone || profile.zone,
+              operation: operation || profile.focus,
+              region: soilZone === 'brown' ? 'sw' : soilZone === 'black' ? 'ne_east' : 'central',
+              farmScale: farmScale || '',
+              town: town || '',
+              signupSource,
+              consent: true,
+            };
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok || !data || !data.ok) {
+          if (data && data.needsPassword && onNeedsPassword) {
+            onNeedsPassword(data.error);
+            return;
+          }
+          if (data && data.notFound && onNotFound) {
+            onNotFound(data.error);
+            return;
+          }
+          throw new Error((data && data.error) || 'Could not reach account service.');
+        }
+
+        currentMember = data.subscriber;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
+          localStorage.setItem(DISMISS_KEY, '1');
+        } catch { /* ignore */ }
+        applyMemberToSiteProfile(currentMember);
+        renderState();
+        if (onSuccess) onSuccess(currentMember);
+      } catch (err) {
+        showFeedback(feedbackEl, err.message || 'Unable to sign in right now. Please try again.', true);
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    modeTabs.forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.subMode)));
+    providerBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        setProvider(btn.dataset.subProvider);
+        if (emailInput) emailInput.focus();
+      })
+    );
+
+    modalModeTabs.forEach((btn) => btn.addEventListener('click', () => setModalMode(btn.dataset.modalMode)));
+    modalProviderBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        setModalProvider(btn.dataset.modalProvider);
+        if (modalEmail) modalEmail.focus();
+      })
+    );
+
+    document.querySelectorAll('[data-close-auth-modal]').forEach((el) => {
+      el.addEventListener('click', () => closeModal(true));
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+        closeModal(true);
+      }
+    });
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      handleAuthSubmit({
+        isLogin: mode === 'login',
+        authMethod: provider,
+        email: emailInput ? emailInput.value : '',
+        password: pwInput ? pwInput.value : '',
+        name: nameInput ? nameInput.value.trim() : '',
+        soilZone: zoneSelect ? zoneSelect.value : profile.zone,
+        operation: opSelect ? opSelect.value : profile.focus,
+        consent: consentInput ? consentInput.checked : true,
+        signupSource: 'tab',
+        feedbackEl: feedback,
+        btnEl: submitBtn,
+        onNeedsPassword: (msg) => {
+          setProvider('account');
+          showFeedback(feedback, msg, true);
+          if (pwInput) pwInput.focus();
+        },
+        onNotFound: (msg) => {
+          setMode('join');
+          showFeedback(feedback, msg, true);
+        },
+        onSuccess: (sub) => {
+          showFeedback(
+            memberFeedback,
+            mode === 'login'
+              ? `Welcome back! Loaded your saved farm profile for ${sub.email}.`
+              : `Account created & subscribed! Weekly Sunday briefs will go to ${sub.email}.`,
+            false
+          );
+        },
+      });
+    });
+
+    if (modalForm) {
+      modalForm.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        handleAuthSubmit({
+          isLogin: modalMode === 'login',
+          authMethod: modalProvider,
+          email: modalEmail ? modalEmail.value : '',
+          password: modalPw ? modalPw.value : '',
+          soilZone: modalZone ? modalZone.value : profile.zone,
+          operation: modalOp ? modalOp.value : profile.focus,
+          farmScale: modalScale ? modalScale.value : '',
+          town: modalTown ? modalTown.value.trim() : '',
+          consent: modalConsent ? modalConsent.checked : true,
+          signupSource: 'popup',
+          feedbackEl: modalFeedback,
+          btnEl: modalSubmit,
+          onNeedsPassword: (msg) => {
+            setModalProvider('account');
+            showFeedback(modalFeedback, msg, true);
+            if (modalPw) modalPw.focus();
+          },
+          onNotFound: (msg) => {
+            setModalMode('join');
+            showFeedback(modalFeedback, msg, true);
+          },
+          onSuccess: () => {
+            closeModal(true);
+          },
+        });
+      });
+    }
+
+    if (prefsForm) {
+      prefsForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!currentMember || !currentMember.email) return;
+        clearFeedback(memberFeedback);
+        try {
+          const soilZone = memberZoneSelect ? memberZoneSelect.value : 'dark_brown';
+          const operation = memberOpSelect ? memberOpSelect.value : 'mixed';
+          const region = soilZone === 'brown' ? 'sw' : soilZone === 'black' ? 'ne_east' : 'central';
+          const res = await fetch('/api/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: currentMember.email,
+              name: memberNameInput ? memberNameInput.value.trim() : '',
+              soilZone,
+              operation,
+              region,
+              authMethod: currentMember.authMethod || 'gmail',
+              updateOnly: true,
+              consent: true,
+            }),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.ok) {
+            throw new Error((data && data.error) || 'Could not update preferences.');
+          }
+          currentMember = data.subscriber;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
+          } catch { /* ignore */ }
+          applyMemberToSiteProfile(currentMember);
+          renderState();
+          showFeedback(memberFeedback, 'Preferences saved and synced to your farm profile.', false);
+        } catch (err) {
+          showFeedback(memberFeedback, err.message || 'Unable to update preferences.', true);
+        }
+      });
+    }
+
+    if (signOutBtn) {
+      signOutBtn.addEventListener('click', () => {
+        currentMember = null;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch { /* ignore */ }
+        clearFeedback(memberFeedback);
+        renderState();
+      });
+    }
+
+    if (unsubBtn) {
+      unsubBtn.addEventListener('click', async () => {
+        if (!currentMember || !currentMember.email) return;
+        clearFeedback(memberFeedback);
+        const isResub = currentMember.status === 'unsubscribed';
+        try {
+          const endpoint = isResub ? '/api/subscribe' : '/api/unsubscribe';
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(
+              isResub
+                ? {
+                    email: currentMember.email,
+                    name: currentMember.name || '',
+                    soilZone: currentMember.soilZone || 'dark_brown',
+                    operation: currentMember.operation || 'mixed',
+                    updateOnly: true,
+                    consent: true,
+                  }
+                : { email: currentMember.email }
+            ),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.ok) {
+            throw new Error((data && data.error) || 'Request failed.');
+          }
+          currentMember = isResub ? data.subscriber : { ...currentMember, status: 'unsubscribed' };
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
+          } catch { /* ignore */ }
+          renderState();
+          showFeedback(
+            memberFeedback,
+            isResub ? 'Welcome back! Weekly Sunday emails are active again.' : 'You have been unsubscribed from weekly emails.',
+            false
+          );
+        } catch (err) {
+          showFeedback(memberFeedback, err.message || 'Could not update subscription status.', true);
+        }
+      });
+    }
+
+    // Open popup when clicking Sign In in header/mobile drawer if not signed in yet
+    document.querySelectorAll('.main-nav a.nav-subscribe-link, #mobile-drawer a[href="#subscribe"]').forEach((link) => {
+      link.addEventListener('click', (ev) => {
+        if (!currentMember) {
+          ev.preventDefault();
+          const drawer = document.getElementById('mobile-drawer');
+          const menuBtn = document.getElementById('mobile-menu-btn');
+          if (drawer) drawer.classList.remove('open');
+          if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+          openModal();
+        }
+      });
+    });
+
+    setProvider('account');
+    setMode('join');
+    setModalProvider('account');
+    setModalMode('join');
+    renderState();
+    initGoogleIdentity();
+
+    // Auto-open welcome popup on first visit for non-signed-in visitors
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(DISMISS_KEY) === '1';
+    } catch { /* ignore */ }
+    const skipByQuery = new URLSearchParams(window.location.search).get('no_modal') === '1';
+    if (!currentMember && !dismissed && !skipByQuery && activePageId !== 'subscribe' && !navigator.webdriver) {
+      setTimeout(() => {
+        if (!currentMember) {
+          openModal();
+          initGoogleIdentity();
+        }
+      }, 350);
+    }
+
+    initBehaviorTracker();
+  }
+
+  function initBehaviorTracker() {
+    if (navigator.webdriver) return;
+    const VID_KEY = 'bt_visitor_id_v1';
+    let visitorId = '';
+    try {
+      visitorId = localStorage.getItem(VID_KEY) || '';
+      if (!visitorId) {
+        visitorId = 'v_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem(VID_KEY, visitorId);
+      }
+    } catch {
+      visitorId = 'v_anon';
+    }
+
+    const queue = [];
+    let flushTimer = null;
+
+    function getSignedInEmail() {
+      try {
+        const raw = localStorage.getItem('bt_subscriber_v1');
+        if (!raw) return '';
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.email) || '';
+      } catch {
+        return '';
+      }
+    }
+
+    function flush() {
+      if (!queue.length) return;
+      const batch = queue.splice(0, 40);
+      const payload = JSON.stringify({
+        visitorId,
+        email: getSignedInEmail(),
+        events: batch,
+      });
+      try {
+        if (navigator.sendBeacon) {
+          const blob = new Blob([payload], { type: 'application/json' });
+          navigator.sendBeacon('/api/track', blob);
+          return;
+        }
+      } catch { /* fallback below */ }
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    }
+
+    function record(type, target, extra) {
+      queue.push({ type, target: target || '', ...(extra || {}), ts: Date.now() });
+      if (queue.length >= 10) {
+        flush();
+      } else if (!flushTimer) {
+        flushTimer = setTimeout(() => {
+          flushTimer = null;
+          flush();
+        }, 8000);
+      }
+    }
+
+    // Initial landing tab
+    record('tab_view', activePageId || 'summary');
+
+    // Track tab switches via hashchange
+    window.addEventListener('hashchange', () => {
+      const pg = resolvePageId(window.location.hash.replace(/^#/, ''));
+      if (pg) record('tab_view', pg);
+    });
+
+    // Track Soil Zone & Operation filter changes
+    ['sticky-zone-select', 'sticky-focus-select'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('change', () => {
+          record('filter_change', id, { zone: profile.zone, operation: profile.focus });
+        });
+      }
+    });
+
+    // Track issue archive switches
+    const issueSel = document.getElementById('issue-select');
+    if (issueSel) {
+      issueSel.addEventListener('change', () => record('issue_switch', issueSel.value));
+    }
+
+    // Track calculator interactions (debounced per calc)
+    const calcSeen = new Set();
+    ['carry-calc', 'profit-sim', 'prepay-calc', 'equip-checker'].forEach((cid) => {
+      const el = document.getElementById(cid);
+      if (el) {
+        el.addEventListener('change', () => {
+          if (!calcSeen.has(cid)) {
+            calcSeen.add(cid);
+            record('calc_use', cid);
+          }
+        });
+      }
+    });
+
+    // Track outbound link clicks & print brief clicks
+    document.addEventListener('click', (ev) => {
+      const printBtn = ev.target.closest('[data-print-brief]');
+      if (printBtn) {
+        record('print_brief', activePageId || 'summary');
+        return;
+      }
+      const link = ev.target.closest('a[href^="http"]');
+      if (link) {
+        try {
+          const host = new URL(link.href).hostname.replace(/^www\./, '');
+          if (host && host !== window.location.hostname) {
+            record('outbound_click', host);
+          }
+        } catch { /* ignore */ }
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flush();
+    });
+    window.addEventListener('pagehide', flush);
   }
 
   if (document.readyState === 'loading') {

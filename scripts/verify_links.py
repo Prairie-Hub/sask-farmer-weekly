@@ -37,7 +37,6 @@ SKIP_HOSTS = (
     "w3.org",
     "www.w3.org",
     "balertwine.ca",
-    "baler-twine.pages.dev",
 )
 
 SOFT_404_PHRASES = (

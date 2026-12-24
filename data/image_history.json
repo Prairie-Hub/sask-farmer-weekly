@@ -2,6 +2,123 @@
   "schemaVersion": 1,
   "issues": [
     {
+      "issueId": "2026-12-21",
+      "season": "Winter Solstice · Holiday Cutoff Week",
+      "generatedAtUtc": "2026-12-21T13:03:57Z",
+      "slots": {
+        "summary": {
+          "filename": "summary-prairie-sk.jpg",
+          "theme": "Winter Solstice twilight Saskatchewan farmstead snowdrifts & warm glowing shop lights",
+          "promptSummary": "Saskatchewan prairie farmstead at Winter Solstice twilight blue hour with wind-carved snowdrifts and glowing farm shop lights",
+          "alt": "Saskatchewan prairie farmstead at Winter Solstice twilight blue hour with wind-carved snowdrifts beside a spruce shelterbelt and warm glowing farm shop lights",
+          "width": 1280,
+          "height": 720,
+          "bytes": 120750,
+          "sha256": "47267e94acefe4e1331b47420fd134a044267127f4d77f69d945e1c28e429b5c"
+        },
+        "hero": {
+          "filename": "hero-prairie.jpg",
+          "theme": "Blowing Dec 21 snow sweeping past SK hopper grain bins & red barn under low solstice sun",
+          "promptSummary": "Blowing December snow sweeping across a Saskatchewan farmyard past galvanized hopper grain bins and red barn under low Winter Solstice sun",
+          "alt": "Blowing December snow sweeping across a Saskatchewan farmyard past galvanized hopper grain bins and a weathered red barn under low Winter Solstice sunlight",
+          "width": 1344,
+          "height": 756,
+          "bytes": 201893,
+          "sha256": "907f78157ce33258fef6ef53a9553a4f36f313720192c228b7153967dd9da4bc"
+        },
+        "checklist": {
+          "filename": "checklist-farm-desk.jpg",
+          "theme": "Farmhouse kitchen table year-end ledger, kraft tax folders & coffee by frosted window",
+          "promptSummary": "Wooden Saskatchewan farmhouse kitchen table at winter dawn with farm ledger notebook, kraft tax folders, and coffee mug by frosted window",
+          "alt": "Warm wooden Saskatchewan farmhouse kitchen table at winter dawn with open farm ledger book, brass pen, kraft tax folders, and coffee mug beside a frosted window",
+          "width": 1280,
+          "height": 720,
+          "bytes": 148071,
+          "sha256": "482987bb17ece34ed6db5f4a6534585ec9ac5f1b6726ca05c13c72988ccc5b6a"
+        },
+        "weather": {
+          "filename": "weather-sk-outlook.jpg",
+          "theme": "Dec 21-22 SK winter blizzard blowing snow across rural grid road & snow fences",
+          "promptSummary": "Saskatchewan winter blizzard blowing snow across rural gravel grid road beside wooden slat snow fences under thick grey storm sky",
+          "alt": "Heavy blowing snow drifting across a Saskatchewan rural gravel grid road beside wooden slat snow fences and frosted power poles under a slate-grey blizzard sky",
+          "width": 1280,
+          "height": 720,
+          "bytes": 114778,
+          "sha256": "c649f694c692117254d3d85c8d599ed1bed222294555d76e7dab71cb01e070be"
+        },
+        "weather_news": {
+          "filename": "weather-weekly-news.jpg",
+          "theme": "SK canola crush plant & concrete grain silos gleaming in crisp December winter sun",
+          "promptSummary": "Modern Saskatchewan canola crushing facility and tall concrete grain storage silos gleaming in crisp December winter sunlight",
+          "alt": "Modern Saskatchewan canola crushing facility and concrete grain storage silos steaming gently in crisp December winter sunlight under a clear prairie sky",
+          "width": 1280,
+          "height": 720,
+          "bytes": 148077,
+          "sha256": "28ebf092c23a4df09c5e9db16f1e31e61c71bb209af22ee4b4e2b385738855a7"
+        },
+        "markets": {
+          "filename": "markets-grain-cattle.jpg",
+          "theme": "Snow-dusted SK cattle auction loading chutes & tandem grain truck under winter sky",
+          "promptSummary": "Saskatchewan livestock auction mart yard in December with snow-dusted wooden cattle loading chutes and parked tandem grain truck",
+          "alt": "Saskatchewan livestock auction mart yard in December winter with snow-dusted wooden cattle loading chutes, steel corrals, and a parked white tandem grain truck",
+          "width": 1280,
+          "height": 720,
+          "bytes": 210525,
+          "sha256": "ba94a29efa999b1d6f0690eb30fb1fadf8bd2cc723137841e6949845bb6527c5"
+        },
+        "inputs": {
+          "filename": "inputs-seeding-sk.jpg",
+          "theme": "Heated SK farm shop with stacked 2027 seed totes & bulk fertilizer bins by frosty bay door",
+          "promptSummary": "Heated Saskatchewan farm shop interior with stacked white bulk seed totes and galvanized fertilizer bins beside an open frosty bay door",
+          "alt": "Heated Saskatchewan farm shop interior with stacked white bulk seed totes on pallets beside galvanized fertilizer bins and an open frost-rimmed bay door",
+          "width": 1280,
+          "height": 720,
+          "bytes": 176691,
+          "sha256": "69a579abb5b79780d3ed9e292bd9ec48d9df8df7996df2b32a0c2627fe65aec3"
+        },
+        "equipment": {
+          "filename": "equipment-iron-sk.jpg",
+          "theme": "Warm-lit SK farm shop interior with articulated 4WD tractor & red tool chests in winter",
+          "promptSummary": "Warm-lit Saskatchewan steel farm maintenance shop in winter with articulated four-wheel-drive tractor parked beside red tool chests",
+          "alt": "Warm-lit Saskatchewan steel farm maintenance shop in winter with a large articulated four-wheel-drive tractor parked beside red rolling tool chests",
+          "width": 1280,
+          "height": 720,
+          "bytes": 192413,
+          "sha256": "16853ae30b288a2a41bb5f961657b2c7e1700b9724d035fbdfaf6674c5e4be64"
+        },
+        "grants": {
+          "filename": "grants-policy-sk.jpg",
+          "theme": "Snow-covered SK spruce shelterbelt bordering frozen slough & winter cattle hay paddock",
+          "promptSummary": "Snow-covered Saskatchewan spruce shelterbelt bordering a frozen prairie slough and winter cattle grazing paddock with round hay bales",
+          "alt": "Snow-covered Saskatchewan spruce and caragana shelterbelt bordering a frozen prairie slough and winter cattle grazing paddock with round hay bales at golden hour",
+          "width": 1280,
+          "height": 720,
+          "bytes": 219280,
+          "sha256": "e8aec95e657fc39f925e5160dae9db929afd19d9a5e3e944aae49b61db23fffe"
+        },
+        "events": {
+          "filename": "events-agshow-sk.jpg",
+          "theme": "Snowy winter dusk walkway into glowing SK agricultural exhibition & convention centre",
+          "promptSummary": "Snow-dusted walkway at winter dusk leading into the glowing glass entrance of a modern Saskatchewan agricultural exhibition centre",
+          "alt": "Snow-dusted walkway at winter dusk leading into the glowing glass lobby entrance of a modern Saskatchewan agricultural exhibition and convention centre",
+          "width": 1280,
+          "height": 720,
+          "bytes": 199420,
+          "sha256": "da607109e570aec75bd2ec0b28b74958cd337505ca2655625b09f3c22261f287"
+        },
+        "websites": {
+          "filename": "websites-portals-sk.jpg",
+          "theme": "Overhead oak farm desk with market chart tablet, leather notebook, caliper & work gloves",
+          "promptSummary": "Overhead flat-lay of rustic oak Saskatchewan farm desk with tablet showing market trend charts, leather notebook, brass caliper, and work gloves",
+          "alt": "Overhead view of a rustic oak Saskatchewan farm desk with a tablet showing abstract market trend lines, leather field notebook, brass caliper, and leather work gloves",
+          "width": 1280,
+          "height": 720,
+          "bytes": 215342,
+          "sha256": "12c052493a6d0af7ce638ed183da5fe908922cc100773f6dc3244b30e24b6e5a"
+        }
+      }
+    },
+    {
       "issueId": "2026-12-14",
       "season": "Early Winter · Mid-December",
       "generatedAtUtc": "2026-12-14T16:22:12Z",

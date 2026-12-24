@@ -1,0 +1,7 @@
+name = "baler-twine"
+compatibility_date = "2026-12-14"
+pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "SUBSCRIBERS_KV"
+id = "6206e6054a8148fb9d2813e8cde91182"

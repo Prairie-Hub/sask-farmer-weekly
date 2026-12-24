@@ -29,6 +29,7 @@ PAGES = [
     "grants",
     "events",
     "websites",
+    "subscribe",
 ]
 
 EXPECTED_SLOTS = {
@@ -42,6 +43,7 @@ EXPECTED_SLOTS = {
     "grants": ["grants-policy-sk.jpg"],
     "events": ["events-agshow-sk.jpg"],
     "websites": ["websites-portals-sk.jpg"],
+    "subscribe": ["checklist-farm-desk.jpg"],
 }
 
 CALC_OUTPUT_IDS = ["carry-output", "sim-output", "prepay-output", "checker-output"]
@@ -134,7 +136,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     page.on(
                         "response",
                         lambda resp: failed_local.append(f"{resp.status} {resp.url}")
-                        if resp.url.startswith(("https://balertwine.ca", "https://baler-twine.pages.dev")) and resp.status >= 400
+                        if resp.url.startswith("https://balertwine.ca") and resp.status >= 400
                         else None,
                     )
 

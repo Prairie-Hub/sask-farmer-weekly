@@ -1,0 +1,137 @@
+// © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
+// POST /api/google-auth — Cryptographically verify Google Identity Services ID token & save subscriber to KV.
+
+const GOOGLE_CLIENT_ID = '635729868191-91j47k3rt4cqsqfggf9b9o79hj1r7n0e.apps.googleusercontent.com';
+const VALID_ZONES = new Set(['brown', 'dark_brown', 'black']);
+const VALID_OPS = new Set(['mixed', 'grain', 'cattle']);
+const VALID_SCALES = new Set(['under_1000', '1000_3000', '3000_7500', 'over_7500', 'cattle_ranch', 'ag_advisor']);
+const VALID_ISSUERS = new Set(['https://accounts.google.com', 'accounts.google.com']);
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+function makeToken(len = 18) {
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  if (!env.SUBSCRIBERS_KV) {
+    return jsonResponse({ ok: false, error: 'Subscriber storage is not configured.' }, 503);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+
+  const credential = String(body.credential || '').trim();
+  if (!credential) {
+    return jsonResponse({ ok: false, error: 'Missing Google sign-in token.' }, 400);
+  }
+
+  // Verify Google ID token with Google's official tokeninfo endpoint
+  let info;
+  try {
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    if (!verifyRes.ok) {
+      return jsonResponse({ ok: false, error: 'Google token verification failed. Please try again.' }, 401);
+    }
+    info = await verifyRes.json();
+  } catch {
+    return jsonResponse({ ok: false, error: 'Unable to reach Google verification service.' }, 502);
+  }
+
+  const expectedClientId = (env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID).trim();
+  if (info.aud !== expectedClientId) {
+    return jsonResponse({ ok: false, error: 'Google token audience mismatch.' }, 401);
+  }
+  if (!VALID_ISSUERS.has(info.iss)) {
+    return jsonResponse({ ok: false, error: 'Invalid Google token issuer.' }, 401);
+  }
+  if (String(info.email_verified) !== 'true') {
+    return jsonResponse({ ok: false, error: 'Your Google email address must be verified.' }, 401);
+  }
+  const expSec = Number(info.exp || 0);
+  if (expSec && expSec * 1000 < Date.now() - 30000) {
+    return jsonResponse({ ok: false, error: 'Google sign-in session expired. Please click Sign in with Google again.' }, 401);
+  }
+
+  const email = String(info.email || '').trim().toLowerCase();
+  if (!email) {
+    return jsonResponse({ ok: false, error: 'Google account did not return an email address.' }, 400);
+  }
+
+  const key = `sub:${email}`;
+  const existingRaw = await env.SUBSCRIBERS_KV.get(key);
+  const existing = existingRaw ? JSON.parse(existingRaw) : null;
+
+  const googleName = String(info.name || info.given_name || '').trim().slice(0, 80);
+  const googlePicture = String(info.picture || '').trim().slice(0, 300);
+  const soilZone = VALID_ZONES.has(body.soilZone) ? body.soilZone : (existing && existing.soilZone) || 'dark_brown';
+  const operation = VALID_OPS.has(body.operation) ? body.operation : (existing && existing.operation) || 'mixed';
+  const farmScale = VALID_SCALES.has(body.farmScale) ? body.farmScale : (existing && existing.farmScale) || '';
+  const town = String(body.town || '').trim().slice(0, 80) || (existing && existing.town) || '';
+  const region = soilZone === 'brown' ? 'sw' : soilZone === 'black' ? 'ne_east' : 'central';
+  const signupSource = body.signupSource || (existing && existing.signupSource) || 'google_onetap';
+
+  const now = new Date().toISOString();
+  const record = {
+    email,
+    name: (existing && existing.name) || googleName,
+    picture: googlePicture || (existing && existing.picture) || '',
+    googleSub: String(info.sub || (existing && existing.googleSub) || ''),
+    verified: true,
+    town,
+    farmScale,
+    signupSource,
+    soilZone,
+    operation,
+    region,
+    provider: 'google',
+    authMethod: 'google_oauth',
+    passwordSalt: (existing && existing.passwordSalt) || null,
+    passwordHash: (existing && existing.passwordHash) || null,
+    status: 'active',
+    subscribedAt: (existing && existing.subscribedAt) || now,
+    lastLoginAt: now,
+    updatedAt: now,
+    unsubscribeToken: (existing && existing.unsubscribeToken) || makeToken(18),
+  };
+
+  await env.SUBSCRIBERS_KV.put(key, JSON.stringify(record));
+
+  return jsonResponse({
+    ok: true,
+    isNewUser: !existing,
+    subscriber: {
+      email: record.email,
+      name: record.name,
+      picture: record.picture,
+      verified: true,
+      town: record.town,
+      farmScale: record.farmScale,
+      soilZone: record.soilZone,
+      operation: record.operation,
+      region: record.region,
+      provider: 'google',
+      authMethod: 'google_oauth',
+      status: record.status,
+      subscribedAt: record.subscribedAt,
+      updatedAt: record.updatedAt,
+    },
+  });
+}

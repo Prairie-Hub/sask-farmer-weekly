@@ -49,7 +49,7 @@
           "url": "https://balertwine.ca/",
           "license": "https://balertwine.ca/LICENSE",
           "inLanguage": "en-CA",
-          "dateModified": "2026-12-14",
+          "dateModified": "2026-12-21",
           "spatialCoverage": {
             "@type": "Place",
             "name": "Saskatchewan, Canada"
@@ -75,7 +75,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-14" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-21-google1" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div class="print-masthead" aria-hidden="true">
@@ -100,10 +101,11 @@
           <a href="#equipment">Equipment</a>
           <a href="#grants">Grants</a>
           <a href="#events">Events</a>
+          <a href="#subscribe" class="nav-subscribe-link">Subscribe</a>
         </nav>
 
         <div class="header-controls">
-          <select id="issue-select" class="issue-select" aria-label="Select weekly edition"><option value="2026-12-14">#2 · Dec 14, 2026</option><option value="2026-12-10">#1 · Dec 10, 2026</option></select>
+          <select id="issue-select" class="issue-select" aria-label="Select weekly edition"><option value="2026-12-21">#3 · Dec 21, 2026</option><option value="2026-12-14">#2 · Dec 14, 2026</option><option value="2026-12-10">#1 · Dec 10, 2026</option></select>
           <button id="print-brief-btn" type="button" class="btn btn-print desktop-only" data-print-brief title="Print or save weekly farm brief">Print / Save Brief</button>
           <a href="#websites" id="nav-websites-btn" class="btn btn-primary desktop-only">Main Websites</a>
           <button id="mobile-menu-btn" type="button" class="btn mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
@@ -122,6 +124,7 @@
         <a href="#equipment">Equipment</a>
         <a href="#grants">Grants</a>
         <a href="#events">Events</a>
+        <a href="#subscribe" style="grid-column:span 2;background:var(--pine);color:#FFFFFF;text-align:center;">Subscribe / Member Login (Weekly Email)</a>
         <a href="#websites" style="grid-column:span 2;background:var(--primary-bg);color:var(--pine);">Main SK Farm Websites Directory</a>
       </div>
       <div class="mobile-drawer-actions">
@@ -165,37 +168,37 @@
           <a class="wire-item" href="https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/" target="_blank" rel="noopener noreferrer" title="Open Bank of Canada">
             <span class="wire-label">BoC Policy / Prime ↗</span>
             <span class="wire-value">2.75% / ~4.95%</span>
-            <span class="wire-note tone-warning">+25 bps Dec 9 (Bank Rate 3.00%; next Jan 27)</span>
+            <span class="wire-note tone-warning">Prime 4.95% confirmed Dec 16 · Nov CPI 2.4% (next Jan 27)</span>
           </a>
         
           <a class="wire-item" href="https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/" target="_blank" rel="noopener noreferrer" title="Open Bank of Canada FX">
-            <span class="wire-label">CAD / USD (BoC 2026-12-15) ↗</span>
-            <span class="wire-value">0.6939 (1.4412)</span>
-            <span class="wire-note tone-success">Official BoC Dec 15 (+0.0008) · supports SK export bids</span>
+            <span class="wire-label">CAD / USD (BoC 2026-12-18) ↗</span>
+            <span class="wire-value">0.6932 (1.4426)</span>
+            <span class="wire-note tone-success">+0.0011 Fri · weak loonie supports Prairie export basis</span>
           </a>
         
-          <a class="wire-item" href="https://www.ice.com/products/251/Canola-Futures/data" target="_blank" rel="noopener noreferrer" title="Open ICE Futures">
-            <span class="wire-label">ICE Canola / PDQ SK (Dec 16) ↗</span>
-            <span class="wire-value">$747.30/t · $15.56–$15.78/bu</span>
-            <span class="wire-note tone-warning">ICE Jan '27 (Dec 14) · PDQ Dec 16 rebound (+30¢ vs Dec 15)</span>
+          <a class="wire-item" href="https://www.producer.com/market-update/canadian-canola-cash-bids-dec-18/" target="_blank" rel="noopener noreferrer" title="Open Western Producer / PDQ">
+            <span class="wire-label">ICE Canola / PDQ SK (Dec 18) ↗</span>
+            <span class="wire-value">$784.60/t · $16.10–$16.34/bu</span>
+            <span class="wire-note tone-success">Mar '27 +$5.70 Fri (+$9.90 WoW, +$40 off Dec 15 low)</span>
           </a>
         
-          <a class="wire-item" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer" title="Open Canfax / ABP">
-            <span class="wire-label">AB Fed Cattle (Canfax Dec 14) ↗</span>
-            <span class="wire-value">$474.50–$477.50 rail · $285 live</span>
-            <span class="wire-note tone-success">Mostly steady · U.S. FOB $293/cwt · 1st-half Jan del</span>
+          <a class="wire-item" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer" title="Open Canfax / ABP Daily">
+            <span class="wire-label">AB Direct Cattle (Canfax Dec 14) ↗</span>
+            <span class="wire-value">$474.50–$477.50/cwt rail</span>
+            <span class="wire-note tone-primary">Live avg ~$285 · U.S. FOB $293 · SLS 805 hd Dec 15</span>
           </a>
         
-          <a class="wire-item" href="https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions" target="_blank" rel="noopener noreferrer" title="Open SK Fuel Tax">
-            <span class="wire-label">SK Retail Diesel (Dec 11) ↗</span>
-            <span class="wire-value">~$1.98 / L</span>
-            <span class="wire-note tone-success">Regina $1.91, Saskatoon $1.98 (WTI $77.20, Brent $84.77)</span>
+          <a class="wire-item" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher" target="_blank" rel="noopener noreferrer" title="Open DTN Fertilizer Index">
+            <span class="wire-label">DTN Urea / MAP (Dec 16 FX Est.) ↗</span>
+            <span class="wire-value">~$1,013 / ~$1,598 CAD/t</span>
+            <span class="wire-note tone-success">Urea -$18 USD/ton WoW ($637); MAP +1% ($1,005 USD/ton)</span>
           </a>
         
-          <a class="wire-item" href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer" title="Open SCIC LPI">
-            <span class="wire-label">LPI Winter SK Hours ↗</span>
-            <span class="wire-value">3 PM – Midnight CST</span>
-            <span class="wire-note tone-primary">Mon claims · Tue–Thu buys (+1 hr vs AB)</span>
+          <a class="wire-item" href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer" title="Open SCIC Portal">
+            <span class="wire-label">SCIC LPI &amp; Year-End Cutoff ↗</span>
+            <span class="wire-value">10 Days to Dec 31</span>
+            <span class="wire-note tone-error">LPI 3 PM–Midnight SK CST · Note Dec 24–25 holiday hours</span>
           </a>
         </div>
     </div>
@@ -292,14 +295,14 @@
             <p id="zone-summary-sub" class="section-sub">Saskatoon, Rosetown &amp; Outlook &middot; Mixed Farm &middot; Filtered for your soil zone</p>
           </div>
           <div class="zone-summary-badges">
-            <span id="zone-summary-issue-badge" class="badge badge-primary">Issue #2 · Week of December 14, 2026</span>
-            <span id="zone-summary-alert-badge" class="badge badge-warning">Cold Snap / Mid-Week Flurries</span>
-            <span class="badge badge-neutral">Updated Weekly &middot; Mondays 7:00 AM SK CST</span>
+            <span id="zone-summary-issue-badge" class="badge badge-primary">Issue #3 · Week of December 21, 2026</span>
+            <span id="zone-summary-alert-badge" class="badge badge-warning">Winter Storm Warning</span>
+            <span class="badge badge-neutral">Updated Weekly &middot; Sundays 9:00 PM SK CST</span>
           </div>
         </div>
 
         <figure class="section-banner">
-          <img src="./assets/summary-prairie-sk.jpg?v=2026-12-14" alt="Aerial-horizon view of snow-dusted Saskatchewan grain quarters divided by a straight grid road, shelterbelts, and tidy steel farmyard grain bins" />
+          <img src="./assets/summary-prairie-sk.jpg?v=2026-12-21" alt="Saskatchewan prairie farmstead at Winter Solstice twilight blue hour with wind-carved snowdrifts beside a spruce shelterbelt and warm glowing farm shop lights" />
           <figcaption>
             <span>Saskatchewan Soil-Zone Overview</span>
             <span>Brown &middot; Dark Brown &middot; Black Mixed-Farm Brief</span>
@@ -319,8 +322,8 @@
       </div>
       <div class="zone-kpi-card">
         <span class="zone-kpi-label">Central SK Weather</span>
-        <span class="zone-kpi-val" style="font-size:0.92rem;">Tue -1°C (freezing rain risk, PM snow, NW 30–50, low -7°C) → Wed -5°C (sunny, low -14°C)</span>
-        <span class="zone-kpi-sub">Saskatoon, Rosetown &amp; Outlook</span>
+        <span class="zone-kpi-val" style="font-size:0.92rem;">Mon -14°C (blizzard 15–30 cm, 60 km/h gusts, WC -25) → Tue -15°C (snow ending PM, low -22°C)</span>
+        <span class="zone-kpi-sub">Winter Storm Warning</span>
       </div>
       <div class="zone-kpi-card">
         <span class="zone-kpi-label">Nearby Dealers &amp; Mart</span>
@@ -336,9 +339,9 @@
           <span class="badge badge-warning">Regional</span>
         </div>
         <h3>Central (Saskatoon / Rosetown)</h3>
-        <p class="zone-card-body">Tue -1°C (freezing rain risk, PM snow, NW 30–50, low -7°C) → Wed -5°C (sunny, low -14°C) → Thu -9°C (low -12°C) → Fri -4°C (40% flurries) → Sat -5°C</p>
+        <p class="zone-card-body">Mon -14°C (blizzard 15–30 cm, 60 km/h gusts, WC -25) → Tue -15°C (snow ending PM, low -22°C) → Wed -16°C (sunny/cold, low -23°C) → Thu -11°C (mix sun/cloud, low -17°C) → Fri -8°C (calm, Christmas)</p>
         <ul class="zone-card-list">
-          <li><strong>Zone Impact:</strong> Watch midday freezing rain risk and afternoon snow/gusts Tuesday; strong dry hauling &amp; bin-aeration window Wed–Thu.</li>
+          <li><strong>Zone Impact:</strong> Near-zero visibility along Hwy 11 &amp; Yellowhead Hwy 16 Mon–Tue; clear yards Wednesday ahead of -22°C/-23°C overnight lows.</li>
           <li><strong>2027 Moisture Carry-In:</strong> Soil Moisture Carry-In &amp; 2027 Spring Watch (AAFC Drought Monitor &amp; SK Final Crop Report)</li>
         </ul>
         <div class="zone-card-foot">
@@ -356,7 +359,7 @@
         <ul class="zone-card-list">
           <li><strong>#1 Net Margin:</strong> +$121/ac (BE $13.21/bu at $16.09)</li>
           <li><strong>#2 Zone Crop:</strong> Yellow Peas (+$39/ac · BE $9.38)</li>
-          <li><strong>Fertilizer Baseline:</strong> Urea (46-0-0) at ~$1,038 CAD/t · MAP ~$1,589</li>
+          <li><strong>Fertilizer Baseline:</strong> Urea (46-0-0) at ~$1,013 CAD/t · MAP ~$1,589</li>
         </ul>
         <div class="zone-card-foot">
           <span class="badge badge-neutral">2027 Simulator Loaded</span>
@@ -367,12 +370,12 @@
       <article class="zone-card">
         <div class="zone-card-head">
           <span class="zone-card-eyebrow">Markets &amp; Local Auction</span>
-          <span class="badge badge-primary">PDQ · Dec 16, 2026 (Canola) · Dec 14 (Wheat/Peas)</span>
+          <span class="badge badge-primary">PDQ · Dec 18, 2026 (Canola) · Dec 14, 2026 (Cereals/Peas)</span>
         </div>
         <h3>Grain Carry &amp; SLS Saskatoon</h3>
         <ul class="zone-card-list">
           
-          <li><strong>Canola (NW Sask PDQ):</strong> $15.57/bu spot ($687/t) · May $16.06 · ICE Jan $747/t</li>
+          <li><strong>Canola (NW Sask PDQ):</strong> $16.10/bu spot ($710/t) · May $16.60 · ICE Jan $785/t</li>
           <li><strong>Wheat &amp; Peas (NW Sask PDQ):</strong> 1 CWRS $8.52/bu · Durum $8.04/bu · Yellow Peas $10.36/bu</li>
           <li><strong>Nearest Livestock:</strong> SLS (Saskatoon Livestock Sales): Tue Regular &amp; Presort Cattle Sales (Sun 1–9 PM drop-off) · Fri Bred Cow &amp; Heifer Specials. ($474.50–$477.50/cwt rail FOB · $293.00/cwt live FOB (U.S. sales))</li>
         
@@ -408,8 +411,8 @@
         <h3>Checklist (0%) &amp; This Week</h3>
         <ul class="zone-card-list">
           <li><strong>Weekly Checklist:</strong> 0 of 8 tasks completed (Mixed Farm filter active)</li>
-          <li><strong>Lead Desk Call:</strong> Grain (Canola, Wheat &amp; Pulses) — HOLD CANOLA / WATCH PULSES · PDQ Canola $16.01–$16.18 · CWRS $8.01–$8.64</li>
-          <li><strong>Issue Headline:</strong> Canada–India CEPA Pulse Breakthrough, Oil-Led Canola Dip, and 17 Days to Dec 31</li>
+          <li><strong>Lead Desk Call:</strong> Grain (Canola, Wheat &amp; Pulses) — SCALE TARGETS ON RALLY / HOLD CARRY · PDQ Canola $16.10–$16.34 · May–Jul $16.57–$17.03</li>
+          <li><strong>Issue Headline:</strong> Blizzard Grips SK Highways, ICE Canola Rebounds +$40/t Off Lows, and 10 Days to Dec 31</li>
         </ul>
         <div class="zone-card-foot">
           <a href="#this-week" class="btn btn-sm">This Week →</a>
@@ -443,14 +446,14 @@
         <div class="hero-grid">
           <div>
             <div class="eyebrow-row">
-              <span id="hero-issue" class="issue-tag">Issue #2 · Week of December 14, 2026</span>
+              <span id="hero-issue" class="issue-tag">Issue #3 · Week of December 21, 2026</span>
               <span>&middot;</span>
-              <span id="hero-season">2026/27 Crop Year · Mid-December Year-End Sprint</span>
+              <span id="hero-season">2026/27 Crop Year · Winter Solstice &amp; Year-End Cutoff</span>
               <span>&middot;</span>
-              <span class="auto-tag">Updated Weekly &middot; Mondays 7:00 AM SK CST</span>
+              <span class="auto-tag">Updated Weekly &middot; Sundays 9:00 PM SK CST</span>
             </div>
-            <h1 id="hero-headline">Canada–India CEPA Pulse Breakthrough, Oil-Led Canola Dip, and 17 Days to Dec 31</h1>
-            <p id="hero-deck" class="hero-deck">Ottawa and New Delhi wrapped free-trade talks Dec 12 with preferential pulse access in view, Friday's 6% crude oil plunge dragged ICE canola down $20.90/t to $763.30/t, SK diesel fell under $2.00/L in Regina &amp; Saskatoon, and SCIC's Dec 31 cutoff is 17 days out.</p>
+            <h1 id="hero-headline">Blizzard Grips SK Highways, ICE Canola Rebounds +$40/t Off Lows, and 10 Days to Dec 31</h1>
+            <p id="hero-deck" class="hero-deck">Environment Canada winter storm warnings span AB-to-MB with 15–30 cm snow and 60–70 km/h gusts Mon–Tue, ICE Mar canola snapped back +$9.90/t on the week to $784.60/t, DTN urea eased to ~$1,013 CAD/t while MAP ticked up to ~$1,598 CAD/t, and SCIC's Dec 31 cutoff is 10 days away.</p>
             <div class="hero-actions">
               <a id="hero-cta-checklist" href="#checklist" class="btn btn-primary">Open Weekly Checklist</a>
               <a id="hero-cta-calcs" href="#equipment" class="btn">Dealership Iron &amp; Rentals</a>
@@ -458,8 +461,8 @@
             </div>
           </div>
           <figure class="hero-figure">
-            <img src="./assets/hero-prairie.jpg?v=2026-12-14" alt="Saskatchewan farmyard galvanized grain bins along a snow-packed lane beside snow-dusted stubble fields and spruce windbreak at crisp mid-December sunrise" />
-            <figcaption id="hero-caption">Saskatchewan Mixed-Farm Desk · Canada–India CEPA talks concluded Dec 12; ICE Jan canola closed $763.30/t Dec 11 on crude selloff; AB direct fed cattle firm at $480/cwt rail.</figcaption>
+            <img src="./assets/hero-prairie.jpg?v=2026-12-21" alt="Blowing December snow sweeping across a Saskatchewan farmyard past galvanized hopper grain bins and a weathered red barn under low Winter Solstice sunlight" />
+            <figcaption id="hero-caption">Saskatchewan Mixed-Farm Desk · ECCC blizzard warnings across Central &amp; Southern SK Mon–Tue; ICE Mar canola closed $784.60/t Dec 18 (+$9.90/t WoW); SLS 805-head Dec 15 sale led by $6,000–$7,200 good bred cows.</figcaption>
           </figure>
         </div>
 
@@ -469,57 +472,57 @@
               <h2>Top 5 Must-Knows This Week</h2>
               <p class="section-sub">Province-wide briefing with direct verification links across grain, oilseeds, pulses, and cattle.</p>
             </div>
-            <span id="top-five-badge" class="badge badge-warning">17 Days to Dec 31 SCIC Cutoff</span>
+            <span id="top-five-badge" class="badge badge-warning">10 Days to Dec 31 SCIC Cutoff</span>
           </div>
           <div id="top-five-grid" class="top-five-grid">
           <article class="dispatch-item">
             <div class="dispatch-top">
               <span class="dispatch-num">01</span>
-              <span class="dispatch-tag">Trade Breakthrough</span>
-            </div>
-            <h3 class="dispatch-title">Canada &amp; India Conclude CEPA Talks (Dec 12) With Pulse Access Ahead</h3>
-            <p class="dispatch-body">Ottawa and New Delhi wrapped free-trade negotiations Dec 12 covering &gt;95% of bilateral trade with preferential duty-free pulse quota framework targeting India's 30% yellow pea &amp; 10–11% lentil duties ahead of 2027 signing.</p>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.ctvnews.ca/canada/article/canadian-pulse-growers-keen-on-new-economic-partnership-with-india/" target="_blank" rel="noopener noreferrer">CTV News / CP ↗</a></div>
-          </article>
-        
-          <article class="dispatch-item">
-            <div class="dispatch-top">
-              <span class="dispatch-num">02</span>
               <span class="dispatch-tag">Urgent Cutoff</span>
             </div>
-            <h3 class="dispatch-title">17 Days to Dec 31 SCIC Premiums, Claims &amp; Tax Year-End</h3>
-            <p class="dispatch-body">Pay 2026 SCIC Crop Insurance premiums in full and submit any remaining yield or unharvested claims by December 31, 2026. Finalize calendar-year input prepays and CCA machinery additions before year-end.</p>
+            <h3 class="dispatch-title">10 Days to Dec 31 SCIC Premiums, Claims &amp; Tax Year-End</h3>
+            <p class="dispatch-body">With Christmas Eve/Day closures ahead, finalize 2026 SCIC Crop Insurance premium payments, unharvested/yield claims, calendar-year input prepays, and CCA machinery deliveries this week before Dec 31.</p>
             <div class="card-foot-link"><a class="source-pill" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Portal ↗</a></div>
           </article>
         
           <article class="dispatch-item">
             <div class="dispatch-top">
-              <span class="dispatch-num">03</span>
-              <span class="dispatch-tag">Canola &amp; Energy</span>
+              <span class="dispatch-num">02</span>
+              <span class="dispatch-tag">Blizzard Warning</span>
             </div>
-            <h3 class="dispatch-title">Crude Oil Drop (-7% WoW) Pulls ICE Canola -$20.90/t to $763.30/t</h3>
-            <p class="dispatch-body">Middle East de-risking sent Brent down 6% to $84.77 and WTI to $77.20 Friday, dragging PDQ SK spot canola to $16.01–$16.18/bu even after USDA Dec 10 cut Canadian canola carryout 27% to 1.6 MMT ahead of Dec 18 AAFC.</p>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.producer.com/market-update/ice-closing-review-crude-oil-weakens-canola-most-veg-oils/" target="_blank" rel="noopener noreferrer">Western Producer ICE ↗</a></div>
+            <h3 class="dispatch-title">Major SK Winter Storm Drops 15–30 cm Snow Mon–Tue</h3>
+            <p class="dispatch-body">Environment Canada Winter Storm Warnings span AB-to-MB (Saskatoon, Regina, Swift Current, Yorkton, Melfort) with 60–70 km/h gusts and whiteouts on Hwys 1, 11 &amp; 16. Pause grain hauling until Wed clearing.</p>
+            <div class="card-foot-link"><a class="source-pill" href="https://weather.gc.ca/?alertTableFilterProv=SK" target="_blank" rel="noopener noreferrer">Env. Canada SK ↗</a></div>
+          </article>
+        
+          <article class="dispatch-item">
+            <div class="dispatch-top">
+              <span class="dispatch-num">03</span>
+              <span class="dispatch-tag">Canola Rebound</span>
+            </div>
+            <h3 class="dispatch-title">ICE Mar Canola Jumps +$40/t Off Dec 15 Lows to $784.60/t</h3>
+            <p class="dispatch-body">End-user bargain hunting and +87% WoW weekly exports (153,900 t; YTD 3.5 MMT, +1.0 MMT YoY) lifted PDQ SK spot bids back to $16.10–$16.34/bu with May–Jul carry reaching $16.57–$17.03/bu.</p>
+            <div class="card-foot-link"><a class="source-pill" href="https://www.producer.com/market-update/ice-review-canola-ends-week-on-firm-footing/" target="_blank" rel="noopener noreferrer">ICE Review Dec 18 ↗</a></div>
           </article>
         
           <article class="dispatch-item">
             <div class="dispatch-top">
               <span class="dispatch-num">04</span>
-              <span class="dispatch-tag">Inputs &amp; Fuel</span>
+              <span class="dispatch-tag">Fertilizer Mixed</span>
             </div>
-            <h3 class="dispatch-title">SK Diesel Drops Under $2.00/L in Regina &amp; Saskatoon; Sulphur Halved</h3>
-            <p class="dispatch-body">Kalibrate Dec 11 puts Regina diesel at $1.91/L and Saskatoon at $1.98/L after ULSD tumbled 7% on the week, while Argus reports global sulphur cut in half from Q3 highs (gradual 2027 phosphate feedstock relief).</p>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.producer.com/markets/sulphur-prices-plummeting/" target="_blank" rel="noopener noreferrer">Western Producer / DTN ↗</a></div>
+            <h3 class="dispatch-title">DTN Urea Eases to ~$1,013 CAD/t; MAP &amp; NH3 Edge Higher</h3>
+            <p class="dispatch-body">Dec 16 DTN index saw Urea dip to $637 USD/ton (~$1,013 CAD/t) and DAP soften to $943 (~$1,499 CAD/t), while MAP ($1,005 / ~$1,598 CAD/t), Potash ($508 / ~$808 CAD/t) and NH3 ($1,013 / ~$1,611 CAD/t) ticked up +1%.</p>
+            <div class="card-foot-link"><a class="source-pill" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher" target="_blank" rel="noopener noreferrer">DTN Dec 16 Index ↗</a></div>
           </article>
         
           <article class="dispatch-item">
             <div class="dispatch-top">
               <span class="dispatch-num">05</span>
-              <span class="dispatch-tag">Cattle &amp; Policy</span>
+              <span class="dispatch-tag">Cattle &amp; Holiday Hours</span>
             </div>
-            <h3 class="dispatch-title">AB Fed Rail Hits $480/cwt; SK Legislature Wraps With Farm Files</h3>
-            <p class="dispatch-body">Canfax/ABP Dec 11 prints $480/cwt dressed and $293/cwt live FOB feedlot while SaskMan LPI feeder coverage sits at $438–$446/cwt. SK Ag Minister Marit targets early-January deals on Indian Head/Scott research farms &amp; Farmland Security Act review.</p>
-            <div class="card-foot-link"><a class="source-pill" href="https://abpdaily.com/cattle-report/" target="_blank" rel="noopener noreferrer">ABP / Canfax Dec 11 ↗</a></div>
+            <h3 class="dispatch-title">Fed Cattle Steady at $474.50–$477.50 Rail; Auction Holiday Pause</h3>
+            <p class="dispatch-body">Canfax reports AB fed cattle steady (~$285 live / $293 U.S. FOB) while heavy feeders softened $6–$9/cwt into year-end. SLS sold 805 head Dec 15 ($6,000–$7,200 good bred cows); verify holiday mart &amp; LPI schedules.</p>
+            <div class="card-foot-link"><a class="source-pill" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
           </article>
         </div>
         </div>
@@ -539,46 +542,46 @@
               
             </div>
             <h3 class="call-title">Grain (Canola, Wheat &amp; Pulses)</h3>
-            <p class="call-verdict">HOLD CANOLA / WATCH PULSES</p>
-            <div class="call-trigger">PDQ Canola $16.01–$16.18 · CWRS $8.01–$8.64</div>
-            <p class="call-why">Oil-driven -$20.90/t canola dip leaves May–Jul carry (+$0.45 to +$0.64/bu) intact ahead of Dec 18 AAFC; CWRS jumped +$0.14–$0.16/bu; watch yellow pea/lentil buyer repricing post-India CEPA.</p>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.producer.com/market-update/canadian-canola-cash-bids-dec-11/" target="_blank" rel="noopener noreferrer">PDQ Dec 11 Canola ↗</a></div>
+            <p class="call-verdict">SCALE TARGETS ON RALLY / HOLD CARRY</p>
+            <div class="call-trigger">PDQ Canola $16.10–$16.34 · May–Jul $16.57–$17.03</div>
+            <p class="call-why">Canola bounced +$40/t off Tuesday's 8-month low on strong 3.5 MMT YTD exports. Scale Jan–Jul targets ($16.50–$17.00/bu); yellow peas hold $10.00–$10.50 FOB and #1 CWRS $8.00–$8.52/bu.</p>
+            <div class="card-foot-link"><a class="source-pill" href="https://www.producer.com/market-update/canadian-canola-cash-bids-dec-18/" target="_blank" rel="noopener noreferrer">PDQ Dec 18 Canola ↗</a></div>
           </article>
         
           <article class="call-card">
             <div class="call-top">
-              <span class="badge badge-warning">Cattle</span>
+              <span class="badge badge-primary">Cattle</span>
               
             </div>
-            <h3 class="call-title">Cattle &amp; LPI Windows</h3>
-            <p class="call-verdict">LOCK LPI 3 PM SK CST</p>
-            <div class="call-trigger">AB Rail $480 · Live $293 · SKMan LPI $438–$446</div>
-            <p class="call-why">Western dressed bids firmed to $480/cwt del even as U.S. live cash fell $8–$12/cwt; SK winter LPI runs 3:00 PM–Midnight CST (Mon claims, Tue–Thu buys).</p>
-            <div class="card-foot-link"><a class="source-pill" href="https://abpdaily.com/cattle-report/" target="_blank" rel="noopener noreferrer">ABP / Canfax Dec 11 ↗</a></div>
+            <h3 class="call-title">Cattle &amp; LPI (Fed, Feeder &amp; Breds)</h3>
+            <p class="call-verdict">WATCH JAN–MAR LPI / PROTECT FEEDERS</p>
+            <div class="call-trigger">AB Rail $474.50–$477.50 · SLS 500-lb Steers $590–$704</div>
+            <p class="call-why">December seasonal pressure pulled heavy feeders -$6 to -$9/cwt while Mar/Apr electronic 900–975 lb steers hold $450–$462/cwt premium. Check LPI before holiday hours.</p>
+            <div class="card-foot-link"><a class="source-pill" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">Canfax Dec 14 ↗</a></div>
           </article>
         
           <article class="call-card">
             <div class="call-top">
-              <span class="badge badge-error">Inputs</span>
+              <span class="badge badge-warning">Inputs</span>
               
             </div>
-            <h3 class="call-title">Inputs (Fuel &amp; Fertilizer)</h3>
-            <p class="call-verdict">PRICE BULK DIESEL / TRIM MAP</p>
-            <div class="call-trigger">SK Diesel $1.91–$1.98/L · MAP ~$1,589/t CAD</div>
-            <p class="call-why">7% weekly crude/ULSD slide dropped Regina &amp; Saskatoon diesel below $2.00/L; global sulphur halved off Q3 peaks—request bulk purple fuel quotes and soil-test before paying peak MAP.</p>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.dtnpf.com/agriculture/web/ag/news/world-policy/article/2026/12/11/oil-futures-7-week-amid-middle-east" target="_blank" rel="noopener noreferrer">DTN Oil &amp; Fert ↗</a></div>
+            <h3 class="call-title">Inputs &amp; 2027 Fertilizer Prepays</h3>
+            <p class="call-verdict">LAYER UREA DIP / CAP YEAR-END TAX</p>
+            <div class="call-trigger">DTN Urea ~$1,013 CAD/t (-$25 WoW) · MAP ~$1,598 CAD/t</div>
+            <p class="call-why">Urea eased to $637 USD/ton ($0.69/lb N) — good window to finish 2026 tax-year N prepays before Dec 31 while staying patient on high-priced MAP ($1,005 USD/ton).</p>
+            <div class="card-foot-link"><a class="source-pill" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher" target="_blank" rel="noopener noreferrer">DTN Dec 16 ↗</a></div>
           </article>
         
           <article class="call-card">
             <div class="call-top">
-              <span class="badge badge-primary">Cashflow</span>
+              <span class="badge badge-error">Cashflow</span>
               
             </div>
-            <h3 class="call-title">Cashflow &amp; Year-End Credit</h3>
-            <p class="call-verdict">17 DAYS TO DEC 31 / USE 0% APP</p>
-            <div class="call-trigger">BoC 2.75% · Prime ~4.95% · FX 1.4371</div>
-            <p class="call-why">Clear 2026 SCIC premiums &amp; final claims by Dec 31; tap 0% APP ($250k non-canola / $500k canola) instead of ~5.45% operating lines for year-end prepays.</p>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/" target="_blank" rel="noopener noreferrer">Bank of Canada / CCGA ↗</a></div>
+            <h3 class="call-title">Cashflow, Credit &amp; Dec 31 Cutoff</h3>
+            <p class="call-verdict">CLEAR SCIC &amp; TAX BEFORE DEC 24</p>
+            <div class="call-trigger">10 Days to Dec 31 · Prime 4.95% · BoC FX 1.4426</div>
+            <p class="call-why">Holiday banking hours shorten the last 10 days of 2026. Pay SCIC premiums, confirm APP 0% interest-free advances ($250k/$500k canola), and finalize CCA equipment invoices.</p>
+            <div class="card-foot-link"><a class="source-pill" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Portal ↗</a></div>
           </article>
         </div>
         </div>
@@ -591,7 +594,7 @@
       <section id="checklist" class="section-block page-view" data-page="checklist">
         <div class="container">
           <figure class="section-banner" style="margin-bottom:18px;">
-            <img src="./assets/checklist-farm-desk.jpg?v=2026-12-14" alt="Working Saskatchewan farm desk with blank ledger notebook, calculator, brass grain probe, and steaming coffee mug beside a frosted window overlooking grain bins" />
+            <img src="./assets/checklist-farm-desk.jpg?v=2026-12-21" alt="Warm wooden Saskatchewan farmhouse kitchen table at winter dawn with open farm ledger book, brass pen, kraft tax folders, and coffee mug beside a frosted window" />
             <figcaption>
               <span>Weekly Farm Office Desk</span>
               <span>Mon&ndash;Fri Markets, LPI, Inputs &amp; Compliance</span>
@@ -724,17 +727,17 @@
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <div class="two-col weather-banner-grid">
             <figure class="section-banner">
-              <img src="./assets/weather-sk-outlook.jpg?v=2026-12-14" alt="Hoarfrost-coated prairie fence posts and golden stubble beside a snow-drifted Saskatchewan grid road beneath approaching grey winter storm clouds" />
+              <img src="./assets/weather-sk-outlook.jpg?v=2026-12-21" alt="Heavy blowing snow drifting across a Saskatchewan rural gravel grid road beside wooden slat snow fences and frosted power poles under a slate-grey blizzard sky" />
               <figcaption>
                 <span>Weekly SK Weather Visual</span>
-                <span id="weather-banner-caption">Post-Storm -27°C Chill → Tue Clipper &amp; El Niño Watch</span>
+                <span id="weather-banner-caption">Dec 21–22 SK Blizzard (15–30 cm) → Arctic Chill &amp; White Christmas</span>
               </figcaption>
             </figure>
             <figure class="section-banner">
-              <img src="./assets/weather-weekly-news.jpg?v=2026-12-14" alt="Saskatchewan concrete inland grain terminal loading covered hopper railcars with winter export grain and pulse crops along snow-dusted prairie rail tracks" />
+              <img src="./assets/weather-weekly-news.jpg?v=2026-12-21" alt="Modern Saskatchewan canola crushing facility and concrete grain storage silos steaming gently in crisp December winter sunlight under a clear prairie sky" />
               <figcaption>
                 <span>Weekly Ag News Visual</span>
-                <span id="weather-news-caption">Canada–India CEPA Pulse Breakthrough &amp; Oil-Led Canola Dip</span>
+                <span id="weather-news-caption">ICE Canola Rebounds +$40/t Off Lows &amp; 10 Days to Dec 31 Cutoff</span>
               </figcaption>
             </figure>
           </div>
@@ -780,39 +783,39 @@
           <div class="aw-hero-eyebrow">
             <span>Dark Brown Soil Zone</span>
             <span>·</span>
-            <span>Week of Dec 14, 2026 · ECCC</span>
+            <span>Week of Dec 21, 2026 · ECCC</span>
           </div>
           <h3 class="aw-hero-location">Saskatoon &amp; Rosetown, SK</h3>
           <div class="aw-hero-temp-row">
-            <div class="aw-hero-icon"><svg width="48" height="48" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22.5h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4 4.5 4.5 0 0 0-5.6 10.4z" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"></path><path d="M12.5 25.5l-1.5 4M18 25.8v4.2M16.2 27.9h3.6M23.5 25.5l-1.5 4" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"></path><circle cx="18" cy="27.9" r="1.4" fill="#38BDF8"></circle></svg></div>
-            <div class="aw-hero-temp">-1°</div>
+            <div class="aw-hero-icon"><svg width="48" height="48" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4A4.5 4.5 0 0 0 9.5 22z" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"></path><circle cx="12.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><circle cx="18" cy="28.5" r="1.7" fill="#38BDF8"></circle><circle cx="23.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><path d="M10 31.5h14" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round"></path></svg></div>
+            <div class="aw-hero-temp">-14°</div>
             <div class="aw-hero-realfeel">
-              <span class="aw-realfeel-badge">RealFeel® -9°C</span>
-              <span class="aw-hero-cond">Rain Turning to Snow</span>
+              <span class="aw-realfeel-badge">RealFeel® -25°C</span>
+              <span class="aw-hero-cond">Snow &amp; Blowing Wind</span>
             </div>
           </div>
-          <p class="aw-hero-summary">Watch midday freezing rain risk and afternoon snow/gusts Tuesday; strong dry hauling &amp; bin-aeration window Wed–Thu.</p>
+          <p class="aw-hero-summary">Near-zero visibility along Hwy 11 &amp; Yellowhead Hwy 16 Mon–Tue; clear yards Wednesday ahead of -22°C/-23°C overnight lows.</p>
         </div>
         <div class="aw-metrics-grid">
           <div class="aw-metric-tile">
             <span class="aw-metric-label">High / Low</span>
-            <span class="aw-metric-val">-1° / -7°</span>
+            <span class="aw-metric-val">-14° / -21°</span>
             <span class="aw-metric-sub">24-hr prairie swing</span>
           </div>
           <div class="aw-metric-tile">
             <span class="aw-metric-label">Wind / Gusts</span>
-            <span class="aw-metric-val">NW 18–25 km/h</span>
+            <span class="aw-metric-val">NW 25–40 km/h</span>
             <span class="aw-metric-sub">Steady prairie breeze</span>
           </div>
           <div class="aw-metric-tile">
             <span class="aw-metric-label">Precip Chance</span>
-            <span class="aw-metric-val">70%</span>
+            <span class="aw-metric-val">80%</span>
             <span class="aw-metric-sub">Mid-week clipper flurries</span>
           </div>
           <div class="aw-metric-tile">
             <span class="aw-metric-label">Wind Chill Risk</span>
-            <span class="aw-metric-val">Low</span>
-            <span class="aw-metric-sub">Feels like -9°C</span>
+            <span class="aw-metric-val">High AM Risk</span>
+            <span class="aw-metric-sub">Feels like -25°C</span>
           </div>
           <div class="aw-metric-tile">
             <span class="aw-metric-label">Topsoil Carry-In</span>
@@ -821,7 +824,7 @@
           </div>
           <div class="aw-metric-tile">
             <span class="aw-metric-label">Official Feed</span>
-            <span class="aw-metric-val"><a href="https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659" target="_blank" rel="noopener noreferrer" style="color:#FFE1B5;text-decoration:underline;">ECCC Town ↗</a></span>
+            <span class="aw-metric-val"><a href="https://weather.gc.ca/en/location/index.html?coords=52.13,-106.67" target="_blank" rel="noopener noreferrer" style="color:#FFE1B5;text-decoration:underline;">ECCC Town ↗</a></span>
             <span class="aw-metric-sub">Env. Canada SK</span>
           </div>
         </div>
@@ -839,27 +842,47 @@
             <article class="aw-day-card is-today">
               <div class="aw-day-head">
                 <span class="aw-day-name">Today</span>
-                <span class="aw-day-date">Dec 14</span>
+                <span class="aw-day-date">Dec 21</span>
               </div>
-              <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22.5h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4 4.5 4.5 0 0 0-5.6 10.4z" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"></path><path d="M12.5 25.5l-1.5 4M18 25.8v4.2M16.2 27.9h3.6M23.5 25.5l-1.5 4" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"></path><circle cx="18" cy="27.9" r="1.4" fill="#38BDF8"></circle></svg></div>
+              <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4A4.5 4.5 0 0 0 9.5 22z" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"></path><circle cx="12.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><circle cx="18" cy="28.5" r="1.7" fill="#38BDF8"></circle><circle cx="23.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><path d="M10 31.5h14" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round"></path></svg></div>
               <div class="aw-day-precip" title="Precipitation probability">
                 <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5C8 1.5 3 7.1 3 10.5a5 5 0 0 0 10 0C13 7.1 8 1.5 8 1.5z"></path></svg>
-                <span>70%</span>
+                <span>80%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">-1°</span>
-                <span class="aw-temp-lo">-7°</span>
+                <span class="aw-temp-hi">-14°</span>
+                <span class="aw-temp-lo">-21°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
-                <span class="aw-temp-bar-fill" style="left:53.8%;width:46.2%;"></span>
+                <span class="aw-temp-bar-fill" style="left:13.3%;width:46.7%;"></span>
               </div>
-              <div class="aw-day-note">Freezing rain risk, PM snow, NW 30–50, low -</div>
+              <div class="aw-day-note">Blizzard 15–30 cm, 60 km/h gusts, WC -25</div>
+            </article>
+          
+            <article class="aw-day-card">
+              <div class="aw-day-head">
+                <span class="aw-day-name">Tue</span>
+                <span class="aw-day-date">Dec 22</span>
+              </div>
+              <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4A4.5 4.5 0 0 0 9.5 22z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"></path><circle cx="12.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><circle cx="18" cy="28.5" r="1.7" fill="#38BDF8"></circle><circle cx="23.5" cy="26.5" r="1.6" fill="#38BDF8"></circle></svg></div>
+              <div class="aw-day-precip" title="Precipitation probability">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5C8 1.5 3 7.1 3 10.5a5 5 0 0 0 10 0C13 7.1 8 1.5 8 1.5z"></path></svg>
+                <span>60%</span>
+              </div>
+              <div class="aw-day-temps">
+                <span class="aw-temp-hi">-15°</span>
+                <span class="aw-temp-lo">-22°</span>
+              </div>
+              <div class="aw-temp-bar-track" aria-hidden="true">
+                <span class="aw-temp-bar-fill" style="left:6.7%;width:46.7%;"></span>
+              </div>
+              <div class="aw-day-note">Snow ending PM, low -22°C</div>
             </article>
           
             <article class="aw-day-card">
               <div class="aw-day-head">
                 <span class="aw-day-name">Wed</span>
-                <span class="aw-day-date">Dec 15</span>
+                <span class="aw-day-date">Dec 23</span>
               </div>
               <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="6.8" fill="#F59E0B" stroke="#E46B17" stroke-width="1.6"></circle><path d="M18 4.2v3.2M18 28.6v3.2M4.2 18h3.2M28.6 18h3.2M8.2 8.2l2.3 2.3M25.5 25.5l2.3 2.3M27.8 8.2l-2.3 2.3M10.5 25.5l-2.3 2.3" stroke="#F59E0B" stroke-width="2.1" stroke-linecap="round"></path></svg></div>
               <div class="aw-day-precip" title="Precipitation probability">
@@ -867,59 +890,39 @@
                 <span>10%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">-5°</span>
-                <span class="aw-temp-lo">-14°</span>
+                <span class="aw-temp-hi">-16°</span>
+                <span class="aw-temp-lo">-23°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
-                <span class="aw-temp-bar-fill" style="left:0.0%;width:69.2%;"></span>
+                <span class="aw-temp-bar-fill" style="left:0.0%;width:46.7%;"></span>
               </div>
-              <div class="aw-day-note">Sunny, low -14°C</div>
+              <div class="aw-day-note">Sunny/cold, low -23°C</div>
             </article>
           
             <article class="aw-day-card">
               <div class="aw-day-head">
                 <span class="aw-day-name">Thu</span>
-                <span class="aw-day-date">Dec 16</span>
+                <span class="aw-day-date">Dec 24</span>
               </div>
-              <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="13.5" cy="13.5" r="5" fill="#F59E0B" stroke="#E46B17" stroke-width="1.4"></circle><path d="M13.5 4.8v2.2M5.8 13.5H8M7.8 7.8l1.6 1.6M19.2 7.8l-1.6 1.6" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"></path><path d="M12.5 26.5h13.8a4.7 4.7 0 0 0 .5-9.3 6.2 6.2 0 0 0-11.8-1.4 4.6 4.6 0 0 0-2.5 10.7z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5" stroke-linejoin="round"></path></svg></div>
+              <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22.5h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4 4.5 4.5 0 0 0-5.6 10.4z" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"></path><path d="M12.5 25.5l-1.5 4M18 25.8v4.2M16.2 27.9h3.6M23.5 25.5l-1.5 4" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"></path><circle cx="18" cy="27.9" r="1.4" fill="#38BDF8"></circle></svg></div>
               <div class="aw-day-precip" title="Precipitation probability">
                 <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5C8 1.5 3 7.1 3 10.5a5 5 0 0 0 10 0C13 7.1 8 1.5 8 1.5z"></path></svg>
-                <span>15%</span>
+                <span>70%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">-9°</span>
-                <span class="aw-temp-lo">-12°</span>
+                <span class="aw-temp-hi">-11°</span>
+                <span class="aw-temp-lo">-17°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
-                <span class="aw-temp-bar-fill" style="left:15.4%;width:23.1%;"></span>
+                <span class="aw-temp-bar-fill" style="left:40.0%;width:40.0%;"></span>
               </div>
-              <div class="aw-day-note">Low -12°C</div>
+              <div class="aw-day-note">Mix sun/cloud, low -17°C</div>
             </article>
           
             <article class="aw-day-card">
               <div class="aw-day-head">
                 <span class="aw-day-name">Fri</span>
-                <span class="aw-day-date">Dec 17</span>
-              </div>
-              <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4A4.5 4.5 0 0 0 9.5 22z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"></path><circle cx="12.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><circle cx="18" cy="28.5" r="1.7" fill="#38BDF8"></circle><circle cx="23.5" cy="26.5" r="1.6" fill="#38BDF8"></circle></svg></div>
-              <div class="aw-day-precip" title="Precipitation probability">
-                <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5C8 1.5 3 7.1 3 10.5a5 5 0 0 0 10 0C13 7.1 8 1.5 8 1.5z"></path></svg>
-                <span>40%</span>
-              </div>
-              <div class="aw-day-temps">
-                <span class="aw-temp-hi">-4°</span>
-                <span class="aw-temp-lo">-11°</span>
-              </div>
-              <div class="aw-temp-bar-track" aria-hidden="true">
-                <span class="aw-temp-bar-fill" style="left:23.1%;width:53.8%;"></span>
-              </div>
-              <div class="aw-day-note">40% flurries</div>
-            </article>
-          
-            <article class="aw-day-card">
-              <div class="aw-day-head">
-                <span class="aw-day-name">Sat</span>
-                <span class="aw-day-date">Dec 18</span>
+                <span class="aw-day-date">Dec 25</span>
               </div>
               <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="13.5" cy="13.5" r="5" fill="#F59E0B" stroke="#E46B17" stroke-width="1.4"></circle><path d="M13.5 4.8v2.2M5.8 13.5H8M7.8 7.8l1.6 1.6M19.2 7.8l-1.6 1.6" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"></path><path d="M12.5 26.5h13.8a4.7 4.7 0 0 0 .5-9.3 6.2 6.2 0 0 0-11.8-1.4 4.6 4.6 0 0 0-2.5 10.7z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5" stroke-linejoin="round"></path></svg></div>
               <div class="aw-day-precip" title="Precipitation probability">
@@ -927,13 +930,13 @@
                 <span>15%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">-5°</span>
-                <span class="aw-temp-lo">-12°</span>
+                <span class="aw-temp-hi">-8°</span>
+                <span class="aw-temp-lo">-15°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
-                <span class="aw-temp-bar-fill" style="left:15.4%;width:53.8%;"></span>
+                <span class="aw-temp-bar-fill" style="left:53.3%;width:46.7%;"></span>
               </div>
-              <div class="aw-day-note">Seasonal Prairie Sky</div>
+              <div class="aw-day-note">Calm, Christmas</div>
             </article>
           </div>
             </div>
@@ -961,34 +964,34 @@
           <article class="aw-index-card">
             <div class="aw-index-top">
               <span class="aw-index-name">Livestock &amp; Waterers</span>
-              <span class="badge badge-warning">Caution</span>
+              <span class="badge badge-error">Extreme Chill</span>
             </div>
             <div class="aw-index-meter" aria-hidden="true">
-              <div class="aw-index-meter-fill tone-warning" style="width:66%;"></div>
+              <div class="aw-index-meter-fill tone-error" style="width:92%;"></div>
             </div>
-            <p class="aw-index-desc">Brisk -17°C wind chills — keep calf/cow bedding fresh behind shelterbelts.</p>
+            <p class="aw-index-desc">Wind chills near -25°C — double-check heated waterers &amp; straw windbreaks.</p>
           </article>
         
           <article class="aw-index-card">
             <div class="aw-index-top">
               <span class="aw-index-name">Bin Aeration Window</span>
-              <span class="badge badge-success">Ideal</span>
+              <span class="badge badge-warning">Fair</span>
             </div>
             <div class="aw-index-meter" aria-hidden="true">
-              <div class="aw-index-meter-fill tone-success" style="width:88%;"></div>
+              <div class="aw-index-meter-fill tone-warning" style="width:62%;"></div>
             </div>
-            <p class="aw-index-desc">Dry -14°C to -1°C air ideal for cooling tough 2026 bin grain.</p>
+            <p class="aw-index-desc">Wait for dry post-clipper air before running bin cooling fans.</p>
           </article>
         
           <article class="aw-index-card">
             <div class="aw-index-top">
               <span class="aw-index-name">Diesel &amp; Cold-Start</span>
-              <span class="badge badge-success">Normal</span>
+              <span class="badge badge-warning">Plug In</span>
             </div>
             <div class="aw-index-meter" aria-hidden="true">
-              <div class="aw-index-meter-fill tone-success" style="width:84%;"></div>
+              <div class="aw-index-meter-fill tone-warning" style="width:76%;"></div>
             </div>
-            <p class="aw-index-desc">Routine winter cold-start prep for yard tractors and feed trucks.</p>
+            <p class="aw-index-desc">Use winter anti-gel diesel, block heaters &amp; battery tenders overnight.</p>
           </article>
         </div>
             </div>
@@ -998,14 +1001,14 @@
             <div class="weather-alert-head">
               <div>
                 <span class="badge badge-error">Active Weather Statement</span>
-                <h3 id="weather-alert-title" style="margin-top:8px;">Post-Storm Arctic Chill (-27°C to -30°C Wind Chills Mon AM) → Tue Rain/Snow Clipper &amp; Mild Fri</h3>
+                <h3 id="weather-alert-title" style="margin-top:8px;">Major SK Winter Storm Mon–Tue (15–30 cm Snow, 60–70 km/h Gusts) → Mid-Week Arctic Chill</h3>
               </div>
               <span class="badge badge-neutral">Environment Canada &amp; AAFC</span>
             </div>
-            <p id="weather-alert-summary" class="weather-alert-body">Updated Dec 14 (ECCC): No active Saskatchewan weather warnings after the weekend storm cleared. Bitter Monday morning wind chills (-27°C Saskatoon, -28°C Yorkton, frostbite risk) ease Tuesday as a quick clipper brings +3°C rain flipping to windy snow (-8°C) in SW SK and Tuesday night snow/flurries across Central, South-Central, and East SK before dry seasonal weather returns Wed–Fri.</p>
+            <p id="weather-alert-summary" class="weather-alert-body">Updated Dec 21 (ECCC): Winter Storm Warnings stretch across Central and Southern Saskatchewan from the AB border to MB border (Saskatoon, Regina, Swift Current, Moose Jaw, Yorkton, Melfort, Humboldt, Prince Albert; excluding SE corner Weyburn/Estevan). Expect 15–30 cm snow and 60–70 km/h gusts with near-zero visibility on Highways 1, 11, and 16 through Tuesday afternoon before clearing into bitter -15°C to -22°C mid-week cold and a calmer White Christmas.</p>
             <div class="weather-actions-wrap">
               <strong>Farm &amp; Yard Actions Before Freeze-Up:</strong>
-              <ul id="weather-actions-list" class="weather-actions-list"><li><strong>Tuesday Freezing Rain &amp; Refreeze:</strong> Watch for slick highways and grid roads Tuesday afternoon/evening as Swift Current flips from +6°C rain to -8°C windy snow and Saskatoon/Yorkton see freezing rain risk.</li><li><strong>Grain Hauling Window:</strong> Finish local elevator hauls before Tuesday afternoon gusts (50–70 km/h SW, 30–50 km/h Central) or shift loads into clear Wed–Fri windows.</li><li><strong>Cattle Bedding &amp; Windbreaks:</strong> Check heated waterers and straw bedding ahead of Tuesday night blowing snow and -16°C to -17°C overnight wind chills.</li><li><strong>Bin Aeration &amp; Snowpack Watch:</strong> Run cooling fans on tough 2026 grain during dry Wed–Thu air (-5°C to -14°C) and preserve tall stubble against El Niño winter thaws.</li></ul>
+              <ul id="weather-actions-list" class="weather-actions-list"><li>Hold all Monday–Tuesday grain truck &amp; cattle liner dispatches on Highways 1, 11, and 16 until plows clear drifts Wednesday.</li><li>Check livestock waterers, windbreaks, and extra straw bedding before 60–70 km/h blizzard gusts and Wednesday's -20°C plunge.</li><li>Fuel snow-clearing loaders/tractors with winter-blended diesel and verify standby generator &amp; shop heater lines ahead of potential rural power outages.</li><li>Keep grain bin aeration fans shut during blowing snow to prevent moisture/snow ingestion into ducts.</li></ul>
             </div>
           </div>
 
@@ -1013,15 +1016,15 @@
             <article class="weather-region active-zone">
               <div class="weather-region-head-row">
                 <strong style="font-size:14px;">Central (Saskatoon / Rosetown)</strong>
-                <span class="weather-region-temp"><svg width="24" height="24" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22.5h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4 4.5 4.5 0 0 0-5.6 10.4z" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"></path><path d="M12.5 25.5l-1.5 4M18 25.8v4.2M16.2 27.9h3.6M23.5 25.5l-1.5 4" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"></path><circle cx="18" cy="27.9" r="1.4" fill="#38BDF8"></circle></svg><span>-1°C</span></span>
+                <span class="weather-region-temp"><svg width="24" height="24" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4A4.5 4.5 0 0 0 9.5 22z" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"></path><circle cx="12.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><circle cx="18" cy="28.5" r="1.7" fill="#38BDF8"></circle><circle cx="23.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><path d="M10 31.5h14" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round"></path></svg><span>-14°C</span></span>
               </div>
               <div class="call-top">
                 <span class="badge badge-primary">Your Area · Dark Brown Soil Zone</span>
-                <span class="badge badge-neutral">Rain Turning to Snow</span>
+                <span class="badge badge-neutral">Snow &amp; Blowing Wind</span>
               </div>
-              <div class="weather-range">Tue -1°C (freezing rain risk, PM snow, NW 30–50, low -7°C) → Wed -5°C (sunny, low -14°C) → Thu -9°C (low -12°C) → Fri -4°C (40% flurries) → Sat -5°C</div>
-              <p class="weather-impact">Watch midday freezing rain risk and afternoon snow/gusts Tuesday; strong dry hauling &amp; bin-aeration window Wed–Thu.</p>
-              <div class="card-foot-link"><a class="source-pill" href="https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659" target="_blank" rel="noopener noreferrer">Env. Canada Saskatoon ↗</a></div>
+              <div class="weather-range">Mon -14°C (blizzard 15–30 cm, 60 km/h gusts, WC -25) → Tue -15°C (snow ending PM, low -22°C) → Wed -16°C (sunny/cold, low -23°C) → Thu -11°C (mix sun/cloud, low -17°C) → Fri -8°C (calm, Christmas)</div>
+              <p class="weather-impact">Near-zero visibility along Hwy 11 &amp; Yellowhead Hwy 16 Mon–Tue; clear yards Wednesday ahead of -22°C/-23°C overnight lows.</p>
+              <div class="card-foot-link"><a class="source-pill" href="https://weather.gc.ca/en/location/index.html?coords=52.13,-106.67" target="_blank" rel="noopener noreferrer">Env. Canada Central ↗</a></div>
             </article>
           </div>
 
@@ -1050,7 +1053,7 @@
       <section id="markets" class="section-block page-view" data-page="markets">
         <div class="container" style="display:flex;flex-direction:column;gap:24px;">
           <figure class="section-banner">
-            <img src="./assets/markets-grain-cattle.jpg?v=2026-12-14" alt="Saskatchewan super-B grain semi parked beside a snow-dusted rural elevator while Black Angus beef cattle feed on round hay bales behind wooden windbreaks" />
+            <img src="./assets/markets-grain-cattle.jpg?v=2026-12-21" alt="Saskatchewan livestock auction mart yard in December winter with snow-dusted wooden cattle loading chutes, steel corrals, and a parked white tandem grain truck" />
             <figcaption>
               <span>Saskatchewan Grain &amp; Cattle Desk</span>
               <span>ICE Canola · PDQ 4-Quadrant SK · Canfax &amp; SLS</span>
@@ -1082,7 +1085,7 @@
             <div class="section-header" style="margin-bottom:8px;">
               <div>
                 <h3>ICE Canola Futures (#1 RS)</h3>
-                <div class="cred-meta"><span class="cred-tier tier-official">Official Exchange</span><span class="cred-date">As of Dec 14, 2026 (Close)</span><a class="source-link" href="https://www.ice.com/products/251/Canola-Futures/data" target="_blank" rel="noopener noreferrer">ICE Futures / AB Canola ↗</a></div>
+                <div class="cred-meta"><span class="cred-tier tier-official">Official Exchange</span><span class="cred-date">As of Dec 18, 2026 (Close)</span><a class="source-link" href="https://www.producer.com/market-update/ice-review-canola-ends-week-on-firm-footing/" target="_blank" rel="noopener noreferrer">ICE Futures / Western Producer ↗</a></div>
               </div>
               <span class="badge badge-success">Exchange Curve</span>
             </div>
@@ -1100,34 +1103,34 @@
                 <tbody>
                   
                       <tr>
-                        <td><strong>Jan '27</strong></td>
-                        <td class="mono num-col">$747.30</td>
-                        <td class="mono num-col">$16.95</td>
-                        <td class="mono num-col" style="color:var(--success);">-2.10%</td>
-                        <td class="mono num-col">—</td>
-                      </tr>
-                    
-                      <tr>
                         <td><strong>Mar '27</strong></td>
-                        <td class="mono num-col">$757.60</td>
-                        <td class="mono num-col">$17.18</td>
-                        <td class="mono num-col" style="color:var(--success);">-2.08%</td>
+                        <td class="mono num-col">$784.60</td>
+                        <td class="mono num-col">$17.79</td>
+                        <td class="mono num-col" style="color:var(--success);">+0.73%</td>
+                        <td class="mono num-col">85,587 total</td>
+                      </tr>
+                    
+                      <tr>
+                        <td><strong>Jan '27 (Dec 16 Rayglen)</strong></td>
+                        <td class="mono num-col">$739.30</td>
+                        <td class="mono num-col">$16.77</td>
+                        <td class="mono num-col" style="color:var(--success);">Rebounded</td>
+                        <td class="mono num-col">Expiring</td>
+                      </tr>
+                    
+                      <tr>
+                        <td><strong>May '27 (Dec 16 ref)</strong></td>
+                        <td class="mono num-col">$758.00</td>
+                        <td class="mono num-col">$17.19</td>
+                        <td class="mono num-col" style="color:var(--success);">Firm WoW</td>
                         <td class="mono num-col">—</td>
                       </tr>
                     
                       <tr>
-                        <td><strong>May '27</strong></td>
-                        <td class="mono num-col">$765.10</td>
-                        <td class="mono num-col">$17.35</td>
-                        <td class="mono num-col" style="color:var(--success);">-1.99%</td>
-                        <td class="mono num-col">—</td>
-                      </tr>
-                    
-                      <tr>
-                        <td><strong>Jul '27</strong></td>
-                        <td class="mono num-col">$766.70</td>
-                        <td class="mono num-col">$17.39</td>
-                        <td class="mono num-col" style="color:var(--success);">-1.93%</td>
+                        <td><strong>Jul '27 (PDQ carry)</strong></td>
+                        <td class="mono num-col">$795.00</td>
+                        <td class="mono num-col">$18.03</td>
+                        <td class="mono num-col" style="color:var(--success);">+$0.58–$0.72/bu carry</td>
                         <td class="mono num-col">—</td>
                       </tr>
                     
@@ -1143,10 +1146,10 @@
                 <h3>PDQ Saskatchewan Regional Cash Index (CAD/bu &amp; $/t)</h3>
                 <div class="cred-meta">
                   <span class="cred-tier tier-commission">Producer Commission Index</span>
-                  <span class="cred-date">As of Dec 16, 2026 (Canola) · Dec 14 (Wheat/Peas)</span>
+                  <span class="cred-date">As of Dec 18, 2026 (Canola) · Dec 14, 2026 (Cereals/Peas)</span>
                   <a class="source-link" href="https://www.pdqinfo.ca/" target="_blank" rel="noopener noreferrer">PDQinfo.ca ↗</a>
                   <a class="source-link" href="https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/" target="_blank" rel="noopener noreferrer">PDQ Grain Table ↗</a>
-                  <a class="source-link" href="https://www.producer.com/market-update/canadian-canola-cash-bids-dec-16/" target="_blank" rel="noopener noreferrer">PDQ Canola Curve ↗</a>
+                  <a class="source-link" href="https://www.producer.com/market-update/canadian-canola-cash-bids-dec-18/" target="_blank" rel="noopener noreferrer">PDQ Canola Curve ↗</a>
                 </div>
               </div>
               <span class="badge badge-primary">NW Sask Focus</span>
@@ -1173,7 +1176,7 @@
                           <td class="mono num-col"><div><strong>$8.52</strong><span class="pdq-sub">($313/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$8.04</strong><span class="pdq-sub">($296/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$6.99</strong><span class="pdq-sub">($257/t)</span></div></td>
-                          <td class="mono num-col"><div><strong>$15.57</strong><span class="pdq-sub">($687/t)</span></div></td>
+                          <td class="mono num-col"><div><strong>$16.10</strong><span class="pdq-sub">($710/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$10.36</strong><span class="pdq-sub">($381/t)</span></div></td>
                         </tr>
                       
@@ -1185,7 +1188,7 @@
                           <td class="mono num-col"><div><strong>$8.07</strong><span class="pdq-sub">($296/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$8.05</strong><span class="pdq-sub">($296/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$6.86</strong><span class="pdq-sub">($252/t)</span></div></td>
-                          <td class="mono num-col"><div><strong>$15.74</strong><span class="pdq-sub">($694/t)</span></div></td>
+                          <td class="mono num-col"><div><strong>$16.27</strong><span class="pdq-sub">($717/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$10.42</strong><span class="pdq-sub">($383/t)</span></div></td>
                         </tr>
                       
@@ -1197,7 +1200,7 @@
                           <td class="mono num-col"><div><strong>$8.38</strong><span class="pdq-sub">($308/t)</span></div></td>
                           <td class="mono num-col"><span class="muted">N/A</span></td>
                           <td class="mono num-col"><div><strong>$6.57</strong><span class="pdq-sub">($241/t)</span></div></td>
-                          <td class="mono num-col"><div><strong>$15.60</strong><span class="pdq-sub">($688/t)</span></div></td>
+                          <td class="mono num-col"><div><strong>$16.12</strong><span class="pdq-sub">($711/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$10.36</strong><span class="pdq-sub">($381/t)</span></div></td>
                         </tr>
                       
@@ -1209,7 +1212,7 @@
                           <td class="mono num-col"><div><strong>$7.89</strong><span class="pdq-sub">($290/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$8.18</strong><span class="pdq-sub">($301/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$6.70</strong><span class="pdq-sub">($246/t)</span></div></td>
-                          <td class="mono num-col"><div><strong>$15.80</strong><span class="pdq-sub">($697/t)</span></div></td>
+                          <td class="mono num-col"><div><strong>$16.34</strong><span class="pdq-sub">($720/t)</span></div></td>
                           <td class="mono num-col"><div><strong>$10.10</strong><span class="pdq-sub">($371/t)</span></div></td>
                         </tr>
                       
@@ -1220,7 +1223,7 @@
               <div class="canola-curve-bar">
                 <span class="canola-curve-title">NW Sask PDQ Canola Deferred Curve:</span>
                 <div class="canola-curve-chips">
-                  <span class="curve-chip"><span>Spot</span> <strong class="mono">$15.57</strong></span><span class="curve-chip"><span>Jan</span> <strong class="mono">$15.61</strong></span><span class="curve-chip"><span>Feb</span> <strong class="mono">$15.77</strong></span><span class="curve-chip"><span>Mar</span> <strong class="mono">$15.80</strong></span><span class="curve-chip"><span>May</span> <strong class="mono">$16.06</strong></span><span class="curve-chip"><span>Jul</span> <strong class="mono">$16.10</strong></span><span class="curve-chip"><span>Sep</span> <strong class="mono">$14.75</strong></span>
+                  <span class="curve-chip"><span>Spot</span> <strong class="mono">$16.10</strong></span><span class="curve-chip"><span>Jan</span> <strong class="mono">$16.14</strong></span><span class="curve-chip"><span>Feb</span> <strong class="mono">$16.30</strong></span><span class="curve-chip"><span>Mar</span> <strong class="mono">$16.33</strong></span><span class="curve-chip"><span>May</span> <strong class="mono">$16.60</strong></span><span class="curve-chip"><span>Jul</span> <strong class="mono">$16.68</strong></span><span class="curve-chip"><span>Sep</span> <strong class="mono">$15.37</strong></span>
                 </div>
               </div>
             
@@ -1248,16 +1251,16 @@
         <tr class="">
           <td><strong>Canola (#1 Canada)</strong></td>
           <td class="mono">
-            <div>PDQ SK Spot $15.56–$15.78/bu ($686.02–$695.64/t) · May $16.01–$16.29/bu</div>
-            <div class="cred-meta"><span class="cred-tier tier-commission">Producer Commission Index</span><span class="cred-date">As of Dec 14, 2026</span><a class="source-link" href="https://www.producer.com/market-update/canadian-canola-cash-bids-dec-14/" target="_blank" rel="noopener noreferrer">PDQ Dec 14 Canola ↗</a></div>
+            <div>PDQ SK Spot $16.10–$16.34/bu ($710–$720/t) · May $16.57–$16.89 · Jul $16.68–$17.03</div>
+            <div class="cred-meta"><span class="cred-tier tier-commission">Producer Commission Index</span><span class="cred-date">As of Dec 18, 2026</span><a class="source-link" href="https://www.producer.com/market-update/canadian-canola-cash-bids-dec-18/" target="_blank" rel="noopener noreferrer">PDQ Dec 18 Canola ↗</a></div>
           </td>
           <td>
-            <div>ICE Jan '27 $747.30/t (-$16.00), Mar '27 $757.60/t, May '27 $765.10/t (~-$52 to -$61/t SK basis). Follow-through soy/vegoil selling pushed Jan to 4-wk low despite USDA 27% carryout cut.</div>
+            <div>ICE Mar '27 settled $784.60/t (+$5.70 Fri, +$9.90 WoW, +$40/t off Dec 15 8-mo low). CGC Wk 19 canola exports jumped +87% WoW to 153,900 t (YTD 3.5 MMT, +1.0 MMT YoY).</div>
             <div class="official-ref-line"><strong>Official ref:</strong> AAFC 2026/27 avg forecast: $805/t Track Vancouver (next AAFC S&amp;D Dec 18).</div>
           </td>
           <td>
-            <span class="badge badge-success" style="margin-bottom:4px;">4-Wk Low / Hold</span>
-            <div>Two-session selloff pulled SK spot -$0.40 to -$0.46/bu Mon; May–Jul carry (+$0.41 to +$0.64/bu) still covers ~4.95% prime holding cost ahead of Fri Dec 18 AAFC.</div>
+            <span class="badge badge-success" style="margin-bottom:4px;">Rebound / Scale Targets</span>
+            <div>Solid +$0.54/bu weekly cash recovery; scale deferred Mar–Jul targets ($16.50–$17.00/bu) into post-holiday crusher demand.</div>
           </td>
         </tr>
       
@@ -1265,10 +1268,10 @@
           <td><strong>Spring Wheat (1 CWRS 13.5%)</strong></td>
           <td class="mono">
             <div>PDQ SK $289.89–$312.89/t ($7.89–$8.52/bu) · CPSR 11.5% $6.57–$6.99/bu</div>
-            <div class="cred-meta"><span class="cred-tier tier-commission">Producer Commission Index</span><span class="cred-date">As of Dec 14, 2026</span><a class="source-link" href="https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/" target="_blank" rel="noopener noreferrer">PDQ Dec 14 Grain ↗</a></div>
+            <div class="cred-meta"><span class="cred-tier tier-commission">Producer Commission Index</span><span class="cred-date">As of Dec 16, 2026</span><a class="source-link" href="https://www.rayglen.com/rayglen-market-comments-december-16-2026/" target="_blank" rel="noopener noreferrer">Rayglen Dec 16 ↗</a></div>
           </td>
           <td>
-            <div>NW SK $8.52 · NE SK $8.38 · SW SK $8.07 · SE SK $7.89/bu (-$0.12 to -$0.14/bu Mon vs Dec 11). CGC: only 79% CWRS graded top-2 (vs 92% 5-yr avg).</div>
+            <div>Rayglen Dec 16 indicates CWRS $8.00–$8.25/bu FOB SK (stronger for high protein), CPSR $7.50/bu del Central SK (Apr), Soft White $7.25/bu Jan; large Aussie/Argentine harvest caps futures.</div>
             <div class="official-ref-line"><strong>Official ref:</strong> AAFC 2026/27 SK producer spot forecast: $295/t ($8.03/bu).</div>
           </td>
           <td>
@@ -1281,10 +1284,10 @@
           <td><strong>Durum (1 CWAD 13.0%)</strong></td>
           <td class="mono">
             <div>PDQ SK $295.51–$300.50/t ($8.04–$8.18/bu) · Spring del $8.50–$9.00+ FOB</div>
-            <div class="cred-meta"><span class="cred-tier tier-commission">Producer Commission Index</span><span class="cred-date">As of Dec 14, 2026</span><a class="source-link" href="https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/" target="_blank" rel="noopener noreferrer">PDQ Dec 14 Grain ↗</a></div>
+            <div class="cred-meta"><span class="cred-tier tier-commission">Producer Commission Index</span><span class="cred-date">As of Dec 16, 2026</span><a class="source-link" href="https://www.rayglen.com/rayglen-market-comments-december-16-2026/" target="_blank" rel="noopener noreferrer">Rayglen Dec 16 ↗</a></div>
           </td>
           <td>
-            <div>SE SK $8.18 · SW SK $8.05 · NW SK $8.04/bu (-$0.03/bu Mon). CGC: only 51% CWAD graded top-2 (vs 70% 5-yr avg); avg protein 12.9%.</div>
+            <div>Rayglen Dec 16 notes #1 Durum securing $9.00/bu FOB farm for summer movement; Feed Durum $6.00–$6.25/bu FOB depending on specs.</div>
             <div class="official-ref-line"><strong>Official ref:</strong> AAFC 2026/27 SK producer spot forecast: $290/t ($7.89/bu).</div>
           </td>
           <td>
@@ -1296,11 +1299,11 @@
         <tr class="">
           <td><strong>Yellow &amp; Green Peas (#2)</strong></td>
           <td class="mono">
-            <div>PDQ SK Yellow $370.98–$383.04/t ($10.10–$10.42/bu) · Rayglen del ~$10.50/bu</div>
-            <div class="cred-meta"><span class="cred-tier tier-commission">Producer Commission Index</span><span class="cred-date">As of Dec 14, 2026</span><a class="source-link" href="https://www.producer.com/market-update/daily-grain-prices-in-western-canada-112/" target="_blank" rel="noopener noreferrer">PDQ Dec 14 &amp; CEPA ↗</a></div>
+            <div>Rayglen Yellow Peas $10.00–$10.50/bu FOB · Green $9.00/bu · Maple $9.00–$9.50/bu</div>
+            <div class="cred-meta"><span class="cred-tier tier-commission">Producer Commission Index</span><span class="cred-date">As of Dec 16, 2026</span><a class="source-link" href="https://www.rayglen.com/rayglen-market-comments-december-16-2026/" target="_blank" rel="noopener noreferrer">Rayglen Dec 16 ↗</a></div>
           </td>
           <td>
-            <div>SW SK $10.42 · NW/NE SK $10.36 · SE SK $10.10/bu. China 0% tariff through 2028; India–Canada CEPA concluded Dec 12 targeting India's 30% yellow pea levy via duty-free quotas.</div>
+            <div>Yellow peas remain the primary buyer focus into winter with strong 2027 certified seed demand; green &amp; maple pea trade quiet into holidays.</div>
             <div class="official-ref-line"><strong>Official ref:</strong> Verified across PDQ Dec 11 elevator averages, Rayglen broker desk &amp; Dec 12 India CEPA talks.</div>
           </td>
           <td>
@@ -1312,11 +1315,11 @@
         <tr class="">
           <td><strong>Brown Flax (#1 CW)</strong></td>
           <td class="mono">
-            <div>$16.00 – $16.75 / bu FOB farm (SK) · Deferred Jan–Feb up to $16.78/bu del</div>
-            <div class="cred-meta"><span class="cred-tier tier-broker">Licensed SK Broker</span><span class="cred-date">As of Dec 9, 2026</span><a class="source-link" href="https://www.rayglen.com/rayglen-market-comments-december-9-2026/" target="_blank" rel="noopener noreferrer">Rayglen Dec 9 Report ↗</a></div>
+            <div>Rayglen #1 Brown Flax $16.00–$17.00/bu FOB farm (Jan–Feb) · Yellow $19–$20 targets</div>
+            <div class="cred-meta"><span class="cred-tier tier-broker">Licensed SK Broker</span><span class="cred-date">As of Dec 16, 2026</span><a class="source-link" href="https://www.rayglen.com/rayglen-market-comments-december-16-2026/" target="_blank" rel="noopener noreferrer">Rayglen Dec 16 ↗</a></div>
           </td>
           <td>
-            <div>StatCan cut flax output 9% YoY, but carryover is highest since 2020/21 and Kazakhstan supply caps rallies.</div>
+            <div>Selective buyer demand; Canadian flax export pace remains &gt;65% below last year, keeping bids range-bound near $16–$17/bu.</div>
             <div class="official-ref-line"><strong>Official ref:</strong> Cross-checked: Rayglen Saskatoon FOB farm ($16.00–$16.75) vs Moose Jaw elevator Q1 ($16.78).</div>
           </td>
           <td>
@@ -1328,11 +1331,11 @@
         <tr class="">
           <td><strong>Feed &amp; Malt Barley</strong></td>
           <td class="mono">
-            <div>SK Feed $4.75 – $5.00 / bu FOB farm · Malt $5.52 – $6.69 / bu</div>
-            <div class="cred-meta"><span class="cred-tier tier-broker">Licensed SK Broker / WP</span><span class="cred-date">As of Dec 11, 2026</span><a class="source-link" href="https://www.producer.com/daily/feed-grain-weekly-larger-global-barley-crop-expected/" target="_blank" rel="noopener noreferrer">WP Feed Weekly Dec 11 ↗</a></div>
+            <div>Rayglen Feed Barley $5.00–$5.25/bu FOB SK (W SK $5.25 · Central $5.15 · E SK $5.00)</div>
+            <div class="cred-meta"><span class="cred-tier tier-broker">Licensed SK Broker / WP</span><span class="cred-date">As of Dec 16, 2026</span><a class="source-link" href="https://www.rayglen.com/rayglen-market-comments-december-16-2026/" target="_blank" rel="noopener noreferrer">Rayglen Dec 16 ↗</a></div>
           </td>
           <td>
-            <div>USDA Dec 10 lifted world barley +2 MMT to 163.2 MMT (Australia 20 MMT) &amp; US corn carryout +100 M bu; Lethbridge feed barley steady at C$288–$300/t (US corn ~C$310/t).</div>
+            <div>Slipped on ample StatCan barley supply, open early-Dec grazing, and lower USDA U.S. corn export outlook; check bushel weight before pricing.</div>
             <div class="official-ref-line"><strong>Official ref:</strong> StatCan Dec 4 raised Canada barley to 10.59 MMT; Dec 11 Western Producer Feed Grain Weekly.</div>
           </td>
           <td>
@@ -1344,11 +1347,11 @@
         <tr class="">
           <td><strong>Lentils, Oats, Mustard &amp; Chickpeas</strong></td>
           <td class="mono">
-            <div>Red Lentils $0.20–$0.22/lb · #2 Lg Green ~$0.30/lb · Brown Mustard ~$0.37–$0.40/lb</div>
-            <div class="cred-meta"><span class="cred-tier tier-broker">Licensed SK Broker / WP</span><span class="cred-date">As of Dec 11, 2026</span><a class="source-link" href="https://www.producer.com/markets/brown-mustard-prices-respond-to-eu-demand/" target="_blank" rel="noopener noreferrer">WP Mustard Dec 11 ↗</a></div>
+            <div>LGL $0.28–$0.30/lb (top $0.305) · #2 SGL $0.18 · Oats $4.75–$5.00 del · Y. Mustard $0.40–$0.41</div>
+            <div class="cred-meta"><span class="cred-tier tier-broker">Licensed SK Broker / WP</span><span class="cred-date">As of Dec 16, 2026</span><a class="source-link" href="https://www.rayglen.com/rayglen-market-comments-december-16-2026/" target="_blank" rel="noopener noreferrer">Rayglen Dec 16 ↗</a></div>
           </td>
           <td>
-            <div>Canada brown mustard captured 55% of EU imports (up from 23% YoY) on Black Sea disruption (WP Dec 11); yellow mustard ~$0.40–$0.41/lb; Kabuli $0.28–$0.315/lb; Oats $4.75–$5.00 del.</div>
+            <div>Chickpeas #2 (30% 9mm) $0.29–$0.30/lb; Canaryseed flat $0.20–$0.21/lb; Red lentils stationary on large Australian crop; spot Oats shipping quicker Jan–Feb.</div>
             <div class="official-ref-line"><strong>Official ref:</strong> Rayglen Dec 9 FOB bids + WP Dec 11 EU mustard analysis + Dec 12 India–Canada CEPA (lentils currently face 10–11% Indian duty).</div>
           </td>
           <td>
@@ -1389,13 +1392,13 @@
               </div>
               <div id="carry-presets" class="preset-row"><button type="button" class="pill">SW SK PDQ Canola (Spot→May)</button><button type="button" class="pill">SE SK PDQ Canola (Spot→May)</button><button type="button" class="pill">NW SK PDQ Canola (Spot→May)</button><button type="button" class="pill">NE SK PDQ Canola (Spot→Jul)</button><button type="button" class="pill">Moose Jaw Flax (Dec→Feb)</button></div>
               <div id="carry-output" class="calc-output">
-      <div class="calc-row"><span>Gross Deferred Carry</span><span class="mono">+$0.49 / bu</span></div>
-      <div class="calc-row"><span>Interest Cost (5 mo @ 4.95%)</span><span class="mono" style="color:var(--error);">-$0.32 / bu</span></div>
+      <div class="calc-row"><span>Gross Deferred Carry</span><span class="mono">+$0.50 / bu</span></div>
+      <div class="calc-row"><span>Interest Cost (5 mo @ 4.95%)</span><span class="mono" style="color:var(--error);">-$0.33 / bu</span></div>
       <div class="calc-row"><span>Bin Storage / Shrink</span><span class="mono" style="color:var(--error);">-$0.20 / bu</span></div>
       <div class="calc-row calc-total">
         <span>Net Advantage</span>
         <span class="mono" style="color:var(--error);">
-          $-0.03/bu ($-311 / 10k bu)
+          $-0.03/bu ($-321 / 10k bu)
         </span>
       </div>
       <div><span class="badge badge-error">SELL SPOT (Carry Below Interest + Storage)</span></div>
@@ -1409,7 +1412,7 @@
               <div class="section-header">
                 <div>
                   <h3>Cattle &amp; Livestock Benchmarks</h3>
-                  <p id="livestock-summary-date" class="section-sub">Canfax / ABP Weekly (Dec 14) · LPI Index (Dec 10) · Saskatoon Livestock Sales (Wk of Dec 8, 1,555 head)</p>
+                  <p id="livestock-summary-date" class="section-sub">SLS Dec 15, 2026 (805 head) · Canfax Dec 14 / ABP Dec 18</p>
                 </div>
                 <span class="badge badge-success">Fall Run Winding Down</span>
               </div>
@@ -1431,44 +1434,50 @@
                       <tbody id="sls-weights-tbody">
         <tr>
           <td><strong>300 lb</strong></td>
-          <td class="mono num-col">$7.49 – $8.08</td>
-          <td class="mono num-col">$6.55 – $7.45</td>
+          <td class="mono num-col">$6.35 – $8.04</td>
+          <td class="mono num-col">$6.91 – $7.50</td>
         </tr>
       
         <tr>
           <td><strong>400 lb</strong></td>
-          <td class="mono num-col">$6.76 – $7.60</td>
-          <td class="mono num-col">$5.53 – $6.96</td>
+          <td class="mono num-col">$6.85 – $8.04</td>
+          <td class="mono num-col">$5.90 – $6.91</td>
         </tr>
       
         <tr>
           <td><strong>500 lb</strong></td>
-          <td class="mono num-col">$6.10 – $6.89</td>
-          <td class="mono num-col">$5.11 – $6.05</td>
+          <td class="mono num-col">$5.90 – $7.04</td>
+          <td class="mono num-col">$5.21 – $6.21</td>
         </tr>
       
         <tr>
           <td><strong>600 lb</strong></td>
-          <td class="mono num-col">$5.14 – $5.84</td>
-          <td class="mono num-col">$4.63 – $5.40</td>
+          <td class="mono num-col">$5.20 – $6.07</td>
+          <td class="mono num-col">$4.58 – $5.33</td>
         </tr>
       
         <tr>
           <td><strong>700 lb</strong></td>
-          <td class="mono num-col">$4.80 – $5.31</td>
-          <td class="mono num-col">$4.60 – $5.03</td>
+          <td class="mono num-col">$4.84 – $5.58</td>
+          <td class="mono num-col">$4.40 – $4.98</td>
         </tr>
       
         <tr>
           <td><strong>800 lb</strong></td>
-          <td class="mono num-col">$4.30 – $4.55</td>
+          <td class="mono num-col">$4.30 – $4.61</td>
           <td class="mono num-col">$4.00 – $4.40</td>
         </tr>
       
         <tr>
-          <td><strong>900–1000 lb</strong></td>
-          <td class="mono num-col">$3.60 – $4.25</td>
-          <td class="mono num-col">$3.60 – $4.20</td>
+          <td><strong>900 lb</strong></td>
+          <td class="mono num-col">$4.00 – $4.25</td>
+          <td class="mono num-col">$3.82 – $4.20</td>
+        </tr>
+      
+        <tr>
+          <td><strong>1000 lb</strong></td>
+          <td class="mono num-col">$3.60 – $3.85</td>
+          <td class="mono num-col">$3.79 – $3.98</td>
         </tr>
       </tbody>
                     </table>
@@ -1501,20 +1510,20 @@
       
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">D1 / D2 Cull Cows (SLS Ring &amp; Canfax)</div>
-          <div class="livestock-bench-vals mono"><div class="livestock-bench-line">$1.90–$2.20/lb SLS</div><div class="livestock-bench-line">AB D2 avg $202.50/cwt (-$4 WoW, range $165–$236; ABP $186–$210)</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 14, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">ABP / SLS Report ↗</a></div>
+          <div class="livestock-bench-vals mono"><div class="livestock-bench-line">SLS D1/D2 Cows $1.90–$2.20/lb</div><div class="livestock-bench-line">Mature Bulls $2.20–$2.40/lb</div><div class="livestock-bench-line">AB D2 Avg $202.50/cwt (-$4 WoW)</div></div>
+          <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 15, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">ABP / SLS Report ↗</a></div>
         </article>
       
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">D3 Cows / Feeder Cows (SLS &amp; Canfax)</div>
-          <div class="livestock-bench-vals mono"><div class="livestock-bench-line">D3 $1.50–$2.00/lb SLS</div><div class="livestock-bench-line">AB D3 avg $172/cwt (ABP $162–$180/cwt)</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 14, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
+          <div class="livestock-bench-vals mono"><div class="livestock-bench-line">SLS D1/D2 Cows $1.90–$2.20/lb</div><div class="livestock-bench-line">Mature Bulls $2.20–$2.40/lb</div><div class="livestock-bench-line">AB D2 Avg $202.50/cwt (-$4 WoW)</div></div>
+          <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 15, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
         </article>
       
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">Mature Bulls &amp; Bred Females (SLS &amp; Canfax)</div>
-          <div class="livestock-bench-vals mono"><div class="livestock-bench-line">AB Bulls avg $228/cwt (+$5 WoW, $190–$274)</div><div class="livestock-bench-line">Bred Cows $5,450 (top $8,100) / Heifers $6,300 (+$500 YoY)</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 14, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
+          <div class="livestock-bench-vals mono"><div class="livestock-bench-line">SLS Good Bred Cows $6,000–$7,200/hd (Med $4,700–$5,900)</div><div class="livestock-bench-line">Canfax AB Avg $5,450 / Bred Heifers $6,300</div></div>
+          <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 15, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
         </article>
       
         <article class="livestock-bench-card">
@@ -1642,7 +1651,7 @@
       <section id="inputs" class="section-block page-view" data-page="inputs">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <figure class="section-banner">
-            <img src="./assets/inputs-seeding-sk.jpg?v=2026-12-14" alt="Saskatchewan farmer in winter coveralls inspecting soil sample bags on a pickup tailgate in front of snow-dusted white bulk fertilizer hopper bins and steel farm shop" />
+            <img src="./assets/inputs-seeding-sk.jpg?v=2026-12-21" alt="Heated Saskatchewan farm shop interior with stacked white bulk seed totes on pallets beside galvanized fertilizer bins and an open frost-rimmed bay door" />
             <figcaption>
               <span>2027 Seeding &amp; Agronomy Inputs</span>
               <span>DTN CAD/t Fertilizer · Grower Rebates · Prepay Math</span>
@@ -1710,7 +1719,7 @@
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px;">
               <div>
                 <h3>Baseline Fertilizer &amp; 2027 Input Cost Expectations</h3>
-                <p id="input-baselines-note" class="section-sub" style="margin-top:4px;">DTN Weekly Retail Fertilizer Index (Dec 9, 2026) converted from USD/short ton to Est. Western Canada CAD/metric tonne at Dec 11 BoC FX (1.4371 USD/CAD × 1.10231; local SK freight/dealer basis varies ±$50–$100/t). Global sulphur cut in half from Q3 highs signals gradual 2027 P relief.</p>
+                <p id="input-baselines-note" class="section-sub" style="margin-top:4px;">DTN Weekly Retail Fertilizer Index (Dec 16, 2026) converted from USD/short ton to Est. Western Canada CAD/metric tonne at Dec 18 BoC FX (1.4426 USD/CAD × 1.10231; local SK freight/dealer basis varies ±$50–$100/t). Urea &amp; DAP eased while MAP, Potash, NH3 &amp; UAN ticked up +1%.</p>
               </div>
               <span class="badge badge-primary">DTN Dec 9 &amp; SK Guide</span>
             </div>
@@ -1729,66 +1738,66 @@
           <tr>
             <td>
               <strong>Urea (46-0-0)</strong>
-              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8" target="_blank" rel="noopener noreferrer">DTN Fertilizer ↗</a></div>
+              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher" target="_blank" rel="noopener noreferrer">DTN Dec 16 ↗</a></div>
             </td>
-            <td class="mono">$655 USD/ton ($0.71/lb N)</td>
-            <td class="mono"><strong>~$1,038 CAD/t</strong></td>
-            <td><span class="badge badge-success">+12% YoY (eased MoM)</span></td>
+            <td class="mono">$637 USD/ton ($0.69/lb N)</td>
+            <td class="mono"><strong>~$1,013 CAD/t</strong></td>
+            <td><span class="badge badge-success">-1% WoW (softer)</span></td>
             <td>Sideways-to-mixed winter; better crop-value ratio than MAP — layer 25–40% on dips.</td>
           </tr>
         
           <tr>
             <td>
               <strong>Anhydrous Ammonia (82-0-0)</strong>
-              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8" target="_blank" rel="noopener noreferrer">DTN Fertilizer ↗</a></div>
+              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher" target="_blank" rel="noopener noreferrer">DTN Dec 16 ↗</a></div>
             </td>
-            <td class="mono">$1,011 USD/ton ($0.62/lb N)</td>
-            <td class="mono"><strong>~$1,602 CAD/t</strong></td>
-            <td><span class="badge badge-warning">+17% YoY</span></td>
+            <td class="mono">$1,013 USD/ton</td>
+            <td class="mono"><strong>~$1,611 CAD/t</strong></td>
+            <td><span class="badge badge-warning">+1% WoW</span></td>
             <td>Lowest cost per lb of N despite 2026 Iran/Hormuz jump; book fall/spring allocation early if equipped.</td>
           </tr>
         
           <tr>
             <td>
               <strong>MAP Phosphate (11-52-0)</strong>
-              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8" target="_blank" rel="noopener noreferrer">DTN Fertilizer ↗</a></div>
+              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher" target="_blank" rel="noopener noreferrer">DTN Dec 16 ↗</a></div>
             </td>
-            <td class="mono">$1,003 USD/ton</td>
-            <td class="mono"><strong>~$1,589 CAD/t</strong></td>
-            <td><span class="badge badge-error">+9% YoY (4-yr high)</span></td>
+            <td class="mono">$1,005 USD/ton</td>
+            <td class="mono"><strong>~$1,598 CAD/t</strong></td>
+            <td><span class="badge badge-error">+1% WoW (firm)</span></td>
             <td>Tightest nutrient into Q1 2027, though Argus Dec 11 reports sulphur halved off Q3 highs — soil-test to trim excess P.</td>
           </tr>
         
           <tr>
             <td>
               <strong>DAP Phosphate (18-46-0)</strong>
-              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8" target="_blank" rel="noopener noreferrer">DTN Fertilizer ↗</a></div>
+              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher" target="_blank" rel="noopener noreferrer">DTN Dec 16 ↗</a></div>
             </td>
-            <td class="mono">$946 USD/ton</td>
+            <td class="mono">$943 USD/ton</td>
             <td class="mono"><strong>~$1,499 CAD/t</strong></td>
-            <td><span class="badge badge-warning">+3% YoY (eased MoM)</span></td>
+            <td><span class="badge badge-warning">-1% WoW</span></td>
             <td>Elevated alongside MAP; compare starter P efficiency vs. broadcast.</td>
           </tr>
         
           <tr>
             <td>
               <strong>Potash MOP (0-0-60)</strong>
-              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8" target="_blank" rel="noopener noreferrer">DTN Fertilizer ↗</a></div>
+              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher" target="_blank" rel="noopener noreferrer">DTN Dec 16 ↗</a></div>
             </td>
-            <td class="mono">$507 USD/ton</td>
-            <td class="mono"><strong>~$803 CAD/t</strong></td>
-            <td><span class="badge badge-neutral">+4% YoY</span></td>
+            <td class="mono">$508 USD/ton</td>
+            <td class="mono"><strong>~$808 CAD/t</strong></td>
+            <td><span class="badge badge-neutral">+1% WoW</span></td>
             <td>SK-mined supply stable; new India CEPA could support incremental potash shipments.</td>
           </tr>
         
           <tr>
             <td>
               <strong>UAN28 / UAN32 Liquid</strong>
-              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8" target="_blank" rel="noopener noreferrer">DTN Fertilizer ↗</a></div>
+              <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 9, 2026 (Dec 11 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher" target="_blank" rel="noopener noreferrer">DTN Dec 16 ↗</a></div>
             </td>
-            <td class="mono">$427 / $484 USD/ton ($0.76/lb N)</td>
-            <td class="mono"><strong>~$676 / $767 CAD/t</strong></td>
-            <td><span class="badge badge-neutral">+2% / +4% YoY</span></td>
+            <td class="mono">$431 USD/ton</td>
+            <td class="mono"><strong>~$685 CAD/t</strong></td>
+            <td><span class="badge badge-neutral">+1% WoW</span></td>
             <td>Highest $/lb N; reserve for top-dress/split-N passes (watch Feb 3 SWEAP split-N rebate).</td>
           </tr>
         </tbody>
@@ -2053,7 +2062,7 @@
       <section id="equipment" class="section-block page-view" data-page="equipment">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <figure class="section-banner">
-            <img src="./assets/equipment-iron-sk.jpg?v=2026-12-14" alt="Rural Saskatchewan dealership yard with lined-up four-wheel-drive tractors and folded air-drill seeders on packed white snow outside a steel service shop" />
+            <img src="./assets/equipment-iron-sk.jpg?v=2026-12-21" alt="Warm-lit Saskatchewan steel farm maintenance shop in winter with a large articulated four-wheel-drive tractor parked beside red rolling tool chests" />
             <figcaption>
               <span>Saskatchewan Machinery &amp; Rentals</span>
               <span>9 Dealer Networks · Auction Comps · Soil-Zone Land Rents</span>
@@ -3022,7 +3031,7 @@
       <section id="grants" class="section-block page-view" data-page="grants">
         <div class="container" style="display:flex;flex-direction:column;gap:22px;">
           <figure class="section-banner">
-            <img src="./assets/grants-policy-sk.jpg?v=2026-12-14" alt="Frozen Saskatchewan farm water conservation dugout with solar livestock watering system, spruce shelterbelt, and perimeter barbed-wire pasture fence in snow" />
+            <img src="./assets/grants-policy-sk.jpg?v=2026-12-21" alt="Snow-covered Saskatchewan spruce and caragana shelterbelt bordering a frozen prairie slough and winter cattle grazing paddock with round hay bales at golden hour" />
             <figcaption>
               <span>Saskatchewan Grants &amp; Conservation</span>
               <span>SCIC Deadlines &middot; Sustainable CAP &middot; FRWIP &middot; APP</span>
@@ -3063,7 +3072,7 @@
                   <tbody id="deadlines-tbody">
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Dec 31, 2026</td>
-            <td style="white-space:nowrap;"><span class="badge badge-error">15 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-error">10 days</span></td>
             <td>
               <strong>SCIC Crop Insurance Premiums &amp; Claims + Tax Year-End</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Portal ↗</a></div>
@@ -3073,7 +3082,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Jan 12–14, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-error">27 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-error">22 days</span></td>
             <td>
               <strong>Sask Crops Forum (FREE Producers) &amp; Crop Production Show</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskcrops.com/" target="_blank" rel="noopener noreferrer">SaskCrops &amp; CPS ↗</a></div>
@@ -3083,7 +3092,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Jan 26, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">41 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">36 days</span></td>
             <td>
               <strong>Saskatchewan Cattle Association AGM &amp; Beef Tech Breakfast</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskbeef.com/" target="_blank" rel="noopener noreferrer">SCA Events ↗</a></div>
@@ -3093,7 +3102,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Feb 3, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">49 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">44 days</span></td>
             <td>
               <strong>SWEAP / OFCAF Intake Reopens (SK Watersheds)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://saskwatersheds.ca/programs/" target="_blank" rel="noopener noreferrer">SWEAP Portal ↗</a></div>
@@ -3103,7 +3112,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Feb – mid-June 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">61 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">56 days</span></td>
             <td>
               <strong>SCIC LPI Calf Seasonal Window</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC LPI ↗</a></div>
@@ -3113,7 +3122,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Mar 5, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">79 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">74 days</span></td>
             <td>
               <strong>BrettYoung Canola Early Book Bonus 2</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://brettyoung.ca/2027canola/" target="_blank" rel="noopener noreferrer">BrettYoung ↗</a></div>
@@ -3123,7 +3132,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Mar 12, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">86 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">81 days</span></td>
             <td>
               <strong>BayerValue West Early Book Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.cropscience.bayer.ca/rewards/bayervalue" target="_blank" rel="noopener noreferrer">BayerValue ↗</a></div>
@@ -3133,7 +3142,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Mar 31, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">105 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">100 days</span></td>
             <td>
               <strong>SCIC Crop Insurance Contract Change Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Crop Ins. ↗</a></div>
@@ -3143,7 +3152,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Apr 1, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">106 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">101 days</span></td>
             <td>
               <strong>Federal Fuel Excise Relief Expiry &amp; 2027 APP Opening</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.ccga.ca/cash-advance/dates-and-deadlines" target="_blank" rel="noopener noreferrer">CCGA APP · SK Tax ↗</a></div>
@@ -3153,7 +3162,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Apr 30, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">135 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">130 days</span></td>
             <td>
               <strong>2027 AgriStability Enrolment + FRWIP Dam Pre-Approval</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC / FRWIP ↗</a></div>
@@ -3163,7 +3172,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">May 15–31, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">166 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">161 days</span></td>
             <td>
               <strong>SCIC Bee (15), Camelina/Chickpea (21), Corn (30), Contract Price Option (31)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Contracts ↗</a></div>
@@ -3173,7 +3182,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Jun 20 &amp; Jun 25, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">191 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">186 days</span></td>
             <td>
               <strong>SCIC Final Seeding (Jun 20) &amp; Seeded Acreage Report (Jun 25)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Acreage ↗</a></div>
@@ -3183,7 +3192,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Jun 30, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">196 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">191 days</span></td>
             <td>
               <strong>2026 AgriStability &amp; AgriInvest Statement A (No Penalty)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC AgriStability ↗</a></div>
@@ -3193,7 +3202,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Sep 30, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">288 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">283 days</span></td>
             <td>
               <strong>SCIC Forage Report + Final 2026 AgriStability + Syngenta Reg</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC · Syngenta ↗</a></div>
@@ -3203,7 +3212,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Nov 15, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">334 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">329 days</span></td>
             <td>
               <strong>SCIC Harvest Production Declaration &amp; Fall Seeded Report</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Harvest ↗</a></div>
@@ -3213,7 +3222,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Feb 1, 2028</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">412 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">407 days</span></td>
             <td>
               <strong>Sustainable CAP Final Rebate Claim Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers" target="_blank" rel="noopener noreferrer">SK CAP Programs ↗</a></div>
@@ -3342,34 +3351,34 @@
             <div id="global-news-grid" class="two-col">
           <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
             <div>
-              <h3 style="margin-bottom:6px;">Canada &amp; India Conclude CEPA Negotiations (Dec 12) With Pulse Access Framework</h3>
-              <p class="dispatch-body">Prime Ministers Carney and Modi concluded free-trade talks cutting tariffs on &gt;95% of goods and outlining duty-free pulse import quotas targeting India's 30% yellow pea &amp; 10–11% lentil duties ahead of 2027 signing.</p>
+              <h3 style="margin-bottom:6px;">ICE Canola Rebounds +$40/t Off 8-Month Lows as Exports Surge +87% WoW</h3>
+              <p class="dispatch-body">CGC Week 19 data showed 153,900 t of weekly canola exports (YTD 3.5 MMT, +1.0 MMT ahead of last year) and 8.5 MMT YTD producer deliveries, lifting Mar '27 canola to $784.60/t Dec 18.</p>
             </div>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.ctvnews.ca/canada/article/canadian-pulse-growers-keen-on-new-economic-partnership-with-india/" target="_blank" rel="noopener noreferrer">CTV News / CP ↗</a></div>
+            <div class="card-foot-link"><a class="source-pill" href="https://www.producer.com/market-update/ice-review-canola-ends-week-on-firm-footing/" target="_blank" rel="noopener noreferrer">Western Producer ↗</a></div>
           </article>
         
           <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
             <div>
-              <h3 style="margin-bottom:6px;">Crude Oil Tumbles 7% on Middle East De-Risking; Diesel &amp; Vegoils Slide</h3>
-              <p class="dispatch-body">WTI crude settled at $77.20/bbl (-7% WoW) and Brent at $84.77 (-6% Fri) after U.S. War Powers vote and Israeli leadership shift, dragging ULSD diesel -7% and weighing heavily on ICE canola &amp; CBOT soyoil.</p>
+              <h3 style="margin-bottom:6px;">U.S. Launches Compliance Review of JBS &amp; National Beef Amid Record Carcass Weights</h3>
+              <p class="dispatch-body">Canfax flags a newly announced U.S. government compliance review of JBS Foods and National Beef alongside record-heavy Western Canadian steer carcass weights and larger Dec 1 AB/SK cattle-on-feed.</p>
             </div>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.dtnpf.com/agriculture/web/ag/news/world-policy/article/2026/12/11/oil-futures-7-week-amid-middle-east" target="_blank" rel="noopener noreferrer">DTN Oil Update ↗</a></div>
+            <div class="card-foot-link"><a class="source-pill" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
           </article>
         
           <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
             <div>
-              <h3 style="margin-bottom:6px;">USDA Cuts Canadian Canola Stocks 27% While Lifting Global Barley &amp; Corn</h3>
-              <p class="dispatch-body">Dec 10 USDA WASDE cut Canada 2026/27 canola carryout 27% to 1.6 MMT (output 21.3 MMT vs StatCan 20.29 MMT), while raising world barley to 163.2 MMT (Australia 20 MMT) and U.S. corn carryout by 100 M bu.</p>
+              <h3 style="margin-bottom:6px;">Canada–India CEPA Pulse Framework &amp; Rising 2027 Canola Acreage Expectations</h3>
+              <p class="dispatch-body">Post-Dec 12 Canada–India trade talks continue to anchor 2027 yellow pea seed interest ($10.00–$10.50 FOB) while analysts project higher 2027 Western Canadian canola acres despite Southern Hemisphere wheat competition.</p>
             </div>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.producer.com/daily/feed-grain-weekly-larger-global-barley-crop-expected/" target="_blank" rel="noopener noreferrer">Western Producer ↗</a></div>
+            <div class="card-foot-link"><a class="source-pill" href="https://www.rayglen.com/rayglen-market-comments-december-16-2026/" target="_blank" rel="noopener noreferrer">Rayglen / WP ↗</a></div>
           </article>
         
           <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
             <div>
-              <h3 style="margin-bottom:6px;">BoC at 2.75% (Prime ~4.95%) &amp; China 0% Meal/Pea Relief Through 2028</h3>
-              <p class="dispatch-body">BoC policy hike puts operating LOCs near ~5.45% while CAD/USD at 0.6958 (1.4371 BoC Dec 11) cushions export grain basis; China extended 0% canola meal and pea tariff relief through 2028.</p>
+              <h3 style="margin-bottom:6px;">BoC Prime Confirmed 4.95% (Dec 16) With Nov CPI at 2.4% &amp; Loonie at 0.6932</h3>
+              <p class="dispatch-body">Following December's 25-bps rate hike to 2.75% (next decision Jan 27, 2027), chartered bank prime sits at 4.95% while USD/CAD at 1.4426 cushions Prairie grain &amp; cattle basis.</p>
             </div>
-            <div class="card-foot-link"><a class="source-pill" href="https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/" target="_blank" rel="noopener noreferrer">Bank of Canada ↗</a></div>
+            <div class="card-foot-link"><a class="source-pill" href="https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/" target="_blank" rel="noopener noreferrer">Bank of Canada ↗</a></div>
           </article>
         </div>
           </div>
@@ -3380,7 +3389,7 @@
       <section id="events" class="section-block page-view" data-page="events">
         <div class="container">
           <figure class="section-banner" style="margin-bottom:18px;">
-            <img src="./assets/events-agshow-sk.jpg?v=2026-12-14" alt="Bright Saskatchewan winter agricultural trade show floor showing display sprayers and grain augers alongside growers talking in the aisles" />
+            <img src="./assets/events-agshow-sk.jpg?v=2026-12-21" alt="Snow-dusted walkway at winter dusk leading into the glowing glass lobby entrance of a modern Saskatchewan agricultural exhibition and convention centre" />
             <figcaption>
               <span>Saskatchewan Ag Shows &amp; Conferences</span>
               <span>CropWeek &middot; Sask Crops Forum &middot; Agribition &middot; SCA</span>
@@ -3609,7 +3618,7 @@
       <section id="websites" class="section-block page-view" data-page="websites">
         <div class="container">
           <figure class="section-banner" style="margin-bottom:18px;">
-            <img src="./assets/websites-portals-sk.jpg?v=2026-12-14" alt="Saskatchewan farm shop office laptop and tablet by a frosty window framing snow-covered grain bins and wide prairie fields" />
+            <img src="./assets/websites-portals-sk.jpg?v=2026-12-21" alt="Overhead view of a rustic oak Saskatchewan farm desk with a tablet showing abstract market trend lines, leather field notebook, brass caliper, and leather work gloves" />
             <figcaption>
               <span>Official Saskatchewan Farm Portals</span>
               <span>PDQ &middot; Canfax &middot; Env. Canada &middot; SCIC &middot; FCC</span>
@@ -3934,13 +3943,154 @@
       </div>
         </div>
       </section>
+
+      <!-- Page 11: Weekly Email Subscription & Member Login -->
+      <section id="subscribe" class="section-block page-view" data-page="subscribe">
+        <div class="container">
+          <figure class="section-banner">
+            <img src="./assets/checklist-farm-desk.jpg?v=2026-12-21" alt="Warm wooden Saskatchewan farmhouse kitchen table at winter dawn with open farm ledger book, brass pen, kraft tax folders, and coffee mug beside a frosted window" loading="lazy" />
+          </figure>
+          <div class="section-header">
+            <div>
+              <h2>Weekly Email Brief &amp; Member Sign-In</h2>
+              <p class="section-sub">Sign in with your Gmail or any farm email to receive the free Baler Twine Saskatchewan Farm Weekly every Sunday at 9:00 PM SK CST and save your soil zone preferences.</p>
+            </div>
+            <span class="badge badge-primary">Free &middot; Sundays 9:00 PM SK CST</span>
+          </div>
+
+          <div class="subscribe-grid">
+            <div class="sub-card">
+              <div id="sub-auth-view">
+                <div class="sub-mode-tabs" role="tablist" aria-label="Subscription mode">
+                  <button type="button" class="sub-mode-tab is-active" data-sub-mode="join" role="tab" aria-selected="true">Join Free Weekly Brief</button>
+                  <button type="button" class="sub-mode-tab" data-sub-mode="login" role="tab" aria-selected="false">Member Sign-In</button>
+                </div>
+
+                <div class="google-gsi-wrap">
+                  <div id="tab-google-btn" class="google-gsi-slot"></div>
+                </div>
+
+                <div class="sub-divider"><span id="sub-divider-label">Or use a Baler Twine account (Email &amp; Password)</span></div>
+
+                <form id="subscribe-form" class="sub-form" novalidate>
+                  <div class="sub-field">
+                    <label for="sub-email">Email Address</label>
+                    <input id="sub-email" name="email" type="email" autocomplete="email" required placeholder="you@farmdomain.ca" />
+                  </div>
+
+                  <div id="sub-password-wrap" class="sub-field">
+                    <label for="sub-password">Password <span style="color:var(--muted);font-weight:400;">(min 6 characters)</span></label>
+                    <input id="sub-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Enter your Baler Twine password" />
+                  </div>
+
+                  <div id="sub-join-fields" class="sub-form">
+                    <div class="sub-field">
+                      <label for="sub-name">First Name or Farm Name <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+                      <input id="sub-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="e.g. Prairie Ridge Farms" />
+                    </div>
+
+                    <div class="sub-field-row">
+                      <div class="sub-field">
+                        <label for="sub-zone">Saskatchewan Soil Zone</label>
+                        <select id="sub-zone" name="soilZone">
+                          <option value="brown">Brown (Southwest SK)</option>
+                          <option value="dark_brown" selected>Dark Brown (Central / S-Central)</option>
+                          <option value="black">Black (East / Northeast SK)</option>
+                        </select>
+                      </div>
+                      <div class="sub-field">
+                        <label for="sub-operation">Farm Operation</label>
+                        <select id="sub-operation" name="operation">
+                          <option value="mixed" selected>Mixed Farm</option>
+                          <option value="grain">Grain &amp; Pulses</option>
+                          <option value="cattle">Cattle &amp; Forage</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <label class="sub-consent" for="sub-consent">
+                      <input id="sub-consent" name="consent" type="checkbox" checked required />
+                      <span>Yes, send me the free <strong>Baler Twine — Saskatchewan Farm Weekly</strong> email brief every Sunday evening from <code>balertwineweekly@gmail.com</code>. I can unsubscribe in one click anytime.</span>
+                    </label>
+                  </div>
+
+                  <div id="sub-feedback" class="sub-feedback hidden" role="status" aria-live="polite"></div>
+
+                  <button id="sub-submit-btn" type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px 16px;">
+                    Subscribe &amp; Save My Farm Profile
+                  </button>
+                </form>
+              </div>
+
+              <div id="sub-member-view" class="hidden">
+                <div class="sub-member-head">
+                  <div>
+                    <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);font-weight:700;">Signed-In Member</div>
+                    <div id="sub-member-email" class="sub-member-email"></div>
+                  </div>
+                  <span id="sub-member-status-badge" class="badge badge-success">Subscribed &middot; Weekly Email Active</span>
+                </div>
+
+                <form id="sub-prefs-form" class="sub-form">
+                  <div class="sub-field">
+                    <label for="sub-member-name">Name / Farm Name</label>
+                    <input id="sub-member-name" type="text" maxlength="80" placeholder="Optional" />
+                  </div>
+                  <div class="sub-field-row">
+                    <div class="sub-field">
+                      <label for="sub-member-zone">Saved Soil Zone</label>
+                      <select id="sub-member-zone">
+                        <option value="brown">Brown (Southwest SK)</option>
+                        <option value="dark_brown">Dark Brown (Central / S-Central)</option>
+                        <option value="black">Black (East / Northeast SK)</option>
+                      </select>
+                    </div>
+                    <div class="sub-field">
+                      <label for="sub-member-op">Saved Operation</label>
+                      <select id="sub-member-op">
+                        <option value="mixed">Mixed Farm</option>
+                        <option value="grain">Grain &amp; Pulses</option>
+                        <option value="cattle">Cattle &amp; Forage</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div id="sub-member-feedback" class="sub-feedback hidden" role="status" aria-live="polite"></div>
+
+                  <div class="sub-member-actions">
+                    <button id="sub-save-prefs-btn" type="submit" class="btn btn-primary">Save Preferences</button>
+                    <button id="sub-signout-btn" type="button" class="btn">Sign Out</button>
+                    <button id="sub-unsub-btn" type="button" class="btn" style="color:#9A1B1B;border-color:rgba(180,35,24,0.3);">Unsubscribe</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <aside class="sub-card">
+              <span class="badge badge-neutral">Every Sunday &middot; 9:00 PM SK CST</span>
+              <h3 style="margin:10px 0 6px;font-family:var(--font-serif);color:var(--pine);">What Arrives in Your Inbox</h3>
+              <p style="margin:0;color:var(--muted);font-size:0.92rem;line-height:1.5;">One concise, ad-free Saskatchewan farm brief built from verified Canadian primary sources—ready before Monday morning coffee.</p>
+              <ul class="sub-benefits-list">
+                <li><strong>Top 5 SK Must-Knows:</strong> Urgent SCIC, AgriStability, tax &amp; Sustainable CAP cutoffs.</li>
+                <li><strong>4-Quadrant Grain &amp; Pulse Bids:</strong> PDQ SK canola curves, ICE futures, CWRS wheat, flax, peas &amp; lentils.</li>
+                <li><strong>Cattle &amp; LPI Windows:</strong> Canfax fed/feeder benchmarks, SLS ring averages &amp; weekly LPI hours.</li>
+                <li><strong>SK Storm &amp; Moisture Outlook:</strong> Environment Canada warnings for SW, Central, Regina &amp; East/NE SK.</li>
+                <li><strong>Fertilizer &amp; Iron Benchmarks:</strong> DTN CAD/t fertilizer baselines &amp; 2027 soil-zone crop margins.</li>
+              </ul>
+              <div class="sub-privacy-box">
+                <strong>100% Free &amp; CASL-Compliant Privacy:</strong> Works with Gmail, SaskTel.net, Outlook, iCloud, Yahoo, or your farm domain. Your email is stored securely on Cloudflare and is never sold or shared with third-party advertisers. Unsubscribe in one click anytime.
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
     </div>
 
     <nav id="page-pager" class="page-pager-wrap" aria-label="Section page navigation">
       <div class="container">
         <div class="page-pager">
           <a id="pager-prev" href="#summary" class="btn">&larr; Previous</a>
-          <span id="pager-status" class="pager-status">Page 1 of 10 &middot; Summary</span>
+          <span id="pager-status" class="pager-status">Page 1 of 11 &middot; Summary</span>
           <a id="pager-next" href="#this-week" class="btn btn-primary">Next: This Week &rarr;</a>
         </div>
       </div>
@@ -4007,14 +4157,104 @@
             <path d="M7 4 C10 11, 14 11, 17 4" stroke="#F6B05B" stroke-width="1.8" stroke-linecap="round" />
             <circle cx="12" cy="8" r="2.7" fill="#E46B17" stroke="#FAF8F3" stroke-width="1" />
           </svg>
-          &copy; 2026 <strong>Baler Twine&trade;</strong> &middot; All Rights Reserved &middot; Updated Weekly &middot; Mondays 7:00 AM SK CST (<code>America/Regina</code>) &middot; <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.
+          &copy; 2026 <strong>Baler Twine&trade;</strong> &middot; All Rights Reserved &middot; Updated Weekly &middot; Sundays 9:00 PM SK CST (<code>America/Regina</code>) &middot; <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.
         </span>
         <span>Unauthorized scraping, mirroring, or redistribution prohibited. Verify final contract bids, premiums &amp; deadlines directly via linked official portals.</span>
       </div>
     </div>
   </footer>
 
+  <!-- First-Visit Sign-Up / Sign-In Popup Modal -->
+  <div id="auth-modal" class="auth-modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="auth-modal-backdrop" data-close-auth-modal></div>
+    <div class="auth-modal-dialog">
+      <button type="button" id="auth-modal-close" class="auth-modal-close" data-close-auth-modal aria-label="Close sign-in popup">&times;</button>
+      <div class="auth-modal-head">
+        <span class="badge badge-primary">Free Weekly SK Farm Brief &middot; Sundays 9:00 PM CST</span>
+        <h2 id="auth-modal-title">Welcome to Baler Twine</h2>
+        <p class="auth-modal-sub">Sign up or sign in with <strong>Gmail</strong> or your own <strong>Baler Twine account</strong> to get Sunday evening Saskatchewan grain, cattle, weather &amp; deadline briefs and save your soil zone.</p>
+      </div>
+
+      <div class="sub-mode-tabs" role="tablist" aria-label="Account mode">
+        <button type="button" class="sub-mode-tab is-active" data-modal-mode="join" role="tab" aria-selected="true">Sign Up Free</button>
+        <button type="button" class="sub-mode-tab" data-modal-mode="login" role="tab" aria-selected="false">Sign In</button>
+      </div>
+
+      <div class="google-gsi-wrap">
+        <div id="modal-google-btn" class="google-gsi-slot"></div>
+      </div>
+
+      <div class="sub-divider"><span id="modal-divider-label">Or use a Baler Twine account (Email &amp; Password)</span></div>
+
+      <form id="auth-modal-form" class="sub-form" novalidate>
+        <div class="sub-field">
+          <label for="modal-email">Email Address</label>
+          <input id="modal-email" type="email" autocomplete="email" required placeholder="you@farmdomain.ca" />
+        </div>
+
+        <div id="modal-password-wrap" class="sub-field">
+          <label for="modal-password">Password <span id="modal-pw-hint" style="color:var(--muted);font-weight:400;">(min 6 characters)</span></label>
+          <input id="modal-password" type="password" autocomplete="current-password" minlength="6" placeholder="Enter your password" />
+        </div>
+
+        <div id="modal-join-extra" class="sub-form">
+          <div class="sub-field-row">
+            <div class="sub-field">
+              <label for="modal-zone">Soil Zone</label>
+              <select id="modal-zone">
+                <option value="brown">Brown (SW SK)</option>
+                <option value="dark_brown" selected>Dark Brown (Central)</option>
+                <option value="black">Black (East / NE)</option>
+              </select>
+            </div>
+            <div class="sub-field">
+              <label for="modal-op">Operation</label>
+              <select id="modal-op">
+                <option value="mixed" selected>Mixed Farm</option>
+                <option value="grain">Grain &amp; Pulses</option>
+                <option value="cattle">Cattle &amp; Forage</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-field-row">
+            <div class="sub-field">
+              <label for="modal-scale">Farm Size / Role</label>
+              <select id="modal-scale">
+                <option value="">Select (optional)</option>
+                <option value="under_1000">Under 1,000 acres</option>
+                <option value="1000_3000">1,000 – 3,000 acres</option>
+                <option value="3000_7500">3,000 – 7,500 acres</option>
+                <option value="over_7500">7,500+ acres</option>
+                <option value="cattle_ranch">Cattle / Ranch</option>
+                <option value="ag_advisor">Agribusiness / Advisor</option>
+              </select>
+            </div>
+            <div class="sub-field">
+              <label for="modal-town">Nearest SK Town / RM</label>
+              <input id="modal-town" type="text" maxlength="80" placeholder="e.g. Rosetown / RM 287" />
+            </div>
+          </div>
+
+          <label class="sub-consent" for="modal-consent">
+            <input id="modal-consent" type="checkbox" checked required />
+            <span>Send me the free weekly Saskatchewan farm brief every Sunday at 9:00 PM CST. Unsubscribe anytime.</span>
+          </label>
+        </div>
+
+        <div id="modal-feedback" class="sub-feedback hidden" role="status" aria-live="polite"></div>
+
+        <button id="modal-submit-btn" type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px 16px;">
+          Create Account &amp; Subscribe Free
+        </button>
+        <button type="button" id="modal-skip-btn" class="auth-modal-skip" data-close-auth-modal>
+          Browse free without signing in
+        </button>
+      </form>
+    </div>
+  </div>
+
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./app.js?v=2026-12-14"></script>
+  <script src="./app.js?v=2026-12-21-google2"></script>
 </body>
 </html>
