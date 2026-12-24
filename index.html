@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-21-google1" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-24-radar1" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -774,7 +774,7 @@
               </div>
               <div class="aw-city-meta">
                 <span id="weather-live-status" class="aw-live-pill">ECCC Weekly Outlook</span>
-                <a class="source-pill" href="https://weather.gc.ca/radar/index_e.html?id=XBE" target="_blank" rel="noopener noreferrer">SK Radar &#8599;</a>
+                <button type="button" id="jump-to-radar-btn" class="source-pill" style="cursor:pointer;">Live Radar &darr;</button>
               </div>
             </div>
 
@@ -939,6 +939,41 @@
               <div class="aw-day-note">Calm, Christmas</div>
             </article>
           </div>
+            </div>
+
+            <!-- Live Interactive Saskatchewan Weather Radar -->
+            <div id="sk-radar-panel" class="aw-panel radar-panel">
+              <div class="aw-panel-head">
+                <div>
+                  <h3>Live Saskatchewan Precipitation &amp; Snow Radar</h3>
+                  <p class="aw-panel-sub">Real-time animated radar loop (past 2 hours + nowcast) &amp; official Environment Canada 1 km GeoMet radar</p>
+                </div>
+                <div class="radar-head-badges">
+                  <span id="radar-timestamp" class="badge badge-primary">Loading live radar&hellip;</span>
+                </div>
+              </div>
+
+              <div class="radar-toolbar">
+                <div class="radar-playback">
+                  <button type="button" id="radar-play-btn" class="btn btn-sm btn-primary" aria-label="Play or pause radar animation">&#9654; Play Loop</button>
+                  <input type="range" id="radar-slider" class="radar-slider" min="0" max="10" value="10" aria-label="Radar time frame" />
+                </div>
+                <div class="radar-layer-pills" role="group" aria-label="Radar layer mode">
+                  <button type="button" class="pill" data-radar-mode="animated" aria-pressed="true">Animated Loop</button>
+                  <button type="button" class="pill" data-radar-mode="eccc_snow" aria-pressed="false">ECCC Snow (1 km)</button>
+                  <button type="button" class="pill" data-radar-mode="eccc_rain" aria-pressed="false">ECCC Rain (1 km)</button>
+                  <button type="button" id="radar-reset-btn" class="pill">All SK</button>
+                </div>
+              </div>
+
+              <div id="sk-live-radar-map" class="sk-live-radar-map" role="region" aria-label="Live interactive Saskatchewan weather radar map"></div>
+
+              <div class="radar-legend">
+                <span><i class="radar-swatch sw-light"></i>Light Snow / Rain</span>
+                <span><i class="radar-swatch sw-mod"></i>Moderate</span>
+                <span><i class="radar-swatch sw-heavy"></i>Heavy Precip / Storm</span>
+                <span class="radar-source-note">Live tiles: RainViewer &amp; ECCC GeoMet WMS &middot; All times SK CST</span>
+              </div>
             </div>
 
             <div class="aw-panel">
@@ -4255,6 +4290,6 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./app.js?v=2026-12-21-google2"></script>
+  <script src="./app.js?v=2026-12-24-radar1"></script>
 </body>
 </html>

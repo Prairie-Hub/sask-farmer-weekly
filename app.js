@@ -6911,10 +6911,250 @@
     window.addEventListener('pagehide', flush);
   }
 
+  function initSkLiveRadar() {
+    const mapEl = document.getElementById('sk-live-radar-map');
+    if (!mapEl || typeof window.L === 'undefined') return;
+
+    const tsEl = document.getElementById('radar-timestamp');
+    const playBtn = document.getElementById('radar-play-btn');
+    const slider = document.getElementById('radar-slider');
+    const resetBtn = document.getElementById('radar-reset-btn');
+    const jumpBtn = document.getElementById('jump-to-radar-btn');
+    const modeBtns = document.querySelectorAll('[data-radar-mode]');
+
+    const SK_CENTER = [51.65, -106.0];
+    const SK_ZOOM = 6;
+    const HUB_COORDS = {
+      central: [52.13, -106.67, 7],
+      sw: [50.28, -107.79, 7],
+      south_central: [50.45, -104.62, 7],
+      ne_east: [51.95, -103.5, 7],
+    };
+
+    const radarMap = window.L.map(mapEl, {
+      center: SK_CENTER,
+      zoom: SK_ZOOM,
+      minZoom: 5,
+      maxZoom: 10,
+      scrollWheelZoom: false,
+      attributionControl: true,
+    });
+
+    window.L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      { attribution: 'Basemap &copy; Esri', maxZoom: 12 }
+    ).addTo(radarMap);
+
+    // Subtle Saskatchewan agricultural hub markers
+    [
+      ['Saskatoon', 52.13, -106.67],
+      ['Regina', 50.45, -104.62],
+      ['Swift Current', 50.28, -107.79],
+      ['Yorkton', 51.21, -102.46],
+      ['Melfort', 52.86, -104.61],
+      ['Prince Albert', 53.2, -105.75],
+      ['N. Battleford', 52.77, -108.3],
+      ['Kindersley', 51.47, -109.16],
+      ['Weyburn', 49.66, -103.85],
+    ].forEach(([name, lat, lng]) => {
+      window.L.circleMarker([lat, lng], {
+        radius: 3.5,
+        color: '#1B5235',
+        fillColor: '#E46B17',
+        fillOpacity: 0.95,
+        weight: 1.5,
+      }).addTo(radarMap);
+      window.L.marker([lat, lng], {
+        interactive: false,
+        icon: window.L.divIcon({
+          className: 'radar-city-dot',
+          html: name,
+          iconSize: [0, 0],
+          iconAnchor: [-6, 6],
+        }),
+      }).addTo(radarMap);
+    });
+
+    let activeOverlay = null;
+    let radarFrames = [];
+    let rvHost = 'https://tilecache.rainviewer.com';
+    let frameIdx = 0;
+    let playTimer = null;
+    let currentMode = 'animated';
+
+    function formatSkTime(unixSec, isNowcast) {
+      try {
+        const d = new Date(unixSec * 1000);
+        const t = d.toLocaleTimeString('en-CA', {
+          timeZone: 'America/Regina',
+          hour: 'numeric',
+          minute: '2-digit',
+        });
+        return `${isNowcast ? 'Forecast' : 'Observed'} · ${t} SK CST`;
+      } catch {
+        return 'Live SK Radar';
+      }
+    }
+
+    function stopLoop() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      if (playBtn) playBtn.innerHTML = '&#9654; Play Loop';
+    }
+
+    function clearOverlay() {
+      if (activeOverlay) {
+        radarMap.removeLayer(activeOverlay);
+        activeOverlay = null;
+      }
+    }
+
+    function showAnimatedFrame(idx) {
+      if (!radarFrames.length) return;
+      frameIdx = ((idx % radarFrames.length) + radarFrames.length) % radarFrames.length;
+      const frame = radarFrames[frameIdx];
+      clearOverlay();
+      activeOverlay = window.L.tileLayer(
+        `${rvHost}${frame.path}/256/{z}/{x}/{y}/6/1_1.png`,
+        { opacity: 0.72, zIndex: 5, attribution: 'Radar &copy; RainViewer' }
+      ).addTo(radarMap);
+      if (slider) slider.value = String(frameIdx);
+      if (tsEl) tsEl.textContent = formatSkTime(frame.time, frame.isNowcast);
+    }
+
+    function showEcccWms(layerName, label) {
+      stopLoop();
+      clearOverlay();
+      activeOverlay = window.L.tileLayer.wms('https://geo.weather.gc.ca/geomet', {
+        layers: layerName,
+        format: 'image/png',
+        transparent: true,
+        opacity: 0.75,
+        version: '1.3.0',
+        attribution: 'Radar &copy; Environment Canada GeoMet',
+      }).addTo(radarMap);
+      if (tsEl) tsEl.textContent = `${label} · Live ECCC`;
+    }
+
+    function setRadarMode(nextMode) {
+      currentMode = nextMode;
+      modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.radarMode === nextMode)));
+      if (nextMode === 'eccc_snow') {
+        showEcccWms('RADAR_1KM_RSNO', 'ECCC 1 km Snow');
+      } else if (nextMode === 'eccc_rain') {
+        showEcccWms('RADAR_1KM_RRAI', 'ECCC 1 km Rain');
+      } else {
+        if (radarFrames.length) {
+          showAnimatedFrame(frameIdx);
+        } else {
+          showEcccWms('RADAR_1KM_RSNO', 'ECCC 1 km Snow');
+        }
+      }
+    }
+
+    async function loadRainViewer() {
+      try {
+        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('RV unavailable');
+        const data = await res.json();
+        rvHost = data.host || rvHost;
+        const past = (data.radar && data.radar.past) || [];
+        const nowcast = (data.radar && data.radar.nowcast) || [];
+        radarFrames = [
+          ...past.map((f) => ({ ...f, isNowcast: false })),
+          ...nowcast.map((f) => ({ ...f, isNowcast: true })),
+        ];
+        if (!radarFrames.length) throw new Error('No frames');
+        if (slider) {
+          slider.min = '0';
+          slider.max = String(radarFrames.length - 1);
+        }
+        frameIdx = Math.max(0, past.length - 1);
+        if (currentMode === 'animated') {
+          showAnimatedFrame(frameIdx);
+        }
+      } catch {
+        // Clean automatic fallback to official Environment Canada 1 km Snow WMS
+        showEcccWms('RADAR_1KM_RSNO', 'ECCC 1 km Snow');
+      }
+    }
+
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        if (currentMode !== 'animated') {
+          setRadarMode('animated');
+        }
+        if (!radarFrames.length) return;
+        if (playTimer) {
+          stopLoop();
+        } else {
+          playBtn.innerHTML = '&#10074;&#10074; Pause';
+          playTimer = setInterval(() => showAnimatedFrame(frameIdx + 1), 650);
+        }
+      });
+    }
+
+    if (slider) {
+      slider.addEventListener('input', () => {
+        stopLoop();
+        if (currentMode !== 'animated') {
+          currentMode = 'animated';
+          modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.radarMode === 'animated')));
+        }
+        showAnimatedFrame(Number(slider.value));
+      });
+    }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setRadarMode(btn.dataset.radarMode));
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => radarMap.setView(SK_CENTER, SK_ZOOM));
+    }
+
+    if (jumpBtn) {
+      jumpBtn.addEventListener('click', () => {
+        const panel = document.getElementById('sk-radar-panel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => radarMap.invalidateSize(), 250);
+      });
+    }
+
+    // Center radar when user picks a city tab in Weather Forecast Hub
+    document.querySelectorAll('.aw-city-tab[data-aw-region]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const coords = HUB_COORDS[tab.dataset.awRegion];
+        if (coords) {
+          radarMap.setView([coords[0], coords[1]], coords[2]);
+        }
+      });
+    });
+
+    // Ensure Leaflet resizes cleanly whenever #weather tab becomes visible
+    const weatherSec = document.getElementById('weather');
+    if (weatherSec && typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(() => {
+        if (weatherSec.classList.contains('is-active-page')) {
+          setTimeout(() => radarMap.invalidateSize(), 120);
+        }
+      });
+      obs.observe(weatherSec, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    loadRainViewer();
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      init();
+      initSkLiveRadar();
+    }, { once: true });
   } else {
     init();
+    initSkLiveRadar();
   }
 })();
 
