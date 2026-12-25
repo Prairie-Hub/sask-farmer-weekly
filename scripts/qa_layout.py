@@ -354,6 +354,55 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             if r["heroLen"] < 40 or r["dayCards"] < 5 or r["idxCards"] < 4 or r["ovf"]:
                                 errors.append(f"[{label}] #weather Forecast Hub failure on city '{r['key']}': {r}")
 
+                        # Verify compact HD 4-hour FutureCast radar panel & interactive +4h forecast controls
+                        radar_check = page.evaluate(
+                            """() => {
+                                const panel = document.getElementById('sk-radar-panel');
+                                const mapEl = document.getElementById('sk-live-radar-map');
+                                const playBtn = document.getElementById('radar-play-btn');
+                                const slider = document.getElementById('radar-slider');
+                                const tsText = document.getElementById('radar-ts-text');
+                                const stepBtns = Array.from(document.querySelectorAll('#sk-radar-panel .radar-step-btn[data-radar-offset]'));
+                                const offsets = stepBtns.map(b => Number(b.dataset.radarOffset));
+                                const p4 = stepBtns.find(b => Number(b.dataset.radarOffset) === 240);
+                                let p4Label = '';
+                                if (p4) {
+                                    p4.click();
+                                    p4Label = (tsText?.textContent || '').trim();
+                                }
+                                const nowBtn = stepBtns.find(b => Number(b.dataset.radarOffset) === 0);
+                                if (nowBtn) nowBtn.click();
+                                const mapRect = mapEl ? mapEl.getBoundingClientRect() : null;
+                                const panelRect = panel ? panel.getBoundingClientRect() : null;
+                                const overflow = document.documentElement.scrollWidth > window.innerWidth;
+                                return {
+                                    exists: Boolean(panel && mapEl && playBtn && slider),
+                                    mapH: mapRect ? Math.round(mapRect.height) : 0,
+                                    panelRight: panelRect ? Math.round(panelRect.right) : 0,
+                                    innerW: window.innerWidth,
+                                    offsets,
+                                    p4Label,
+                                    overflow,
+                                };
+                            }"""
+                        )
+                        max_h = 310 if label == "desktop" else 250
+                        if not radar_check["exists"]:
+                            errors.append(f"[{label}] #weather missing #sk-radar-panel HD FutureCast controls")
+                        elif radar_check["mapH"] < 180 or radar_check["mapH"] > max_h:
+                            errors.append(f"[{label}] #sk-live-radar-map height={radar_check['mapH']}px outside compact range [180..{max_h}]")
+                        if radar_check["panelRight"] > radar_check["innerW"] + 1 or radar_check["overflow"]:
+                            errors.append(f"[{label}] #sk-radar-panel overflows viewport: {radar_check}")
+                        for req_off in (0, 60, 120, 180, 240):
+                            if req_off not in radar_check["offsets"]:
+                                errors.append(f"[{label}] #sk-radar-panel missing forecast step offset +{req_off}m ({radar_check['offsets']})")
+                        if "+4h" not in radar_check["p4Label"]:
+                            errors.append(f"[{label}] #sk-radar-panel +4h click did not update HUD timestamp ('{radar_check['p4Label']}')")
+                        if screenshots_dir:
+                            page.evaluate("() => { const p = document.getElementById('sk-radar-panel'); if (p) p.scrollIntoView({behavior:'instant', block:'center'}); }")
+                            page.wait_for_timeout(120)
+                            page.screenshot(path=str(screenshots_dir / f"{label}_radar.png"))
+
                     if pg == "markets":
                         mkt = page.evaluate(
                             """() => {

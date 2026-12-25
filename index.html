@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-24-radar1" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-25-radar4h" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -774,7 +774,7 @@
               </div>
               <div class="aw-city-meta">
                 <span id="weather-live-status" class="aw-live-pill">ECCC Weekly Outlook</span>
-                <button type="button" id="jump-to-radar-btn" class="source-pill" style="cursor:pointer;">Live Radar &darr;</button>
+                <button type="button" id="jump-to-radar-btn" class="source-pill" style="cursor:pointer;">4-Hr HD Radar &darr;</button>
               </div>
             </div>
 
@@ -941,38 +941,64 @@
           </div>
             </div>
 
-            <!-- Live Interactive Saskatchewan Weather Radar -->
-            <div id="sk-radar-panel" class="aw-panel radar-panel">
-              <div class="aw-panel-head">
-                <div>
-                  <h3>Live Saskatchewan Precipitation &amp; Snow Radar</h3>
-                  <p class="aw-panel-sub">Real-time animated radar loop (past 2 hours + nowcast) &amp; official Environment Canada 1 km GeoMet radar</p>
+            <!-- Compact HD FutureCast Saskatchewan Weather Radar (+4 Hr) -->
+            <div id="sk-radar-panel" class="aw-panel radar-panel radar-panel-hd">
+              <div class="radar-head-bar">
+                <div class="radar-title-group">
+                  <span class="radar-live-dot" aria-hidden="true"></span>
+                  <div>
+                    <h3>FutureCast HD Radar &middot; +4 Hr</h3>
+                    <p class="radar-sub-line">Live 1 km radar &amp; 4-hr ECCC forecast &middot; All times SK CST</p>
+                  </div>
                 </div>
-                <div class="radar-head-badges">
-                  <span id="radar-timestamp" class="badge badge-primary">Loading live radar&hellip;</span>
-                </div>
-              </div>
-
-              <div class="radar-toolbar">
-                <div class="radar-playback">
-                  <button type="button" id="radar-play-btn" class="btn btn-sm btn-primary" aria-label="Play or pause radar animation">&#9654; Play Loop</button>
-                  <input type="range" id="radar-slider" class="radar-slider" min="0" max="10" value="10" aria-label="Radar time frame" />
-                </div>
-                <div class="radar-layer-pills" role="group" aria-label="Radar layer mode">
-                  <button type="button" class="pill" data-radar-mode="animated" aria-pressed="true">Animated Loop</button>
-                  <button type="button" class="pill" data-radar-mode="eccc_snow" aria-pressed="false">ECCC Snow (1 km)</button>
-                  <button type="button" class="pill" data-radar-mode="eccc_rain" aria-pressed="false">ECCC Rain (1 km)</button>
-                  <button type="button" id="radar-reset-btn" class="pill">All SK</button>
+                <div class="radar-seg-group" role="group" aria-label="Radar layer mode">
+                  <button type="button" class="radar-seg-btn" data-radar-mode="futurecast" aria-pressed="true">FutureCast</button>
+                  <button type="button" class="radar-seg-btn" data-radar-mode="eccc_snow" aria-pressed="false">Snow 1 km</button>
+                  <button type="button" class="radar-seg-btn" data-radar-mode="eccc_rain" aria-pressed="false">Rain 1 km</button>
                 </div>
               </div>
 
-              <div id="sk-live-radar-map" class="sk-live-radar-map" role="region" aria-label="Live interactive Saskatchewan weather radar map"></div>
+              <div id="sk-radar-stage" class="sk-radar-stage">
+                <div id="sk-live-radar-map" class="sk-live-radar-map" role="region" aria-label="Live and 4-hour forecast high-definition Saskatchewan weather radar map"></div>
 
-              <div class="radar-legend">
-                <span><i class="radar-swatch sw-light"></i>Light Snow / Rain</span>
-                <span><i class="radar-swatch sw-mod"></i>Moderate</span>
-                <span><i class="radar-swatch sw-heavy"></i>Heavy Precip / Storm</span>
-                <span class="radar-source-note">Live tiles: RainViewer &amp; ECCC GeoMet WMS &middot; All times SK CST</span>
+                <div class="radar-hud-top">
+                  <div id="radar-timestamp" class="radar-hud-pill is-live" aria-live="polite">
+                    <span class="radar-hud-dot" aria-hidden="true"></span>
+                    <span id="radar-ts-text">LIVE &middot; Loading HD radar&hellip;</span>
+                    <span class="radar-hd-tag">HD</span>
+                  </div>
+                  <div class="radar-map-tools">
+                    <button type="button" id="radar-theme-btn" class="radar-tool-btn" aria-label="Toggle dark or light radar basemap" title="Switch Dark / Light map">Light</button>
+                    <button type="button" id="radar-reset-btn" class="radar-tool-btn" aria-label="Reset radar view to all of Saskatchewan" title="Reset view to Saskatchewan">All SK</button>
+                    <button type="button" id="radar-expand-btn" class="radar-tool-btn" aria-label="Expand or shrink radar map" aria-pressed="false" title="Expand / compact map">&#x2922;</button>
+                  </div>
+                </div>
+
+                <div class="radar-hud-legend" aria-label="Radar intensity legend">
+                  <span class="radar-leg-item"><i class="radar-bar bar-rain"></i>Rain</span>
+                  <span class="radar-leg-item"><i class="radar-bar bar-mix"></i>Mix</span>
+                  <span class="radar-leg-item"><i class="radar-bar bar-snow"></i>Snow</span>
+                  <span class="radar-leg-src">ECCC GeoMet HD</span>
+                </div>
+              </div>
+
+              <div class="radar-dock">
+                <button type="button" id="radar-play-btn" class="radar-play-circle" aria-label="Play or pause 4-hour radar forecast loop" title="Play / Pause FutureCast">&#9654;</button>
+                <div class="radar-scrubber-wrap">
+                  <div class="radar-scrubber-labels" aria-hidden="true">
+                    <span>-1h</span>
+                    <span class="radar-scrubber-now">LIVE</span>
+                    <span class="radar-scrubber-fut">4-HR FORECAST &rarr;</span>
+                  </div>
+                  <input type="range" id="radar-slider" class="radar-slider" min="0" max="7" value="2" step="1" aria-label="Radar timeline from 1 hour ago to 4 hours ahead" />
+                </div>
+                <div class="radar-step-chips" role="group" aria-label="Jump to forecast hour ahead">
+                  <button type="button" class="radar-step-btn is-active" data-radar-offset="0" aria-pressed="true">Now</button>
+                  <button type="button" class="radar-step-btn" data-radar-offset="60" aria-pressed="false">+1h</button>
+                  <button type="button" class="radar-step-btn" data-radar-offset="120" aria-pressed="false">+2h</button>
+                  <button type="button" class="radar-step-btn" data-radar-offset="180" aria-pressed="false">+3h</button>
+                  <button type="button" class="radar-step-btn" data-radar-offset="240" aria-pressed="false">+4h</button>
+                </div>
               </div>
             </div>
 
@@ -3107,7 +3133,7 @@
                   <tbody id="deadlines-tbody">
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Dec 31, 2026</td>
-            <td style="white-space:nowrap;"><span class="badge badge-error">10 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-error">6 days</span></td>
             <td>
               <strong>SCIC Crop Insurance Premiums &amp; Claims + Tax Year-End</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Portal ↗</a></div>
@@ -3117,7 +3143,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Jan 12–14, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-error">22 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-error">18 days</span></td>
             <td>
               <strong>Sask Crops Forum (FREE Producers) &amp; Crop Production Show</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskcrops.com/" target="_blank" rel="noopener noreferrer">SaskCrops &amp; CPS ↗</a></div>
@@ -3127,7 +3153,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Jan 26, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">36 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">32 days</span></td>
             <td>
               <strong>Saskatchewan Cattle Association AGM &amp; Beef Tech Breakfast</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskbeef.com/" target="_blank" rel="noopener noreferrer">SCA Events ↗</a></div>
@@ -3137,7 +3163,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Feb 3, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">44 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">40 days</span></td>
             <td>
               <strong>SWEAP / OFCAF Intake Reopens (SK Watersheds)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://saskwatersheds.ca/programs/" target="_blank" rel="noopener noreferrer">SWEAP Portal ↗</a></div>
@@ -3147,7 +3173,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Feb – mid-June 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">56 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">52 days</span></td>
             <td>
               <strong>SCIC LPI Calf Seasonal Window</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC LPI ↗</a></div>
@@ -3157,7 +3183,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Mar 5, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">74 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">70 days</span></td>
             <td>
               <strong>BrettYoung Canola Early Book Bonus 2</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://brettyoung.ca/2027canola/" target="_blank" rel="noopener noreferrer">BrettYoung ↗</a></div>
@@ -3167,7 +3193,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Mar 12, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-warning">81 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-warning">77 days</span></td>
             <td>
               <strong>BayerValue West Early Book Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.cropscience.bayer.ca/rewards/bayervalue" target="_blank" rel="noopener noreferrer">BayerValue ↗</a></div>
@@ -3177,7 +3203,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Mar 31, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">100 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">96 days</span></td>
             <td>
               <strong>SCIC Crop Insurance Contract Change Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Crop Ins. ↗</a></div>
@@ -3187,7 +3213,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Apr 1, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">101 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">97 days</span></td>
             <td>
               <strong>Federal Fuel Excise Relief Expiry &amp; 2027 APP Opening</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.ccga.ca/cash-advance/dates-and-deadlines" target="_blank" rel="noopener noreferrer">CCGA APP · SK Tax ↗</a></div>
@@ -3197,7 +3223,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Apr 30, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">130 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">126 days</span></td>
             <td>
               <strong>2027 AgriStability Enrolment + FRWIP Dam Pre-Approval</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC / FRWIP ↗</a></div>
@@ -3207,7 +3233,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">May 15–31, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">161 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">157 days</span></td>
             <td>
               <strong>SCIC Bee (15), Camelina/Chickpea (21), Corn (30), Contract Price Option (31)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Contracts ↗</a></div>
@@ -3217,7 +3243,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Jun 20 &amp; Jun 25, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">186 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">182 days</span></td>
             <td>
               <strong>SCIC Final Seeding (Jun 20) &amp; Seeded Acreage Report (Jun 25)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Acreage ↗</a></div>
@@ -3227,7 +3253,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Jun 30, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">191 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">187 days</span></td>
             <td>
               <strong>2026 AgriStability &amp; AgriInvest Statement A (No Penalty)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC AgriStability ↗</a></div>
@@ -3237,7 +3263,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Sep 30, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">283 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">279 days</span></td>
             <td>
               <strong>SCIC Forage Report + Final 2026 AgriStability + Syngenta Reg</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC · Syngenta ↗</a></div>
@@ -3247,7 +3273,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Nov 15, 2027</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">329 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">325 days</span></td>
             <td>
               <strong>SCIC Harvest Production Declaration &amp; Fall Seeded Report</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Harvest ↗</a></div>
@@ -3257,7 +3283,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;">Feb 1, 2028</td>
-            <td style="white-space:nowrap;"><span class="badge badge-neutral">407 days</span></td>
+            <td style="white-space:nowrap;"><span class="badge badge-neutral">403 days</span></td>
             <td>
               <strong>Sustainable CAP Final Rebate Claim Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers" target="_blank" rel="noopener noreferrer">SK CAP Programs ↗</a></div>
@@ -4290,6 +4316,6 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./app.js?v=2026-12-24-radar1"></script>
+  <script src="./app.js?v=2026-12-25-radar4h"></script>
 </body>
 </html>

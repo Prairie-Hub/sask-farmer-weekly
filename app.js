@@ -6913,15 +6913,21 @@
 
   function initSkLiveRadar() {
     const mapEl = document.getElementById('sk-live-radar-map');
-    if (!mapEl || typeof window.L === 'undefined') return;
+    if (!mapEl) return;
 
-    const tsEl = document.getElementById('radar-timestamp');
+    const stageEl = document.getElementById('sk-radar-stage');
+    const tsPill = document.getElementById('radar-timestamp');
+    const tsTextEl = document.getElementById('radar-ts-text');
     const playBtn = document.getElementById('radar-play-btn');
     const slider = document.getElementById('radar-slider');
     const resetBtn = document.getElementById('radar-reset-btn');
+    const themeBtn = document.getElementById('radar-theme-btn');
+    const expandBtn = document.getElementById('radar-expand-btn');
     const jumpBtn = document.getElementById('jump-to-radar-btn');
-    const modeBtns = document.querySelectorAll('[data-radar-mode]');
+    const modeBtns = Array.from(document.querySelectorAll('[data-radar-mode]'));
+    const stepBtns = Array.from(document.querySelectorAll('[data-radar-offset]'));
 
+    const GEOMET_WMS = 'https://geo.weather.gc.ca/geomet';
     const SK_CENTER = [51.65, -106.0];
     const SK_ZOOM = 6;
     const HUB_COORDS = {
@@ -6931,68 +6937,266 @@
       ne_east: [51.95, -103.5, 7],
     };
 
-    const radarMap = window.L.map(mapEl, {
-      center: SK_CENTER,
-      zoom: SK_ZOOM,
-      minZoom: 5,
-      maxZoom: 10,
-      scrollWheelZoom: false,
-      attributionControl: true,
-    });
-
-    window.L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-      { attribution: 'Basemap &copy; Esri', maxZoom: 12 }
-    ).addTo(radarMap);
-
-    // Subtle Saskatchewan agricultural hub markers
-    [
-      ['Saskatoon', 52.13, -106.67],
-      ['Regina', 50.45, -104.62],
-      ['Swift Current', 50.28, -107.79],
-      ['Yorkton', 51.21, -102.46],
-      ['Melfort', 52.86, -104.61],
-      ['Prince Albert', 53.2, -105.75],
-      ['N. Battleford', 52.77, -108.3],
-      ['Kindersley', 51.47, -109.16],
-      ['Weyburn', 49.66, -103.85],
-    ].forEach(([name, lat, lng]) => {
-      window.L.circleMarker([lat, lng], {
-        radius: 3.5,
-        color: '#1B5235',
-        fillColor: '#E46B17',
-        fillOpacity: 0.95,
-        weight: 1.5,
-      }).addTo(radarMap);
-      window.L.marker([lat, lng], {
-        interactive: false,
-        icon: window.L.divIcon({
-          className: 'radar-city-dot',
-          html: name,
-          iconSize: [0, 0],
-          iconAnchor: [-6, 6],
-        }),
-      }).addTo(radarMap);
-    });
-
-    let activeOverlay = null;
-    let radarFrames = [];
-    let rvHost = 'https://tilecache.rainviewer.com';
-    let frameIdx = 0;
+    const hasLeaflet = typeof window.L !== 'undefined';
+    let radarMap = null;
+    let baseLayer = null;
+    let labelLayer = null;
+    let isDarkBasemap = true;
+    let currentMode = 'futurecast';
+    let frameIdx = 2; // Default to LIVE NOW
     let playTimer = null;
-    let currentMode = 'animated';
+    const layerCache = new Map();
+    let activeLayerKey = null;
 
-    function formatSkTime(unixSec, isNowcast) {
+    // Official ECCC GeoMet temporal dimension bounds (refined dynamically from GetCapabilities)
+    const capBounds = {
+      obs: null,
+      extrap: null,
+      hrdps: null,
+    };
+
+    function roundDown6Min(ms) {
+      const step = 6 * 60 * 1000;
+      return Math.floor(ms / step) * step;
+    }
+
+    function roundToUtcHour(ms) {
+      const hr = 60 * 60 * 1000;
+      return Math.round(ms / hr) * hr;
+    }
+
+    function toIsoUtc(ms) {
+      return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+    }
+
+    function clampToRange(ms, range, stepMs) {
+      if (!range) return ms;
+      let clamped = Math.max(range.startMs, Math.min(range.endMs, ms));
+      if (stepMs > 0) {
+        const offset = Math.round((clamped - range.startMs) / stepMs) * stepMs;
+        clamped = Math.max(range.startMs, Math.min(range.endMs, range.startMs + offset));
+      }
+      return clamped;
+    }
+
+    function formatSkClock(ms) {
       try {
-        const d = new Date(unixSec * 1000);
-        const t = d.toLocaleTimeString('en-CA', {
+        return new Date(ms).toLocaleTimeString('en-CA', {
           timeZone: 'America/Regina',
           hour: 'numeric',
           minute: '2-digit',
         });
-        return `${isNowcast ? 'Forecast' : 'Observed'} · ${t} SK CST`;
       } catch {
-        return 'Live SK Radar';
+        return 'SK CST';
+      }
+    }
+
+    // Build 8-frame FutureCast timeline: -1h, -30m, LIVE NOW, +30m, +1h, +2h, +3h, +4h ahead from current time
+    function buildTimeline() {
+      const nowMs = Date.now();
+      const liveObsMs = capBounds.obs ? capBounds.obs.endMs : roundDown6Min(nowMs - 6 * 60 * 1000);
+      const nextUtcHourMs = Math.ceil(nowMs / 3600000) * 3600000;
+
+      const obsMinus60 = clampToRange(liveObsMs - 60 * 60 * 1000, capBounds.obs, 6 * 60 * 1000);
+      const obsMinus30 = clampToRange(liveObsMs - 30 * 60 * 1000, capBounds.obs, 6 * 60 * 1000);
+      const extrap30Target = capBounds.extrap
+        ? clampToRange(nowMs + 30 * 60 * 1000, capBounds.extrap, 6 * 60 * 1000)
+        : roundDown6Min(nowMs + 30 * 60 * 1000);
+
+      const hrdpsTimes = [1, 2, 3, 4].map((h) => {
+        const target = nextUtcHourMs + (h - 1) * 3600000;
+        const displayMs = nowMs + h * 3600000;
+        const wmsMs = capBounds.hrdps
+          ? clampToRange(roundToUtcHour(displayMs), capBounds.hrdps, 3600000)
+          : roundToUtcHour(Math.max(target, displayMs));
+        return { h, displayMs, wmsMs };
+      });
+
+      return [
+        { key: 'm60', offsetMin: -60, kind: 'past', tag: 'PAST -1h', displayMs: obsMinus60, wmsMs: obsMinus60, source: 'obs' },
+        { key: 'm30', offsetMin: -30, kind: 'past', tag: 'PAST -30m', displayMs: obsMinus30, wmsMs: obsMinus30, source: 'obs' },
+        { key: 'now', offsetMin: 0, kind: 'live', tag: 'LIVE', displayMs: liveObsMs, wmsMs: liveObsMs, source: 'obs' },
+        { key: 'p30', offsetMin: 30, kind: 'future', tag: 'FUTURE +30m', displayMs: nowMs + 30 * 60 * 1000, wmsMs: extrap30Target, source: 'extrap' },
+        { key: 'p60', offsetMin: 60, kind: 'future', tag: 'FUTURE +1h', displayMs: hrdpsTimes[0].displayMs, wmsMs: hrdpsTimes[0].wmsMs, source: 'hrdps' },
+        { key: 'p120', offsetMin: 120, kind: 'future', tag: 'FUTURE +2h', displayMs: hrdpsTimes[1].displayMs, wmsMs: hrdpsTimes[1].wmsMs, source: 'hrdps' },
+        { key: 'p180', offsetMin: 180, kind: 'future', tag: 'FUTURE +3h', displayMs: hrdpsTimes[2].displayMs, wmsMs: hrdpsTimes[2].wmsMs, source: 'hrdps' },
+        { key: 'p240', offsetMin: 240, kind: 'future', tag: 'FUTURE +4h', displayMs: hrdpsTimes[3].displayMs, wmsMs: hrdpsTimes[3].wmsMs, source: 'hrdps' },
+      ];
+    }
+
+    let frames = buildTimeline();
+
+    function getWmsLayerForFrame(frame, mode) {
+      if (frame.source === 'hrdps') {
+        // Official ECCC 2.5 km HRDPS hourly precipitation forecast (+1h to +4h ahead)
+        return 'HRDPS-WEonG_2.5km_Precip-Prob';
+      }
+      if (frame.source === 'extrap') {
+        if (mode === 'eccc_snow') return 'Radar_1km_SnowPrecipRate-Extrapolation';
+        if (mode === 'eccc_rain') return 'Radar_1km_RainPrecipRate-Extrapolation';
+        return 'Radar_1km_dBZ-Extrapolation';
+      }
+      if (mode === 'eccc_snow') return 'RADAR_1KM_RSNO';
+      if (mode === 'eccc_rain') return 'RADAR_1KM_RRAI';
+      // Mainstream AccuWeather / Weather Network composite (Rain + Mix + Snow in 1 km HD)
+      return 'Radar_1km_SfcPrecipType';
+    }
+
+    function getOrCreateLayer(frame, mode) {
+      if (!radarMap) return null;
+      const layerName = getWmsLayerForFrame(frame, mode);
+      const wmsTime = toIsoUtc(frame.wmsMs);
+      const cacheKey = `${mode}:${frame.key}:${layerName}:${wmsTime}`;
+      if (layerCache.has(cacheKey)) {
+        return { key: cacheKey, layer: layerCache.get(cacheKey) };
+      }
+      const wmsParams = {
+        layers: layerName,
+        format: 'image/png',
+        transparent: true,
+        opacity: 0,
+        version: '1.3.0',
+        tileSize: 512,
+        zIndex: 6,
+        INTERPOLATION: 'TRUE',
+        attribution: 'Radar &amp; Forecast &copy; ECCC GeoMet',
+      };
+      // Include explicit ISO-8601 UTC TIME dimension for forecast & historical frames
+      if (frame.key !== 'now' || capBounds.obs) {
+        wmsParams.time = wmsTime;
+      }
+      const layer = window.L.tileLayer.wms(GEOMET_WMS, wmsParams).addTo(radarMap);
+      layerCache.set(cacheKey, layer);
+      // Bound cache size cleanly
+      if (layerCache.size > 24) {
+        const oldestKey = layerCache.keys().next().value;
+        if (oldestKey && oldestKey !== activeLayerKey) {
+          const oldLayer = layerCache.get(oldestKey);
+          if (oldLayer) radarMap.removeLayer(oldLayer);
+          layerCache.delete(oldestKey);
+        }
+      }
+      return { key: cacheKey, layer };
+    }
+
+    function applyBasemap(dark) {
+      isDarkBasemap = dark;
+      if (stageEl) stageEl.classList.toggle('is-light-basemap', !dark);
+      if (themeBtn) themeBtn.textContent = dark ? 'Light' : 'Dark';
+      if (!radarMap) return;
+      if (baseLayer) radarMap.removeLayer(baseLayer);
+      if (labelLayer) radarMap.removeLayer(labelLayer);
+
+      const baseSlug = dark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base';
+      const refSlug = dark ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference';
+
+      baseLayer = window.L.tileLayer(
+        `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${baseSlug}/MapServer/tile/{z}/{y}/{x}`,
+        { attribution: 'Basemap &copy; Esri', maxZoom: 12, detectRetina: true, zIndex: 1 }
+      ).addTo(radarMap);
+
+      // Draw crisp city & highway reference labels ABOVE the radar layer (AccuWeather / TWN HD style)
+      labelLayer = window.L.tileLayer(
+        `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${refSlug}/MapServer/tile/{z}/{y}/{x}`,
+        { maxZoom: 12, detectRetina: true, opacity: 0.92, zIndex: 12 }
+      ).addTo(radarMap);
+    }
+
+    if (hasLeaflet) {
+      radarMap = window.L.map(mapEl, {
+        center: SK_CENTER,
+        zoom: SK_ZOOM,
+        minZoom: 5,
+        maxZoom: 10,
+        scrollWheelZoom: false,
+        attributionControl: true,
+        zoomControl: true,
+      });
+
+      applyBasemap(true);
+
+      // Subtle high-contrast Saskatchewan agricultural hub pins
+      [
+        ['Saskatoon', 52.13, -106.67],
+        ['Regina', 50.45, -104.62],
+        ['Swift Current', 50.28, -107.79],
+        ['Yorkton', 51.21, -102.46],
+        ['Melfort', 52.86, -104.61],
+        ['Prince Albert', 53.2, -105.75],
+        ['N. Battleford', 52.77, -108.3],
+        ['Kindersley', 51.47, -109.16],
+        ['Weyburn', 49.66, -103.85],
+      ].forEach(([name, lat, lng]) => {
+        window.L.circleMarker([lat, lng], {
+          radius: 3,
+          color: '#FFFFFF',
+          fillColor: '#F05514',
+          fillOpacity: 1,
+          weight: 1.25,
+          pane: 'markerPane',
+        }).addTo(radarMap);
+        window.L.marker([lat, lng], {
+          interactive: false,
+          icon: window.L.divIcon({
+            className: 'radar-city-dot',
+            html: name,
+            iconSize: [0, 0],
+            iconAnchor: [-6, 6],
+          }),
+        }).addTo(radarMap);
+      });
+    }
+
+    function updateStepButtons(activeOffsetMin) {
+      stepBtns.forEach((btn) => {
+        const off = Number(btn.dataset.radarOffset);
+        const active = off === activeOffsetMin;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function showFrame(idx) {
+      if (!frames.length) return;
+      frameIdx = ((idx % frames.length) + frames.length) % frames.length;
+      const frame = frames[frameIdx];
+
+      if (slider) {
+        slider.max = String(frames.length - 1);
+        slider.value = String(frameIdx);
+      }
+
+      updateStepButtons(frame.offsetMin);
+
+      if (tsPill) {
+        tsPill.classList.toggle('is-live', frame.kind === 'live');
+        tsPill.classList.toggle('is-future', frame.kind === 'future');
+        tsPill.classList.toggle('is-past', frame.kind === 'past');
+      }
+
+      const modeTag =
+        currentMode === 'eccc_snow' ? ' · Snow' : currentMode === 'eccc_rain' ? ' · Rain' : '';
+      const clock = formatSkClock(frame.displayMs).replace(/\s*(a\.m\.|p\.m\.)/i, (_, ap) =>
+        ap.toLowerCase().startsWith('a') ? ' AM' : ' PM'
+      );
+      const label = `${frame.tag} · ${clock}${frame.kind === 'future' ? '' : modeTag}`;
+      if (tsTextEl) {
+        tsTextEl.textContent = label;
+      } else if (tsPill) {
+        tsPill.textContent = label;
+      }
+
+      if (radarMap) {
+        const nextObj = getOrCreateLayer(frame, currentMode);
+        if (nextObj) {
+          layerCache.forEach((lyr, key) => {
+            lyr.setOpacity(key === nextObj.key ? 0.8 : 0);
+          });
+          activeLayerKey = nextObj.key;
+        }
+        // Preload next frame silently for smooth broadcast animation
+        const preloadFrame = frames[(frameIdx + 1) % frames.length];
+        if (preloadFrame) getOrCreateLayer(preloadFrame, currentMode);
       }
     }
 
@@ -7001,97 +7205,86 @@
         clearInterval(playTimer);
         playTimer = null;
       }
-      if (playBtn) playBtn.innerHTML = '&#9654; Play Loop';
-    }
-
-    function clearOverlay() {
-      if (activeOverlay) {
-        radarMap.removeLayer(activeOverlay);
-        activeOverlay = null;
+      if (playBtn) {
+        playBtn.innerHTML = '&#9654;';
+        playBtn.classList.remove('is-playing');
+        playBtn.setAttribute('aria-label', 'Play 4-hour radar forecast loop');
       }
     }
 
-    function showAnimatedFrame(idx) {
-      if (!radarFrames.length) return;
-      frameIdx = ((idx % radarFrames.length) + radarFrames.length) % radarFrames.length;
-      const frame = radarFrames[frameIdx];
-      clearOverlay();
-      activeOverlay = window.L.tileLayer(
-        `${rvHost}${frame.path}/256/{z}/{x}/{y}/6/1_1.png`,
-        { opacity: 0.72, zIndex: 5, attribution: 'Radar &copy; RainViewer' }
-      ).addTo(radarMap);
-      if (slider) slider.value = String(frameIdx);
-      if (tsEl) tsEl.textContent = formatSkTime(frame.time, frame.isNowcast);
-    }
-
-    function showEcccWms(layerName, label) {
+    function startLoop() {
       stopLoop();
-      clearOverlay();
-      activeOverlay = window.L.tileLayer.wms('https://geo.weather.gc.ca/geomet', {
-        layers: layerName,
-        format: 'image/png',
-        transparent: true,
-        opacity: 0.75,
-        version: '1.3.0',
-        attribution: 'Radar &copy; Environment Canada GeoMet',
-      }).addTo(radarMap);
-      if (tsEl) tsEl.textContent = `${label} · Live ECCC`;
+      if (playBtn) {
+        playBtn.innerHTML = '&#10074;&#10074;';
+        playBtn.classList.add('is-playing');
+        playBtn.setAttribute('aria-label', 'Pause 4-hour radar forecast loop');
+      }
+      // Step smoothly through LIVE -> +30m -> +1h -> +2h -> +3h -> +4h (and past frames)
+      playTimer = setInterval(() => showFrame(frameIdx + 1), 850);
     }
 
     function setRadarMode(nextMode) {
-      currentMode = nextMode;
-      modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.radarMode === nextMode)));
-      if (nextMode === 'eccc_snow') {
-        showEcccWms('RADAR_1KM_RSNO', 'ECCC 1 km Snow');
-      } else if (nextMode === 'eccc_rain') {
-        showEcccWms('RADAR_1KM_RRAI', 'ECCC 1 km Rain');
-      } else {
-        if (radarFrames.length) {
-          showAnimatedFrame(frameIdx);
-        } else {
-          showEcccWms('RADAR_1KM_RSNO', 'ECCC 1 km Snow');
-        }
-      }
+      currentMode = nextMode || 'futurecast';
+      modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.radarMode === currentMode)));
+      showFrame(frameIdx);
     }
 
-    async function loadRainViewer() {
+    // Parse ECCC GeoMet GetCapabilities <Dimension name="time">start/end/period</Dimension>
+    async function fetchGeoMetTimeRange(layerId) {
       try {
-        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('RV unavailable');
-        const data = await res.json();
-        rvHost = data.host || rvHost;
-        const past = (data.radar && data.radar.past) || [];
-        const nowcast = (data.radar && data.radar.nowcast) || [];
-        radarFrames = [
-          ...past.map((f) => ({ ...f, isNowcast: false })),
-          ...nowcast.map((f) => ({ ...f, isNowcast: true })),
-        ];
-        if (!radarFrames.length) throw new Error('No frames');
-        if (slider) {
-          slider.min = '0';
-          slider.max = String(radarFrames.length - 1);
+        const res = await fetch(
+          `${GEOMET_WMS}?service=WMS&version=1.3.0&request=GetCapabilities&layer=${encodeURIComponent(layerId)}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) return null;
+        const xml = await res.text();
+        const m = xml.match(/<Dimension[^>]*name="time"[^>]*>([^<]+)<\/Dimension>/i);
+        if (!m) return null;
+        const raw = m[1].trim();
+        const parts = raw.split('/');
+        if (parts.length >= 2) {
+          const startMs = Date.parse(parts[0]);
+          const endMs = Date.parse(parts[1]);
+          if (Number.isFinite(startMs) && Number.isFinite(endMs)) {
+            return { startMs, endMs };
+          }
         }
-        frameIdx = Math.max(0, past.length - 1);
-        if (currentMode === 'animated') {
-          showAnimatedFrame(frameIdx);
+        if (raw.includes(',')) {
+          const stamps = raw
+            .split(',')
+            .map((s) => Date.parse(s.trim()))
+            .filter((n) => Number.isFinite(n));
+          if (stamps.length >= 2) {
+            return { startMs: stamps[0], endMs: stamps[stamps.length - 1] };
+          }
         }
       } catch {
-        // Clean automatic fallback to official Environment Canada 1 km Snow WMS
-        showEcccWms('RADAR_1KM_RSNO', 'ECCC 1 km Snow');
+        return null;
+      }
+      return null;
+    }
+
+    async function syncLiveGeoMetCapabilities() {
+      const [obs, extrap, hrdps] = await Promise.all([
+        fetchGeoMetTimeRange('Radar_1km_SfcPrecipType'),
+        fetchGeoMetTimeRange('Radar_1km_dBZ-Extrapolation'),
+        fetchGeoMetTimeRange('HRDPS-WEonG_2.5km_Precip-Prob'),
+      ]);
+      if (obs) capBounds.obs = obs;
+      if (extrap) capBounds.extrap = extrap;
+      if (hrdps) capBounds.hrdps = hrdps;
+      if (obs || extrap || hrdps) {
+        frames = buildTimeline();
+        showFrame(frameIdx);
       }
     }
 
     if (playBtn) {
       playBtn.addEventListener('click', () => {
-        if (currentMode !== 'animated') {
-          setRadarMode('animated');
-        }
-        if (!radarFrames.length) return;
         if (playTimer) {
           stopLoop();
         } else {
-          playBtn.innerHTML = '&#10074;&#10074; Pause';
-          playTimer = setInterval(() => showAnimatedFrame(frameIdx + 1), 650);
+          startLoop();
         }
       });
     }
@@ -7099,27 +7292,48 @@
     if (slider) {
       slider.addEventListener('input', () => {
         stopLoop();
-        if (currentMode !== 'animated') {
-          currentMode = 'animated';
-          modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.radarMode === 'animated')));
-        }
-        showAnimatedFrame(Number(slider.value));
+        showFrame(Number(slider.value));
       });
     }
+
+    stepBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopLoop();
+        const targetOffset = Number(btn.dataset.radarOffset);
+        const matchIdx = frames.findIndex((f) => f.offsetMin === targetOffset);
+        if (matchIdx >= 0) showFrame(matchIdx);
+      });
+    });
 
     modeBtns.forEach((btn) => {
       btn.addEventListener('click', () => setRadarMode(btn.dataset.radarMode));
     });
 
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => applyBasemap(!isDarkBasemap));
+    }
+
+    if (expandBtn && stageEl) {
+      expandBtn.addEventListener('click', () => {
+        const nextExpanded = !stageEl.classList.contains('is-expanded');
+        stageEl.classList.toggle('is-expanded', nextExpanded);
+        expandBtn.setAttribute('aria-pressed', String(nextExpanded));
+        expandBtn.innerHTML = nextExpanded ? '&#x2921;' : '&#x2922;';
+        if (radarMap) setTimeout(() => radarMap.invalidateSize(), 220);
+      });
+    }
+
     if (resetBtn) {
-      resetBtn.addEventListener('click', () => radarMap.setView(SK_CENTER, SK_ZOOM));
+      resetBtn.addEventListener('click', () => {
+        if (radarMap) radarMap.setView(SK_CENTER, SK_ZOOM);
+      });
     }
 
     if (jumpBtn) {
       jumpBtn.addEventListener('click', () => {
         const panel = document.getElementById('sk-radar-panel');
         if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(() => radarMap.invalidateSize(), 250);
+        if (radarMap) setTimeout(() => radarMap.invalidateSize(), 250);
       });
     }
 
@@ -7127,7 +7341,7 @@
     document.querySelectorAll('.aw-city-tab[data-aw-region]').forEach((tab) => {
       tab.addEventListener('click', () => {
         const coords = HUB_COORDS[tab.dataset.awRegion];
-        if (coords) {
+        if (coords && radarMap) {
           radarMap.setView([coords[0], coords[1]], coords[2]);
         }
       });
@@ -7137,14 +7351,16 @@
     const weatherSec = document.getElementById('weather');
     if (weatherSec && typeof MutationObserver !== 'undefined') {
       const obs = new MutationObserver(() => {
-        if (weatherSec.classList.contains('is-active-page')) {
+        if (weatherSec.classList.contains('is-active-page') && radarMap) {
           setTimeout(() => radarMap.invalidateSize(), 120);
         }
       });
       obs.observe(weatherSec, { attributes: true, attributeFilter: ['class'] });
     }
 
-    loadRainViewer();
+    // Render LIVE frame immediately at 0ms, then refine exact ECCC GeoMet timestamps asynchronously
+    showFrame(frameIdx);
+    syncLiveGeoMetCapabilities();
   }
 
   if (document.readyState === 'loading') {
