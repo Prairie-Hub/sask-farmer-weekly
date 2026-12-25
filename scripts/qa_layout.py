@@ -354,10 +354,12 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             if r["heroLen"] < 40 or r["dayCards"] < 5 or r["idxCards"] < 4 or r["ovf"]:
                                 errors.append(f"[{label}] #weather Forecast Hub failure on city '{r['key']}': {r}")
 
-                        # Verify compact HD 4-hour FutureCast radar panel & interactive +4h forecast controls
+                        # Verify compact half-page HD 4-hour FutureCast radar + right-side Farm Conditions split
                         radar_check = page.evaluate(
                             """() => {
+                                const split = document.querySelector('#weather .aw-radar-split');
                                 const panel = document.getElementById('sk-radar-panel');
+                                const indicesPanel = document.getElementById('weather-indices-panel');
                                 const mapEl = document.getElementById('sk-live-radar-map');
                                 const playBtn = document.getElementById('radar-play-btn');
                                 const slider = document.getElementById('radar-slider');
@@ -372,13 +374,20 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                                 }
                                 const nowBtn = stepBtns.find(b => Number(b.dataset.radarOffset) === 0);
                                 if (nowBtn) nowBtn.click();
+                                const splitRect = split ? split.getBoundingClientRect() : null;
                                 const mapRect = mapEl ? mapEl.getBoundingClientRect() : null;
                                 const panelRect = panel ? panel.getBoundingClientRect() : null;
+                                const idxRect = indicesPanel ? indicesPanel.getBoundingClientRect() : null;
                                 const overflow = document.documentElement.scrollWidth > window.innerWidth;
                                 return {
-                                    exists: Boolean(panel && mapEl && playBtn && slider),
+                                    exists: Boolean(split && panel && indicesPanel && mapEl && playBtn && slider),
                                     mapH: mapRect ? Math.round(mapRect.height) : 0,
+                                    panelW: panelRect ? Math.round(panelRect.width) : 0,
+                                    splitW: splitRect ? Math.round(splitRect.width) : 0,
                                     panelRight: panelRect ? Math.round(panelRect.right) : 0,
+                                    panelTop: panelRect ? Math.round(panelRect.top) : 0,
+                                    idxLeft: idxRect ? Math.round(idxRect.left) : 0,
+                                    idxTop: idxRect ? Math.round(idxRect.top) : 0,
                                     innerW: window.innerWidth,
                                     offsets,
                                     p4Label,
@@ -388,9 +397,15 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         )
                         max_h = 310 if label == "desktop" else 250
                         if not radar_check["exists"]:
-                            errors.append(f"[{label}] #weather missing #sk-radar-panel HD FutureCast controls")
+                            errors.append(f"[{label}] #weather missing #sk-radar-panel / .aw-radar-split HD FutureCast controls")
                         elif radar_check["mapH"] < 180 or radar_check["mapH"] > max_h:
                             errors.append(f"[{label}] #sk-live-radar-map height={radar_check['mapH']}px outside compact range [180..{max_h}]")
+                        if label == "desktop" and radar_check["splitW"] > 0:
+                            ratio = radar_check["panelW"] / radar_check["splitW"]
+                            if ratio > 0.58:
+                                errors.append(f"[desktop] #sk-radar-panel too wide ({radar_check['panelW']}px / {radar_check['splitW']}px = {ratio:.2f} > 0.58)")
+                            if radar_check["idxLeft"] < radar_check["panelRight"] - 2 or abs(radar_check["idxTop"] - radar_check["panelTop"]) > 12:
+                                errors.append(f"[desktop] #weather-indices-panel not aligned to right of #sk-radar-panel: {radar_check}")
                         if radar_check["panelRight"] > radar_check["innerW"] + 1 or radar_check["overflow"]:
                             errors.append(f"[{label}] #sk-radar-panel overflows viewport: {radar_check}")
                         for req_off in (0, 60, 120, 180, 240):
@@ -399,7 +414,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         if "+4h" not in radar_check["p4Label"]:
                             errors.append(f"[{label}] #sk-radar-panel +4h click did not update HUD timestamp ('{radar_check['p4Label']}')")
                         if screenshots_dir:
-                            page.evaluate("() => { const p = document.getElementById('sk-radar-panel'); if (p) p.scrollIntoView({behavior:'instant', block:'center'}); }")
+                            page.evaluate("() => { const p = document.querySelector('#weather .aw-radar-split') || document.getElementById('sk-radar-panel'); if (p) { const y = p.getBoundingClientRect().top + window.scrollY - 125; window.scrollTo(0, Math.max(0, y)); } }")
                             page.wait_for_timeout(120)
                             page.screenshot(path=str(screenshots_dir / f"{label}_radar.png"))
 

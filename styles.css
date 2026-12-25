@@ -4074,7 +4074,66 @@ table.data-table tbody tr:hover {
   width: 100%;
 }
 
-/* ===== Compact HD FutureCast SK Weather Radar (+4 Hr) ===== */
+/* ===== Compact Half-Page HD FutureCast SK Radar (+4 Hr) + Farm Conditions Split ===== */
+.aw-radar-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.aw-radar-split > .aw-panel {
+  margin: 0;
+  min-width: 0;
+}
+
+.aw-indices-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+}
+
+.aw-indices-panel .aw-panel-head {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.aw-indices-panel .aw-panel-head h3 {
+  font-size: 0.94rem;
+  line-height: 1.2;
+}
+
+.aw-indices-panel .aw-panel-sub {
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.aw-indices-panel .aw-panel-head .badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.aw-radar-split .aw-indices-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1 1 auto;
+  align-content: stretch;
+}
+
+.aw-radar-split .aw-index-card {
+  justify-content: flex-start;
+  padding: 11px 12px;
+}
+
+.aw-radar-split .aw-index-top {
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
 .radar-panel-hd {
   display: flex;
   flex-direction: column;
@@ -4087,33 +4146,33 @@ table.data-table tbody tr:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .radar-title-group {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
 .radar-title-group h3 {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.94rem;
   line-height: 1.2;
   color: var(--ink);
 }
 
 .radar-sub-line {
   margin: 1px 0 0;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--muted);
   line-height: 1.25;
 }
 
 .radar-live-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   background: #F05514;
   box-shadow: 0 0 0 3px rgba(240, 85, 20, 0.22);
@@ -4137,9 +4196,9 @@ table.data-table tbody tr:hover {
   background: transparent;
   color: var(--muted);
   font-family: var(--font-sans);
-  font-size: 0.74rem;
+  font-size: 0.71rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -4159,6 +4218,7 @@ table.data-table tbody tr:hover {
 .sk-radar-stage {
   position: relative;
   width: 100%;
+  flex: 1 1 auto;
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid rgba(15, 23, 42, 0.22);
@@ -4173,7 +4233,8 @@ table.data-table tbody tr:hover {
 
 .sk-live-radar-map {
   width: 100%;
-  height: 268px;
+  height: 252px;
+  min-height: 252px;
   background: #0F172A;
   z-index: 1;
   transition: height 0.2s ease;
@@ -4184,11 +4245,11 @@ table.data-table tbody tr:hover {
 }
 
 .sk-radar-stage.is-expanded .sk-live-radar-map {
-  height: 400px;
+  height: 390px;
 }
 
 .sk-live-radar-map .leaflet-control-zoom {
-  margin-top: 46px !important;
+  margin-top: 44px !important;
   margin-left: 8px !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 8px !important;
@@ -4241,12 +4302,12 @@ table.data-table tbody tr:hover {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   color: #F8FAFC;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  max-width: calc(100% - 118px);
+  max-width: calc(100% - 116px);
   min-width: 0;
 }
 
@@ -4279,10 +4340,10 @@ table.data-table tbody tr:hover {
 }
 
 .radar-hd-tag {
-  font-size: 0.6rem;
+  font-size: 0.59rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  padding: 1px 5px;
+  padding: 1px 4px;
   border-radius: 4px;
   background: rgba(240, 85, 20, 0.94);
   color: #FFFFFF;
@@ -4309,9 +4370,9 @@ table.data-table tbody tr:hover {
   -webkit-backdrop-filter: blur(6px);
   color: #F8FAFC;
   font-family: var(--font-sans);
-  font-size: 0.69rem;
+  font-size: 0.67rem;
   font-weight: 700;
-  padding: 4px 7px;
+  padding: 3px 6px;
   border-radius: 6px;
   cursor: pointer;
   line-height: 1.1;
@@ -4327,20 +4388,20 @@ table.data-table tbody tr:hover {
 .radar-hud-legend {
   position: absolute;
   left: 8px;
-  bottom: 8px;
+  bottom: 22px;
   z-index: 500;
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 4px 8px;
+  gap: 7px;
+  padding: 3px 7px;
   border-radius: 7px;
   background: rgba(15, 23, 42, 0.84);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #E2E8F0;
-  font-size: 0.66rem;
+  font-size: 0.63rem;
   font-weight: 600;
   pointer-events: none;
 }
@@ -4353,8 +4414,8 @@ table.data-table tbody tr:hover {
 
 .radar-bar {
   display: inline-block;
-  width: 24px;
-  height: 6px;
+  width: 20px;
+  height: 5px;
   border-radius: 999px;
 }
 
@@ -4372,9 +4433,9 @@ table.data-table tbody tr:hover {
 
 .radar-leg-src {
   color: #94A3B8;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   border-left: 1px solid rgba(255, 255, 255, 0.18);
-  padding-left: 7px;
+  padding-left: 6px;
 }
 
 .radar-city-dot {
@@ -4382,7 +4443,7 @@ table.data-table tbody tr:hover {
   border: 0;
   color: #F8FAFC;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
   text-shadow: 0 1px 3px rgba(2, 6, 23, 0.95), 0 0 4px rgba(2, 6, 23, 0.9);
@@ -4398,21 +4459,21 @@ table.data-table tbody tr:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: #F6F4EE;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 7px 10px;
+  padding: 7px 9px;
 }
 
 .radar-play-circle {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 999px;
   border: 0;
   background: #F05514;
   color: #FFFFFF;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -4434,8 +4495,8 @@ table.data-table tbody tr:hover {
 }
 
 .radar-scrubber-wrap {
-  flex: 1 1 170px;
-  min-width: 140px;
+  flex: 1 1 135px;
+  min-width: 115px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -4446,7 +4507,7 @@ table.data-table tbody tr:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   color: var(--muted);
@@ -4474,7 +4535,7 @@ table.data-table tbody tr:hover {
 .radar-step-chips {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   flex-wrap: nowrap;
 }
 
@@ -4484,10 +4545,10 @@ table.data-table tbody tr:hover {
   background: #FFFFFF;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 7px;
+  padding: 4px 7px;
+  border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
@@ -4512,12 +4573,23 @@ table.data-table tbody tr:hover {
   color: #FFFFFF;
 }
 
+@media (max-width: 960px) {
+  .aw-radar-split {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
-  .radar-panel-hd {
+  .radar-panel-hd,
+  .aw-indices-panel {
     padding: 12px;
+  }
+  .aw-radar-split .aw-indices-grid {
+    grid-template-columns: 1fr;
   }
   .sk-live-radar-map {
     height: 215px;
+    min-height: 215px;
   }
   .sk-radar-stage.is-expanded .sk-live-radar-map {
     height: 310px;

@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-25-radar4h" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-25-radar4h2" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -941,76 +941,79 @@
           </div>
             </div>
 
-            <!-- Compact HD FutureCast Saskatchewan Weather Radar (+4 Hr) -->
-            <div id="sk-radar-panel" class="aw-panel radar-panel radar-panel-hd">
-              <div class="radar-head-bar">
-                <div class="radar-title-group">
-                  <span class="radar-live-dot" aria-hidden="true"></span>
+            <!-- Side-by-Side Split: Compact HD 4-Hr FutureCast Radar (Left) + Farm & Field Conditions (Right) -->
+            <div class="aw-radar-split">
+              <!-- Compact HD FutureCast Saskatchewan Weather Radar (+4 Hr) -->
+              <div id="sk-radar-panel" class="aw-panel radar-panel radar-panel-hd">
+                <div class="radar-head-bar">
+                  <div class="radar-title-group">
+                    <span class="radar-live-dot" aria-hidden="true"></span>
+                    <div>
+                      <h3>FutureCast HD Radar &middot; +4 Hr</h3>
+                      <p class="radar-sub-line">Live 1 km + 4-hr ECCC forecast &middot; SK CST</p>
+                    </div>
+                  </div>
+                  <div class="radar-seg-group" role="group" aria-label="Radar layer mode">
+                    <button type="button" class="radar-seg-btn" data-radar-mode="futurecast" aria-pressed="true">FutureCast</button>
+                    <button type="button" class="radar-seg-btn" data-radar-mode="eccc_snow" aria-pressed="false">Snow</button>
+                    <button type="button" class="radar-seg-btn" data-radar-mode="eccc_rain" aria-pressed="false">Rain</button>
+                  </div>
+                </div>
+
+                <div id="sk-radar-stage" class="sk-radar-stage">
+                  <div id="sk-live-radar-map" class="sk-live-radar-map" role="region" aria-label="Live and 4-hour forecast high-definition Saskatchewan weather radar map"></div>
+
+                  <div class="radar-hud-top">
+                    <div id="radar-timestamp" class="radar-hud-pill is-live" aria-live="polite">
+                      <span class="radar-hud-dot" aria-hidden="true"></span>
+                      <span id="radar-ts-text">LIVE &middot; Loading HD radar&hellip;</span>
+                      <span class="radar-hd-tag">HD</span>
+                    </div>
+                    <div class="radar-map-tools">
+                      <button type="button" id="radar-theme-btn" class="radar-tool-btn" aria-label="Toggle dark or light radar basemap" title="Switch Dark / Light map">Light</button>
+                      <button type="button" id="radar-reset-btn" class="radar-tool-btn" aria-label="Reset radar view to all of Saskatchewan" title="Reset view to Saskatchewan">All SK</button>
+                      <button type="button" id="radar-expand-btn" class="radar-tool-btn" aria-label="Expand or shrink radar map" aria-pressed="false" title="Expand / compact map">&#x2922;</button>
+                    </div>
+                  </div>
+
+                  <div class="radar-hud-legend" aria-label="Radar intensity legend">
+                    <span class="radar-leg-item"><i class="radar-bar bar-rain"></i>Rain</span>
+                    <span class="radar-leg-item"><i class="radar-bar bar-mix"></i>Mix</span>
+                    <span class="radar-leg-item"><i class="radar-bar bar-snow"></i>Snow</span>
+                    <span class="radar-leg-src">ECCC GeoMet HD</span>
+                  </div>
+                </div>
+
+                <div class="radar-dock">
+                  <button type="button" id="radar-play-btn" class="radar-play-circle" aria-label="Play or pause 4-hour radar forecast loop" title="Play / Pause FutureCast">&#9654;</button>
+                  <div class="radar-scrubber-wrap">
+                    <div class="radar-scrubber-labels" aria-hidden="true">
+                      <span>-1h</span>
+                      <span class="radar-scrubber-now">LIVE</span>
+                      <span class="radar-scrubber-fut">+4 HR &rarr;</span>
+                    </div>
+                    <input type="range" id="radar-slider" class="radar-slider" min="0" max="7" value="2" step="1" aria-label="Radar timeline from 1 hour ago to 4 hours ahead" />
+                  </div>
+                  <div class="radar-step-chips" role="group" aria-label="Jump to forecast hour ahead">
+                    <button type="button" class="radar-step-btn is-active" data-radar-offset="0" aria-pressed="true">Now</button>
+                    <button type="button" class="radar-step-btn" data-radar-offset="60" aria-pressed="false">+1h</button>
+                    <button type="button" class="radar-step-btn" data-radar-offset="120" aria-pressed="false">+2h</button>
+                    <button type="button" class="radar-step-btn" data-radar-offset="180" aria-pressed="false">+3h</button>
+                    <button type="button" class="radar-step-btn" data-radar-offset="240" aria-pressed="false">+4h</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Half: Farm & Field Conditions Outlook (SK Ag Indices) -->
+              <div id="weather-indices-panel" class="aw-panel aw-indices-panel">
+                <div class="aw-panel-head">
                   <div>
-                    <h3>FutureCast HD Radar &middot; +4 Hr</h3>
-                    <p class="radar-sub-line">Live 1 km radar &amp; 4-hr ECCC forecast &middot; All times SK CST</p>
+                    <h3>Farm &amp; Field Conditions Outlook</h3>
+                    <p class="aw-panel-sub">Operational readiness ratings for hauling, livestock, grain bins, and cold starts</p>
                   </div>
+                  <span class="badge badge-primary">SK Ag Indices</span>
                 </div>
-                <div class="radar-seg-group" role="group" aria-label="Radar layer mode">
-                  <button type="button" class="radar-seg-btn" data-radar-mode="futurecast" aria-pressed="true">FutureCast</button>
-                  <button type="button" class="radar-seg-btn" data-radar-mode="eccc_snow" aria-pressed="false">Snow 1 km</button>
-                  <button type="button" class="radar-seg-btn" data-radar-mode="eccc_rain" aria-pressed="false">Rain 1 km</button>
-                </div>
-              </div>
-
-              <div id="sk-radar-stage" class="sk-radar-stage">
-                <div id="sk-live-radar-map" class="sk-live-radar-map" role="region" aria-label="Live and 4-hour forecast high-definition Saskatchewan weather radar map"></div>
-
-                <div class="radar-hud-top">
-                  <div id="radar-timestamp" class="radar-hud-pill is-live" aria-live="polite">
-                    <span class="radar-hud-dot" aria-hidden="true"></span>
-                    <span id="radar-ts-text">LIVE &middot; Loading HD radar&hellip;</span>
-                    <span class="radar-hd-tag">HD</span>
-                  </div>
-                  <div class="radar-map-tools">
-                    <button type="button" id="radar-theme-btn" class="radar-tool-btn" aria-label="Toggle dark or light radar basemap" title="Switch Dark / Light map">Light</button>
-                    <button type="button" id="radar-reset-btn" class="radar-tool-btn" aria-label="Reset radar view to all of Saskatchewan" title="Reset view to Saskatchewan">All SK</button>
-                    <button type="button" id="radar-expand-btn" class="radar-tool-btn" aria-label="Expand or shrink radar map" aria-pressed="false" title="Expand / compact map">&#x2922;</button>
-                  </div>
-                </div>
-
-                <div class="radar-hud-legend" aria-label="Radar intensity legend">
-                  <span class="radar-leg-item"><i class="radar-bar bar-rain"></i>Rain</span>
-                  <span class="radar-leg-item"><i class="radar-bar bar-mix"></i>Mix</span>
-                  <span class="radar-leg-item"><i class="radar-bar bar-snow"></i>Snow</span>
-                  <span class="radar-leg-src">ECCC GeoMet HD</span>
-                </div>
-              </div>
-
-              <div class="radar-dock">
-                <button type="button" id="radar-play-btn" class="radar-play-circle" aria-label="Play or pause 4-hour radar forecast loop" title="Play / Pause FutureCast">&#9654;</button>
-                <div class="radar-scrubber-wrap">
-                  <div class="radar-scrubber-labels" aria-hidden="true">
-                    <span>-1h</span>
-                    <span class="radar-scrubber-now">LIVE</span>
-                    <span class="radar-scrubber-fut">4-HR FORECAST &rarr;</span>
-                  </div>
-                  <input type="range" id="radar-slider" class="radar-slider" min="0" max="7" value="2" step="1" aria-label="Radar timeline from 1 hour ago to 4 hours ahead" />
-                </div>
-                <div class="radar-step-chips" role="group" aria-label="Jump to forecast hour ahead">
-                  <button type="button" class="radar-step-btn is-active" data-radar-offset="0" aria-pressed="true">Now</button>
-                  <button type="button" class="radar-step-btn" data-radar-offset="60" aria-pressed="false">+1h</button>
-                  <button type="button" class="radar-step-btn" data-radar-offset="120" aria-pressed="false">+2h</button>
-                  <button type="button" class="radar-step-btn" data-radar-offset="180" aria-pressed="false">+3h</button>
-                  <button type="button" class="radar-step-btn" data-radar-offset="240" aria-pressed="false">+4h</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="aw-panel">
-              <div class="aw-panel-head">
-                <div>
-                  <h3>Farm &amp; Field Conditions Outlook</h3>
-                  <p class="aw-panel-sub">Operational readiness ratings for hauling, livestock, grain bins, and cold starts</p>
-                </div>
-                <span class="badge badge-primary">SK Ag Indices</span>
-              </div>
-              <div id="weather-farm-indices" class="aw-indices-grid">
+                <div id="weather-farm-indices" class="aw-indices-grid">
           <article class="aw-index-card">
             <div class="aw-index-top">
               <span class="aw-index-name">Grain Hauling &amp; Roads</span>
@@ -1055,6 +1058,7 @@
             <p class="aw-index-desc">Use winter anti-gel diesel, block heaters &amp; battery tenders overnight.</p>
           </article>
         </div>
+              </div>
             </div>
           </div>
 
