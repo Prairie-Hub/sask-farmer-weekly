@@ -437,6 +437,62 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         page.wait_for_timeout(80)
                         page.screenshot(path=str(screenshots_dir / f"{label}_{pg}.png"))
 
+                # Walk all 7 new BALER AI platform views & interactive modules
+                for bpg in ("ask-ai", "economics", "crop-intelligence", "weekly-intelligence", "farm-profiles", "plans", "admin"):
+                    page.evaluate(f"window.location.hash = '#{bpg}'; window.scrollTo(0, 0);")
+                    page.wait_for_timeout(180)
+                    binfo = page.evaluate(
+                        """(pg) => {
+                            const sec = document.querySelector(`section[data-page="${pg}"]`);
+                            return {
+                                exists: Boolean(sec && sec.classList.contains('is-active-page')),
+                                scrollW: document.documentElement.scrollWidth,
+                                innerW: window.innerWidth,
+                                textLen: sec ? sec.textContent.trim().length : 0,
+                            };
+                        }""",
+                        bpg,
+                    )
+                    if not binfo["exists"] or binfo["textLen"] < 60:
+                        errors.append(f"[{label}] BALER AI view #{bpg} missing or empty: {binfo}")
+                    if binfo["scrollW"] > binfo["innerW"]:
+                        errors.append(f"[{label}] Horizontal overflow on BALER AI #{bpg}: scrollW={binfo['scrollW']} > innerW={binfo['innerW']}")
+
+                    if bpg == "ask-ai":
+                        ai_test = page.evaluate(
+                            """() => {
+                                const chip = document.querySelector('#ask-ai .bai-prompt-chip');
+                                if (chip) chip.click();
+                                return { hadChip: Boolean(chip) };
+                            }"""
+                        )
+                        page.wait_for_timeout(220)
+                        ai_after = page.evaluate(
+                            """() => ({
+                                msgCount: document.querySelectorAll('#bai-ai-feed .bai-msg').length,
+                                hasRetrieved: (document.getElementById('bai-ai-feed')?.textContent || '').includes('Retrieved'),
+                            })"""
+                        )
+                        if not ai_test["hadChip"] or ai_after["msgCount"] < 2 or not ai_after["hasRetrieved"]:
+                            errors.append(f"[{label}] #ask-ai interactive prompt failed: {ai_test} / {ai_after}")
+
+                    if bpg == "economics":
+                        eco_check = page.evaluate(
+                            """() => ({
+                                kpis: document.querySelectorAll('#bai-eco-kpi-strip .bai-m3-kpi').length,
+                                barSvg: Boolean(document.querySelector('#bai-eco-bar-chart svg')),
+                                donutSvg: Boolean(document.querySelector('#bai-eco-donut-chart svg')),
+                                tabs: document.querySelectorAll('#economics [data-eco-tab]').length,
+                            })"""
+                        )
+                        if eco_check["kpis"] != 6 or not eco_check["barSvg"] or not eco_check["donutSvg"] or eco_check["tabs"] != 5:
+                            errors.append(f"[{label}] #economics widgets incomplete: {eco_check}")
+
+                    if screenshots_dir and bpg in ("ask-ai", "economics", "crop-intelligence", "weekly-intelligence"):
+                        page.evaluate("window.scrollTo(0, 0);")
+                        page.wait_for_timeout(100)
+                        page.screenshot(path=str(screenshots_dir / f"{label}_{bpg.replace('-', '_')}.png"))
+
                 real_console_errs = [e for e in console_errs if "ERR_FAILED" not in e]
                 if real_console_errs:
                     errors.append(f"[{label}] Console errors: {real_console_errs}")
@@ -457,8 +513,8 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
 
     print(
         f"LAYOUT QA PASSED ({base_url}): Desktop 1280x900 + Mobile 390x844 + No-JS — "
-        f"10/10 pages, 11/11 banners (?v={expected_ver}, >=1280px, >=125px tall), "
-        f"0 overlaps, 0 overflows, 0 console/page errors, 4/4 calculators populated."
+        f"18/18 pages (11 legacy + 7 BALER AI), 11/11 banners (?v={expected_ver}, >=1280px, >=125px tall), "
+        f"0 overlaps, 0 overflows, 0 console/page errors, all calculators & AI chat verified."
     )
     return 0
 

@@ -12,6 +12,13 @@ for p in Path(".").rglob("*"):
                     raw = json.dumps(data[0], ensure_ascii=False)
             except Exception:
                 pass
+        elif p.name == "rag_index.json":
+            try:
+                data = json.loads(raw)
+                if isinstance(data, dict) and isinstance(data.get("documents"), list):
+                    raw = json.dumps([d for d in data["documents"] if d.get("isCurrent")], ensure_ascii=False)
+            except Exception:
+                pass
         chunks.append(raw)
 text = "\n".join(chunks)
 

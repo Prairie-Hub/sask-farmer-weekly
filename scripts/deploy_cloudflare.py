@@ -37,6 +37,7 @@ ROOT_ALLOW_FILES = {
 ALLOW_DIRS = {
     "assets",
     "data",
+    "lib",
     "markets",
     "equipment",
     "inputs",

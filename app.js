@@ -2490,17 +2490,24 @@
   const DEFAULT_PROFILE = { focus: 'mixed', zone: 'dark_brown', region: 'central', localOnly: true, pinLatLng: null };
 
   const PAGES = [
-    { id: 'summary', label: 'Summary', title: 'Soil Zone Summary' },
+    { id: 'summary', label: 'Dashboard', title: 'Dashboard — Farm Intelligence Overview' },
+    { id: 'ask-ai', label: 'Ask Baler AI', title: 'Ask Baler AI — Farm Assistant' },
+    { id: 'economics', label: 'Farm Economics', title: 'Farm Economics Engine' },
+    { id: 'markets', label: 'Markets', title: 'Grain & Livestock Market Intelligence' },
+    { id: 'weather', label: 'Weather', title: 'Weather & 4-Hour FutureCast Radar' },
+    { id: 'crop-intelligence', label: 'Crop Intelligence', title: 'Crop Intelligence & Growing Degree Days' },
+    { id: 'inputs', label: 'Inputs', title: 'Input Price Intelligence & 2027 Budgets' },
+    { id: 'equipment', label: 'Equipment', title: 'Equipment Marketplace & Rentals' },
+    { id: 'grants', label: 'Grants & Programs', title: 'Grants, Deadlines & Government Programs' },
+    { id: 'weekly-intelligence', label: 'Weekly Intelligence', title: 'Personalized Weekly Farm Intelligence' },
     { id: 'this-week', label: 'This Week', title: 'This Week Briefing' },
     { id: 'checklist', label: 'Checklist', title: 'Mon–Fri Farm Checklist' },
-    { id: 'weather', label: 'Weather', title: 'Weather & Soil Moisture' },
-    { id: 'markets', label: 'Markets', title: 'Grain & Livestock Markets' },
-    { id: 'inputs', label: 'Inputs', title: 'Inputs & 2027 Budgets' },
-    { id: 'equipment', label: 'Equipment', title: 'Dealership Iron & Rentals' },
-    { id: 'grants', label: 'Grants', title: 'Deadlines, Grants & Trade' },
     { id: 'events', label: 'Events', title: '2027 Farm Shows & AGMs' },
     { id: 'websites', label: 'Main Websites', title: 'Main SK Farm Websites' },
-    { id: 'subscribe', label: 'Subscribe', title: 'Subscribe & Member Login' }
+    { id: 'farm-profiles', label: 'Farm Profiles', title: 'Farm Profiles & AI Privacy' },
+    { id: 'plans', label: 'Plans & Usage', title: 'Plans, Quotas & Billing' },
+    { id: 'admin', label: 'Admin Console', title: 'Administration & Moderation' },
+    { id: 'subscribe', label: 'Account', title: 'Account & Member Sign-In' }
   ];
   const SUB_ANCHOR_TO_PAGE = {
     'top-five-wrap': 'this-week',
@@ -3358,7 +3365,7 @@
       sec.classList.toggle('is-active-page', sec.dataset.page === pageMeta.id);
     });
 
-    document.querySelectorAll('.main-nav a, #mobile-drawer a').forEach((link) => {
+    document.querySelectorAll('.main-nav a, #mobile-drawer a, .bai-sidebar-nav a').forEach((link) => {
       const target = (link.getAttribute('href') || '').replace(/^#/, '');
       const isCurrent = target === pageMeta.id;
       link.classList.toggle('active', isCurrent);
@@ -3368,6 +3375,11 @@
         link.removeAttribute('aria-current');
       }
     });
+
+    const topbarTitle = document.getElementById('bai-topbar-title');
+    if (topbarTitle) {
+      topbarTitle.textContent = pageMeta.label === 'Dashboard' ? 'Overview' : pageMeta.label;
+    }
 
     const websitesBtn = document.getElementById('nav-websites-btn');
     if (websitesBtn) {
@@ -3412,7 +3424,12 @@
       statusEl.textContent = `Page ${idx + 1} of ${PAGES.length} · ${pageMeta.label}`;
     }
 
-    document.title = `${pageMeta.title} — Baler Twine`;
+    document.title = `${pageMeta.title} — BALER AI`;
+    try {
+      window.dispatchEvent(new CustomEvent('baler:pagechange', { detail: { pageId: pageMeta.id, pageMeta } }));
+    } catch {
+      // Ignore in restricted environments
+    }
 
     if (options.updateHash !== false) {
       try {
