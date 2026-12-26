@@ -1352,6 +1352,17 @@ def main() -> int:
                 f"Exported history feeds to {args.history_dir} "
                 f"({summary['totalRows']} total DB rows across {summary['tableCount']} tables)"
             )
+            try:
+                sys.path.insert(0, str(SITE_DIR / "scripts"))
+                from db_migrations import run_migrations, seed_verified_reference_data
+                from build_rag_index import build_rag_index
+
+                run_migrations()
+                seed_verified_reference_data()
+                idx = build_rag_index()
+                print(f"Refreshed BALER AI RAG index: {idx['documentCount']} verified chunks")
+            except Exception as exc:
+                print(f"WARNING: BALER AI RAG refresh skipped: {exc}", file=sys.stderr)
 
         if args.export_csv:
             written = export_csv(conn, args.export_csv, table=args.table)

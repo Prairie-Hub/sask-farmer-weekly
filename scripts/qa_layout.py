@@ -61,6 +61,29 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
     expected_ver = latest_issue_version()
     errors: list[str] = []
 
+    # Mandatory BALER AI retention contract — blocks any automation from reverting to pre-AI state
+    required_baler_files = [
+        "lib/economics.js",
+        "lib/market-adapters.js",
+        "lib/baler-ai.js",
+        "data/rag_index.json",
+        "data/history/markets_history.json",
+        "data/history/weather_history.json",
+        "functions/api/ai-chat.js",
+        "functions/api/farms.js",
+        "functions/api/inputs.js",
+        "functions/api/directory.js",
+        "functions/api/subscriptions.js",
+        "functions/api/admin.js",
+        "wrangler.toml",
+    ]
+    for rel in required_baler_files:
+        if not (SITE_DIR / rel).is_file():
+            errors.append(f"[retention] Missing mandatory BALER AI file: {rel}")
+    wrangler_txt = (SITE_DIR / "wrangler.toml").read_text(encoding="utf-8") if (SITE_DIR / "wrangler.toml").is_file() else ""
+    if 'binding = "AI"' not in wrangler_txt:
+        errors.append('[retention] wrangler.toml missing Cloudflare Workers AI binding (`binding = "AI"`)')
+
     httpd = None
     if target_url is None:
         class QuietHandler(http.server.SimpleHTTPRequestHandler):

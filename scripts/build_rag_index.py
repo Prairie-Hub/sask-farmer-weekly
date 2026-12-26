@@ -295,6 +295,88 @@ def build_rag_index() -> dict:
                 tags=["weekly", "briefing", "report", "news", "summary", "saskatchewan", ed_tag],
             )
 
+    # 1b. Historical Time-Series Archives (data/history/markets_history.json & weather_history.json)
+    mh_path = SITE_DIR / "data" / "history" / "markets_history.json"
+    if mh_path.exists():
+        mh = json.loads(mh_path.read_text(encoding="utf-8"))
+        ice_hist = mh.get("iceFutures") or []
+        if ice_hist:
+            ice_txt = "; ".join(
+                f"{r.get('as_of_date')} {r.get('contract')}: ${r.get('cad_tonne')}/t (${r.get('cad_bu')}/bu, {r.get('change_pct')})"
+                for r in ice_hist[:18]
+            )
+            add_doc(
+                title="Historical ICE Canola Futures Archive (All Tracked Dates)",
+                body=f"Verified historical ICE Canola futures timeline: {ice_txt}",
+                source_name="ICE Futures Canada Archive (Baler AI DB)",
+                url="https://www.ice.com/products/251/Canola-Futures/data",
+                published_date=str(ice_hist[-1].get("as_of_date") or "2026-12-18"),
+                doc_type="market_history",
+                validity_period="30 days",
+                is_current=True,
+                tags=["historical", "canola", "ice", "futures", "price", "trend", "archive"],
+            )
+        pdq_hist = mh.get("pdqRegional") or []
+        if pdq_hist:
+            pdq_txt = "; ".join(
+                f"{r.get('as_of_date')} {r.get('quadrant_label')}: Canola ${r.get('canola_bu')}/bu, CWRS ${r.get('cwrs_bu')}/bu"
+                for r in pdq_hist[:20]
+            )
+            add_doc(
+                title="Historical PDQ 4-Quadrant Saskatchewan Cash Bids Archive",
+                body=f"Verified historical SK regional cash grain bids (NW/NE/SW/SE): {pdq_txt}",
+                source_name="PDQinfo / Western Producer Historical Archive",
+                url="https://www.pdqinfo.ca/",
+                published_date=str(pdq_hist[-1].get("as_of_date") or "2026-12-18"),
+                doc_type="market_history",
+                validity_period="30 days",
+                is_current=True,
+                tags=["historical", "pdq", "canola", "wheat", "cwrs", "saskatchewan", "basis", "cash", "price"],
+            )
+        fert_hist = mh.get("fertilizerBaselines") or []
+        if fert_hist:
+            f_txt = "; ".join(
+                f"{r.get('as_of_date')} {r.get('nutrient')}: {r.get('est_cad_tonne')} ({r.get('usd_short_ton')}, {r.get('yoy')})"
+                for r in fert_hist
+            )
+            add_doc(
+                title="Historical & Current Saskatchewan Fertilizer Price Archive (Nitrogen, Phosphate, Potash)",
+                body=f"Verified DTN FX-converted SK fertilizer price history: {f_txt}",
+                source_name="DTN Retail Fertilizer Index Archive",
+                url="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
+                published_date=str(fert_hist[-1].get("as_of_date") or "2026-12-16"),
+                doc_type="input_history",
+                validity_period="30 days",
+                is_current=True,
+                tags=["historical", "fertilizer", "nitrogen", "urea", "anhydrous", "uan", "map", "dap", "potash", "nutrient", "rate", "topdress"],
+            )
+
+    wh_path = SITE_DIR / "data" / "history" / "weather_history.json"
+    if wh_path.exists():
+        wh = json.loads(wh_path.read_text(encoding="utf-8"))
+        reg_hist = wh.get("regional") or []
+        alert_hist = wh.get("alerts") or []
+        if reg_hist or alert_hist:
+            al_txt = "; ".join(
+                f"{a.get('snapshot_date')}: {a.get('alert_title')}"
+                for a in alert_hist[-6:]
+            )
+            reg_txt = "; ".join(
+                f"{r.get('snapshot_date')} {r.get('region_name')} ({r.get('zone_label')}): {str(r.get('forecast_range') or '')[:120]}"
+                for r in reg_hist[-12:]
+            )
+            add_doc(
+                title="Historical & Current Saskatchewan Regional Weather, Snowpack & Moisture Archive",
+                body=f"Verified ECCC SK weather alerts timeline: {al_txt}. Regional soil-zone weather history: {reg_txt}. Topsoil carry-in: 83% adequate, 11% short, 1% very short; Strong El Nino winter thaw/runoff watch.",
+                source_name="Environment and Climate Change Canada / AAFC Moisture Archive",
+                url="https://weather.gc.ca/?alertTableFilterProv=SK",
+                published_date=str((alert_hist[-1].get("snapshot_date") if alert_hist else "2026-12-21")),
+                doc_type="weather_history",
+                validity_period="14 days",
+                is_current=True,
+                tags=["historical", "weather", "moisture", "soil", "snowpack", "rain", "el", "nino", "drought", "nitrogen", "saskatchewan", "forecast"],
+            )
+
     # 2. Authoritative Canadian Agronomic & Regulatory Safety Reference
     add_doc(
         title="Canadian Crop Protection & PMRA Registered Label Policy",

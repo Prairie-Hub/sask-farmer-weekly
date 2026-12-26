@@ -876,8 +876,23 @@ def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False
             f"Synced SQLite DB: snapshot {db_info['snapshotId']} "
             f"({db_info['totalRows']} total rows across {db_info['tableCount']} tables)"
         )
+        _refresh_baler_ai_knowledge()
 
     return 0
+
+
+def _refresh_baler_ai_knowledge() -> None:
+    """Keep BALER AI relational tables and RAG index synced after every edition/DB update."""
+    try:
+        from db_migrations import run_migrations, seed_verified_reference_data
+        from build_rag_index import build_rag_index
+
+        run_migrations()
+        seed_verified_reference_data()
+        idx = build_rag_index()
+        print(f"Refreshed BALER AI RAG index: {idx['documentCount']} verified chunks")
+    except Exception as exc:
+        print(f"WARNING: BALER AI knowledge refresh skipped: {exc}", file=sys.stderr)
 
 
 def sync_db_cmd(target: Path, trigger_source: str = "manual", with_live_boc: bool = False) -> int:
@@ -898,6 +913,7 @@ def sync_db_cmd(target: Path, trigger_source: str = "manual", with_live_boc: boo
         f"Synced SQLite DB: snapshot {db_info['snapshotId']} "
         f"({db_info['totalRows']} total rows across {db_info['tableCount']} tables)"
     )
+    _refresh_baler_ai_knowledge()
     return 0
 
 
