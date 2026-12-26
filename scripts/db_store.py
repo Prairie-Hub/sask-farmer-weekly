@@ -1354,10 +1354,10 @@ def main() -> int:
             )
             try:
                 sys.path.insert(0, str(SITE_DIR / "scripts"))
-                from db_migrations import run_migrations, seed_verified_reference_data
+                from db_migrations import apply_migrations, seed_verified_reference_data
                 from build_rag_index import build_rag_index
 
-                run_migrations()
+                apply_migrations()
                 seed_verified_reference_data()
                 idx = build_rag_index()
                 print(f"Refreshed BALER AI RAG index: {idx['documentCount']} verified chunks")

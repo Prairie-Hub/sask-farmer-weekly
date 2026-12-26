@@ -892,10 +892,10 @@ def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False
 def _refresh_baler_ai_knowledge() -> None:
     """Keep BALER AI relational tables and RAG index synced after every edition/DB update."""
     try:
-        from db_migrations import run_migrations, seed_verified_reference_data
+        from db_migrations import apply_migrations, seed_verified_reference_data
         from build_rag_index import build_rag_index
 
-        run_migrations()
+        apply_migrations()
         seed_verified_reference_data()
         idx = build_rag_index()
         print(f"Refreshed BALER AI RAG index: {idx['documentCount']} verified chunks")
