@@ -4466,6 +4466,13 @@
                 <option value="Red Lentils">Red Lentils</option>
               </select>
             </div>
+            <div class="bai-field" style="flex:0 0 auto;">
+              <label>KPI Scope</label>
+              <div class="bai-eco-scope-pills" role="group" aria-label="KPI metric scope">
+                <button type="button" class="bai-scope-btn is-active" data-eco-scope="crop">Selected Crop</button>
+                <button type="button" class="bai-scope-btn" data-eco-scope="farm">Whole Farm</button>
+              </div>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" id="bai-eco-save-run" class="bai-btn-teal">Save and Run</button>
               <button type="button" id="bai-eco-export-csv" class="btn btn-sm">Export Cash Flow CSV</button>
@@ -4479,11 +4486,14 @@
           <!-- Mockup 3: Grouped Bar Chart + Expense Breakdown Donut Chart -->
           <div class="bai-eco-charts-grid">
             <article class="panel">
-              <h3 style="margin:0 0 10px;">Revenue &amp; Expenses by Crop Type</h3>
+              <div class="bai-bento-head" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+                <h3 id="bai-eco-bar-title" style="margin:0;">Revenue &amp; Expenses by Crop Type</h3>
+                <span style="font-size:11.5px;color:#5D6B62;">Click any crop bar to focus</span>
+              </div>
               <div id="bai-eco-bar-chart"></div>
             </article>
             <article class="panel">
-              <h3 style="margin:0 0 10px;">Expense Breakdown (Per Acre)</h3>
+              <h3 id="bai-eco-donut-title" style="margin:0 0 10px;">Expense Breakdown (Per Acre)</h3>
               <div id="bai-eco-donut-chart"></div>
             </article>
           </div>

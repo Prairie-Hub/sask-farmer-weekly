@@ -6957,6 +6957,47 @@ body.bai-app .header-inner {
   }
 }
 
+/* Interactive Farm Economics Scope Toggle & Clickable Crop Bars */
+.bai-eco-scope-pills {
+  display: inline-flex;
+  background: #EDF2EE;
+  border: 1px solid #D6E0D8;
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.bai-scope-btn {
+  border: none;
+  background: transparent;
+  color: #46554C;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.bai-scope-btn.is-active {
+  background: #143623;
+  color: #FFFFFF;
+}
+
+.bai-bar-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.bai-bar-group:hover .bai-bar-hover-bg,
+.bai-bar-group:focus .bai-bar-hover-bg {
+  fill: rgba(24, 121, 78, 0.05);
+  stroke: #B7D4C3;
+  stroke-width: 1;
+}
+
+
 
 
 
