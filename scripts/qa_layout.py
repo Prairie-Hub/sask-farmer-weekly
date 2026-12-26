@@ -495,20 +495,48 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             page.wait_for_timeout(300)
                         ai_after = page.evaluate(
                             """() => {
-                                const aiDisc = (document.getElementById('bai-ai-legal-disclaimer')?.textContent || '').toLowerCase();
                                 const ftDisc = (document.getElementById('bai-global-legal-disclaimer')?.textContent || '').toLowerCase();
-                                const msgDisc = (document.querySelector('#bai-ai-feed .bai-msg-disclaimer')?.textContent || '').toLowerCase();
                                 return {
                                     msgCount: document.querySelectorAll('#bai-ai-feed .bai-msg').length,
                                     hasRetrieved: (document.getElementById('bai-ai-feed')?.textContent || '').includes('Retrieved'),
-                                    aiDiscOk: aiDisc.includes('ai can make mistakes') && aiDisc.includes('agrologist') && aiDisc.includes('agronomist') && aiDisc.includes('liability'),
-                                    msgDiscOk: msgDisc.includes('ai can make mistakes') && msgDisc.includes('agrologist'),
-                                    ftDiscOk: ftDisc.includes('ai can make mistakes') && ftDisc.includes('agrologist') && ftDisc.includes('liability'),
+                                    ftDiscOk: ftDisc.includes('ai can make mistakes') && ftDisc.includes('agrologist') && ftDisc.includes('agronomist') && ftDisc.includes('liability'),
+                                    noDupAiDisc: !document.getElementById('bai-ai-legal-disclaimer') && document.querySelectorAll('.bai-msg-disclaimer').length === 0,
                                 };
                             }"""
                         )
-                        if not ai_test["hadChip"] or ai_after["msgCount"] < 2 or not ai_after["hasRetrieved"] or not ai_after["aiDiscOk"] or not ai_after["msgDiscOk"] or not ai_after["ftDiscOk"]:
-                            errors.append(f"[{label}] #ask-ai interactive prompt or legal disclaimer failed: {ai_test} / {ai_after}")
+                        if not ai_test["hadChip"] or ai_after["msgCount"] < 2 or not ai_after["hasRetrieved"] or not ai_after["ftDiscOk"] or not ai_after["noDupAiDisc"]:
+                            errors.append(f"[{label}] #ask-ai interactive prompt or single-location disclaimer failed: {ai_test} / {ai_after}")
+
+                        # Verify AI chat plot/blend extraction renders explicit consent confirmation card before updating profile
+                        consent_test = page.evaluate(
+                            """() => {
+                                const inp = document.getElementById('bai-ai-input');
+                                const frm = document.getElementById('bai-ai-form');
+                                if (!inp || !frm) return { submitted: false };
+                                inp.value = 'Add Plot 1 Canola 50 acres with Urea 10% and Phosphorus 20% and Plot 2 Wheat 10 acres old school 70-25-0-0';
+                                frm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                                return { submitted: true };
+                            }"""
+                        )
+                        try:
+                            page.wait_for_selector("#bai-ai-feed [data-consent-accept]", timeout=20000)
+                        except Exception:
+                            page.wait_for_timeout(300)
+                        consent_after = page.evaluate(
+                            """() => {
+                                const btn = document.querySelector('#bai-ai-feed [data-consent-accept]');
+                                const hadCard = Boolean(btn);
+                                if (btn) btn.click();
+                                const savedCard = (document.getElementById('bai-ai-farm-card')?.textContent || '');
+                                const updated = savedCard.includes('Canola') && savedCard.includes('50 ac');
+                                localStorage.removeItem('baler_ai_farms_v1');
+                                localStorage.removeItem('baler_ai_active_farm_v1');
+                                localStorage.removeItem('baler_ai_conversations_v1');
+                                return { hadCard, updated };
+                            }"""
+                        )
+                        if not consent_test["submitted"] or not consent_after["hadCard"] or not consent_after["updated"]:
+                            errors.append(f"[{label}] #ask-ai consent-gated plot/blend profile update failed: {consent_test} / {consent_after}")
 
                     if bpg == "economics":
                         eco_check = page.evaluate(
@@ -538,7 +566,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         page.wait_for_timeout(100)
                         page.screenshot(path=str(screenshots_dir / f"{label}_{bpg.replace('-', '_')}.png"))
 
-                # Verify main-page "Build My Farm Profile" spotlight & 4-Step Visual Farm Studio
+                # Verify main-page "Build My Farm Profile" spotlight & 4-Step Visual Farm Studio (incl. Step 2 Per-Plot & Fertilizer Blend Builder)
                 page.evaluate("window.location.hash = '#summary'; window.scrollTo(0, 0);")
                 page.wait_for_timeout(200)
                 wiz_open = page.evaluate(
@@ -548,7 +576,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         if (btn) btn.click();
                         const modal = document.getElementById('bai-farm-wizard-modal');
                         return {
-                            hasSpot: Boolean(spot && spot.textContent.includes('Build My Farm Profile')),
+                            hasSpot: Boolean(spot && (spot.textContent.includes('Build My Farm Profile') || spot.textContent.includes('Edit My Farm Profile'))),
                             modalOpen: Boolean(modal && !modal.classList.contains('hidden')),
                             overflow: document.documentElement.scrollWidth > window.innerWidth,
                         };
@@ -556,15 +584,30 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 )
                 if not wiz_open["hasSpot"] or not wiz_open["modalOpen"] or wiz_open["overflow"]:
                     errors.append(f"[{label}] Build My Farm Profile spotlight/studio check failed: {wiz_open}")
-                if screenshots_dir:
-                    page.wait_for_timeout(120)
-                    page.screenshot(path=str(screenshots_dir / f"{label}_farm_wizard.png"))
-                wiz_save = page.evaluate(
+                wiz_step2 = page.evaluate(
                     """() => {
                         const nameEl = document.getElementById('bai-wiz-name');
                         if (nameEl) nameEl.value = 'QA Prairie Acres';
                         const next = document.getElementById('bai-wiz-next');
-                        if (next) { next.click(); next.click(); next.click(); }
+                        if (next) next.click();
+                        const addPlot = document.getElementById('bai-wiz-add-crop');
+                        const beforePlots = document.querySelectorAll('#bai-wiz-crop-rows .bai-plot-card').length;
+                        if (addPlot) addPlot.click();
+                        const afterPlots = document.querySelectorAll('#bai-wiz-crop-rows .bai-plot-card').length;
+                        const hasFertDropdown = Boolean(document.querySelector('#bai-wiz-crop-rows select[data-blend-field="productCode"]'));
+                        const hasOldSchoolBtn = Boolean(document.querySelector('#bai-wiz-crop-rows [data-blend-mode$=":old_school"]'));
+                        return { beforePlots, afterPlots, hasFertDropdown, hasOldSchoolBtn, overflow: document.documentElement.scrollWidth > window.innerWidth };
+                    }"""
+                )
+                if wiz_step2["afterPlots"] != wiz_step2["beforePlots"] + 1 or not wiz_step2["hasFertDropdown"] or not wiz_step2["hasOldSchoolBtn"] or wiz_step2["overflow"]:
+                    errors.append(f"[{label}] Step 2 Per-Plot & Fertilizer Blend builder failed: {wiz_step2}")
+                if screenshots_dir:
+                    page.wait_for_timeout(120)
+                    page.screenshot(path=str(screenshots_dir / f"{label}_farm_wizard_plots.png"))
+                wiz_save = page.evaluate(
+                    """() => {
+                        const next = document.getElementById('bai-wiz-next');
+                        if (next) { next.click(); next.click(); }
                         const step4Visible = !document.querySelector('[data-wiz-pane="4"]')?.classList.contains('hidden');
                         const saveBtn = document.getElementById('bai-wiz-save');
                         if (saveBtn) saveBtn.click();

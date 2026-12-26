@@ -527,6 +527,40 @@ class TestAiChatApi(unittest.TestCase):
         self.assertEqual(out["results"][3]["status"], 403)
         self.assertFalse(out["results"][3]["body"]["ok"])
 
+    def test_chat_plot_blend_consent_proposal_without_auto_mutation(self) -> None:
+        out = run_api_steps(
+            [
+                {
+                    "handler": "ai-chat",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "grower@saskfarm.ca"},
+                    "body": {
+                        "email": "grower@saskfarm.ca",
+                        "message": "Add plot 1 calona 50 acres with urea 10% and postperorus 20% and plot 2 wheat 10 acres old school 70-25-0-0",
+                    },
+                }
+            ],
+            env={"AI_PROVIDER": "deterministic"},
+        )
+        res = out["results"][0]
+        self.assertEqual(res["status"], 200)
+        prop = res["body"].get("proposedProfileUpdate")
+        self.assertIsNotNone(prop, "Expected proposedProfileUpdate for plot + blend chat input")
+        self.assertTrue(prop["requiresConsent"])
+        plots = prop["patch"]["plots"]
+        self.assertEqual(len(plots), 2)
+        self.assertEqual(plots[0]["crop"], "Canola")
+        self.assertEqual(plots[0]["acres"], 50)
+        codes = {b["productCode"]: b["pct"] for b in plots[0]["blendItems"]}
+        self.assertEqual(codes.get("urea"), 10)
+        self.assertEqual(codes.get("map"), 20)
+        self.assertEqual(plots[1]["crop"], "CWRS Spring Wheat")
+        self.assertEqual(plots[1]["acres"], 10)
+        self.assertEqual(plots[1]["blendMode"], "old_school")
+        self.assertEqual(plots[1]["oldSchoolNpks"], "70-25-0-0")
+        # Consent-gated: /api/ai-chat must NEVER mutate farms:<email> in KV on its own
+        self.assertNotIn("farms:grower@saskfarm.ca", out["kv"])
+
 
 class TestFarmsApi(unittest.TestCase):
     """5. Verify /api/farms CRUD for farm profiles & scenarios plus strict 403 cross-user isolation."""
@@ -540,7 +574,7 @@ class TestFarmsApi(unittest.TestCase):
                     "method": "GET",
                     "url": "https://balertwine.ca/api/farms",
                 },
-                # 1: User A creates a farm profile
+                # 1: User A creates a farm profile with per-plot fertilizer blends
                 {
                     "handler": "farms",
                     "method": "POST",
@@ -554,6 +588,20 @@ class TestFarmsApi(unittest.TestCase):
                             "location": "Melfort, SK",
                             "soilZone": "black",
                             "totalAcres": 3200,
+                            "plots": [
+                                {
+                                    "plotName": "Plot 1",
+                                    "crop": "Canola",
+                                    "acres": 50,
+                                    "expectedYield": 48,
+                                    "blendMode": "dropdown",
+                                    "totalBlendRateLbAc": 200,
+                                    "blendItems": [
+                                        {"productCode": "urea", "productLabel": "Urea (46-0-0)", "pct": 10},
+                                        {"productCode": "map", "productLabel": "MAP / Phosphorus (11-52-0)", "pct": 20},
+                                    ],
+                                }
+                            ],
                             "crops": [{"crop": "Canola", "acres": 1600, "expectedYield": 48}],
                             "landRentPerAcre": 110,
                         },

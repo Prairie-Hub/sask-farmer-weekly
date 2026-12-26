@@ -30,18 +30,63 @@ function resolveAuthorizedEmail(request, bodyEmail) {
   return { email };
 }
 
+const VALID_FERT_PRODUCTS = new Set([
+  'urea', 'map', 'dap', 'ams', 'potash', 'nh3', 'uan', 'esn', 'elemental_s', 'mesz', 'custom',
+]);
+
+function sanitizePlot(p, idx) {
+  const blendMode = p.blendMode === 'old_school' ? 'old_school' : 'dropdown';
+  const blendItems = Array.isArray(p.blendItems)
+    ? p.blendItems.slice(0, 8).map((item) => ({
+        productCode: VALID_FERT_PRODUCTS.has(item.productCode) ? item.productCode : 'custom',
+        productLabel: cleanStr(item.productLabel || item.productCode || 'Fertilizer', 60),
+        pct: Math.min(100, Math.max(0, Number(item.pct) || 0)),
+        rateLbAc: Math.max(0, Number(item.rateLbAc) || 0),
+      }))
+    : [];
+  const npks = p.computedNpks && typeof p.computedNpks === 'object' ? p.computedNpks : {};
+  return {
+    id: cleanStr(p.id || `plot_${idx + 1}`, 48),
+    plotName: cleanStr(p.plotName || `Plot ${idx + 1}`, 80),
+    crop: cleanStr(p.crop || p.name || 'Canola', 60),
+    acres: Math.max(0, Number(p.acres) || 0),
+    expectedYield: Math.max(0, Number(p.expectedYield || p.yield) || 0),
+    targetPrice: Math.max(0, Number(p.targetPrice) || 0),
+    blendMode,
+    totalBlendRateLbAc: Math.max(0, Number(p.totalBlendRateLbAc) || 0),
+    blendItems,
+    oldSchoolNpks: cleanStr(p.oldSchoolNpks || '', 40),
+    oldSchoolNotes: cleanStr(p.oldSchoolNotes || '', 180),
+    computedNpks: {
+      n: Math.max(0, Number(npks.n) || 0),
+      p: Math.max(0, Number(npks.p) || 0),
+      k: Math.max(0, Number(npks.k) || 0),
+      s: Math.max(0, Number(npks.s) || 0),
+    },
+  };
+}
+
 function sanitizeFarm(input) {
   const validZones = new Set(['brown', 'dark_brown', 'black', 'gray']);
   const zone = validZones.has(input.soilZone) ? input.soilZone : 'dark_brown';
-  const crops = Array.isArray(input.crops)
-    ? input.crops.slice(0, 15).map((c) => ({
+  const rawPlots = Array.isArray(input.plots) ? input.plots : [];
+  const plots = rawPlots.slice(0, 24).map((p, idx) => sanitizePlot(p, idx));
+
+  const crops = Array.isArray(input.crops) && input.crops.length
+    ? input.crops.slice(0, 24).map((c) => ({
         crop: cleanStr(c.crop || c.name, 60),
         acres: Math.max(0, Number(c.acres) || 0),
         expectedYield: Math.max(0, Number(c.expectedYield || c.yield) || 0),
         targetPrice: Math.max(0, Number(c.targetPrice) || 0),
         rotationSlot: cleanStr(c.rotationSlot || '', 40),
       }))
-    : [];
+    : plots.map((p) => ({
+        crop: p.crop,
+        acres: p.acres,
+        expectedYield: p.expectedYield,
+        targetPrice: p.targetPrice,
+        rotationSlot: p.plotName,
+      }));
   const st = input.soilTest && typeof input.soilTest === 'object' ? input.soilTest : {};
   const validMoisture = new Set(['dry', 'adequate', 'wet']);
   const validLevel = new Set(['low', 'medium', 'high']);
@@ -55,6 +100,7 @@ function sanitizeFarm(input) {
     totalAcres: Math.max(0, Number(input.totalAcres) || 0),
     ownedPct: Math.min(100, Math.max(0, Number(input.ownedPct != null ? input.ownedPct : 50) || 0)),
     isCustom: Boolean(input.isCustom),
+    plots,
     crops,
     cropRotation: cleanStr(input.cropRotation || 'Canola -> CWRS Wheat -> Pulse/Barley', 180),
     soilTest: {

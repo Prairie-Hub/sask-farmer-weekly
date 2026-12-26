@@ -6328,3 +6328,195 @@ body.bai-app .header-inner {
 }
 .bai-legal-disclaimer strong { color: #FFFFFF; }
 
+/* Per-Plot Field & Fertilizer Blend Builder (Step 2 Studio) */
+.bai-plot-card {
+  background: #FAFBF9;
+  border: 1px solid #DCE5DC;
+  border-radius: 13px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bai-plot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bai-plot-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.bai-plot-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.bai-plot-name-input {
+  border: 1px solid #CFDAD0;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bai-forest);
+  background: #FFFFFF;
+  flex: 1;
+  min-width: 140px;
+}
+
+.bai-plot-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 0.85fr 0.85fr 0.85fr;
+  gap: 8px;
+}
+.bai-plot-grid label, .bai-blend-box label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #53635A;
+  margin-bottom: 3px;
+}
+.bai-plot-grid input, .bai-plot-grid select,
+.bai-blend-box input, .bai-blend-box select {
+  border: 1px solid #CFDAD0;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  width: 100%;
+  background: #FFFFFF;
+  color: var(--bai-forest);
+}
+
+.bai-blend-box {
+  background: #F1F8F3;
+  border: 1px solid #CBE4D2;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bai-blend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bai-blend-mode-tabs {
+  display: inline-flex;
+  background: #E2EFE6;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.bai-blend-mode-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #365242;
+  cursor: pointer;
+}
+.bai-blend-mode-btn.is-active {
+  background: var(--bai-forest);
+  color: #FFFFFF;
+}
+
+.bai-blend-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bai-blend-row {
+  display: grid;
+  grid-template-columns: 1.8fr 0.7fr auto;
+  gap: 6px;
+  align-items: end;
+}
+
+.bai-blend-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: #264A36;
+  padding-top: 4px;
+  border-top: 1px dashed #BEDBC7;
+}
+
+.bai-oldschool-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.6fr;
+  gap: 8px;
+}
+
+/* AI Chat Consent-Gated Profile Update Card */
+.bai-consent-card {
+  margin-top: 10px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #EEF9F1 0%, #F6FBF7 100%);
+  border: 1.5px solid #88CFA0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bai-consent-card.is-resolved {
+  background: #F6F8F6;
+  border-color: #D4DDD5;
+}
+.bai-consent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bai-consent-head strong {
+  font-size: 12.5px;
+  color: #103520;
+}
+.bai-consent-preview {
+  font-size: 12px;
+  line-height: 1.48;
+  color: #274132;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #D3E8D9;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.bai-consent-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .bai-plot-grid, .bai-oldschool-grid { grid-template-columns: 1fr 1fr; }
+  .bai-blend-row { grid-template-columns: 1fr 78px auto; }
+}
+@media (max-width: 480px) {
+  .bai-oldschool-grid { grid-template-columns: 1fr; }
+}
+
+
