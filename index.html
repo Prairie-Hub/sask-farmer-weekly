@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-21-baler-ai" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-26-baler-ai-3" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -119,8 +119,7 @@
 
     <div class="bai-nav-group-label">General</div>
     <nav class="bai-sidebar-nav" aria-label="Account and platform settings">
-      <a href="#farm-profiles"><span class="bai-nav-left">Farm Profiles</span></a>
-      <a href="#plans"><span class="bai-nav-left">Plans &amp; Usage</span></a>
+      <a href="#farm-profiles"><span class="bai-nav-left">Build My Farm Profile</span></a>
       <a href="#admin"><span class="bai-nav-left">Admin Console</span></a>
       <a href="#subscribe"><span class="bai-nav-left">Account &amp; Alerts</span></a>
     </nav>
@@ -358,6 +357,9 @@
     <!-- Page 1: BALER AI Dashboard & Soil Zone Executive Summary -->
     <section id="summary" class="section-block page-view is-active-page" data-page="summary">
       <div class="container" style="display:flex;flex-direction:column;gap:20px;">
+        <!-- High-End Main-Page "Build My Farm Profile" Spotlight Card -->
+        <div id="bai-farm-builder-spotlight" class="bai-fp-spotlight" aria-label="Build My Farm Profile"></div>
+
         <!-- BALER AI Executive Command Header (Mockup 1 + Phase 17) -->
         <div class="bai-dash-hero">
           <div class="bai-dash-hero-top">
@@ -367,12 +369,13 @@
               <p id="bai-dash-sub" class="bai-dash-sub">Verified Saskatchewan grain markets, ECCC weather intelligence, deterministic farm economics &amp; official grants.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="bai-btn-teal" data-open-farm-wizard>Build My Farm Profile</button>
               <a href="#economics" class="btn btn-sm">Farm Economics</a>
               <a href="#weekly-intelligence" class="btn btn-sm btn-primary">Weekly Report</a>
             </div>
           </div>
           <form id="bai-dash-ask-form" class="bai-dash-ask-form" aria-label="Quick Ask Baler AI">
-            <input id="bai-dash-ask-input" type="text" placeholder="Ask Baler AI: Calculate my canola break-even, compare urea vs UAN, or check SK grants..." />
+            <input id="bai-dash-ask-input" type="text" placeholder="Ask Baler AI: Should I add more nitrogen? Calculate my canola break-even, or compare urea vs UAN..." />
             <button type="submit" class="bai-btn-teal">Ask Baler AI &rarr;</button>
           </form>
         </div>
@@ -4653,12 +4656,15 @@
       <section id="farm-profiles" class="section-block page-view" data-page="farm-profiles">
         <div class="container" style="display:flex;flex-direction:column;gap:18px;">
           <div class="panel">
-            <div class="bai-bento-head" style="margin-bottom:10px;">
+            <div class="bai-bento-head" style="margin-bottom:10px;gap:10px;flex-wrap:wrap;">
               <div>
                 <h2 style="margin:0;">Farm Profiles &amp; AI Privacy Controls</h2>
-                <p class="section-sub" style="margin:2px 0 0;">Create multiple farm profiles, personalize calculations, and control exactly what information Baler AI can access. Strictly isolated per user account.</p>
+                <p class="section-sub" style="margin:2px 0 0;">Build detailed Saskatchewan farm profiles (crops, target yields, soil-test nitrate, moisture, land rent &amp; machinery) and control exactly what Baler AI can access.</p>
               </div>
-              <button type="button" id="bai-fp-new-btn" class="btn btn-sm btn-primary">+ New Farm Profile</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="bai-btn-teal" data-open-farm-wizard>Launch Visual Farm Builder</button>
+                <button type="button" id="bai-fp-new-btn" class="btn btn-sm">+ Quick Blank Form</button>
+              </div>
             </div>
             <div id="bai-farm-list" class="bai-compact-list"></div>
           </div>
@@ -4685,6 +4691,7 @@
                 <label><input type="checkbox" id="bai-fp-sh-loc" checked /> Location &amp; Soil Zone</label>
                 <label><input type="checkbox" id="bai-fp-sh-acres" checked /> Cultivated Acres</label>
                 <label><input type="checkbox" id="bai-fp-sh-crops" checked /> Crops &amp; Yields</label>
+                <label><input type="checkbox" id="bai-fp-sh-soil" checked /> Soil Test &amp; Moisture</label>
                 <label><input type="checkbox" id="bai-fp-sh-fert" checked /> Fertilizer Program</label>
                 <label><input type="checkbox" id="bai-fp-sh-exp" checked /> Land Rent &amp; Expenses</label>
                 <label><input type="checkbox" id="bai-fp-sh-live" /> Livestock</label>
@@ -4696,15 +4703,15 @@
         </div>
       </section>
 
-      <!-- Page: Plans & Usage (Phase 14) -->
+      <!-- Page: Open Access Status (Subscription Tiers Currently Disabled) -->
       <section id="plans" class="section-block page-view" data-page="plans">
         <div class="container" style="display:flex;flex-direction:column;gap:18px;">
           <div class="panel">
-            <h2 style="margin:0 0 4px;">BALER AI Subscription Plans &amp; Usage</h2>
-            <p class="section-sub" style="margin:0 0 12px;">Configurable freemium architecture. Prices are never hardcoded and live payment billing remains disabled until explicit configuration and testing.</p>
+            <h2 style="margin:0 0 4px;">BALER AI &mdash; Open Access</h2>
+            <p class="section-sub" style="margin:0 0 12px;">All BALER AI calculators, farm profiles, market intelligence, and AI assistant tools are currently open for Saskatchewan producers. Paid account options are turned off for now.</p>
             <div id="bai-plans-usage-bar"></div>
           </div>
-          <div id="bai-plans-grid" class="bai-plans-grid"></div>
+          <div id="bai-plans-grid"></div>
         </div>
       </section>
 
@@ -4887,10 +4894,258 @@
     </div>
   </div>
 
+  <!-- High-End 4-Step Visual Farm Profile Studio Modal -->
+  <div id="bai-farm-wizard-modal" class="bai-wiz-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bai-wiz-title">
+    <div class="bai-wiz-backdrop" data-close-farm-wizard></div>
+    <div class="bai-wiz-dialog">
+      <div class="bai-wiz-head">
+        <div class="bai-wiz-head-row">
+          <div>
+            <h3 id="bai-wiz-title">Build My Farm Profile</h3>
+            <p id="bai-wiz-subtitle">Personalize Baler AI, crop break-even math, nitrogen ROI &amp; weekly SK farm reports in 4 quick steps.</p>
+          </div>
+          <button type="button" class="bai-wiz-close" data-close-farm-wizard aria-label="Close Farm Profile Builder">&times;</button>
+        </div>
+        <div class="bai-wiz-stepper" role="tablist" aria-label="Farm profile builder steps">
+          <button type="button" class="bai-wiz-step-btn is-active" data-wiz-step="1" role="tab" aria-selected="true"><span class="bai-wiz-num">1</span><span>Farm &amp; Soil</span></button>
+          <button type="button" class="bai-wiz-step-btn" data-wiz-step="2" role="tab" aria-selected="false"><span class="bai-wiz-num">2</span><span>Crops &amp; Yields</span></button>
+          <button type="button" class="bai-wiz-step-btn" data-wiz-step="3" role="tab" aria-selected="false"><span class="bai-wiz-num">3</span><span>Soil Test &amp; N</span></button>
+          <button type="button" class="bai-wiz-step-btn" data-wiz-step="4" role="tab" aria-selected="false"><span class="bai-wiz-num">4</span><span>Costs &amp; AI Privacy</span></button>
+        </div>
+      </div>
+
+      <form id="bai-wiz-form" class="bai-wiz-body" novalidate>
+        <input type="hidden" id="bai-wiz-id" />
+        <input type="hidden" id="bai-wiz-zone" value="dark_brown" />
+        <input type="hidden" id="bai-wiz-moisture" value="adequate" />
+        <input type="hidden" id="bai-wiz-p-level" value="medium" />
+        <input type="hidden" id="bai-wiz-s-level" value="medium" />
+        <input type="hidden" id="bai-wiz-n-source" value="urea" />
+
+        <!-- STEP 1: Farm Identity & SK Soil Zone -->
+        <div class="bai-wiz-pane" data-wiz-pane="1">
+          <div class="bai-form-grid">
+            <div class="bai-field">
+              <label for="bai-wiz-name">Farm Name</label>
+              <input id="bai-wiz-name" type="text" maxlength="90" required placeholder="e.g. Prairie View Acres / Smith Family Farms" />
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-loc">Nearest SK Town / RM</label>
+              <input id="bai-wiz-loc" type="text" maxlength="90" required placeholder="e.g. Rosetown / RM 287, SK" />
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-acres">Total Cultivated Acres</label>
+              <input id="bai-wiz-acres" type="number" min="10" max="250000" step="10" value="3200" />
+              <div class="bai-quick-chips" aria-label="Quick acreage presets">
+                <button type="button" class="bai-quick-chip" data-wiz-acres="1200">1,200 ac</button>
+                <button type="button" class="bai-quick-chip" data-wiz-acres="2500">2,500 ac</button>
+                <button type="button" class="bai-quick-chip" data-wiz-acres="5000">5,000 ac</button>
+                <button type="button" class="bai-quick-chip" data-wiz-acres="8000">8,000 ac</button>
+              </div>
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-owned-pct">Owned vs. Rented Land (<strong id="bai-wiz-owned-lbl">55% Owned / 45% Rented</strong>)</label>
+              <input id="bai-wiz-owned-pct" type="range" min="0" max="100" step="5" value="55" style="margin-top:8px;accent-color:#18794E;" />
+              <span style="font-size:11.5px;color:#5E6D64;">Used to personalize land rent &amp; cash flow calculations.</span>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label style="display:block;font-size:12px;font-weight:700;color:#28392F;margin-bottom:8px;">Select Your Saskatchewan Soil Zone</label>
+            <div class="bai-zone-card-grid" id="bai-wiz-zone-cards">
+              <button type="button" class="bai-visual-choice" data-wiz-zone-card="brown">
+                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#C88A4B,#9A632C);"></span>
+                <div>
+                  <strong>Brown Soil Zone (SW SK)</strong>
+                  <span>Swift Current, Shaunavon, Kindersley &middot; Lower rainfall, high durum, lentil &amp; mustard fit.</span>
+                </div>
+              </button>
+              <button type="button" class="bai-visual-choice is-selected" data-wiz-zone-card="dark_brown">
+                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#7B5230,#4E321B);"></span>
+                <div>
+                  <strong>Dark Brown Soil Zone (Central / SE)</strong>
+                  <span>Saskatoon, Rosetown, Regina, Moose Jaw &middot; Balanced moisture for canola, CWRS &amp; pulses.</span>
+                </div>
+              </button>
+              <button type="button" class="bai-visual-choice" data-wiz-zone-card="black">
+                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#2C3530,#141B17);"></span>
+                <div>
+                  <strong>Black Soil Zone (East / NE SK)</strong>
+                  <span>Yorkton, Melfort, Humboldt, Tisdale &middot; Higher organic matter &amp; top canola/wheat yield potential.</span>
+                </div>
+              </button>
+              <button type="button" class="bai-visual-choice" data-wiz-zone-card="gray">
+                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#7E8C84,#536059);"></span>
+                <div>
+                  <strong>Gray Wooded Zone (North SK)</strong>
+                  <span>Prince Albert, Meadow Lake, Nipawin &middot; Shorter frost-free window; high sulphur &amp; forage focus.</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Detailed Crop Mix & Target Yields -->
+        <div class="bai-wiz-pane hidden" data-wiz-pane="2">
+          <div style="background:#F7FAF7;border:1px solid #DCE7DD;border-radius:12px;padding:12px 14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <strong style="font-size:13px;color:#142419;">Live Crop Acreage Allocation</strong>
+              <span id="bai-wiz-alloc-status" style="font-size:12px;font-weight:700;color:#18794E;">3,200 / 3,200 ac (100%)</span>
+            </div>
+            <div id="bai-wiz-alloc-bar" class="bai-alloc-bar bai-alloc-bar-light"></div>
+            <div id="bai-wiz-alloc-legend" class="bai-alloc-legend bai-alloc-legend-dark" style="margin-top:8px;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;margin-bottom:6px;">
+            <strong style="font-size:13px;color:#142419;">Seeded Crops, Target Yields &amp; Budget Price</strong>
+            <button type="button" id="bai-wiz-add-crop" class="btn btn-sm btn-primary">+ Add Crop</button>
+          </div>
+          <div id="bai-wiz-crop-rows" class="bai-crop-rows"></div>
+
+          <div class="bai-field" style="margin-top:12px;">
+            <label for="bai-wiz-rotation">Crop Rotation Summary</label>
+            <input id="bai-wiz-rotation" type="text" maxlength="160" placeholder="e.g. Canola -> CWRS Spring Wheat -> Yellow Peas -> Feed Barley" />
+          </div>
+        </div>
+
+        <!-- STEP 3: Soil Test, Moisture & Nitrogen Plan -->
+        <div class="bai-wiz-pane hidden" data-wiz-pane="3">
+          <div class="bai-form-grid">
+            <div class="bai-field">
+              <label>Current Field / Subsoil Moisture</label>
+              <div class="bai-seg-group" id="bai-wiz-moisture-group">
+                <button type="button" class="bai-seg-btn" data-wiz-moisture="dry">Dry / Short</button>
+                <button type="button" class="bai-seg-btn is-selected" data-wiz-moisture="adequate">Adequate</button>
+                <button type="button" class="bai-seg-btn" data-wiz-moisture="wet">Wet / Excess</button>
+              </div>
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-residual-n">Soil-Test Residual Nitrate (0&ndash;24&Prime;, lb N/ac)</label>
+              <input id="bai-wiz-residual-n" type="number" min="0" max="250" step="1" value="32" />
+            </div>
+            <div class="bai-field">
+              <label>Soil Test Phosphorus (P)</label>
+              <div class="bai-seg-group" id="bai-wiz-p-group">
+                <button type="button" class="bai-seg-btn" data-wiz-p="low">Low</button>
+                <button type="button" class="bai-seg-btn is-selected" data-wiz-p="medium">Medium</button>
+                <button type="button" class="bai-seg-btn" data-wiz-p="high">High</button>
+              </div>
+            </div>
+            <div class="bai-field">
+              <label>Soil Test Sulphur (S)</label>
+              <div class="bai-seg-group" id="bai-wiz-s-group">
+                <button type="button" class="bai-seg-btn" data-wiz-s="low">Low</button>
+                <button type="button" class="bai-seg-btn is-selected" data-wiz-s="medium">Medium</button>
+                <button type="button" class="bai-seg-btn" data-wiz-s="high">High</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label style="display:block;font-size:12px;font-weight:700;color:#28392F;margin-bottom:8px;">Primary Nitrogen Source</label>
+            <div class="bai-zone-card-grid" id="bai-wiz-nsource-cards">
+              <button type="button" class="bai-visual-choice is-selected" data-wiz-nsource="urea">
+                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#18794E,#0E4B30);"></span>
+                <div>
+                  <strong>Granular Urea (46-0-0)</strong>
+                  <span>DTN SK Est. ~$1,013/t &middot; ~$1.00/lb actual N. Versatile side-band or mid-row.</span>
+                </div>
+              </button>
+              <button type="button" class="bai-visual-choice" data-wiz-nsource="nh3">
+                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#0284C7,#0369A1);"></span>
+                <div>
+                  <strong>Anhydrous Ammonia (82-0-0)</strong>
+                  <span>Highest N concentration (~$0.88/lb N est.) &middot; Fall or spring banded.</span>
+                </div>
+              </button>
+              <button type="button" class="bai-visual-choice" data-wiz-nsource="uan">
+                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#D97706,#B45309);"></span>
+                <div>
+                  <strong>Liquid UAN (28-0-0)</strong>
+                  <span>Ideal for dribble-band top-dress or split in-crop moisture-triggered N.</span>
+                </div>
+              </button>
+              <button type="button" class="bai-visual-choice" data-wiz-nsource="split_esn">
+                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#7C3AED,#5B21B6);"></span>
+                <div>
+                  <strong>Split-N / ESN Controlled Blend</strong>
+                  <span>Reduces volatilization &amp; leaching risk in high-moisture Black/Dark Brown soils.</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="bai-form-grid" style="margin-top:12px;">
+            <div class="bai-field">
+              <label for="bai-wiz-applied-n">Planned Applied Nitrogen (lb actual N/ac)</label>
+              <input id="bai-wiz-applied-n" type="number" min="0" max="240" step="5" value="85" />
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-fert-notes">Fertilizer Blend Notes (P / K / S)</label>
+              <input id="bai-wiz-fert-notes" type="text" maxlength="180" placeholder="e.g. MAP 35 lb P/ac + AMS 15 lb S/ac on canola" />
+            </div>
+          </div>
+
+          <div id="bai-wiz-n-meter" class="bai-n-live-meter" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- STEP 4: Land Rent, Operating Costs, Equipment & AI Privacy -->
+        <div class="bai-wiz-pane hidden" data-wiz-pane="4">
+          <div class="bai-form-grid">
+            <div class="bai-field">
+              <label for="bai-wiz-rent">Estimated Cash Land Rent ($/ac)</label>
+              <input id="bai-wiz-rent" type="number" min="0" max="500" step="1" value="92" />
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-other">Other Operating Expenses ($/ac)</label>
+              <input id="bai-wiz-other" type="number" min="0" max="500" step="1" value="18" />
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-livestock">Livestock / Forage (Optional)</label>
+              <input id="bai-wiz-livestock" type="text" maxlength="160" placeholder="e.g. 80 cow-calf pairs, 300 ac tame hay" />
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-machinery">Key Machinery Fleet (Optional)</label>
+              <input id="bai-wiz-machinery" type="text" maxlength="180" placeholder="e.g. 60 ft Air Drill, Class 8 Combine, 120 ft Sprayer" />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label style="display:block;font-size:12px;font-weight:700;color:#28392F;margin-bottom:8px;">Baler AI Privacy Controls &mdash; Choose What You Share With Baler AI</label>
+            <div class="bai-privacy-grid">
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-name" checked /> Farm Name</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-loc" checked /> Town &amp; Soil Zone</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-acres" checked /> Cultivated Acres</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-crops" checked /> Crops &amp; Target Yields</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-soil" checked /> Soil Test &amp; Moisture</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-fert" checked /> Fertilizer &amp; N Plan</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-exp" checked /> Land Rent &amp; Costs</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-live" /> Livestock Details</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-mach" /> Machinery Fleet</label>
+            </div>
+            <p style="margin:8px 0 0;font-size:11.5px;color:#5D6C63;">Your farm profile is saved privately to your device (and synced privately to your account when signed in). Baler AI uses only checked fields to personalize break-even, nitrogen ROI &amp; grant analysis.</p>
+          </div>
+        </div>
+      </form>
+
+      <div class="bai-wiz-foot">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="bai-wiz-prev" class="btn btn-sm hidden">&larr; Back</button>
+          <span id="bai-wiz-step-hint" style="font-size:12px;color:#5D6C63;font-weight:600;">Step 1 of 4 &middot; Farm Identity &amp; Soil Zone</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-sm" data-close-farm-wizard>Cancel</button>
+          <button type="button" id="bai-wiz-next" class="bai-btn-teal">Next: Crops &amp; Yields &rarr;</button>
+          <button type="button" id="bai-wiz-save" class="bai-btn-mint-hero hidden" style="padding:9px 16px;font-size:13.5px;">Save My Farm Profile &#10003;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-21-baler-ai"></script>
-  <script src="./lib/market-adapters.js?v=2026-12-21-baler-ai"></script>
-  <script src="./app.js?v=2026-12-21-baler-ai"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-21-baler-ai"></script>
+  <script src="./lib/economics.js?v=2026-12-26-baler-ai-3"></script>
+  <script src="./lib/market-adapters.js?v=2026-12-26-baler-ai-3"></script>
+  <script src="./app.js?v=2026-12-26-baler-ai-3"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-3"></script>
 </body>
 </html>

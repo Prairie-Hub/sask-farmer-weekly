@@ -6,14 +6,16 @@
 
 ## Mandatory Retention Checklist (Enforced by `scripts/qa_layout.py` & `tests/test_baler_ai.py`)
 
-1. **BALER AI SaaS Workspace Shell & All 18 Views (11 Legacy + 7 BALER AI):**
+1. **BALER AI SaaS Workspace Shell, Build My Farm Profile Studio & All 18 Views (11 Legacy + 7 BALER AI):**
    - Persistent collapsible left sidebar (`#bai-sidebar`) + white top utility bar (`Search ⌘K`, Farm selector, Edition selector, Notification Centre, Export, `+ Ask Baler AI`, User profile).
-   - All 7 BALER AI views MUST stay intact and functional: `#ask-ai`, `#economics`, `#crop-intelligence`, `#weekly-intelligence`, `#farm-profiles`, `#plans`, `#admin`.
+   - Main-page **"Build My Farm Profile" Spotlight Card (`#bai-farm-builder-spotlight`)** at the top of `#summary` + the **4-Step Visual Farm Profile Studio (`#bai-farm-wizard-modal`)** (Soil Zone cards, live crop allocation bar, soil-test residual nitrate/moisture/N-source meter, land rent & AI privacy toggles) MUST stay intact and functional.
+   - **Subscription Tiers Turned Off (`SUBSCRIPTION_TIERS_ENABLED = false`):** Do NOT display Free, Pro (Paid), or Business account tier cards, upgrade buttons, or a sidebar `#plans` link on the website until the user explicitly requests turning billing on (`functions/api/subscriptions.js` stays preserved as a dormant backend scaffold with `LIVE_PAYMENTS_ENABLED=false` and `PLANS_UI_ENABLED=false`).
+   - All 7 BALER AI views MUST stay intact and functional: `#ask-ai`, `#economics`, `#crop-intelligence`, `#weekly-intelligence`, `#farm-profiles`, `#plans` (Open Access notice), `#admin`.
    - All 11 legacy views + 53 static fallback containers (`scripts/sync_static_html.py`) + 11 unique weekly 16:9 banners MUST stay intact.
    - Compact half-page **4-Hour FutureCast HD Radar** split (`#weather .aw-radar-split`: `#sk-radar-panel` `-1h → LIVE → +4h` ECCC GeoMet HD + `#weather-indices-panel` side-by-side) MUST stay intact.
 2. **Baler AI 70B LLM + Full Historical Price & Weather Access:**
    - Keep `[ai]\nbinding = "AI"` and `SUBSCRIBERS_KV` in `wrangler.toml`.
-   - Keep all 6 BALER AI Cloudflare Pages Functions in `functions/api/`: `ai-chat.js` (Llama 3.3 70B Workers AI + Gemini/OpenAI drop-in, multi-turn memory, full current+historical `editions.json` + `data/history/markets_history.json` + `data/history/weather_history.json` + `data/rag_index.json` + marginal N-ROI math + PMRA/injection guards), `farms.js`, `inputs.js`, `directory.js`, `subscriptions.js` (`LIVE_PAYMENTS_ENABLED=false`), `admin.js`.
+   - Keep all 6 BALER AI Cloudflare Pages Functions in `functions/api/`: `ai-chat.js` (Llama 3.3 70B Workers AI + Gemini/OpenAI drop-in, multi-turn memory, full current+historical `editions.json` + `data/history/markets_history.json` + `data/history/weather_history.json` + `data/rag_index.json` + marginal N-ROI math + `soilTest` personalization + PMRA/injection guards), `farms.js` (with `soilTest`, `ownedPct`, `crops[].targetPrice`), `inputs.js`, `directory.js`, `subscriptions.js` (`LIVE_PAYMENTS_ENABLED=false`, `PLANS_UI_ENABLED=false`), `admin.js`.
    - Keep `lib/economics.js`, `lib/market-adapters.js`, and `lib/baler-ai.js`.
 3. **Mandatory Sync, Test & Deploy Commands for Every Automation Run:**
    - Always start with `git pull --ff-only origin main`.

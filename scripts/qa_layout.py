@@ -514,10 +514,61 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         if eco_check["kpis"] != 6 or not eco_check["barSvg"] or not eco_check["donutSvg"] or eco_check["tabs"] != 5:
                             errors.append(f"[{label}] #economics widgets incomplete: {eco_check}")
 
+                    if bpg == "plans":
+                        plans_check = page.evaluate(
+                            """() => ({
+                                sidebarPlansLink: Boolean(document.querySelector('#bai-sidebar a[href="#plans"]')),
+                                tierCards: document.querySelectorAll('#bai-plans-grid .bai-plan-card').length,
+                                hasOpenAccess: (document.getElementById('plans')?.textContent || '').toLowerCase().includes('open access'),
+                            })"""
+                        )
+                        if plans_check["sidebarPlansLink"] or plans_check["tierCards"] != 0 or not plans_check["hasOpenAccess"]:
+                            errors.append(f"[{label}] Subscription tiers must stay disabled (no sidebar #plans link or Free/Pro/Business cards): {plans_check}")
+
                     if screenshots_dir and bpg in ("ask-ai", "economics", "crop-intelligence", "weekly-intelligence"):
                         page.evaluate("window.scrollTo(0, 0);")
                         page.wait_for_timeout(100)
                         page.screenshot(path=str(screenshots_dir / f"{label}_{bpg.replace('-', '_')}.png"))
+
+                # Verify main-page "Build My Farm Profile" spotlight & 4-Step Visual Farm Studio
+                page.evaluate("window.location.hash = '#summary'; window.scrollTo(0, 0);")
+                page.wait_for_timeout(200)
+                wiz_open = page.evaluate(
+                    """() => {
+                        const spot = document.getElementById('bai-farm-builder-spotlight');
+                        const btn = spot ? spot.querySelector('[data-open-farm-wizard]') : null;
+                        if (btn) btn.click();
+                        const modal = document.getElementById('bai-farm-wizard-modal');
+                        return {
+                            hasSpot: Boolean(spot && spot.textContent.includes('Build My Farm Profile')),
+                            modalOpen: Boolean(modal && !modal.classList.contains('hidden')),
+                            overflow: document.documentElement.scrollWidth > window.innerWidth,
+                        };
+                    }"""
+                )
+                if not wiz_open["hasSpot"] or not wiz_open["modalOpen"] or wiz_open["overflow"]:
+                    errors.append(f"[{label}] Build My Farm Profile spotlight/studio check failed: {wiz_open}")
+                if screenshots_dir:
+                    page.wait_for_timeout(120)
+                    page.screenshot(path=str(screenshots_dir / f"{label}_farm_wizard.png"))
+                wiz_save = page.evaluate(
+                    """() => {
+                        const nameEl = document.getElementById('bai-wiz-name');
+                        if (nameEl) nameEl.value = 'QA Prairie Acres';
+                        const next = document.getElementById('bai-wiz-next');
+                        if (next) { next.click(); next.click(); next.click(); }
+                        const step4Visible = !document.querySelector('[data-wiz-pane="4"]')?.classList.contains('hidden');
+                        const saveBtn = document.getElementById('bai-wiz-save');
+                        if (saveBtn) saveBtn.click();
+                        const modalClosed = document.getElementById('bai-farm-wizard-modal')?.classList.contains('hidden');
+                        const spotUpdated = (document.getElementById('bai-farm-builder-spotlight')?.textContent || '').includes('QA Prairie Acres');
+                        localStorage.removeItem('baler_ai_farms_v1');
+                        localStorage.removeItem('baler_ai_active_farm_v1');
+                        return { step4Visible, modalClosed, spotUpdated };
+                    }"""
+                )
+                if not wiz_save["step4Visible"] or not wiz_save["modalClosed"] or not wiz_save["spotUpdated"]:
+                    errors.append(f"[{label}] 4-Step Farm Profile Studio save workflow failed: {wiz_save}")
 
                 real_console_errs = [e for e in console_errs if "ERR_FAILED" not in e]
                 if real_console_errs:

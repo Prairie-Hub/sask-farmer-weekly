@@ -116,6 +116,7 @@ export async function onRequestGet(context) {
   const email = String(url.searchParams.get('email') || request.headers.get('X-Baler-User') || '').trim().toLowerCase();
   const plans = await loadPlans(env);
   const livePaymentsEnabled = String(env.LIVE_PAYMENTS_ENABLED || 'false').toLowerCase() === 'true';
+  const plansUiEnabled = String(env.PLANS_UI_ENABLED || 'false').toLowerCase() === 'true';
 
   let userTier = 'free';
   let status = 'active';
@@ -140,6 +141,7 @@ export async function onRequestGet(context) {
 
   return jsonResponse({
     ok: true,
+    plansUiEnabled,
     livePaymentsEnabled,
     paymentProvider: env.PAYMENT_PROVIDER || 'stripe_scaffold_disabled',
     plans,

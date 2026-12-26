@@ -18,6 +18,7 @@ const INJECTION_PATTERNS = [
 const CHEMICAL_RATE_RE = /(mix(?:ing)?\s+rate|tank\s*mix|application\s+rate|spray\s+rate|ml\/ac|l\/ac|g\/ac|oz\/ac|herbicide\s+rate|fungicide\s+rate|insecticide\s+rate|glyphosate\s+rate|liberty\s+rate|heat\s+lq|roundup\s+rate)/i;
 
 const PLAN_DAILY_LIMITS = {
+  open_access: 250,
   free: 15,
   pro: 250,
   business: 500,
@@ -74,7 +75,19 @@ function sanitizeFarmContext(farmProfile, permissions) {
       crop: cleanText(c.crop || c.name, 60),
       acres: Number(c.acres) || 0,
       expectedYield: Number(c.expectedYield || c.yield) || 0,
+      targetPrice: Number(c.targetPrice) || 0,
     }));
+  }
+  if (share('soilTest', true) && farmProfile.soilTest && typeof farmProfile.soilTest === 'object') {
+    const st = farmProfile.soilTest;
+    out.soilTest = {
+      residualNLbAc: Number(st.residualNLbAc) || 0,
+      phosphorusLevel: cleanText(st.phosphorusLevel || 'medium', 20),
+      sulphurLevel: cleanText(st.sulphurLevel || 'medium', 20),
+      fieldMoisture: cleanText(st.fieldMoisture || 'adequate', 20),
+      plannedNSource: cleanText(st.plannedNSource || 'urea', 20),
+      plannedNRateLbAc: Number(st.plannedNRateLbAc) || 0,
+    };
   }
   if (share('livestock', false) && farmProfile.livestock) out.livestock = cleanText(farmProfile.livestock, 200);
   if (share('machinery', false) && farmProfile.machinery) out.machinery = cleanText(farmProfile.machinery, 240);
@@ -617,7 +630,7 @@ export async function onRequestPost(context) {
   }
 
   const userKey = EMAIL_RE.test(email) ? email : `anon:${cleanText(request.headers.get('CF-Connecting-IP') || 'local', 64)}`;
-  const planTier = ['free', 'pro', 'business'].includes(body.planTier) ? body.planTier : 'free';
+  const planTier = ['open_access', 'free', 'pro', 'business'].includes(body.planTier) ? body.planTier : 'free';
   const conversationId = cleanText(body.conversationId || `conv_${Date.now()}`, 80);
 
   // Rate limit & quota check
@@ -625,7 +638,7 @@ export async function onRequestPost(context) {
   if (!quota.allowed) {
     return jsonResponse({
       ok: false,
-      error: `Daily AI quota reached (${quota.used}/${quota.limit} requests for ${planTier.toUpperCase()}). Upgrade plan or try again tomorrow.`,
+      error: `Daily AI quota reached (${quota.used}/${quota.limit} requests). Please try again tomorrow.`,
       usage: quota,
     }, 429);
   }

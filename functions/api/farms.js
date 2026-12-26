@@ -38,9 +38,14 @@ function sanitizeFarm(input) {
         crop: cleanStr(c.crop || c.name, 60),
         acres: Math.max(0, Number(c.acres) || 0),
         expectedYield: Math.max(0, Number(c.expectedYield || c.yield) || 0),
+        targetPrice: Math.max(0, Number(c.targetPrice) || 0),
         rotationSlot: cleanStr(c.rotationSlot || '', 40),
       }))
     : [];
+  const st = input.soilTest && typeof input.soilTest === 'object' ? input.soilTest : {};
+  const validMoisture = new Set(['dry', 'adequate', 'wet']);
+  const validLevel = new Set(['low', 'medium', 'high']);
+  const validNSource = new Set(['urea', 'nh3', 'uan', 'split_esn']);
   const perms = input.aiSharing && typeof input.aiSharing === 'object' ? input.aiSharing : {};
   return {
     id: cleanStr(input.id || `farm_${Date.now()}`, 64),
@@ -48,8 +53,18 @@ function sanitizeFarm(input) {
     location: cleanStr(input.location || 'Central Saskatchewan', 120),
     soilZone: zone,
     totalAcres: Math.max(0, Number(input.totalAcres) || 0),
+    ownedPct: Math.min(100, Math.max(0, Number(input.ownedPct != null ? input.ownedPct : 50) || 0)),
+    isCustom: Boolean(input.isCustom),
     crops,
     cropRotation: cleanStr(input.cropRotation || 'Canola -> CWRS Wheat -> Pulse/Barley', 180),
+    soilTest: {
+      residualNLbAc: Math.max(0, Number(st.residualNLbAc) || 0),
+      phosphorusLevel: validLevel.has(st.phosphorusLevel) ? st.phosphorusLevel : 'medium',
+      sulphurLevel: validLevel.has(st.sulphurLevel) ? st.sulphurLevel : 'medium',
+      fieldMoisture: validMoisture.has(st.fieldMoisture) ? st.fieldMoisture : 'adequate',
+      plannedNSource: validNSource.has(st.plannedNSource) ? st.plannedNSource : 'urea',
+      plannedNRateLbAc: Math.max(0, Number(st.plannedNRateLbAc) || 0),
+    },
     livestock: cleanStr(input.livestock || '', 200),
     machinery: cleanStr(input.machinery || '', 240),
     fertilizerProgram: cleanStr(input.fertilizerProgram || '', 240),
@@ -61,6 +76,7 @@ function sanitizeFarm(input) {
       soilZone: perms.soilZone !== false,
       acres: perms.acres !== false,
       crops: perms.crops !== false,
+      soilTest: perms.soilTest !== false,
       livestock: Boolean(perms.livestock),
       machinery: Boolean(perms.machinery),
       fertilizerProgram: perms.fertilizerProgram !== false,

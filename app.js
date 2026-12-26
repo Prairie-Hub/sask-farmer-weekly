@@ -2504,8 +2504,8 @@
     { id: 'checklist', label: 'Checklist', title: 'Mon–Fri Farm Checklist' },
     { id: 'events', label: 'Events', title: '2027 Farm Shows & AGMs' },
     { id: 'websites', label: 'Main Websites', title: 'Main SK Farm Websites' },
-    { id: 'farm-profiles', label: 'Farm Profiles', title: 'Farm Profiles & AI Privacy' },
-    { id: 'plans', label: 'Plans & Usage', title: 'Plans, Quotas & Billing' },
+    { id: 'farm-profiles', label: 'Build My Farm Profile', title: 'Build My Farm Profile & AI Privacy' },
+    { id: 'plans', label: 'Open Access', title: 'BALER AI — Open Access' },
     { id: 'admin', label: 'Admin Console', title: 'Administration & Moderation' },
     { id: 'subscribe', label: 'Account', title: 'Account & Member Sign-In' }
   ];
