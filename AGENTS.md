@@ -1,0 +1,38 @@
+# BALER AI — Mandatory Automation & Retention Contract (`https://balertwine.ca/`)
+
+> **CRITICAL FOR ALL SCHEDULED AUTOMATIONS (Every-2-Day Market Close & Weekly Sunday Auto-Update):**
+> This repository is **BALER AI** (*"Your farm. Your numbers. Smarter decisions."*), upgraded from Baler Twine — Saskatchewan Farm Weekly.
+> **NEVER revert, remove, overwrite, or downgrade any BALER AI component, API, AI binding, or 4-hour HD radar upgrade**, even if an older scheduled trigger prompt mentions pre-AI wording.
+
+## Mandatory Retention Checklist (Enforced by `scripts/qa_layout.py` & `tests/test_baler_ai.py`)
+
+1. **BALER AI SaaS Workspace Shell & All 18 Views (11 Legacy + 7 BALER AI):**
+   - Persistent collapsible left sidebar (`#bai-sidebar`) + white top utility bar (`Search ⌘K`, Farm selector, Edition selector, Notification Centre, Export, `+ Ask Baler AI`, User profile).
+   - All 7 BALER AI views MUST stay intact and functional: `#ask-ai`, `#economics`, `#crop-intelligence`, `#weekly-intelligence`, `#farm-profiles`, `#plans`, `#admin`.
+   - All 11 legacy views + 53 static fallback containers (`scripts/sync_static_html.py`) + 11 unique weekly 16:9 banners MUST stay intact.
+   - Compact half-page **4-Hour FutureCast HD Radar** split (`#weather .aw-radar-split`: `#sk-radar-panel` `-1h → LIVE → +4h` ECCC GeoMet HD + `#weather-indices-panel` side-by-side) MUST stay intact.
+2. **Baler AI 70B LLM + Full Historical Price & Weather Access:**
+   - Keep `[ai]\nbinding = "AI"` and `SUBSCRIBERS_KV` in `wrangler.toml`.
+   - Keep all 6 BALER AI Cloudflare Pages Functions in `functions/api/`: `ai-chat.js` (Llama 3.3 70B Workers AI + Gemini/OpenAI drop-in, multi-turn memory, full current+historical `editions.json` + `data/history/markets_history.json` + `data/history/weather_history.json` + `data/rag_index.json` + marginal N-ROI math + PMRA/injection guards), `farms.js`, `inputs.js`, `directory.js`, `subscriptions.js` (`LIVE_PAYMENTS_ENABLED=false`), `admin.js`.
+   - Keep `lib/economics.js`, `lib/market-adapters.js`, and `lib/baler-ai.js`.
+3. **Mandatory Sync, Test & Deploy Commands for Every Automation Run:**
+   - Always start with `git pull --ff-only origin main`.
+   - Never edit archived editions (`data/editions.json` index `1+`); only update or prepend index `0`.
+   - After any data update, run:
+     ```bash
+     python3 scripts/publish_edition.py --sync-seo
+     python3 scripts/sync_static_html.py
+     python3 scripts/db_store.py --ingest --with-live-boc --export-history
+     python3 scripts/db_migrations.py
+     python3 scripts/build_rag_index.py
+     python3 audit_consistency.py
+     node tests/test_economics.mjs
+     python3 tests/test_baler_ai.py
+     python3 scripts/qa_layout.py --screenshots-dir /tmp/bt_qa
+     ```
+   - Deploy ONLY after all tests & 18-page QA pass using:
+     ```bash
+     python3 scripts/deploy_cloudflare.py
+     ```
+     (`deploy_cloudflare.py` compiles `_worker.js` with all 11 APIs, deploys `lib/` + `data/rag_index.json` + `data/history/`, and runs automatic Google Drive backup to `G:\My Drive\Ruwinda\Bailertwine`.)
+   - Keep `google0f2696c92750283a.html` and `wrangler.toml` untouched, never commit `.wrangler/`, and keep chat updates minimal (send the summary via email to `ruwindafdo@gmail.com`).

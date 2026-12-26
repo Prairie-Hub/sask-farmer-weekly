@@ -558,8 +558,16 @@ def sync_seo_files(archive: list[dict]) -> None:
 
     doc = _prerender_tables(doc, latest)
     doc = _sync_editorial_images(doc, latest, lastmod)
-    doc = re.sub(r'(href="\./styles\.css)(?:\?[^"]*)?(")', rf"\g<1>?v={lastmod}\g<2>", doc, count=1)
-    doc = re.sub(r'(src="\./app\.js)(?:\?[^"]*)?(")', rf"\g<1>?v={lastmod}\g<2>", doc, count=1)
+    asset_ver = f"{lastmod}-baler-ai"
+    doc = re.sub(r'(href="\./styles\.css)(?:\?[^"]*)?(")', rf"\g<1>?v={asset_ver}\g<2>", doc, count=1)
+    doc = re.sub(r'(src="\./app\.js)(?:\?[^"]*)?(")', rf"\g<1>?v={asset_ver}\g<2>", doc, count=1)
+    for lib_name in ("economics.js", "market-adapters.js", "baler-ai.js"):
+        doc = re.sub(
+            rf'(src="\./lib/{re.escape(lib_name)})(?:\?[^"]*)?(")',
+            rf"\g<1>?v={asset_ver}\g<2>",
+            doc,
+            count=1,
+        )
     atomic_write_text(index_path, doc)
 
 
