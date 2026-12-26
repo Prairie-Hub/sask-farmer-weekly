@@ -466,7 +466,10 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                                 return { hadChip: Boolean(chip) };
                             }"""
                         )
-                        page.wait_for_timeout(220)
+                        try:
+                            page.wait_for_selector("#bai-ai-feed .bai-msg-actions", timeout=6000)
+                        except Exception:
+                            page.wait_for_timeout(300)
                         ai_after = page.evaluate(
                             """() => ({
                                 msgCount: document.querySelectorAll('#bai-ai-feed .bai-msg').length,
