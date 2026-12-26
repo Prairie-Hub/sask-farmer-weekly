@@ -1380,7 +1380,7 @@ table.data-table.sls-weights-table tbody tr:nth-child(even) td {
 
 .calls-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -2628,32 +2628,28 @@ table.data-table tbody tr:hover {
   padding: 16px 0 0;
 }
 
+.farm-selector-shell.is-compact:not(.is-expanded) {
+  padding: 0;
+}
+
 .farm-selector-shell .profile-bar {
   margin-bottom: 0;
 }
 
 .farm-compact-bar {
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 9px 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.farm-selector-shell.is-compact .farm-compact-bar {
-  display: flex;
+  display: none !important;
 }
 
 .farm-selector-shell.is-compact:not(.is-expanded) #profile-bar {
   display: none;
 }
 
+.farm-selector-shell.is-compact.is-expanded {
+  padding: 12px 0 0;
+}
+
 .farm-selector-shell.is-compact.is-expanded #profile-bar {
-  margin-top: 10px;
+  margin-top: 0;
 }
 
 .farm-compact-info {
@@ -4913,16 +4909,22 @@ body.bai-app .header-inner {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .bai-topbar-title {
   margin: 0;
+  padding-left: 10px;
+  border-left: 1px solid #D9E2DB;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--bai-forest);
   letter-spacing: -0.02em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .bai-topbar-tools {
@@ -4931,6 +4933,7 @@ body.bai-app .header-inner {
   gap: 8px;
   margin-left: auto;
   flex-wrap: nowrap;
+  flex-shrink: 0;
   min-width: 0;
 }
 
@@ -6390,15 +6393,16 @@ body.bai-app .header-inner {
 
 .bai-legal-disclaimer {
   margin-top: 18px;
-  padding: 14px 16px;
+  padding: 14px 18px;
   border-radius: 12px;
-  background: rgba(255, 251, 242, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: #D7E2DA;
+  background: #EFECE3;
+  border: 1px solid #D8D1C0;
+  border-left: 4px solid var(--pine);
+  font-size: 12px;
+  line-height: 1.58;
+  color: #3E4A42;
 }
-.bai-legal-disclaimer strong { color: #FFFFFF; }
+.bai-legal-disclaimer strong { color: #142419; }
 
 /* Per-Plot Field & Fertilizer Blend Builder (Step 2 Studio) */
 .bai-plot-card {
@@ -6833,6 +6837,126 @@ body.bai-app .header-inner {
   .bai-term-map-pane, .bai-term-chart-pane { padding: 10px; }
   .bai-terminal-controls select { max-width: 100%; }
 }
+
+/* =========================================================================
+   SITE-WIDE ALIGNMENT, SYMMETRICAL GRIDS & ANTI-OVERFLOW POLISH
+   ========================================================================= */
+.bai-topbar-brand-pill strong {
+  letter-spacing: 0.04em;
+}
+
+.desk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.policy-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+#bai-grants-cards.bai-dir-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.zone-card-head,
+.card-head {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: flex-start;
+}
+
+.zone-card-head .badge,
+.card-head .badge {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.aw-city-bar .source-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 5px 11px;
+}
+
+.bai-fp-spot-toprow {
+  flex-wrap: wrap;
+}
+
+.bai-field-span2 {
+  grid-column: span 2;
+}
+
+.bai-perm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+
+.bai-perm-grid label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #213026;
+  margin: 0;
+  cursor: pointer;
+}
+
+#ice-canola-panel table.data-table th,
+#markets table.data-table th {
+  white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+  .bai-ai-main-card {
+    order: -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .bai-topbar-title {
+    border-left: none;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .policy-checks-grid,
+  #bai-grants-cards.bai-dir-grid,
+  .calls-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .bai-field-span2 {
+    grid-column: auto;
+  }
+  .bai-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .bai-perm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sticky-filter-meta {
+    margin-left: 0;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sticky-filter-meta .pill,
+  .sticky-filter-meta .btn {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+}
+
 
 
 

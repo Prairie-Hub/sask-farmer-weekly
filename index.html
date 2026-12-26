@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-26-baler-ai-8" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-21-baler-ai" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -244,7 +244,9 @@
           </label>
         </div>
         <div class="sticky-filter-meta">
-          <span id="sticky-filter-status" class="sticky-filter-status">Dark Brown &middot; Mixed Farm</span>
+          <span id="sticky-filter-status" class="sticky-filter-status sr-only">Dark Brown &middot; Mixed Farm</span>
+          <button type="button" id="farm-compact-scope-btn" class="pill" data-toggle-scope>Show All SK</button>
+          <button type="button" id="farm-map-toggle-btn" class="btn btn-sm" aria-expanded="false" aria-controls="profile-bar">Change Farm Map</button>
           <button id="sticky-print-btn" type="button" class="btn btn-sm btn-print" data-print-brief>Print / Save Brief</button>
         </div>
       </div>
@@ -306,10 +308,6 @@
           <div class="farm-compact-info">
             <span class="farm-pin-dot" aria-hidden="true"></span>
             <span id="farm-compact-text">Central SK &middot; Dark Brown Soil Zone &middot; Mixed Farm &middot; Local View</span>
-          </div>
-          <div class="farm-compact-actions">
-            <button type="button" id="farm-compact-scope-btn" class="pill" data-toggle-scope>Show All SK</button>
-            <button type="button" id="farm-map-toggle-btn" class="btn btn-sm" aria-expanded="false" aria-controls="profile-bar">Change Farm Map</button>
           </div>
         </div>
 
@@ -375,8 +373,7 @@
               <h2 id="bai-dash-greeting">Good day, Saskatchewan Producer</h2>
               <p id="bai-dash-sub" class="bai-dash-sub">Verified Saskatchewan grain markets, ECCC weather intelligence, deterministic farm economics &amp; official grants.</p>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="bai-btn-teal" data-open-farm-wizard>Build My Farm Profile</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <a href="#economics" class="btn btn-sm">Farm Economics</a>
               <a href="#weekly-intelligence" class="btn btn-sm btn-primary">Weekly Report</a>
             </div>
@@ -490,7 +487,7 @@
       <article class="zone-card">
         <div class="zone-card-head">
           <span class="zone-card-eyebrow">Markets &amp; Local Auction</span>
-          <span class="badge badge-primary">PDQ · Dec 18, 2026 (Canola) · Dec 14, 2026 (Cereals/Peas)</span>
+          <span class="badge badge-primary">PDQ · Dec 18</span>
         </div>
         <h3>Grain Carry &amp; SLS Saskatoon</h3>
         <ul class="zone-card-list">
@@ -1419,7 +1416,7 @@
         </div>
 
           <!-- Crops + Carry Calculator -->
-          <div class="desk-grid">
+          <div class="desk-stack">
             <div class="panel">
               <div class="section-header">
                 <h3>Grain, Oilseed &amp; Pulse Benchmarks + Advice</h3>
@@ -1700,12 +1697,6 @@
           <div class="livestock-bench-title">D1 / D2 Cull Cows (SLS Ring &amp; Canfax)</div>
           <div class="livestock-bench-vals mono"><div class="livestock-bench-line">SLS D1/D2 Cows $1.90–$2.20/lb</div><div class="livestock-bench-line">Mature Bulls $2.20–$2.40/lb</div><div class="livestock-bench-line">AB D2 Avg $202.50/cwt (-$4 WoW)</div></div>
           <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 15, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">ABP / SLS Report ↗</a></div>
-        </article>
-      
-        <article class="livestock-bench-card">
-          <div class="livestock-bench-title">D3 Cows / Feeder Cows (SLS &amp; Canfax)</div>
-          <div class="livestock-bench-vals mono"><div class="livestock-bench-line">SLS D1/D2 Cows $1.90–$2.20/lb</div><div class="livestock-bench-line">Mature Bulls $2.20–$2.40/lb</div><div class="livestock-bench-line">AB D2 Avg $202.50/cwt (-$4 WoW)</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 15, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
         </article>
       
         <article class="livestock-bench-card">
@@ -2191,7 +2182,7 @@
             </div>
           </article>
 
-          <div class="desk-grid">
+          <div class="desk-stack">
             <div class="panel">
               <div class="section-header">
                 <h3>Active 2027 Western Canada Grower Rebates</h3>
@@ -3382,7 +3373,7 @@
             </div>
           </section>
 
-          <div class="desk-grid">
+          <div class="desk-stack">
             <div class="panel">
               <h3>Upcoming Saskatchewan Deadlines</h3>
               <div class="table-scroll" style="margin-top:10px;">
@@ -3562,7 +3553,7 @@
 
             <div class="panel">
               <h3>2026 Policy Reality Checks</h3>
-              <div id="policy-alerts-list" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+              <div id="policy-alerts-list" class="policy-checks-grid">
         <div class="callout-box">
           <strong>EFP Decommissioned → Online Agri-Environmental Risk Assessment</strong>
           <span>Saskatchewan retired the old Environmental Farm Plan on Dec 31, 2024. Complete the free online Agri-Environmental Risk Assessment before applying for FRWIP, RALP, or AgriInvest matching funds.</span>
@@ -4722,14 +4713,14 @@
               <div class="bai-field"><label for="bai-fp-acres">Total Cultivated Acres</label><input id="bai-fp-acres" type="number" min="0" /></div>
               <div class="bai-field"><label for="bai-fp-rent">Est. Land Rental ($/ac)</label><input id="bai-fp-rent" type="number" min="0" /></div>
               <div class="bai-field"><label for="bai-fp-other">Other Production Expenses ($/ac)</label><input id="bai-fp-other" type="number" min="0" /></div>
-              <div class="bai-field" style="grid-column:span 2;"><label for="bai-fp-rotation">Crop Rotation</label><input id="bai-fp-rotation" type="text" /></div>
-              <div class="bai-field" style="grid-column:span 2;"><label for="bai-fp-fert">Fertilizer Program</label><input id="bai-fp-fert" type="text" /></div>
+              <div class="bai-field bai-field-span2"><label for="bai-fp-rotation">Crop Rotation</label><input id="bai-fp-rotation" type="text" /></div>
+              <div class="bai-field bai-field-span2"><label for="bai-fp-fert">Fertilizer Program</label><input id="bai-fp-fert" type="text" /></div>
               <div class="bai-field"><label for="bai-fp-livestock">Livestock (Optional)</label><input id="bai-fp-livestock" type="text" /></div>
               <div class="bai-field"><label for="bai-fp-machinery">Machinery (Optional)</label><input id="bai-fp-machinery" type="text" /></div>
             </div>
             <div class="bai-note-box" style="margin-bottom:12px;">
               <strong>AI Assistant Sharing Permissions:</strong>
-              <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;">
+              <div class="bai-perm-grid">
                 <label><input type="checkbox" id="bai-fp-sh-name" checked /> Farm Name</label>
                 <label><input type="checkbox" id="bai-fp-sh-loc" checked /> Location &amp; Soil Zone</label>
                 <label><input type="checkbox" id="bai-fp-sh-acres" checked /> Cultivated Acres</label>
@@ -5155,9 +5146,9 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-26-baler-ai-7"></script>
-  <script src="./lib/market-adapters.js?v=2026-12-26-baler-ai-7"></script>
-  <script src="./app.js?v=2026-12-26-baler-ai-7"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-8"></script>
+  <script src="./lib/economics.js?v=2026-12-21-baler-ai"></script>
+  <script src="./lib/market-adapters.js?v=2026-12-21-baler-ai"></script>
+  <script src="./app.js?v=2026-12-21-baler-ai"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-21-baler-ai"></script>
 </body>
 </html>
