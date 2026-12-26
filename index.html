@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-26-baler-ai-6" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-26-baler-ai-8" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -84,16 +84,19 @@
     <span>https://balertwine.ca/</span>
   </div>
 
-  <!-- Persistent Left SaaS Sidebar (Mockup 1 + Phase 2 Primary Navigation) -->
+  <!-- Collapsible Slide-Over Left Navigation Drawer (Closed by Default on Desktop & Mobile) -->
   <div id="bai-sidebar-backdrop" class="bai-sidebar-backdrop hidden" aria-hidden="true"></div>
-  <aside id="bai-sidebar" class="bai-sidebar" aria-label="BALER AI primary navigation">
-    <a href="#summary" class="bai-sidebar-brand">
-      <span class="bai-brand-icon" aria-hidden="true">BA</span>
-      <span class="bai-brand-text">
-        <strong>BALER AI</strong>
-        <span>Farm Intelligence. Smarter Decisions.</span>
-      </span>
-    </a>
+  <aside id="bai-sidebar" class="bai-sidebar" aria-label="BALER AI primary navigation" aria-hidden="true">
+    <div class="bai-sidebar-head">
+      <a href="#summary" class="bai-sidebar-brand">
+        <span class="bai-brand-icon" aria-hidden="true">BA</span>
+        <span class="bai-brand-text">
+          <strong>BALER AI</strong>
+          <span>Farm Intelligence. Smarter Decisions.</span>
+        </span>
+      </a>
+      <button id="bai-sidebar-close-btn" type="button" class="bai-sidebar-close-btn" aria-label="Close navigation menu" title="Close menu">&times;</button>
+    </div>
 
     <div class="bai-nav-group-label">Platform</div>
     <nav class="bai-sidebar-nav" aria-label="Core modules">
@@ -129,7 +132,11 @@
     <div class="container">
       <div class="header-inner">
         <div class="bai-topbar-left">
-          <button id="bai-sidebar-mobile-btn" type="button" class="btn btn-sm bai-sidebar-mobile-btn" aria-label="Open navigation sidebar">&#9776; Menu</button>
+          <button id="bai-sidebar-mobile-btn" type="button" class="btn btn-sm bai-sidebar-mobile-btn" aria-label="Toggle navigation menu" aria-controls="bai-sidebar" aria-expanded="false">&#9776; Menu</button>
+          <a href="#summary" class="bai-topbar-brand-pill" aria-label="BALER AI Dashboard">
+            <span class="bai-brand-icon bai-brand-icon-sm" aria-hidden="true">BA</span>
+            <strong>BALER AI</strong>
+          </a>
           <a href="#summary" class="brand" style="display:none;" aria-label="BALER AI">
             <img class="brand-logo-img" src="./assets/baler-twine-logo.png?v=2" alt="BALER AI" height="36" draggable="false" />
           </a>
@@ -5151,6 +5158,6 @@
   <script src="./lib/economics.js?v=2026-12-26-baler-ai-7"></script>
   <script src="./lib/market-adapters.js?v=2026-12-26-baler-ai-7"></script>
   <script src="./app.js?v=2026-12-26-baler-ai-7"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-7"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-8"></script>
 </body>
 </html>

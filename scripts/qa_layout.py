@@ -583,9 +583,45 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         page.wait_for_timeout(100)
                         page.screenshot(path=str(screenshots_dir / f"{label}_{bpg.replace('-', '_')}.png"))
 
-                # Verify main-page "Build My Farm Profile" spotlight & 4-Step Visual Farm Studio (incl. Step 2 Per-Plot & Fertilizer Blend Builder)
+                # Verify slide-over left sidebar drawer starts closed (not always on), opens via Menu button, and closes via Close button
+                page.evaluate("window.location.hash = '#markets'; window.scrollTo(0, 0);")
+                page.wait_for_timeout(250)
+                mkt_5yr_chk = page.evaluate(
+                    """() => {
+                        const term = document.getElementById('bai-market-terminal');
+                        const fcRows = term ? term.querySelectorAll('.bai-term-fc-table tbody tr').length : 0;
+                        const sdKpis = term ? term.querySelectorAll('.bai-term-sd-kpi').length : 0;
+                        const hasFan = Boolean(term && term.querySelector('.bai-term-svg polygon'));
+                        const overflow = document.documentElement.scrollWidth > window.innerWidth;
+                        return { fcRows, sdKpis, hasFan, overflow };
+                    }"""
+                )
+                if mkt_5yr_chk["fcRows"] != 6 or mkt_5yr_chk["sdKpis"] != 4 or not mkt_5yr_chk["hasFan"] or mkt_5yr_chk["overflow"]:
+                    errors.append(f"[{label}] #markets 5-year StatCan history & 6-month SD forecast check failed: {mkt_5yr_chk}")
+                if screenshots_dir:
+                    page.wait_for_timeout(100)
+                    page.screenshot(path=str(screenshots_dir / f"{label}_markets_5yr_sd.png"))
+
                 page.evaluate("window.location.hash = '#summary'; window.scrollTo(0, 0);")
                 page.wait_for_timeout(200)
+                drawer_chk = page.evaluate(
+                    """() => {
+                        const sb = document.getElementById('bai-sidebar');
+                        const openBtn = document.getElementById('bai-sidebar-mobile-btn');
+                        const closeBtn = document.getElementById('bai-sidebar-close-btn');
+                        const startsClosed = Boolean(sb && !sb.classList.contains('is-open'));
+                        const btnVisible = Boolean(openBtn && openBtn.getBoundingClientRect().width > 0);
+                        if (openBtn) openBtn.click();
+                        const opened = Boolean(sb && sb.classList.contains('is-open'));
+                        if (closeBtn) closeBtn.click();
+                        const closed = Boolean(sb && !sb.classList.contains('is-open'));
+                        return { startsClosed, btnVisible, opened, closed };
+                    }"""
+                )
+                if not all(drawer_chk.values()):
+                    errors.append(f"[{label}] Slide-over left sidebar drawer check failed: {drawer_chk}")
+
+                # Verify main-page "Build My Farm Profile" spotlight & 4-Step Visual Farm Studio (incl. Step 2 Per-Plot & Fertilizer Blend Builder)
                 wiz_open = page.evaluate(
                     """() => {
                         const spot = document.getElementById('bai-farm-builder-spotlight');

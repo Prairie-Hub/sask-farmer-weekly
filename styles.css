@@ -4658,31 +4658,95 @@ body.bai-app {
   color: #16211B;
 }
 
-/* Persistent Left Sidebar (Mockup 1) */
+/* Collapsible Slide-Over Left Navigation Drawer (Closed by Default on Desktop & Mobile) */
 .bai-sidebar {
   position: fixed;
   top: 0;
   left: 0;
   bottom: 0;
-  width: var(--bai-sidebar-w);
+  width: min(272px, 86vw);
   background: var(--bai-surface);
   border-right: 1px solid var(--bai-border);
-  z-index: 120;
+  z-index: 1400;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 18px 14px 20px;
+  padding: 16px 14px 20px;
+  transform: translateX(-104%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+  will-change: transform;
+}
+
+.bai-sidebar.is-open {
+  transform: translateX(0);
+  box-shadow: 14px 0 38px rgba(15, 23, 42, 0.24);
+}
+
+.bai-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 14px;
+  border-bottom: 1px solid #EEF2ED;
+  margin-bottom: 10px;
 }
 
 .bai-sidebar-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 16px;
   text-decoration: none;
   color: var(--bai-forest);
-  border-bottom: 1px solid #EEF2ED;
-  margin-bottom: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bai-sidebar-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #DCE5DF;
+  background: #F6F9F7;
+  color: #24392C;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.bai-sidebar-close-btn:hover {
+  background: #143623;
+  color: #FFFFFF;
+  border-color: #143623;
+}
+
+.bai-topbar-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--bai-forest);
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  padding-right: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bai-brand-icon-sm {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 11.5px;
+}
+
+@media (max-width: 640px) {
+  .bai-topbar-brand-pill { display: none; }
 }
 
 .bai-brand-icon {
@@ -4797,39 +4861,37 @@ body.bai-app {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.42);
-  z-index: 115;
+  backdrop-filter: blur(2px);
+  z-index: 1350;
 }
 
-/* Offset shell on Desktop >= 1080px */
-@media (min-width: 1080px) {
-  body.bai-app .site-header,
-  body.bai-app .sticky-filter-bar,
-  body.bai-app .wire-bar,
-  body.bai-app main,
-  body.bai-app .site-footer {
-    margin-left: var(--bai-sidebar-w);
-    width: calc(100% - var(--bai-sidebar-w));
-  }
-  body.bai-app .main-nav {
-    display: none !important;
-  }
-  body.bai-app .bai-sidebar-mobile-btn {
-    display: none !important;
-  }
+/* Full-width canvas across all viewports; slide-over drawer opens on demand via Menu button */
+body.bai-app .site-header,
+body.bai-app .sticky-filter-bar,
+body.bai-app .wire-bar,
+body.bai-app main,
+body.bai-app .site-footer {
+  margin-left: 0;
+  width: 100%;
 }
 
-@media (max-width: 1079px) {
-  .bai-sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.22s ease;
-  }
-  .bai-sidebar.is-open {
-    transform: translateX(0);
-    box-shadow: 12px 0 32px rgba(15, 23, 42, 0.22);
-  }
-  body.bai-app .main-nav {
-    display: none !important;
-  }
+body.bai-app .main-nav {
+  display: none !important;
+}
+
+body.bai-app .bai-sidebar-mobile-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  border-color: #CFDCD3;
+  background: #FFFFFF;
+  color: #143623;
+}
+
+body.bai-app .bai-sidebar-mobile-btn:hover {
+  background: #F0F6F2;
+  border-color: #143623;
 }
 
 /* Crisp White SaaS Topbar (Mockup 1) */
@@ -5701,6 +5763,16 @@ body.bai-app .header-inner {
   border: 1px solid #24324B;
   border-radius: 12px;
   padding: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bai-term-charts-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .bai-term-pane-head {
@@ -5834,8 +5906,8 @@ body.bai-app .header-inner {
 /* Responsive Breakpoints (Zero Horizontal Overflow on 390px Mobile) */
 @media (max-width: 1180px) {
   .bai-m3-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .bai-ai-shell { grid-template-columns: 1fr; }
-  .bai-eco-charts-grid, .bai-terminal-grid { grid-template-columns: 1fr; }
+  .bai-ai-shell { grid-template-columns: minmax(0, 1fr); }
+  .bai-eco-charts-grid, .bai-terminal-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 900px) {
@@ -6687,6 +6759,81 @@ body.bai-app .header-inner {
 @media (max-width: 720px) {
   .bai-tornado-row { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* 5-Year StatCan Historical Stats & 6-Month SD Forecast Panel */
+.bai-term-sd-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.bai-term-sd-kpi {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bai-term-sd-kpi span { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: #94A3B8; font-weight: 700; }
+.bai-term-sd-kpi strong { font-size: 13px; color: #F8FAFC; }
+.bai-term-sd-kpi small { font-size: 10.5px; color: #94A3B8; }
+
+.bai-term-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: #CBD5E1;
+}
+.bai-term-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.bai-term-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+
+.bai-term-fc-table-wrap {
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  padding: 10px 12px;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.bai-term-fc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  color: #E2E8F0;
+}
+.bai-term-fc-table th {
+  text-align: left;
+  padding: 5px 6px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94A3B8;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  white-space: nowrap;
+}
+.bai-term-fc-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  white-space: nowrap;
+}
+.bai-term-fc-note {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #94A3B8;
+}
+@media (max-width: 640px) {
+  .bai-term-sd-kpis { grid-template-columns: 1fr; }
+  .bai-terminal-grid { padding: 10px; gap: 10px; }
+  .bai-term-map-pane, .bai-term-chart-pane { padding: 10px; }
+  .bai-terminal-controls select { max-width: 100%; }
+}
+
 
 
 
