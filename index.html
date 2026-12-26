@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-26-baler-ai-5" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-26-baler-ai-6" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -4911,8 +4911,8 @@
         </div>
         <div class="bai-wiz-stepper" role="tablist" aria-label="Farm profile builder steps">
           <button type="button" class="bai-wiz-step-btn is-active" data-wiz-step="1" role="tab" aria-selected="true"><span class="bai-wiz-num">1</span><span>Farm &amp; Soil</span></button>
-          <button type="button" class="bai-wiz-step-btn" data-wiz-step="2" role="tab" aria-selected="false"><span class="bai-wiz-num">2</span><span>Plots &amp; Blends</span></button>
-          <button type="button" class="bai-wiz-step-btn" data-wiz-step="3" role="tab" aria-selected="false"><span class="bai-wiz-num">3</span><span>Soil Test &amp; N</span></button>
+          <button type="button" class="bai-wiz-step-btn" data-wiz-step="2" role="tab" aria-selected="false"><span class="bai-wiz-num">2</span><span>Plots &amp; Crops</span></button>
+          <button type="button" class="bai-wiz-step-btn" data-wiz-step="3" role="tab" aria-selected="false"><span class="bai-wiz-num">3</span><span>Per-Plot Fert &amp; Soil</span></button>
           <button type="button" class="bai-wiz-step-btn" data-wiz-step="4" role="tab" aria-selected="false"><span class="bai-wiz-num">4</span><span>Costs &amp; AI Privacy</span></button>
         </div>
       </div>
@@ -5002,7 +5002,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;margin-bottom:6px;flex-wrap:wrap;">
             <div>
               <strong style="font-size:13px;color:#142419;display:block;">Field Plots &amp; Per-Plot Fertilizer Blends</strong>
-              <span style="font-size:11.5px;color:#5D6C63;">Add plots (e.g. Canola 50 ac, Wheat 10 ac) and set each plot's fertilizer blend from product dropdowns (%) or old-school N-P-K-S details.</span>
+              <span style="font-size:11.5px;color:#5D6C63;">Add each field plot (e.g. Canola 50 ac, Wheat 10 ac) and enter its fertilizer mix in <strong>Exact lb/ac</strong>, <strong>Blend %</strong>, or <strong>Old-School N-P-K-S</strong>.</span>
             </div>
             <button type="button" id="bai-wiz-add-crop" class="btn btn-sm btn-primary">+ Add Field Plot</button>
           </div>
@@ -5014,23 +5014,25 @@
           </div>
         </div>
 
-        <!-- STEP 3: Soil Test, Moisture & Nitrogen Plan -->
+        <!-- STEP 3: Per-Plot Soil Test, Application Rates & Accurate Fertilizer Mix -->
         <div class="bai-wiz-pane hidden" data-wiz-pane="3">
-          <div class="bai-form-grid">
-            <div class="bai-field">
-              <label>Current Field / Subsoil Moisture</label>
-              <div class="bai-seg-group" id="bai-wiz-moisture-group">
-                <button type="button" class="bai-seg-btn" data-wiz-moisture="dry">Dry / Short</button>
-                <button type="button" class="bai-seg-btn is-selected" data-wiz-moisture="adequate">Adequate</button>
-                <button type="button" class="bai-seg-btn" data-wiz-moisture="wet">Wet / Excess</button>
-              </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:13.5px;color:#142419;display:block;">Per-Plot Fertilizer Application Rates, Mix &amp; Soil Test</strong>
+              <span style="font-size:11.5px;color:#5D6C63;">Select each crop plot below to enter its exact fertilizer product rates (<strong>lb/ac</strong>), blend percentages (<strong>%</strong>), or old-school <strong>N-P-K-S</strong>, plus plot residual nitrate &amp; moisture.</span>
             </div>
+          </div>
+
+          <!-- Plot Selector Tabs -->
+          <div id="bai-wiz-s3-plot-tabs" class="bai-s3-plot-tabs" role="tablist" aria-label="Select crop plot to edit fertilizer and soil test"></div>
+
+          <!-- Active Plot Soil Test & Fertilizer Mix Editor -->
+          <div id="bai-wiz-s3-plot-editor" class="bai-s3-editor-card"></div>
+
+          <!-- Whole-Farm Soil P & S Baseline -->
+          <div class="bai-form-grid" style="margin-top:10px;align-items:end;">
             <div class="bai-field">
-              <label for="bai-wiz-residual-n">Soil-Test Residual Nitrate (0&ndash;24&Prime;, lb N/ac)</label>
-              <input id="bai-wiz-residual-n" type="number" min="0" max="250" step="1" value="32" />
-            </div>
-            <div class="bai-field">
-              <label>Soil Test Phosphorus (P)</label>
+              <label>Farm Phosphorus (P) Baseline</label>
               <div class="bai-seg-group" id="bai-wiz-p-group">
                 <button type="button" class="bai-seg-btn" data-wiz-p="low">Low</button>
                 <button type="button" class="bai-seg-btn is-selected" data-wiz-p="medium">Medium</button>
@@ -5038,7 +5040,7 @@
               </div>
             </div>
             <div class="bai-field">
-              <label>Soil Test Sulphur (S)</label>
+              <label>Farm Sulphur (S) Baseline</label>
               <div class="bai-seg-group" id="bai-wiz-s-group">
                 <button type="button" class="bai-seg-btn" data-wiz-s="low">Low</button>
                 <button type="button" class="bai-seg-btn is-selected" data-wiz-s="medium">Medium</button>
@@ -5047,52 +5049,13 @@
             </div>
           </div>
 
-          <div style="margin-top:12px;">
-            <label style="display:block;font-size:12px;font-weight:700;color:#28392F;margin-bottom:8px;">Primary Nitrogen Source</label>
-            <div class="bai-zone-card-grid" id="bai-wiz-nsource-cards">
-              <button type="button" class="bai-visual-choice is-selected" data-wiz-nsource="urea">
-                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#18794E,#0E4B30);"></span>
-                <div>
-                  <strong>Granular Urea (46-0-0)</strong>
-                  <span>DTN SK Est. ~$1,013/t &middot; ~$1.00/lb actual N. Versatile side-band or mid-row.</span>
-                </div>
-              </button>
-              <button type="button" class="bai-visual-choice" data-wiz-nsource="nh3">
-                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#0284C7,#0369A1);"></span>
-                <div>
-                  <strong>Anhydrous Ammonia (82-0-0)</strong>
-                  <span>Highest N concentration (~$0.88/lb N est.) &middot; Fall or spring banded.</span>
-                </div>
-              </button>
-              <button type="button" class="bai-visual-choice" data-wiz-nsource="uan">
-                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#D97706,#B45309);"></span>
-                <div>
-                  <strong>Liquid UAN (28-0-0)</strong>
-                  <span>Ideal for dribble-band top-dress or split in-crop moisture-triggered N.</span>
-                </div>
-              </button>
-              <button type="button" class="bai-visual-choice" data-wiz-nsource="split_esn">
-                <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#7C3AED,#5B21B6);"></span>
-                <div>
-                  <strong>Split-N / ESN Controlled Blend</strong>
-                  <span>Reduces volatilization &amp; leaching risk in high-moisture Black/Dark Brown soils.</span>
-                </div>
-              </button>
-            </div>
-          </div>
+          <!-- Hidden legacy inputs kept in sync for backward compatibility -->
+          <input type="hidden" id="bai-wiz-residual-n" value="32" />
+          <input type="hidden" id="bai-wiz-applied-n" value="85" />
+          <input type="hidden" id="bai-wiz-fert-notes" value="" />
 
-          <div class="bai-form-grid" style="margin-top:12px;">
-            <div class="bai-field">
-              <label for="bai-wiz-applied-n">Planned Applied Nitrogen (lb actual N/ac)</label>
-              <input id="bai-wiz-applied-n" type="number" min="0" max="240" step="5" value="85" />
-            </div>
-            <div class="bai-field">
-              <label for="bai-wiz-fert-notes">Fertilizer Blend Notes (P / K / S)</label>
-              <input id="bai-wiz-fert-notes" type="text" maxlength="180" placeholder="e.g. MAP 35 lb P/ac + AMS 15 lb S/ac on canola" />
-            </div>
-          </div>
-
-          <div id="bai-wiz-n-meter" class="bai-n-live-meter" style="margin-top:12px;"></div>
+          <!-- All-Plots Fertilizer & Nitrogen Rollup Comparison -->
+          <div id="bai-wiz-n-meter" class="bai-s3-rollup" style="margin-top:10px;"></div>
         </div>
 
         <!-- STEP 4: Land Rent, Operating Costs, Equipment & AI Privacy -->
@@ -5149,9 +5112,9 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-26-baler-ai-5"></script>
-  <script src="./lib/market-adapters.js?v=2026-12-26-baler-ai-5"></script>
-  <script src="./app.js?v=2026-12-26-baler-ai-5"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-5"></script>
+  <script src="./lib/economics.js?v=2026-12-26-baler-ai-6"></script>
+  <script src="./lib/market-adapters.js?v=2026-12-26-baler-ai-6"></script>
+  <script src="./app.js?v=2026-12-26-baler-ai-6"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-6"></script>
 </body>
 </html>

@@ -561,6 +561,36 @@ class TestAiChatApi(unittest.TestCase):
         # Consent-gated: /api/ai-chat must NEVER mutate farms:<email> in KV on its own
         self.assertNotIn("farms:grower@saskfarm.ca", out["kv"])
 
+    def test_chat_exact_lb_ac_per_product_proposal(self) -> None:
+        out = run_api_steps(
+            [
+                {
+                    "handler": "ai-chat",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "grower2@saskfarm.ca"},
+                    "body": {
+                        "email": "grower2@saskfarm.ca",
+                        "message": "Update plot 1 canola 80 acres with 160 lb/ac urea and 55 lb/ac map",
+                    },
+                }
+            ],
+            env={"AI_PROVIDER": "deterministic"},
+        )
+        res = out["results"][0]
+        self.assertEqual(res["status"], 200)
+        prop = res["body"].get("proposedProfileUpdate")
+        self.assertIsNotNone(prop, "Expected proposedProfileUpdate for exact lb/ac input")
+        plots = prop["patch"]["plots"]
+        self.assertEqual(len(plots), 1)
+        self.assertEqual(plots[0]["crop"], "Canola")
+        self.assertEqual(plots[0]["acres"], 80)
+        self.assertEqual(plots[0]["blendMode"], "exact_lb")
+        self.assertEqual(plots[0]["totalBlendRateLbAc"], 215)
+        rates = {b["productCode"]: b["rateLbAc"] for b in plots[0]["blendItems"]}
+        self.assertEqual(rates.get("urea"), 160)
+        self.assertEqual(rates.get("map"), 55)
+        self.assertNotIn("farms:grower2@saskfarm.ca", out["kv"])
+
 
 class TestFarmsApi(unittest.TestCase):
     """5. Verify /api/farms CRUD for farm profiles & scenarios plus strict 403 cross-user isolation."""
@@ -574,7 +604,7 @@ class TestFarmsApi(unittest.TestCase):
                     "method": "GET",
                     "url": "https://balertwine.ca/api/farms",
                 },
-                # 1: User A creates a farm profile with per-plot fertilizer blends
+                # 1: User A creates a farm profile with per-plot exact lb/ac fertilizer rates & soil test
                 {
                     "handler": "farms",
                     "method": "POST",
@@ -590,15 +620,19 @@ class TestFarmsApi(unittest.TestCase):
                             "totalAcres": 3200,
                             "plots": [
                                 {
-                                    "plotName": "Plot 1",
+                                    "plotName": "Plot 1 — Canola",
                                     "crop": "Canola",
                                     "acres": 50,
                                     "expectedYield": 48,
-                                    "blendMode": "dropdown",
-                                    "totalBlendRateLbAc": 200,
+                                    "residualNLbAc": 28,
+                                    "fieldMoisture": "adequate",
+                                    "applicationMethod": "side_band",
+                                    "blendMode": "exact_lb",
+                                    "totalBlendRateLbAc": 215,
+                                    "estFertCostPerAc": 146.5,
                                     "blendItems": [
-                                        {"productCode": "urea", "productLabel": "Urea (46-0-0)", "pct": 10},
-                                        {"productCode": "map", "productLabel": "MAP / Phosphorus (11-52-0)", "pct": 20},
+                                        {"productCode": "urea", "productLabel": "Urea (46-0-0)", "rateLbAc": 160, "pct": 74},
+                                        {"productCode": "map", "productLabel": "MAP / Phosphorus (11-52-0)", "rateLbAc": 55, "pct": 26},
                                     ],
                                 }
                             ],
@@ -682,6 +716,12 @@ class TestFarmsApi(unittest.TestCase):
         self.assertEqual(r[0]["status"], 401)
         self.assertEqual(r[1]["status"], 200)
         self.assertEqual(r[1]["body"]["farm"]["farmName"], "North Star Grain Co.")
+        saved_plot = r[1]["body"]["farm"]["plots"][0]
+        self.assertEqual(saved_plot["blendMode"], "exact_lb")
+        self.assertEqual(saved_plot["residualNLbAc"], 28)
+        self.assertEqual(saved_plot["fieldMoisture"], "adequate")
+        self.assertEqual(saved_plot["applicationMethod"], "side_band")
+        self.assertEqual(saved_plot["blendItems"][0]["rateLbAc"], 160)
         self.assertFalse(r[1]["body"]["farm"]["aiSharing"]["livestock"])
         self.assertFalse(r[1]["body"]["farm"]["aiSharing"]["machinery"])
         self.assertEqual(r[2]["status"], 200)

@@ -80,6 +80,7 @@ function sanitizeFarmContext(farmProfile, permissions) {
   }
   if (share('crops', true) && Array.isArray(farmProfile.plots) && farmProfile.plots.length) {
     const shareFert = share('fertilizerProgram', true);
+    const shareSoil = share('soilTest', true);
     out.plots = farmProfile.plots.slice(0, 20).map((p, idx) => {
       const base = {
         plotName: cleanText(p.plotName || `Plot ${idx + 1}`, 80),
@@ -88,9 +89,16 @@ function sanitizeFarmContext(farmProfile, permissions) {
         expectedYield: Number(p.expectedYield) || 0,
         targetPrice: Number(p.targetPrice) || 0,
       };
+      if (shareSoil) {
+        if (p.residualNLbAc != null) base.residualNLbAc = Number(p.residualNLbAc) || 0;
+        if (p.fieldMoisture) base.fieldMoisture = cleanText(p.fieldMoisture, 20);
+      }
       if (shareFert) {
-        base.blendMode = p.blendMode === 'old_school' ? 'old_school' : 'dropdown';
+        base.blendMode = ['exact_lb', 'dropdown', 'old_school'].includes(p.blendMode) ? p.blendMode : 'exact_lb';
         base.totalBlendRateLbAc = Number(p.totalBlendRateLbAc) || 0;
+        if (p.applicationMethod) base.applicationMethod = cleanText(p.applicationMethod, 30);
+        if (p.estFertCostPerAc != null) base.estFertCostPerAc = Number(p.estFertCostPerAc) || 0;
+        if (p.computedNpks && typeof p.computedNpks === 'object') base.computedNpks = p.computedNpks;
         base.blendItems = Array.isArray(p.blendItems)
           ? p.blendItems.slice(0, 8).map((b) => ({
               productCode: cleanText(b.productCode || 'custom', 30),
@@ -153,34 +161,48 @@ const CHAT_FERT_ALIASES = [
 function parseBlendItemsFromSegment(segment) {
   const items = [];
   const seen = new Set();
+  let mode = 'dropdown';
   for (const fert of CHAT_FERT_ALIASES) {
-    const m = segment.match(new RegExp(`(?:${fert.re.source})[^,;.%\\n]{0,18}?([0-9]{1,3}(?:\\.[0-9]+)?)\\s*%`, 'i'))
+    // 1. Check exact lb/ac per product (e.g. "160 lb/ac urea" or "urea 160 lb/ac")
+    const mLb = segment.match(new RegExp(`([0-9]{1,3}(?:\\.[0-9]+)?)\\s*(?:lb\\/ac|lbs?\\/ac|lb|lbs)\\s*(?:of\\s+)?(?:${fert.re.source})`, 'i'))
+      || segment.match(new RegExp(`(?:${fert.re.source})[^,;.%\\n]{0,16}?([0-9]{1,3}(?:\\.[0-9]+)?)\\s*(?:lb\\/ac|lbs?\\/ac|lb|lbs)`, 'i'));
+    if (mLb && !seen.has(fert.code)) {
+      seen.add(fert.code);
+      mode = 'exact_lb';
+      items.push({
+        productCode: fert.code,
+        productLabel: fert.label,
+        pct: 0,
+        rateLbAc: Math.max(0, Number(mLb[1]) || 0),
+      });
+      continue;
+    }
+    // 2. Check percentage share (e.g. "urea 10%" or "10% urea")
+    const mPct = segment.match(new RegExp(`(?:${fert.re.source})[^,;.%\\n]{0,18}?([0-9]{1,3}(?:\\.[0-9]+)?)\\s*%`, 'i'))
       || segment.match(new RegExp(`([0-9]{1,3}(?:\\.[0-9]+)?)\\s*%\\s*(?:of\\s+)?(?:${fert.re.source})`, 'i'));
-    if (m && !seen.has(fert.code)) {
+    if (mPct && !seen.has(fert.code)) {
       seen.add(fert.code);
       items.push({
         productCode: fert.code,
         productLabel: fert.label,
-        pct: Math.min(100, Math.max(0, Number(m[1]) || 0)),
+        pct: Math.min(100, Math.max(0, Number(mPct[1]) || 0)),
         rateLbAc: 0,
       });
     }
   }
-  return items;
+  return { items, mode };
 }
 
 function extractProfileUpdateProposal(message, farmCtx) {
   const text = String(message || '').trim();
   if (!text) return null;
 
-  // Detect explicit farm-profile data sharing or update intent (plots, acres, blends, soil test, rent)
   const hasUpdateIntent = /\b(add|update|save|set|put|record|change|log|my\s+farm|my\s+profile|plot\s*[0-9#]|field\s*[0-9#]|i\s+have|we\s+have|seeding|growing|planted|blend)\b/i.test(text);
   if (!hasUpdateIntent) return null;
 
   const plots = [];
   const cropWordPat = '(?:canola|calona|cwrs(?:\\s+spring\\s+wheat)?|spring\\s+wheat|wheat|cwad\\s+durum|durum|yellow\\s+peas?|field\\s+peas?|peas?|large\\s+green\\s+lentils?|red\\s+lentils?|lentils?|malt\\s+barley|feed\\s+barley|barley|oats?|flax|mustard|canary\\s*seed)';
 
-  // Split into plot clauses when user lists multiple plots/crops (e.g. "plot 1 canola 50 acres ... and plot 2 wheat 10 acres ...")
   const segments = text
     .split(/(?=\b(?:plot|field)\s*#?\s*\d+\b)|\s*(?:;|\band\s+(?=(?:plot|field|\d+\s*(?:acres?|ac\b)|canola|calona|wheat|cwrs|durum|barley|peas?|lentils?|oats?|flax|mustard)))\s*/i)
     .map((s) => s.trim())
@@ -191,7 +213,6 @@ function extractProfileUpdateProposal(message, farmCtx) {
     const wordToNum = { one: '1', two: '2', three: '3', four: '4', five: '5' };
     const plotNum = plotNumM ? (wordToNum[plotNumM[1].toLowerCase()] || plotNumM[1]) : null;
 
-    // Match either "canola 50 acres" or "50 acres of canola"
     const mCropFirst = seg.match(new RegExp(`(${cropWordPat})[^0-9\\n]{0,18}?([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*(?:acres?|ac\\b)`, 'i'));
     const mAcresFirst = seg.match(new RegExp(`([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*(?:acres?|ac\\b)[^a-z\\n]{0,14}?(?:of\\s+)?(${cropWordPat})`, 'i'));
 
@@ -203,11 +224,17 @@ function extractProfileUpdateProposal(message, farmCtx) {
     if (!Number.isFinite(acres) || acres <= 0) continue;
 
     const alias = CHAT_CROP_ALIASES.find((a) => a.re.test(rawCrop)) || { crop: cleanText(rawCrop, 50), yield: 42, price: 10 };
-    const blendItems = parseBlendItemsFromSegment(seg);
+    const parsedBlend = parseBlendItemsFromSegment(seg);
+    const blendItems = parsedBlend.items;
     const npksM = seg.match(/\b(\d{1,3}-\d{1,3}-\d{1,3}(?:-\d{1,3})?)\b/);
     const isOldSchool = /old[\s-]?school|actual\s*n-?p-?k|side[\s-]?band|dry\s*blend|manure|compost/i.test(seg) || (Boolean(npksM) && !blendItems.length);
     const rateM = seg.match(/(\d{2,3})\s*(?:lb\/ac|lbs?\/ac|pounds?\s*per\s*acre)/i);
     const yieldM = seg.match(/(\d{1,3}(?:\.\d+)?)\s*(?:bu\/ac|bushels?\/ac)/i);
+
+    const blendMode = isOldSchool && !blendItems.length ? 'old_school' : (blendItems.length ? parsedBlend.mode : 'exact_lb');
+    const totalRate = blendMode === 'exact_lb'
+      ? blendItems.reduce((s, b) => s + (Number(b.rateLbAc) || 0), 0) || 200
+      : (rateM ? Number(rateM[1]) : 200);
 
     const idx = plots.length + 1;
     plots.push({
@@ -217,15 +244,19 @@ function extractProfileUpdateProposal(message, farmCtx) {
       acres,
       expectedYield: yieldM ? Number(yieldM[1]) : alias.yield,
       targetPrice: alias.price,
-      blendMode: isOldSchool && !blendItems.length ? 'old_school' : 'dropdown',
-      totalBlendRateLbAc: rateM ? Number(rateM[1]) : 200,
-      blendItems: blendItems.length ? blendItems : [{ productCode: 'urea', productLabel: 'Urea (46-0-0)', pct: 70, rateLbAc: 0 }, { productCode: 'map', productLabel: 'MAP / Phosphorus (11-52-0)', pct: 30, rateLbAc: 0 }],
+      blendMode,
+      totalBlendRateLbAc: totalRate,
+      blendItems: blendItems.length
+        ? blendItems
+        : [
+            { productCode: 'urea', productLabel: 'Urea (46-0-0)', pct: 70, rateLbAc: 140 },
+            { productCode: 'map', productLabel: 'MAP / Phosphorus (11-52-0)', pct: 30, rateLbAc: 60 },
+          ],
       oldSchoolNpks: npksM ? npksM[1] : '',
       oldSchoolNotes: isOldSchool ? cleanText(seg, 140) : '',
     });
   }
 
-  // Also check if user mentioned residual nitrate, land rent, or soil zone
   const patch = {};
   const summaryParts = [];
   if (plots.length) {
@@ -234,7 +265,9 @@ function extractProfileUpdateProposal(message, farmCtx) {
       plots.map((p) => {
         const blendDesc = p.blendMode === 'old_school'
           ? (p.oldSchoolNpks ? `old-school ${p.oldSchoolNpks}` : 'old-school blend')
-          : p.blendItems.map((b) => `${b.productLabel.split(' ')[0]} ${b.pct}%`).join(' + ');
+          : (p.blendMode === 'exact_lb'
+              ? p.blendItems.map((b) => `${b.productLabel.split(' ')[0]} ${b.rateLbAc} lb/ac`).join(' + ')
+              : p.blendItems.map((b) => `${b.productLabel.split(' ')[0]} ${b.pct}%`).join(' + '));
         return `${p.plotName}: ${p.crop} (${p.acres.toLocaleString()} ac · ${blendDesc})`;
       }).join('; ')
     );

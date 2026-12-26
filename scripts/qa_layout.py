@@ -604,10 +604,49 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 if screenshots_dir:
                     page.wait_for_timeout(120)
                     page.screenshot(path=str(screenshots_dir / f"{label}_farm_wizard_plots.png"))
+                wiz_step3 = page.evaluate(
+                    """() => {
+                        const next = document.getElementById('bai-wiz-next');
+                        if (next) next.click();
+                        const pane3Visible = !document.querySelector('[data-wiz-pane="3"]')?.classList.contains('hidden');
+                        const tabs = Array.from(document.querySelectorAll('#bai-wiz-s3-plot-tabs .bai-s3-plot-tab'));
+                        const tabCount = tabs.length;
+                        const beforeHeading = document.querySelector('#bai-wiz-s3-plot-editor .bai-s3-plot-header')?.textContent || '';
+                        if (tabs.length >= 2) tabs[1].click();
+                        const afterHeading = document.querySelector('#bai-wiz-s3-plot-editor .bai-s3-plot-header')?.textContent || '';
+                        const hasRateInput = Boolean(document.querySelector('#bai-wiz-s3-plot-editor input[data-blend-field="rateLbAc"], #bai-wiz-s3-plot-editor input[data-blend-field="pct"], #bai-wiz-s3-plot-editor input[data-plot-field="oldSchoolNpks"]'));
+                        const hasResNInput = Boolean(document.querySelector('#bai-wiz-s3-plot-editor input[data-s3-field="residualNLbAc"]'));
+                        const rollupRows = document.querySelectorAll('#bai-wiz-n-meter .bai-s3-rollup-table tbody tr').length;
+                        const wizBody = document.querySelector('#bai-farm-wizard-modal .bai-wiz-body');
+                        if (wizBody) wizBody.scrollTop = 0;
+                        return {
+                            pane3Visible,
+                            tabCount,
+                            switchedPlot: beforeHeading !== afterHeading,
+                            hasRateInput,
+                            hasResNInput,
+                            rollupRows,
+                            overflow: document.documentElement.scrollWidth > window.innerWidth,
+                        };
+                    }"""
+                )
+                if (
+                    not wiz_step3["pane3Visible"]
+                    or wiz_step3["tabCount"] < 2
+                    or not wiz_step3["switchedPlot"]
+                    or not wiz_step3["hasRateInput"]
+                    or not wiz_step3["hasResNInput"]
+                    or wiz_step3["rollupRows"] < 2
+                    or wiz_step3["overflow"]
+                ):
+                    errors.append(f"[{label}] Step 3 Per-Plot Fertilizer & Soil Studio check failed: {wiz_step3}")
+                if screenshots_dir:
+                    page.wait_for_timeout(120)
+                    page.screenshot(path=str(screenshots_dir / f"{label}_farm_wizard_s3.png"))
                 wiz_save = page.evaluate(
                     """() => {
                         const next = document.getElementById('bai-wiz-next');
-                        if (next) { next.click(); next.click(); }
+                        if (next) next.click();
                         const step4Visible = !document.querySelector('[data-wiz-pane="4"]')?.classList.contains('hidden');
                         const saveBtn = document.getElementById('bai-wiz-save');
                         if (saveBtn) saveBtn.click();

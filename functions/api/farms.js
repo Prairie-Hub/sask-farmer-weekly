@@ -34,8 +34,12 @@ const VALID_FERT_PRODUCTS = new Set([
   'urea', 'map', 'dap', 'ams', 'potash', 'nh3', 'uan', 'esn', 'elemental_s', 'mesz', 'custom',
 ]);
 
+const VALID_BLEND_MODES = new Set(['exact_lb', 'dropdown', 'old_school']);
+const VALID_APP_METHODS = new Set(['side_band', 'fall_nh3', 'split_n', 'seed_placed', 'broadcast']);
+
 function sanitizePlot(p, idx) {
-  const blendMode = p.blendMode === 'old_school' ? 'old_school' : 'dropdown';
+  const validMoisture = new Set(['dry', 'adequate', 'wet']);
+  const blendMode = VALID_BLEND_MODES.has(p.blendMode) ? p.blendMode : 'exact_lb';
   const blendItems = Array.isArray(p.blendItems)
     ? p.blendItems.slice(0, 8).map((item) => ({
         productCode: VALID_FERT_PRODUCTS.has(item.productCode) ? item.productCode : 'custom',
@@ -57,6 +61,10 @@ function sanitizePlot(p, idx) {
     blendItems,
     oldSchoolNpks: cleanStr(p.oldSchoolNpks || '', 40),
     oldSchoolNotes: cleanStr(p.oldSchoolNotes || '', 180),
+    residualNLbAc: Math.max(0, Number(p.residualNLbAc != null ? p.residualNLbAc : 32) || 0),
+    fieldMoisture: validMoisture.has(p.fieldMoisture) ? p.fieldMoisture : 'adequate',
+    applicationMethod: VALID_APP_METHODS.has(p.applicationMethod) ? p.applicationMethod : 'side_band',
+    estFertCostPerAc: Math.max(0, Number(p.estFertCostPerAc) || 0),
     computedNpks: {
       n: Math.max(0, Number(npks.n) || 0),
       p: Math.max(0, Number(npks.p) || 0),
