@@ -38,6 +38,7 @@ ALLOW_DIRS = {
     "assets",
     "data",
     "lib",
+    "src",
     "markets",
     "equipment",
     "inputs",
@@ -116,13 +117,36 @@ def _wrap_function_module(src: str, var_name: str) -> str:
 
 
 def _build_worker_js() -> str:
-    """Compile functions/_middleware.js and functions/api/*.js into a single ES module _worker.js."""
+    """Compile shared economics engine, functions/_middleware.js, and functions/api/*.js into _worker.js."""
     fn_dir = SITE_DIR / "functions"
     parts: list[str] = [
-        "// © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.",
-        "// Auto-compiled Cloudflare Pages Advanced Mode Worker from functions/.",
+        "// © 2026 BALER AI (Baler Twine — Saskatchewan Farm Intelligence). All Rights Reserved.",
+        "// Auto-compiled Cloudflare Pages Advanced Mode Worker from src/economics/ + functions/.",
         "",
     ]
+
+    # Inject shared deterministic Farm Economics Engine into globalThis.BalerEconomics for /api/ai-chat
+    econ_modules = [
+        "src/economics/validation/index.js",
+        "src/economics/crop-profitability/index.js",
+        "src/economics/fertilizer/index.js",
+        "src/economics/crop-rotation/index.js",
+        "src/economics/machinery/index.js",
+        "src/economics/cashflow/index.js",
+        "src/economics/sensitivity/index.js",
+        "src/economics/index.js",
+    ]
+    for rel in econ_modules:
+        mp = SITE_DIR / rel
+        if mp.is_file():
+            parts.append(f"// Shared deterministic module: {rel}")
+            parts.append(mp.read_text(encoding="utf-8"))
+
+    # Inject shared HMAC session utility if present (functions/api/_session.js -> globalThis.BalerSession)
+    sess_path = fn_dir / "api" / "_session.js"
+    if sess_path.is_file():
+        parts.append("// Shared signed session module: functions/api/_session.js")
+        parts.append(sess_path.read_text(encoding="utf-8"))
 
     mw_path = fn_dir / "_middleware.js"
     has_mw = mw_path.is_file()
@@ -133,6 +157,8 @@ def _build_worker_js() -> str:
     api_dir = fn_dir / "api"
     if api_dir.is_dir():
         for idx, fpath in enumerate(sorted(api_dir.glob("*.js"))):
+            if fpath.name.startswith("_"):
+                continue
             route = f"/api/{fpath.stem}"
             var_name = f"_mod_api_{idx}"
             parts.append(_wrap_function_module(fpath.read_text(encoding="utf-8"), var_name))

@@ -340,9 +340,11 @@
           "expectation": "Sideways-to-mixed winter; better crop-value ratio than MAP — layer 25–40% on dips.",
           "sourceLabel": "DTN Dec 16",
           "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
-          "asOf": "Dec 9, 2026 (Dec 11 FX)",
+          "asOf": "Dec 16, 2026 (Dec 18 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
-          "sourceTierTone": "warning"
+          "sourceTierTone": "warning",
+          "freshnessStatus": "ESTIMATED",
+          "observedDate": "2026-12-16"
         },
         {
           "nutrient": "Anhydrous Ammonia (82-0-0)",
@@ -353,9 +355,11 @@
           "expectation": "Lowest cost per lb of N despite 2026 Iran/Hormuz jump; book fall/spring allocation early if equipped.",
           "sourceLabel": "DTN Dec 16",
           "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
-          "asOf": "Dec 9, 2026 (Dec 11 FX)",
+          "asOf": "Dec 16, 2026 (Dec 18 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
-          "sourceTierTone": "warning"
+          "sourceTierTone": "warning",
+          "freshnessStatus": "ESTIMATED",
+          "observedDate": "2026-12-16"
         },
         {
           "nutrient": "MAP Phosphate (11-52-0)",
@@ -366,9 +370,11 @@
           "expectation": "Tightest nutrient into Q1 2027, though Argus Dec 11 reports sulphur halved off Q3 highs — soil-test to trim excess P.",
           "sourceLabel": "DTN Dec 16",
           "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
-          "asOf": "Dec 9, 2026 (Dec 11 FX)",
+          "asOf": "Dec 16, 2026 (Dec 18 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
-          "sourceTierTone": "warning"
+          "sourceTierTone": "warning",
+          "freshnessStatus": "ESTIMATED",
+          "observedDate": "2026-12-16"
         },
         {
           "nutrient": "DAP Phosphate (18-46-0)",
@@ -379,9 +385,11 @@
           "expectation": "Elevated alongside MAP; compare starter P efficiency vs. broadcast.",
           "sourceLabel": "DTN Dec 16",
           "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
-          "asOf": "Dec 9, 2026 (Dec 11 FX)",
+          "asOf": "Dec 16, 2026 (Dec 18 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
-          "sourceTierTone": "warning"
+          "sourceTierTone": "warning",
+          "freshnessStatus": "ESTIMATED",
+          "observedDate": "2026-12-16"
         },
         {
           "nutrient": "Potash MOP (0-0-60)",
@@ -392,9 +400,11 @@
           "expectation": "SK-mined supply stable; new India CEPA could support incremental potash shipments.",
           "sourceLabel": "DTN Dec 16",
           "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
-          "asOf": "Dec 9, 2026 (Dec 11 FX)",
+          "asOf": "Dec 16, 2026 (Dec 18 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
-          "sourceTierTone": "warning"
+          "sourceTierTone": "warning",
+          "freshnessStatus": "ESTIMATED",
+          "observedDate": "2026-12-16"
         },
         {
           "nutrient": "UAN28 / UAN32 Liquid",
@@ -405,9 +415,11 @@
           "expectation": "Highest $/lb N; reserve for top-dress/split-N passes (watch Feb 3 SWEAP split-N rebate).",
           "sourceLabel": "DTN Dec 16",
           "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher",
-          "asOf": "Dec 9, 2026 (Dec 11 FX)",
+          "asOf": "Dec 16, 2026 (Dec 18 FX)",
           "sourceTier": "U.S. Retail Index (FX Est.)",
-          "sourceTierTone": "warning"
+          "sourceTierTone": "warning",
+          "freshnessStatus": "ESTIMATED",
+          "observedDate": "2026-12-16"
         }
       ],
       "perAcreBaselines": [
@@ -458,8 +470,8 @@
       "skGuideUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner"
     },
     "cropBudgets": {
-      "ureaCadTonne": 1038,
-      "mapCadTonne": 1589,
+      "ureaCadTonne": 1013,
+      "mapCadTonne": 1598,
       "crops": [
         {
           "id": "canola",
@@ -659,7 +671,9 @@
             }
           }
         }
-      ]
+      ],
+      "benchmarkAsOf": "2026-12-16",
+      "benchmarkNote": "2026 SK Crop Planning Guide base costs paired with Dec 16, 2026 DTN FX-converted fertilizer baselines (Urea ~,013 CAD/t, MAP ~,598 CAD/t at Dec 18 BoC FX). Separate official 2026 guide baselines from BALER modelled assumptions."
     },
     "rentalRates": {
       "note": "Cultivated cash rent ranges synthesized from 750+ transacted SK leases across 92 RMs (ExtrAcre 2025/26), FCC 2025/26 SK rent-to-price ratio (2.90%; land +9.4% in 2025, +6.7% YoY H1 2026), and 2026 SK Crop Planning Guide. Machinery custom & bare rental rates from SK Ministry of Agriculture 2026–2027 Farm Machinery Custom and Rental Rate Guide ($28/hr labour, $1.257/L farm diesel, 6.25% interest, 15% margin).",
@@ -1183,7 +1197,7 @@
         "day": "Wed",
         "category": "Inputs",
         "title": "Price Bulk Purple Diesel After 7% ULSD Slide & Audit P Rates",
-        "detail": "Retail SK diesel fell to $1.91–$1.98/L; request bulk winter-blend quotes and trim excess MAP ($1,589/t est).",
+        "detail": "Retail SK diesel fell to $1.91–$1.98/L; request bulk winter-blend quotes and trim excess MAP ($1,598/t est · Dec 16 DTN).",
         "actionLabel": "DTN Oil Update",
         "actionUrl": "https://www.dtnpf.com/agriculture/web/ag/news/world-policy/article/2026/12/11/oil-futures-7-week-amid-middle-east"
       },
@@ -1710,16 +1724,16 @@
           "title": "Nitrogen (Urea / NH3 / UAN)",
           "badge": "Better Value Ratio",
           "tone": "success",
-          "body": "DTN Dec 9 survey shows urea (~$1,038 CAD/t at Dec 11 FX) holds a better crop-value ratio than phosphate despite 2026 Hormuz disruptions.",
+          "body": "DTN Dec 16 survey shows urea (~,013 CAD/t at Dec 18 FX, -5 vs Dec 9) holds a better crop-value ratio than phosphate despite 2026 Hormuz disruptions.",
           "advice": "Layer spring N needs on dips or match partial tons with forward grain sales; prep for Feb 3 SWEAP split-N rebate.",
-          "sourceLabel": "DTN Retail Fert",
-          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8"
+          "sourceLabel": "DTN Dec 16",
+          "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/16/fertilizer-prices-slightly-higher"
         },
         {
           "title": "Phosphate (MAP/DAP) & Sulphur Relief",
           "badge": "Sulphur -50% Off Peak",
           "tone": "warning",
-          "body": "MAP remains tight (~$1,589 CAD/t est), but Argus reported Dec 11 that global sulphur fell by half from Q3 2026 highs (Mosaic/Nutrien curbed P runs), pointing to gradual 2027 relief.",
+          "body": "MAP remains tight (~$1,598 CAD/t est), but Argus reported Dec 11 that global sulphur fell by half from Q3 2026 highs (Mosaic/Nutrien curbed P runs), pointing to gradual 2027 relief.",
           "advice": "Review 2026 soil lab results before locking full-rate MAP; trim P on high-testing fields and evaluate starter bands.",
           "sourceLabel": "Western Producer",
           "sourceUrl": "https://www.producer.com/markets/sulphur-prices-plummeting/"
