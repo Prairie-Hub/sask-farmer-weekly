@@ -396,6 +396,103 @@ def build_rag_index() -> dict:
         tags=["chemical", "herbicide", "fungicide", "insecticide", "spray", "label", "pmra", "rate", "tank", "mix", "agronomy"],
     )
 
+    # 3. Index Saskatchewan Crop Protection & Pest Database (Insects, Diseases, Weeds)
+    pest_db_path = SITE_DIR / "data" / "sk_crop_protection_pests.json"
+    if pest_db_path.is_file():
+        pest_db = json.loads(pest_db_path.read_text(encoding="utf-8"))
+        pest_date = str(pest_db.get("updatedAt") or "2026-12-26")
+        for ins in pest_db.get("insects") or []:
+            crops_txt = ", ".join(ins.get("crops") or [])
+            add_doc(
+                title=f"SK Insect Pest & Insecticide Guide: {ins.get('name')}",
+                body=(
+                    f"Crops: {crops_txt}. Timing: {ins.get('timing')} "
+                    f"Economic Threshold: {ins.get('economicThreshold')} "
+                    f"Scouting: {ins.get('scouting')} "
+                    f"Registered Canadian Control Groups: {ins.get('controlGroups')} "
+                    f"Resistance & PMRA Safety: {ins.get('resistanceAndSafety')}"
+                ),
+                source_name=str(ins.get("sourceName") or "Prairie Pest Monitoring Network / SK Guide to Crop Protection"),
+                url=str(ins.get("sourceUrl") or pest_db.get("ppmnUrl") or "https://prairiepest.ca/"),
+                published_date=pest_date,
+                doc_type="pest_insect_guide",
+                validity_period="365 days",
+                verification_status="verified_official",
+                is_current=True,
+                tags=["pest", "insect", "insecticide", "pesticide", "threshold", "scouting", "saskatchewan", "pmra"]
+                + [c.lower() for c in (ins.get("crops") or [])],
+            )
+        for dis in pest_db.get("diseases") or []:
+            crops_txt = ", ".join(dis.get("crops") or [])
+            add_doc(
+                title=f"SK Crop Disease & Fungicide Guide: {dis.get('name')}",
+                body=(
+                    f"Crops: {crops_txt}. Infection Window: {dis.get('timing')} "
+                    f"Risk Factors: {dis.get('riskFactors')} "
+                    f"Registered Canadian Fungicide / Control Groups: {dis.get('controlGroups')} "
+                    f"Management & Resistance Notes: {dis.get('managementNotes')}"
+                ),
+                source_name=str(dis.get("sourceName") or "SK Guide to Crop Protection / Canola Council"),
+                url=str(dis.get("sourceUrl") or pest_db.get("skGuideUrl") or "https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php"),
+                published_date=pest_date,
+                doc_type="pest_disease_guide",
+                validity_period="365 days",
+                verification_status="verified_official",
+                is_current=True,
+                tags=["disease", "fungicide", "pesticide", "rot", "blight", "rust", "resistance", "saskatchewan", "pmra"]
+                + [c.lower() for c in (dis.get("crops") or [])],
+            )
+        for wd in pest_db.get("weeds") or []:
+            crops_txt = ", ".join(wd.get("crops") or [])
+            add_doc(
+                title=f"SK Weed & Herbicide Resistance Guide: {wd.get('name')}",
+                body=(
+                    f"Crops: {crops_txt}. Resistance Profile: {wd.get('resistanceProfile')} "
+                    f"Registered Canadian Herbicide Groups: {wd.get('controlGroups')} "
+                    f"Management Notes: {wd.get('managementNotes')}"
+                ),
+                source_name=str(wd.get("sourceName") or "SK Guide to Crop Protection / AAFC"),
+                url=str(wd.get("sourceUrl") or pest_db.get("skGuideUrl") or "https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php"),
+                published_date=pest_date,
+                doc_type="pest_weed_guide",
+                validity_period="365 days",
+                verification_status="verified_official",
+                is_current=True,
+                tags=["weed", "herbicide", "pesticide", "resistance", "burnoff", "pre-seed", "saskatchewan", "pmra"],
+            )
+
+    # 4. Index Western Canada Input Benchmarks & SaskSeed 2026 Varieties
+    input_db_path = SITE_DIR / "data" / "sk_input_benchmarks.json"
+    if input_db_path.is_file():
+        input_db = json.loads(input_db_path.read_text(encoding="utf-8"))
+        in_date = str(input_db.get("updatedAt") or "2026-12-26")
+        for tr in input_db.get("westernCanadaInputTrends") or []:
+            add_doc(
+                title=f"Western Canada Input Cost Benchmark: {tr.get('category')}",
+                body=f"Benchmark ({tr.get('asOf')}): {tr.get('benchmark')} Drivers: {tr.get('costDriver')}",
+                source_name=str(tr.get("sourceName") or "Alberta Agriculture / StatCan FIPI"),
+                url=str(tr.get("sourceUrl") or "https://www.agric.gov.ab.ca/app21/farminputprices"),
+                published_date=str(tr.get("asOf") or in_date),
+                doc_type="input_benchmark",
+                validity_period="90 days",
+                verification_status="verified_official",
+                is_current=True,
+                tags=["input", "fertilizer", "fuel", "diesel", "seed", "chemical", "cost", "fipi", "alberta", "saskatchewan"],
+            )
+        for v in input_db.get("varieties") or []:
+            add_doc(
+                title=f"SaskSeed Guide 2026 Varieties: {v.get('crop')}",
+                body=f"Leading SK Varieties: {v.get('examples')} Selection & Disease Resistance Guidance: {v.get('keySelectionTraits')}",
+                source_name=str(v.get("sourceName") or "SaskSeed Guide 2026"),
+                url=str(v.get("sourceUrl") or "https://saskseed.ca/wp-content/uploads/2020/12/2026-Varieties-of-Grain-Crops.pdf"),
+                published_date="2026-01-01",
+                doc_type="seed_variety_guide",
+                validity_period="365 days",
+                verification_status="verified_official",
+                is_current=True,
+                tags=["seed", "variety", "varieties", "saskseed", "genetics", "resistance", "midge", "clubroot", "blackleg", "fhb", "saskatchewan"],
+            )
+
     # Compute IDF weights for deterministic BM25/TF-IDF retrieval
     total_docs = max(1, len(documents))
     df: Counter = Counter()

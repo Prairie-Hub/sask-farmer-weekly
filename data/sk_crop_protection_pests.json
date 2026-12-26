@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-26",
+  "region": "Saskatchewan, Canada",
+  "pmraLabelSearchUrl": "https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php",
+  "skGuideUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection",
+  "ppmnUrl": "https://prairiepest.ca/",
+  "sources": [
+    {
+      "name": "Health Canada PMRA Pesticide Product Information Database",
+      "url": "https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php",
+      "tier": "verified_official"
+    },
+    {
+      "name": "Saskatchewan Ministry of Agriculture — Guide to Crop Protection",
+      "url": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection",
+      "tier": "verified_official"
+    },
+    {
+      "name": "Prairie Pest Monitoring Network (AAFC Saskatoon)",
+      "url": "https://prairiepest.ca/",
+      "tier": "verified_official"
+    },
+    {
+      "name": "Canola Council of Canada — Canola Encyclopedia",
+      "url": "https://www.canolacouncil.org/canola-encyclopedia/",
+      "tier": "verified_official"
+    }
+  ],
+  "insects": [
+    {
+      "id": "flea-beetle",
+      "name": "Flea Beetles (Crucifer & Striped)",
+      "crops": ["Canola", "Mustard"],
+      "timing": "Emergence through 4-leaf stage (May – early June); peak feeding in warm, dry, calm weather (>14°C).",
+      "economicThreshold": "25% average cotyledon/leaf area defoliation across the field while beetles are actively feeding, or severe stem-clipping risk under slow growth.",
+      "scouting": "Check sunny field edges and warm afternoon periods every 1–2 days from emergence to 4-leaf stage; assess 10 sites across the field.",
+      "controlGroups": "Seed treatments: Group 4A (neonicotinoids) + Group 28 (diamides) or Group 4D (flupyradifurone) for striped flea beetle pressure. Foliar rescue: Group 3A (pyrethroids: deltamethrin, lambda-cyhalothrin, permethrin), Group 1B (malathion), or Group 28 (cyantraniliprole).",
+      "resistanceAndSafety": "Striped flea beetles emerge earlier and show higher tolerance to some Group 4A seed treatments — pair with Group 28/4D seed coat where pressure is chronic. Verify exact PMRA label rates, pre-harvest intervals (PHI), and bee safety before spraying.",
+      "sourceName": "Canola Council / SK Guide to Crop Protection / PPMN",
+      "sourceUrl": "https://www.canolacouncil.org/canola-encyclopedia/insects/flea-beetles/"
+    },
+    {
+      "id": "grasshopper",
+      "name": "Grasshoppers (Two-Striped, Clear-Winged, Migratory, Packard)",
+      "crops": ["Wheat", "Barley", "Oats", "Canola", "Lentils", "Peas", "Forage"],
+      "timing": "Hatch late May – June; nymph migration from ditches/headlands into crops June – August; high risk in warm, dry Brown & Dark Brown soil zones.",
+      "economicThreshold": "Cereals & Canola: 8–12 grasshoppers/m² (lower under drought stress). Lentils (flowering/podding): 2+ grasshoppers/m² because pod-clipping causes severe yield loss.",
+      "scouting": "Count grasshoppers jumping from 1 m² quadrants along field margins and 20–50 m into the crop; target 3rd-instar nymphs before wings develop.",
+      "controlGroups": "Foliar insecticides: Group 28 (chlorantraniliprole — long residual, low impact on bees & beneficial insects), Group 3A (pyrethroids: lambda-cyhalothrin, deltamethrin), Group 1A/1B (carbaryl, malathion), or eco-bran baits for headlands.",
+      "resistanceAndSafety": "Headland/border spraying when nymphs are concentrated in ditches saves cost and protects beneficial predators. Always check PMRA registered crop/PHI restrictions (especially on pulses & export cereals).",
+      "sourceName": "Prairie Pest Monitoring Network / SK Ministry of Agriculture",
+      "sourceUrl": "https://prairiepest.ca/"
+    },
+    {
+      "id": "wheat-midge",
+      "name": "Wheat Midge (Orange Wheat Blossom Midge)",
+      "crops": ["CWRS Spring Wheat", "CWAD Durum"],
+      "timing": "Heading (boot split) through mid-anthesis (flowering) in late June – July; high risk in wet springs where fall PPMN cocoon counts >600/m².",
+      "economicThreshold": "Midge-susceptible varieties: 1 adult midge per 4–5 wheat heads (yield protection) or 1 per 8–10 heads (optimum grade protection). Midge-tolerant VB (Varietal Blend) wheat has NO economic threshold.",
+      "scouting": "Scout daily at dusk/evening (when wind <10 km/h and temp >15°C) from head emergence to mid-flowering.",
+      "controlGroups": "Best long-term defense: Midge-tolerant VB wheat varieties (Sm1 gene). Foliar rescue on susceptible varieties: Group 1B (dimethoate) — check current PMRA label status as chlorpyrifos registrations were phased out in Canada.",
+      "resistanceAndSafety": "Preserve Sm1 midge-tolerance by strictly following VB stewardship (10% refuge blend, never save seed beyond 1 generation past Certified). Check PMRA label for current registered actives and bee/beneficial timing.",
+      "sourceName": "Prairie Pest Monitoring Network / SaskWheat / SK Guide to Crop Protection",
+      "sourceUrl": "https://prairiepest.ca/"
+    },
+    {
+      "id": "bertha-armyworm",
+      "name": "Bertha Armyworm",
+      "crops": ["Canola", "Mustard", "Flax"],
+      "timing": "Moth flight June – July (PPMN pheromone traps); destructive 5th/6th-instar larval feeding late July – August during podding.",
+      "economicThreshold": "Varies by canola price and spray cost: typically 15–25 larvae/m² at $16/bu canola (consult SK Ministry of Ag threshold table). Cumulative trap counts >900 moths signal high scouting priority.",
+      "scouting": "Shake plants vigorously in 0.25 m² frames at multiple sites (late afternoon/evening) and count larvae on soil surface.",
+      "controlGroups": "Foliar insecticides: Group 28 (chlorantraniliprole — preserves parasitic wasps), Group 3A (deltamethrin, lambda-cyhalothrin), Group 1A (methomyl). Verify PMRA label PHI before swathing/straight-cutting.",
+      "resistanceAndSafety": "Avoid spraying below threshold — natural viral disease and Banchus parasitoid wasps frequently collapse populations. Confirm exact PHI on Health Canada PMRA label.",
+      "sourceName": "Prairie Pest Monitoring Network / Canola Council of Canada",
+      "sourceUrl": "https://www.canolacouncil.org/canola-encyclopedia/insects/bertha-armyworm/"
+    },
+    {
+      "id": "diamondback-moth",
+      "name": "Diamondback Moth",
+      "crops": ["Canola", "Mustard"],
+      "timing": "Blows north on southerly winds in May – June; up to 3–4 generations/year (32-day cycle) through August.",
+      "economicThreshold": "100–150 larvae/m² in immature to flowering canola; 200–300 larvae/m² in podding canola (adjust lower for thin stands or drought stress).",
+      "scouting": "Shake plants over a tray or bare ground to dislodge small pale-green wriggling larvae that drop on silk threads.",
+      "controlGroups": "Foliar insecticides: Group 28 (chlorantraniliprole), Group 3A (pyrethroids — note pyrethroid resistance reported in some southern migrant populations), Group 11 (Bacillus thuringiensis / Bt).",
+      "resistanceAndSafety": "Heavy thunderstorms naturally drown young larvae; re-scout after rain before spraying. Rotate away from Group 3A if control is weak and check PMRA labels.",
+      "sourceName": "SaskCanola / Prairie Pest Monitoring Network",
+      "sourceUrl": "https://www.canolacouncil.org/canola-encyclopedia/insects/diamondback-moth/"
+    },
+    {
+      "id": "cutworms",
+      "name": "Cutworms (Pale Western, Redbacked, Darksided, Dingy)",
+      "crops": ["Canola", "Wheat", "Barley", "Peas", "Lentils", "Flax"],
+      "timing": "May – mid-June at seedling stage; patchy bare spots on south-facing knolls and lighter soils.",
+      "economicThreshold": "25–30% stand reduction or 4–6 larvae/m² (lower in wide-row or thin canola stands).",
+      "scouting": "Dig 5 cm deep around freshly clipped or wilted seedlings along the edge of bare patches.",
+      "controlGroups": "Foliar insecticides applied in late evening when larvae surface to feed: Group 3A (pyrethroids) or Group 28 (chlorantraniliprole); patch spraying infested knolls often cuts cost significantly.",
+      "resistanceAndSafety": "Subterranean pale western cutworms are harder to reach than climbing species — evening timing and adequate water volume per PMRA label are critical.",
+      "sourceName": "Prairie Pest Monitoring Network / SK Guide to Crop Protection",
+      "sourceUrl": "https://prairiepest.ca/"
+    },
+    {
+      "id": "cabbage-seedpod-weevil",
+      "name": "Cabbage Seedpod Weevil",
+      "crops": ["Canola", "Brown/Oriental Mustard"],
+      "timing": "Adults invade early flowering canola (June – early July), primarily Southern & Central Saskatchewan.",
+      "economicThreshold": "25–40 adult weevils per 10 sweep-net sweeps at 10–20% bloom.",
+      "scouting": "Take 10-sweep samples at 5–10 locations at 10–20% bloom; spray only if threshold is met before pods elongate.",
+      "controlGroups": "Foliar insecticides: Group 3A (deltamethrin, lambda-cyhalothrin) applied in late evening after bee foraging ends.",
+      "resistanceAndSafety": "CRITICAL BEE SAFETY: Canola is in bloom — notify local beekeepers and apply only in calm late evenings strictly per PMRA label pollinator restrictions.",
+      "sourceName": "Canola Council of Canada / PPMN",
+      "sourceUrl": "https://www.canolacouncil.org/canola-encyclopedia/insects/cabbage-seedpod-weevil/"
+    },
+    {
+      "id": "pea-leaf-weevil",
+      "name": "Pea Leaf Weevil",
+      "crops": ["Field Peas", "Faba Beans"],
+      "timing": "Early seedling stage (2–6 node) in May – June; larvae feed on nitrogen-fixing root nodules.",
+      "economicThreshold": "30% of seedlings showing clam-leaf (newest terminal leaf) notching at 2–6 node stage.",
+      "scouting": "Inspect clam-leaves on 10 seedlings at 5 field locations; foliar sprays rarely recover nodule loss once eggs are laid.",
+      "controlGroups": "Seed treatments: Group 4A (thiamethoxam, imidacloprid) in high-risk zones; foliar Group 3A only if severe early-edge migration occurs before egg-laying.",
+      "resistanceAndSafety": "Where pea leaf weevil is chronic, Group 4A seed treatment protects nodules far more reliably than rescue foliar sprays. Check PMRA label.",
+      "sourceName": "SaskPulse / Prairie Pest Monitoring Network",
+      "sourceUrl": "https://prairiepest.ca/"
+    },
+    {
+      "id": "lygus-bugs",
+      "name": "Lygus Bugs",
+      "crops": ["Canola", "Lentils", "Fababeans", "Alfalfa Seed"],
+      "timing": "Early pod stage in canola (late July – August); nymphs pierce developing seeds.",
+      "economicThreshold": "15–20 lygus bugs per 10 sweeps at early pod stage in canola (lower under dry stress).",
+      "scouting": "Sweep-net sample at early pod; do not spray before late bloom/early pod unless counts are extreme.",
+      "controlGroups": "Foliar insecticides: Group 3A (lambda-cyhalothrin, deltamethrin), Group 4C (sulfoxaflor), Group 29 (flonicamid — softer on beneficials).",
+      "resistanceAndSafety": "Confirm crop stage and PHI on Health Canada PMRA label and protect pollinators during late bloom.",
+      "sourceName": "Canola Council of Canada / SK Guide to Crop Protection",
+      "sourceUrl": "https://www.canolacouncil.org/canola-encyclopedia/insects/lygus-bugs/"
+    },
+    {
+      "id": "wireworms",
+      "name": "Wireworms",
+      "crops": ["Wheat", "Barley", "Durum", "Oats", "Canola", "Pulses"],
+      "timing": "Spring germination and early seedling emergence (May – June); multi-year soil larvae shred stems below ground.",
+      "economicThreshold": "No formal Canadian foliar threshold (rescue spraying does not work); manage proactively where past thinning or bait-trap counts show pressure.",
+      "scouting": "Use spring soil bait traps (soaked wheat/corn) or inspect hollowed seeds and shredded white stems in thin patches.",
+      "controlGroups": "Seed treatments: Group 30 (broflanilide — true mortality reduces multi-year wireworm populations) or Group 4A (thiamethoxam/clothianidin — temporary intoxication/crop protection). Pair with shallow seeding into warm soil.",
+      "resistanceAndSafety": "Group 30 seed treatments reduce resident wireworm populations over time unlike older Group 4A-only treatments. Follow PMRA seed-treatment stewardship.",
+      "sourceName": "AAFC / SK Ministry of Agriculture",
+      "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection"
+    }
+  ],
+  "diseases": [
+    {
+      "id": "sclerotinia",
+      "name": "Sclerotinia Stem Rot",
+      "crops": ["Canola", "Mustard", "Lentils", "Peas", "Sunflowers"],
+      "timing": "Canola 20–50% bloom (optimal 30% bloom) when soil moisture is high and canopy stays humid.",
+      "riskFactors": "Dense lush canopy, wet June/July soil triggering apothecia germination, history of sclerotinia in field, humid/rainy forecast during flowering.",
+      "controlGroups": "Preventative foliar fungicides: Group 7 (boscalid, fluxapyroxad, pydiflumetofen, penthiopyrad), Group 11 (azoxystrobin, pyraclostrobin, picoxystrobin), Group 3 (prothioconazole, metconazole), Group 2 (iprodione), Group 9/12 (cyprodinil + fludioxonil).",
+      "managementNotes": "Dry Brown/Dark Brown canopies with low rainfall rarely pay for a sclerotinia fungicide; use petal testing or moisture risk checklists before spending $25–$40/ac. Rotate fungicide groups to prevent resistance.",
+      "sourceName": "Canola Council of Canada / SK Guide to Crop Protection",
+      "sourceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/sclerotinia-stem-rot/"
+    },
+    {
+      "id": "blackleg",
+      "name": "Blackleg",
+      "crops": ["Canola"],
+      "timing": "Early cotyledon to 6-leaf infection; stem canker shows at swathing/maturity.",
+      "riskFactors": "Tight canola rotations (1-in-2), stubble carryover, growing the same major resistance gene repeatedly.",
+      "controlGroups": "Primary defense: R-rated genetics with rotated major resistance genes (Rlm1, Rlm3, Rlm7, LepR1) + minimum 1-in-3 rotation. Seed treatments: Group 7 (fluopyram, pydiflumetofen). Early foliar (2–4 leaf): Group 3 / Group 11 where MR varieties face heavy stubble pressure.",
+      "managementNotes": "Clip 50 stems at swathing to score blackleg incidence/severity (0–5 scale) and send samples for race ID to guide next year's seed genetics.",
+      "sourceName": "Canola Council of Canada / SaskSeed Guide",
+      "sourceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/blackleg/"
+    },
+    {
+      "id": "clubroot",
+      "name": "Clubroot",
+      "crops": ["Canola", "Mustard"],
+      "timing": "Soil-borne root-gall infection throughout growing season; confirmed in multiple Saskatchewan RMs.",
+      "riskFactors": "Soil movement on tillage/seeding equipment, tight canola rotations, acidic or low-lying wet field entrances.",
+      "controlGroups": "No curative fungicide exists. Management: Clubroot-resistant (CR) canola varieties, minimum 1-in-3 (ideally 1-in-4) rotation, knocking off/sanitizing soil from equipment between fields, controlling brassica weeds.",
+      "managementNotes": "Scout field entrances and low spots by pulling roots in late summer; early detection keeps spore loads below yield-robbing thresholds.",
+      "sourceName": "SaskCanola / SK Ministry of Agriculture",
+      "sourceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/clubroot/"
+    },
+    {
+      "id": "fusarium-head-blight",
+      "name": "Fusarium Head Blight (FHB)",
+      "crops": ["CWRS Wheat", "CWAD Durum", "Barley"],
+      "timing": "Wheat/Durum: Anthesis (early-to-mid flowering, anthers extruded). Barley: Full head emergence.",
+      "riskFactors": "Warm (20–30°C) humid/rainy weather during flowering, cereal-on-cereal or corn stubble, susceptible durum/wheat varieties.",
+      "controlGroups": "Foliar fungicides: Group 3 (prothioconazole, metconazole, tebuconazole) and Group 7 + Group 3 premixes (pydiflumetofen + propiconazole, fluxapyroxad + metconazole). CRITICAL: Do NOT apply standalone Group 11 (strobilurin) at heading/flowering — it can increase DON mycotoxin levels.",
+      "managementNotes": "Combine MR/R varieties from SaskSeed Guide with angled dual-nozzle coverage at anthesis when provincial FHB risk maps turn moderate-to-high.",
+      "sourceName": "SaskWheat / SaskBarley / SK Guide to Crop Protection",
+      "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection"
+    },
+    {
+      "id": "ascochyta-blight",
+      "name": "Ascochyta Blight",
+      "crops": ["Lentils", "Chickpeas", "Field Peas"],
+      "timing": "Early vegetative through flowering/podding; spreads rapidly by rain splash.",
+      "riskFactors": "Infected seed, tight pulse rotation, frequent rain showers and dense canopies.",
+      "controlGroups": "Fungicide rotation: Group M5 (chlorothalonil — multi-site contact), Group 7 (boscalid, fluxapyroxad, pydiflumetofen), Group 3 (prothioconazole, difenoconazole), and Group 11 (strobilurins — ONLY tank-mixed with another effective group due to widespread Group 11 insensitivity in SK chickpeas & lentils).",
+      "managementNotes": "Test pulse seed for Ascochyta before seeding, scout early before canopy closure, and never rely on standalone Group 11 fungicides in Saskatchewan.",
+      "sourceName": "Saskatchewan Pulse Growers / SK Guide to Crop Protection",
+      "sourceUrl": "https://saskpulse.com/"
+    },
+    {
+      "id": "aphanomyces",
+      "name": "Aphanomyces Root Rot",
+      "crops": ["Field Peas", "Lentils"],
+      "timing": "Root infection in saturated, warm spring soils (May – June); yellowing & stunting in low spots.",
+      "riskFactors": "Frequent pea/lentil history (oospore survival 6–10+ years), heavy clay or waterlogged depressions.",
+      "controlGroups": "No curative fungicide. Seed treatment: Group 49 (ethaboxam) provides early-season suppression only. Primary defense: 6–8 year rotation away from peas/lentils (faba beans, chickpeas, and soybeans are non-hosts/tolerant), soil DNA testing.",
+      "managementNotes": "Avoid seeding peas or lentils into fields with confirmed high Aphanomyces oospore counts in wet springs.",
+      "sourceName": "Saskatchewan Pulse Growers",
+      "sourceUrl": "https://saskpulse.com/"
+    },
+    {
+      "id": "anthracnose-lentils",
+      "name": "Anthracnose (Lentils)",
+      "crops": ["Lentils"],
+      "timing": "Pre-flowering to early podding; rapid stem lesions cause sudden lodging and dead patches.",
+      "riskFactors": "Warm, humid weather after canopy closure; lentil stubble within 1–3 years.",
+      "controlGroups": "Proactive foliar fungicides: Group 7 (fluxapyroxad, boscalid, pydiflumetofen), Group 3 (prothioconazole), Group M5 (chlorothalonil), and Group 11 premixes. Note: Group 11-insensitive anthracnose is confirmed in Saskatchewan — always use multi-mode programs.",
+      "managementNotes": "Apply proactively just before canopy closure if moisture is present; rescue sprays after stem girdling are too late.",
+      "sourceName": "Saskatchewan Pulse Growers / SK Guide to Crop Protection",
+      "sourceUrl": "https://saskpulse.com/"
+    },
+    {
+      "id": "cereal-rusts-leaf-spots",
+      "name": "Stripe Rust, Leaf Rust & Septoria / Tan Spot",
+      "crops": ["Wheat", "Durum", "Barley", "Oats"],
+      "timing": "Flag leaf emergence (GS 39) to heading; stripe rust can arrive early on southerly winds.",
+      "riskFactors": "Cereal-on-cereal stubble (tan spot/septoria), wind-borne rust spores, dew/rain periods.",
+      "controlGroups": "Foliar fungicides: Group 3 (triazoles), Group 7 (SDHIs), Group 11 (strobilurins) — typically dual-mode premixes at flag leaf to protect upper canopy photosynthesis.",
+      "managementNotes": "Choose R/MR rust varieties from the SaskSeed Guide first; scout flag leaves before committing to a fungicide pass.",
+      "sourceName": "SaskWheat / SK Guide to Crop Protection",
+      "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection"
+    }
+  ],
+  "weeds": [
+    {
+      "id": "kochia",
+      "name": "Kochia (Herbicide-Resistant Priority #1 in SK)",
+      "crops": ["All SK Crops (especially Saline & Brown/Dark Brown Zones)"],
+      "resistanceProfile": "Widespread Group 2 (ALS), Group 9 (glyphosate), and increasingly Group 4 (dicamba/fluroxypyr) resistance across Saskatchewan.",
+      "controlGroups": "Pre-seed layered burnoff: Group 14 (saflufenacil, carfentrazone, sulfentrazone, flumioxazin) + Group 15 (pyroxasulfone) + Group 9. In-crop cereals: Group 6 (bromoxynil) + Group 27 (pyrasulfotole, tolpyralate, bicyclopyrone) + Group 4. Canola: Group 10 (glufosinate) in LibertyLink.",
+      "managementNotes": "Target small kochia (<10 cm), layer soil-active pre-emerge herbicides, and cut/mow saline patches before seed set (tumbleweed spread). Confirm re-cropping intervals on PMRA labels.",
+      "sourceName": "AAFC Weed Resistance Survey / SK Guide to Crop Protection",
+      "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection"
+    },
+    {
+      "id": "wild-oats",
+      "name": "Wild Oats",
+      "crops": ["Wheat", "Barley", "Canola", "Peas", "Lentils", "Flax"],
+      "resistanceProfile": "Extensive Group 1 (ACCase) and Group 2 (ALS) resistance, plus dual Group 1+2 populations across Saskatchewan.",
+      "controlGroups": "Soil-applied pre-emerge: Group 15 (triallate, pyroxasulfone) and Group 3 (ethalfluralin, trifluralin). In-crop canola: Group 9 (glyphosate) or Group 10 (glufosinate) depending on trait. Cultural: higher cereal seeding rates, early seeding, silage/forage rotation.",
+      "managementNotes": "Where Group 1+2 resistance is suspected, submit seed for resistance testing and anchor control with pre-emerge Group 15/3 + herbicide-tolerant canola rotation.",
+      "sourceName": "SK Guide to Crop Protection / AAFC",
+      "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection"
+    },
+    {
+      "id": "cleavers",
+      "name": "Cleavers",
+      "crops": ["Canola", "Wheat", "Barley", "Peas"],
+      "resistanceProfile": "Widespread Group 2 resistance; emerging Group 4 (quinclorac) resistance in some Prairie pockets.",
+      "controlGroups": "Pre-seed: Group 14 (saflufenacil, carfentrazone, sulfentrazone) + Group 9. Cereals: Group 4 (fluroxypyr, halauxifen) + Group 6 (bromoxynil) or Group 27. Canola: Group 10 (glufosinate) or Group 9 (glyphosate).",
+      "managementNotes": "Cleavers seed is a major dockage contaminant in canola — clean up early in the 1–3 whorl stage before climbing.",
+      "sourceName": "Canola Council / SK Guide to Crop Protection",
+      "sourceUrl": "https://www.canolacouncil.org/"
+    },
+    {
+      "id": "volunteer-canola",
+      "name": "Volunteer Canola",
+      "crops": ["Wheat", "Barley", "Peas", "Lentils", "Flax"],
+      "resistanceProfile": "Depends on previous canola trait (Group 9 Roundup Ready, Group 10 LibertyLink, Group 2 Clearfield, or TruFlex/stacked traits).",
+      "controlGroups": "Always tank-mix effective non-trait modes in pre-seed burnoff: Group 14 (carfentrazone, saflufenacil, pyraflufen) or Group 4 (2,4-D, MCPA, dicamba — check pulse plant-back restrictions!) + Group 6/27 in cereals.",
+      "managementNotes": "Strictly verify plant-back / re-cropping intervals before using Group 4 or Group 2 tank-mixes ahead of pulses or canola.",
+      "sourceName": "SK Guide to Crop Protection",
+      "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection"
+    },
+    {
+      "id": "canada-thistle",
+      "name": "Canada Thistle & Perennial Sow Thistle",
+      "crops": ["All SK Crops"],
+      "resistanceProfile": "Perennial creeping root system requires systemic translocation.",
+      "controlGroups": "Most effective timing: Pre-harvest (per PMRA PHI & buyer MRL rules — Keep It Clean!) or post-harvest fall application using Group 9 (glyphosate) + Group 4 (clopyralid, dicamba, 2,4-D — verify next-year pulse/canola re-cropping restrictions!). In-crop cereals: Group 4 (clopyralid, MCPA, dicamba).",
+      "managementNotes": "ALWAYS check Keep It Clean (keepitclean.ca) buyer rules before any pre-harvest glyphosate application on oats, malt barley, or export pulses.",
+      "sourceName": "SK Guide to Crop Protection / Keep It Clean Canada",
+      "sourceUrl": "https://keepitclean.ca/"
+    }
+  ]
+}

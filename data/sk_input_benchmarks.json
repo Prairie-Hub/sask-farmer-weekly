@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-26",
+  "region": "Saskatchewan & Western Canada",
+  "sources": [
+    {
+      "name": "SaskSeed Guide 2026 — Varieties of Grain Crops",
+      "url": "https://saskseed.ca/wp-content/uploads/2020/12/2026-Varieties-of-Grain-Crops.pdf",
+      "tier": "verified_official"
+    },
+    {
+      "name": "Statistics Canada — Farm Input Price Index (Table 18-10-0258-01)",
+      "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801",
+      "tier": "verified_official"
+    },
+    {
+      "name": "Alberta Agriculture & Irrigation — Average Farm Input Prices",
+      "url": "https://www.agric.gov.ab.ca/app21/farminputprices",
+      "tier": "verified_official"
+    },
+    {
+      "name": "Saskatchewan Ministry of Agriculture — Crop Planning Guide",
+      "url": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/crop-planning-guide",
+      "tier": "verified_official"
+    }
+  ],
+  "westernCanadaInputTrends": [
+    {
+      "category": "Nitrogen Fertilizer (Urea 46-0-0 / NH3 82-0-0)",
+      "benchmark": "DTN Dec 16 FX Est: Urea ~$1,013 CAD/t ($0.69/lb N), NH3 ~$1,611 CAD/t; Western Canada 2026 spring walk-up peaked $1,100–$1,200/t before late-2026 easing.",
+      "costDriver": "Natural gas feedstock (AECO), global export restrictions (China urea moratorium), and Strait of Hormuz ocean freight/insurance.",
+      "sourceName": "DTN Fertilizer Index / Alberta Farm Input Prices / StatCan FIPI",
+      "sourceUrl": "https://www.agric.gov.ab.ca/app21/farminputprices",
+      "asOf": "2026-12-16"
+    },
+    {
+      "category": "Phosphate (MAP 11-52-0 / DAP 18-46-0) & Potash (0-0-60)",
+      "benchmark": "DTN Dec 16 FX Est: MAP ~$1,598 CAD/t (+1% WoW), DAP ~$1,499 CAD/t, Potash ~$808 CAD/t (most stable macro-nutrient due to local SK potash production).",
+      "costDriver": "Global phosphate export curbs vs easing sulphur costs; SK potash mines cushion local K freight.",
+      "sourceName": "DTN Fertilizer Index / StatCan FIPI Table 18-10-0258-01",
+      "sourceUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801",
+      "asOf": "2026-12-16"
+    },
+    {
+      "category": "Farm Diesel & Energy (Saskatchewan)",
+      "benchmark": "SK retail diesel ~$1.91–$1.98/L (Regina/Saskatoon Dec 11 Kalibrate); SK Crop Planning Guide farm-marked diesel baseline $1.257/L.",
+      "costDriver": "WTI/Brent crude swings minus Saskatchewan provincial farm fuel tax exemption.",
+      "sourceName": "NRCan / Kalibrate / SK Fuel Tax Exemptions",
+      "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions",
+      "asOf": "2026-12-11"
+    },
+    {
+      "category": "Crop Protection & Seed Cost Baseline (SK Crop Planning Guide)",
+      "benchmark": "Typical SK total direct cash inputs run $260–$360/ac on canola (seed $75–$90, fertilizer $115–$165, chemical $45–$75) and $175–$245/ac on CWRS wheat depending on Brown vs Dark Brown vs Black soil zone.",
+      "costDriver": "Hybrid canola trait/seed-treatment packages, fungicide pass decisions (Sclerotinia/FHB), and layered Group 14/15 kochia/wild-oat programs.",
+      "sourceName": "Saskatchewan Crop Planning Guide",
+      "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/crop-planning-guide",
+      "asOf": "2026"
+    }
+  ],
+  "varieties": [
+    {
+      "crop": "CWRS Spring Wheat",
+      "examples": "AAC Brandon (check, MR FHB), AAC Wheatland VB (midge-tolerant, strong straw, MR FHB), AAC Starbuck VB (high yield, midge-tolerant, MR FHB), AAC Hockley (high yield, MR FHB), CDC Landmark VB (midge-tolerant, sawfly solid-stem tolerance).",
+      "keySelectionTraits": "Match VB (midge-tolerant) where PPMN midge risk >600 cocoons/m²; prioritize MR FHB rating in East/Black soil zones and solid-stem sawfly tolerance in Southwest Brown zone.",
+      "sourceName": "SaskSeed Guide 2026 — Varieties of Grain Crops",
+      "sourceUrl": "https://saskseed.ca/wp-content/uploads/2020/12/2026-Varieties-of-Grain-Crops.pdf"
+    },
+    {
+      "crop": "CWAD Durum Wheat",
+      "examples": "AAC Spitfire, AAC Congress, CDC Defy, AAC Stronghold (solid stem for wheat stem sawfly), AAC Donlow.",
+      "keySelectionTraits": "Best adapted to Brown & Dark Brown soil zones; durum is more susceptible to FHB (MS/S) than CWRS, so prioritize strong straw, low cadmium, and sawfly resistance in SW SK.",
+      "sourceName": "SaskSeed Guide 2026 — Varieties of Grain Crops",
+      "sourceUrl": "https://saskseed.ca/wp-content/uploads/2020/12/2026-Varieties-of-Grain-Crops.pdf"
+    },
+    {
+      "crop": "Canola (Hybrid Traits & Disease Packages)",
+      "examples": "LibertyLink (Group 10), TruFlex / Roundup Ready (Group 9), Clearfield (Group 2), and Optimum GLY hybrids featuring pod-shatter reduction (straight-cut), R-rated Blackleg with labeled major genes (Rlm3/Rlm7/LepR1), and Clubroot Resistance (CR).",
+      "keySelectionTraits": "Rotate herbicide systems to fight kochia & wild oats; choose pod-shatter-tolerant hybrids for straight-cutting; verify CR genetics where clubroot is nearby and rotate Blackleg R-genes.",
+      "sourceName": "SaskSeed Guide 2026 / Canola Council of Canada",
+      "sourceUrl": "https://saskseed.ca/wp-content/uploads/2020/12/2026-Varieties-of-Grain-Crops.pdf"
+    },
+    {
+      "crop": "Yellow & Green Field Peas",
+      "examples": "CDC Amarillo (check), CDC Lewochko, CDC Inca, AAC Chrome, CDC Spectrum (yellow); CDC Forest, CDC Striker (green).",
+      "keySelectionTraits": "Focus on lodging resistance (standability), powdery mildew resistance (R), Mycosphaerella/Ascochyta tolerance, and protein content; avoid Aphanomyces-infested fields.",
+      "sourceName": "SaskSeed Guide 2026 / SaskPulse",
+      "sourceUrl": "https://saskseed.ca/wp-content/uploads/2020/12/2026-Varieties-of-Grain-Crops.pdf"
+    },
+    {
+      "crop": "Red & Green Lentils",
+      "examples": "CDC Maxim CL (small red, Group 2 tolerant), CDC Impulse CL, CDC Proclaim CL, CDC Nimble CL; CDC Greenstar / CDC Lima CL (large green).",
+      "keySelectionTraits": "Clearfield (CL) Group 2 tolerance aids broadleaf control (watch Group 2-resistant kochia!); prioritize Anthracnose Race 1 & Ascochyta resistance in Brown & Dark Brown zones.",
+      "sourceName": "SaskSeed Guide 2026 / SaskPulse",
+      "sourceUrl": "https://saskseed.ca/wp-content/uploads/2020/12/2026-Varieties-of-Grain-Crops.pdf"
+    },
+    {
+      "crop": "Malt & Feed Barley",
+      "examples": "AAC Synergy (malt), CDC Fraser (malt), CDC Copper (malt), AAC Connect (malt, improved FHB); CDC Austenson (high-yield feed), Esma (feed).",
+      "keySelectionTraits": "Confirm elevator/maltster variety acceptance list before seeding malt barley; prioritize lodging resistance and FHB/scald tolerance in Black soil zone.",
+      "sourceName": "SaskSeed Guide 2026 / SaskBarley",
+      "sourceUrl": "https://saskseed.ca/wp-content/uploads/2020/12/2026-Varieties-of-Grain-Crops.pdf"
+    }
+  ]
+}
