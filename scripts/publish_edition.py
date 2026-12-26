@@ -558,13 +558,20 @@ def sync_seo_files(archive: list[dict]) -> None:
 
     doc = _prerender_tables(doc, latest)
     doc = _sync_editorial_images(doc, latest, lastmod)
-    asset_ver = f"{lastmod}-baler-ai"
-    doc = re.sub(r'(href="\./styles\.css)(?:\?[^"]*)?(")', rf"\g<1>?v={asset_ver}\g<2>", doc, count=1)
-    doc = re.sub(r'(src="\./app\.js)(?:\?[^"]*)?(")', rf"\g<1>?v={asset_ver}\g<2>", doc, count=1)
+    def _asset_ver_for(rel_path: str) -> str:
+        p = index_path.parent / rel_path
+        if p.is_file():
+            import hashlib
+            h = hashlib.sha256(p.read_bytes()).hexdigest()[:8]
+            return f"{lastmod}-{h}"
+        return f"{lastmod}-baler-ai"
+
+    doc = re.sub(r'(href="\./styles\.css)(?:\?[^"]*)?(")', rf'\g<1>?v={_asset_ver_for("styles.css")}\g<2>', doc, count=1)
+    doc = re.sub(r'(src="\./app\.js)(?:\?[^"]*)?(")', rf'\g<1>?v={_asset_ver_for("app.js")}\g<2>', doc, count=1)
     for lib_name in ("economics.js", "market-adapters.js", "baler-ai.js"):
         doc = re.sub(
             rf'(src="\./lib/{re.escape(lib_name)})(?:\?[^"]*)?(")',
-            rf"\g<1>?v={asset_ver}\g<2>",
+            rf'\g<1>?v={_asset_ver_for("lib/" + lib_name)}\g<2>',
             doc,
             count=1,
         )
