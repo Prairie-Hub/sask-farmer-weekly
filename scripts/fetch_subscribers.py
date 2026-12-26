@@ -12,7 +12,14 @@ from pathlib import Path
 import subprocess
 import sys
 
-NAMESPACE_ID = "6206e6054a8148fb9d2813e8cde91182"
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ACCOUNT_ID = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "1531dcf1c195a26c83d17c9af3df847f")
+NAMESPACE_ID = os.environ.get("CLOUDFLARE_KV_NAMESPACE_ID", "6206e6054a8148fb9d2813e8cde91182")
+CF_API_BASE = "https://api.cloudflare.com/client/v4"
 
 
 def run_wrangler(args: list[str]) -> str:
@@ -27,10 +34,52 @@ def run_wrangler(args: list[str]) -> str:
     return proc.stdout.strip()
 
 
-def fetch_prefix(prefix: str) -> list[dict]:
+def _cf_request(path: str, token: str) -> bytes:
+    req = urllib.request.Request(
+        f"{CF_API_BASE}{path}",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read()
+
+
+def fetch_prefix_kv_map(prefix: str = "") -> dict[str, dict]:
+    """Fetch all KV keys matching prefix as {key_name: parsed_json} using Cloudflare REST API (or wrangler fallback)."""
+    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    out: dict[str, dict] = {}
+    if token:
+        cursor = ""
+        key_names: list[str] = []
+        while True:
+            qs = urllib.parse.urlencode(
+                {k: v for k, v in [("prefix", prefix), ("limit", "1000"), ("cursor", cursor)] if v}
+            )
+            raw = _cf_request(
+                f"/accounts/{ACCOUNT_ID}/storage/kv/namespaces/{NAMESPACE_ID}/keys?{qs}",
+                token,
+            )
+            payload = json.loads(raw.decode("utf-8"))
+            for item in payload.get("result") or []:
+                name = item.get("name")
+                if name:
+                    key_names.append(name)
+            cursor = ((payload.get("result_info") or {}).get("cursor") or "").strip()
+            if not cursor:
+                break
+        for name in key_names:
+            enc_name = urllib.parse.quote(name, safe="")
+            try:
+                val_raw = _cf_request(
+                    f"/accounts/{ACCOUNT_ID}/storage/kv/namespaces/{NAMESPACE_ID}/values/{enc_name}",
+                    token,
+                ).decode("utf-8")
+                out[name] = json.loads(val_raw)
+            except (urllib.error.HTTPError, json.JSONDecodeError):
+                continue
+        return out
+
     raw_keys = run_wrangler(["kv", "key", "list", "--namespace-id", NAMESPACE_ID, "--prefix", prefix, "--remote"])
     keys = json.loads(raw_keys) if raw_keys else []
-    records: list[dict] = []
     for item in keys:
         name = item.get("name")
         if not name:
@@ -39,10 +88,14 @@ def fetch_prefix(prefix: str) -> list[dict]:
         if not raw_val:
             continue
         try:
-            records.append(json.loads(raw_val))
+            out[name] = json.loads(raw_val)
         except json.JSONDecodeError:
             continue
-    return records
+    return out
+
+
+def fetch_prefix(prefix: str) -> list[dict]:
+    return list(fetch_prefix_kv_map(prefix).values())
 
 
 def fetch_subscribers(include_unsubscribed: bool = False) -> list[dict]:

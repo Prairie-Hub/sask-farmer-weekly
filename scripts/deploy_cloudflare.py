@@ -337,7 +337,21 @@ def deploy() -> dict:
 
 
 def main() -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Deploy Baler Twine to Cloudflare Pages and back up to Google Drive.")
+    parser.add_argument("--skip-backup", action="store_true", help="Skip post-deploy Google Drive backup")
+    args = parser.parse_args()
+
     deploy()
+
+    if not args.skip_backup:
+        backup_script = SITE_DIR / "scripts" / "backup_site.py"
+        if backup_script.is_file():
+            try:
+                subprocess.run([sys.executable, str(backup_script)], cwd=str(SITE_DIR), check=False)
+            except Exception as exc:
+                print(f"Warning: post-deploy Drive backup skipped ({exc})", file=sys.stderr)
     return 0
 
 
