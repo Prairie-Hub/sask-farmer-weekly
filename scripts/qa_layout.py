@@ -540,15 +540,32 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
 
                     if bpg == "economics":
                         eco_check = page.evaluate(
-                            """() => ({
-                                kpis: document.querySelectorAll('#bai-eco-kpi-strip .bai-m3-kpi').length,
-                                barSvg: Boolean(document.querySelector('#bai-eco-bar-chart svg')),
-                                donutSvg: Boolean(document.querySelector('#bai-eco-donut-chart svg')),
-                                tabs: document.querySelectorAll('#economics [data-eco-tab]').length,
-                            })"""
+                            """() => {
+                                const riskBtn = document.querySelector('#economics [data-eco-tab="risk"]');
+                                if (riskBtn) riskBtn.click();
+                                const tornadoRows = document.querySelectorAll('#eco-risk-output .bai-tornado-row').length;
+                                const riskOverflow = document.documentElement.scrollWidth > window.innerWidth;
+                                const beBtn = document.querySelector('#economics [data-eco-tab="breakeven"]');
+                                if (beBtn) beBtn.click();
+                                return {
+                                    kpis: document.querySelectorAll('#bai-eco-kpi-strip .bai-m3-kpi').length,
+                                    barSvg: Boolean(document.querySelector('#bai-eco-bar-chart svg')),
+                                    donutSvg: Boolean(document.querySelector('#bai-eco-donut-chart svg')),
+                                    tabs: document.querySelectorAll('#economics [data-eco-tab]').length,
+                                    tornadoRows,
+                                    riskOverflow,
+                                };
+                            }"""
                         )
-                        if eco_check["kpis"] != 6 or not eco_check["barSvg"] or not eco_check["donutSvg"] or eco_check["tabs"] != 5:
-                            errors.append(f"[{label}] #economics widgets incomplete: {eco_check}")
+                        if (
+                            eco_check["kpis"] != 6
+                            or not eco_check["barSvg"]
+                            or not eco_check["donutSvg"]
+                            or eco_check["tabs"] != 6
+                            or eco_check["tornadoRows"] != 8
+                            or eco_check["riskOverflow"]
+                        ):
+                            errors.append(f"[{label}] #economics widgets/risk simulator incomplete: {eco_check}")
 
                     if bpg == "plans":
                         plans_check = page.evaluate(

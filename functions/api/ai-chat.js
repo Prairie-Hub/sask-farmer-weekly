@@ -480,100 +480,223 @@ function runDeterministicTools(query, farmCtx, chunks) {
   const q = query.toLowerCase();
   const toolResults = [];
   const tables = [];
+  const E = globalThis.BalerEconomics || null;
 
-  if (/(break[\s-]?even|canola.*margin|production\s+economics|profit|cost\s+per\s+bushel|margin\s+per\s+acre)/i.test(q)) {
-    const isWheat = /wheat|cwrs/i.test(q);
-    const isDurum = /durum/i.test(q);
-    const isBarley = /barley/i.test(q);
-    const isPeas = /pea/i.test(q);
-    const isCanola = /canola/i.test(q) || (!isWheat && !isDurum && !isBarley && !isPeas);
+  const isWheat = /wheat|cwrs/i.test(q);
+  const isDurum = /durum/i.test(q);
+  const isBarley = /barley/i.test(q);
+  const isPeas = /pea/i.test(q);
+  const isCanola = /canola/i.test(q) || (!isWheat && !isDurum && !isBarley && !isPeas);
+  const cropName = isCanola ? 'Canola' : (isWheat ? 'CWRS Spring Wheat' : (isDurum ? 'CWAD Durum' : (isBarley ? 'Feed Barley' : 'Yellow Peas')));
 
-    const cropName = isCanola ? 'Canola' : (isWheat ? 'CWRS Spring Wheat' : (isDurum ? 'CWAD Durum' : (isBarley ? 'Feed Barley' : 'Yellow Peas')));
-    const defaultAcres = (farmCtx && farmCtx.totalAcres) ? Math.min(farmCtx.totalAcres, 3200) : 640;
-    const acres = parsePromptNum(query, /([0-9][0-9,]*)\s*(?:acres?|ac\b)/i, defaultAcres);
-    const defaultYield = isCanola ? 44 : (isWheat ? 54 : (isDurum ? 42 : (isBarley ? 74 : 46)));
-    const expectedYield = parsePromptNum(query, /([0-9]+(?:\.[0-9]+)?)\s*(?:bu\/ac|bushels?\/ac|bu\s+per\s+acre|bu\b)/i, defaultYield);
-    const defaultPrice = isCanola ? 16.22 : (isWheat ? 8.45 : (isDurum ? 9.20 : (isBarley ? 4.90 : 10.60)));
-    const cashPrice = parsePromptNum(query, /\$([0-9]+(?:\.[0-9]+)?)\s*(?:\/bu|per\s*bu|bushel)/i, defaultPrice);
-    const defaultRent = (farmCtx && farmCtx.landRentPerAcre) ? farmCtx.landRentPerAcre : 95;
-    const landRent = parsePromptNum(query, /\$?([0-9]+(?:\.[0-9]+)?)\s*(?:\/ac\s*)?rent|rent\s*(?:at|of)?\s*\$?([0-9]+(?:\.[0-9]+)?)/i, defaultRent);
+  const leadPlot = farmCtx && Array.isArray(farmCtx.plots) && farmCtx.plots.length
+    ? (farmCtx.plots.find((p) => String(p.crop || '').toLowerCase().includes(cropName.split(' ')[0].toLowerCase())) || farmCtx.plots[0])
+    : null;
+  const defaultAcres = (leadPlot && leadPlot.acres) || (farmCtx && farmCtx.totalAcres ? Math.min(farmCtx.totalAcres, 3200) : 640);
+  const acres = parsePromptNum(query, /([0-9][0-9,]*)\s*(?:acres?|ac\b)/i, defaultAcres);
+  const defaultYield = (leadPlot && leadPlot.expectedYield) || (isCanola ? 42 : (isWheat ? 54 : (isDurum ? 42 : (isBarley ? 70 : 42))));
+  const expectedYield = parsePromptNum(query, /([0-9]+(?:\.[0-9]+)?)\s*(?:bu\/ac|bushels?\/ac|bu\s+per\s+acre|bu\b)/i, defaultYield);
+  const defaultPrice = (leadPlot && leadPlot.targetPrice) || (isCanola ? 16.09 : (isWheat ? 8.34 : (isDurum ? 9.20 : (isBarley ? 5.00 : 10.31))));
+  const cashPrice = parsePromptNum(query, /(?:at|@|price\s+of)\s*\$([0-9]+(?:\.[0-9]+)?)\s*(?:\/bu|per\s*bu|bushel)?/i, defaultPrice);
+  const defaultRent = (farmCtx && farmCtx.landRentPerAcre) ? farmCtx.landRentPerAcre : 85;
+  const landRent = parsePromptNum(query, /\$?([0-9]+(?:\.[0-9]+)?)\s*(?:\/ac\s*)?rent|rent\s*(?:at|of)?\s*\$?([0-9]+(?:\.[0-9]+)?)/i, defaultRent);
+  const fertBase = (leadPlot && leadPlot.estFertCostPerAc > 0) ? leadPlot.estFertCostPerAc : (isCanola ? 132 : (isPeas ? 40 : 104));
 
-    const seed = isCanola ? 78 : (isPeas ? 54 : 34);
-    const fert = isCanola ? 148 : (isPeas ? 36 : 112);
-    const chem = isCanola ? 64 : (isPeas ? 58 : 46);
-    const fuel = 26;
-    const machinery = 52;
-    const labour = 24;
-    const insurance = 22;
-    const other = 16;
-    const expensePerAcre = seed + fert + chem + fuel + machinery + labour + landRent + insurance + other;
-    const expensePerBushel = expensePerAcre / expectedYield;
-    const revenuePerAcre = expectedYield * cashPrice;
-    const opMarginPerAcre = revenuePerAcre - expensePerAcre;
-    const breakEvenYield = expensePerAcre / cashPrice;
+  const baseCropInput = {
+    cropType: cropName,
+    acres,
+    expectedYield,
+    expectedPrice: cashPrice,
+    seedPerAc: isCanola ? 85 : (isPeas ? 35 : 24),
+    fertilizerPerAc: fertBase,
+    chemicalPerAc: isCanola ? 75 : (isPeas ? 68 : 64),
+    fuelPerAc: 26,
+    insurancePerAc: 28,
+    otherPerAc: 44,
+    machineryPerAc: 58,
+    labourPerAc: 22,
+    landRentPerAc: landRent,
+  };
+
+  // Tool 1: Multi-Factor Financial Risk & Sensitivity Shock Simulator (Directive §5 & §6)
+  const hasShockIntent = /(what happens|if\s+.*(increase|decrease|drop|decline|fall|rise|jump|higher|lower)|sensitivity|stress|interest[\s-]?rate|price\s+decline|price\s+drop)/i.test(q);
+  if (hasShockIntent) {
+    const fertUpM = query.match(/fertilizer[^0-9%+\-]*?(?:increase|up|rise|higher|\+)[^0-9]*([0-9]+(?:\.[0-9]+)?)\s*%/i);
+    const fertDnM = query.match(/fertilizer[^0-9%+\-]*?(?:decrease|down|drop|fall|lower|\-)[^0-9]*([0-9]+(?:\.[0-9]+)?)\s*%/i);
+    const priceDnDollarM = query.match(/(?:price|canola|wheat|barley|peas|durum)[^0-9$]*?(?:decline|drop|fall|down|decrease|lower|\-)[^0-9$]*\$?([0-9]+(?:\.[0-9]+)?)\s*(?:\/bu|per\s*bushel|per\s*bu|bu)/i)
+      || query.match(/\$([0-9]+(?:\.[0-9]+)?)\s*(?:\/bu|per\s*bu|per\s*bushel)\s*(?:price\s*)?(?:decline|drop|fall|decrease)/i);
+    const priceUpDollarM = query.match(/(?:price|canola|wheat|barley|peas|durum)[^0-9$]*?(?:increase|rise|up|higher|\+)[^0-9$]*\$?([0-9]+(?:\.[0-9]+)?)\s*(?:\/bu|per\s*bushel|per\s*bu|bu)/i);
+    const yieldDnM = query.match(/yield[^0-9%]*?(?:drop|fall|decline|down|lower|\-)[^0-9]*([0-9]+(?:\.[0-9]+)?)\s*%/i);
+    const intUpM = query.match(/interest(?:\s*rate)?[^0-9%]*?(?:increase|rise|up|higher|\+)[^0-9]*([0-9]+(?:\.[0-9]+)?)\s*(?:%|percent|bps|point)/i);
+
+    const shocks = {
+      fertilizerPct: fertUpM ? Number(fertUpM[1]) : (fertDnM ? -Number(fertDnM[1]) : (/higher\s+fertilizer/i.test(q) ? 12 : 0)),
+      grainPriceDelta: priceDnDollarM ? -Number(priceDnDollarM[1]) : (priceUpDollarM ? Number(priceUpDollarM[1]) : (/price\s+(?:decline|drop)/i.test(q) ? -1.0 : 0)),
+      yieldPct: yieldDnM ? -Number(yieldDnM[1]) : 0,
+      interestRateDeltaPct: intUpM ? Number(intUpM[1]) : (/interest[\s-]?rate/i.test(q) ? 1.5 : 0),
+    };
+
+    if (E && typeof E.simulateFarmFinancialRisk === 'function') {
+      const sim = E.simulateFarmFinancialRisk(baseCropInput, shocks);
+      const b = sim.baseCase;
+      const u = sim.userCase;
+      const d = sim.deltaVsBase;
+      const shockDesc = [
+        shocks.fertilizerPct ? `Fertilizer ${shocks.fertilizerPct > 0 ? '+' : ''}${shocks.fertilizerPct}%` : '',
+        shocks.grainPriceDelta ? `Grain Price ${shocks.grainPriceDelta > 0 ? '+' : ''}$${shocks.grainPriceDelta.toFixed(2)}/bu` : '',
+        shocks.yieldPct ? `Yield ${shocks.yieldPct > 0 ? '+' : ''}${shocks.yieldPct}%` : '',
+        shocks.interestRateDeltaPct ? `Interest Rate ${shocks.interestRateDeltaPct > 0 ? '+' : ''}${shocks.interestRateDeltaPct}%` : '',
+      ].filter(Boolean).join(', ') || 'Adverse Stress Comparison';
+
+      toolResults.push({
+        tool: 'financial_risk_simulator',
+        summary: `Deterministic Risk Shock (${cropName}, ${acres.toLocaleString()} ac @ ${expectedYield} bu/ac, base $${cashPrice.toFixed(2)}/bu; Shock: ${shockDesc}): Base net return $${b.netReturnPerAc.toFixed(2)}/ac ($${b.wholeFarmProfit.toLocaleString()} whole-farm, BE $${b.breakEvenPrice.toFixed(2)}/bu) -> Stressed net return $${u.netReturnPerAc.toFixed(2)}/ac ($${u.wholeFarmProfit.toLocaleString()} whole-farm, BE $${u.breakEvenPrice.toFixed(2)}/bu). Net impact: ${d.netReturnPerAc >= 0 ? '+' : ''}$${d.netReturnPerAc.toFixed(2)}/ac (${d.wholeFarmProfit >= 0 ? '+' : ''}$${d.wholeFarmProfit.toLocaleString()} whole-farm); working-capital shift ${d.workingCapitalDelta >= 0 ? '+' : ''}$${d.workingCapitalDelta.toLocaleString()}.`,
+      });
+      tables.push({
+        title: `Farm Financial Stress Test: ${shockDesc} (${cropName} · ${acres.toLocaleString()} ac)`,
+        headers: ['Scenario', 'Gross Rev/ac', 'Total Cost/ac', 'Net Return/ac', 'Whole-Farm Profit', 'Full BE Price'],
+        rows: [
+          ['Base Case', `$${b.grossRevenuePerAc.toFixed(2)}`, `$${b.productionCostPerAc.toFixed(2)}`, `$${b.netReturnPerAc.toFixed(2)}`, `$${b.wholeFarmProfit.toLocaleString()}`, `$${b.breakEvenPrice.toFixed(2)}/bu`],
+          ['Stressed Case', `$${u.grossRevenuePerAc.toFixed(2)}`, `$${u.productionCostPerAc.toFixed(2)}`, `$${u.netReturnPerAc.toFixed(2)}`, `$${u.wholeFarmProfit.toLocaleString()}`, `$${u.breakEvenPrice.toFixed(2)}/bu`],
+          ['Impact vs Base', `$${(u.grossRevenuePerAc - b.grossRevenuePerAc).toFixed(2)}`, `$${(u.productionCostPerAc - b.productionCostPerAc).toFixed(2)}`, `${d.netReturnPerAc >= 0 ? '+' : ''}$${d.netReturnPerAc.toFixed(2)}`, `${d.wholeFarmProfit >= 0 ? '+' : ''}$${d.wholeFarmProfit.toLocaleString()}`, `${d.breakEvenPrice >= 0 ? '+' : ''}$${d.breakEvenPrice.toFixed(2)}/bu`],
+        ],
+      });
+    } else {
+      // Inline fallback when running outside compiled _worker.js
+      const baseCost = baseCropInput.seedPerAc + baseCropInput.fertilizerPerAc + baseCropInput.chemicalPerAc + baseCropInput.fuelPerAc + baseCropInput.insurancePerAc + baseCropInput.otherPerAc + baseCropInput.machineryPerAc + baseCropInput.labourPerAc + baseCropInput.landRentPerAc;
+      const fertDelta = baseCropInput.fertilizerPerAc * (shocks.fertilizerPct / 100);
+      const revDelta = expectedYield * shocks.grainPriceDelta;
+      const netDeltaAc = revDelta - fertDelta;
+      const baseNetAc = expectedYield * cashPrice - baseCost;
+      const stressNetAc = baseNetAc + netDeltaAc;
+      toolResults.push({
+        tool: 'financial_risk_simulator',
+        summary: `Deterministic Risk Shock (${cropName}, ${acres.toLocaleString()} ac @ ${expectedYield} bu/ac): Base net return $${baseNetAc.toFixed(2)}/ac -> Stressed net return $${stressNetAc.toFixed(2)}/ac (Impact: ${netDeltaAc >= 0 ? '+' : ''}$${netDeltaAc.toFixed(2)}/ac or ${netDeltaAc * acres >= 0 ? '+' : ''}$${Math.round(netDeltaAc * acres).toLocaleString()} whole-farm).`,
+      });
+    }
+  }
+
+  // Tool 2: Crop Profitability & Multi-Tier Break-Even
+  if (/(break[\s-]?even|canola.*margin|production\s+economics|profit|cost\s+per\s+bushel|margin\s+per\s+acre|highest\s+expected\s+margin)/i.test(q)) {
+    const res = E && typeof E.calculateCropBreakEven === 'function'
+      ? E.calculateCropBreakEven(baseCropInput)
+      : (() => {
+          const v = baseCropInput.seedPerAc + baseCropInput.fertilizerPerAc + baseCropInput.chemicalPerAc + baseCropInput.fuelPerAc + baseCropInput.insurancePerAc + baseCropInput.otherPerAc;
+          const f = baseCropInput.machineryPerAc + baseCropInput.labourPerAc + baseCropInput.landRentPerAc;
+          const tot = v + f;
+          const rev = expectedYield * cashPrice;
+          return {
+            variableExpensesPerAc: v,
+            cashFixedExpensesPerAc: f,
+            fullEconomicCostPerAc: tot,
+            totalExpenses: tot * acres,
+            operatingBreakEvenPrice: v / expectedYield,
+            fullEconomicBreakEvenPrice: tot / expectedYield,
+            breakEvenYield: tot / cashPrice,
+            cashOperatingMarginPerAc: rev - v,
+            fullEconomicMarginPerAc: rev - tot,
+            fullEconomicMarginTotal: (rev - tot) * acres,
+          };
+        })();
     const swingPerDollarBu = Math.round(acres * expectedYield);
 
     toolResults.push({
       tool: 'crop_breakeven_calculator',
-      summary: `${cropName} (${acres.toLocaleString()} ac @ ${expectedYield} bu/ac, $${cashPrice.toFixed(2)}/bu, $${landRent}/ac rent): Total expenses $${expensePerAcre.toFixed(2)}/ac ($${Math.round(expensePerAcre * acres).toLocaleString()} total), break-even price $${expensePerBushel.toFixed(2)}/bu, break-even yield ${breakEvenYield.toFixed(1)} bu/ac, est. operating margin $${opMarginPerAcre.toFixed(2)}/ac ($${Math.round(opMarginPerAcre * acres).toLocaleString()} total). Every $1.00/bu price move shifts revenue by $${swingPerDollarBu.toLocaleString()}.`,
+      summary: `${cropName} (${acres.toLocaleString()} ac @ ${expectedYield} bu/ac, $${cashPrice.toFixed(2)}/bu, $${landRent}/ac rent): Variable costs $${res.variableExpensesPerAc.toFixed(2)}/ac (Cash Var BE $${res.operatingBreakEvenPrice.toFixed(2)}/bu), Total expenses $${res.fullEconomicCostPerAc.toFixed(2)}/ac ($${Math.round(res.totalExpenses).toLocaleString()} total), Full break-even price $${res.fullEconomicBreakEvenPrice.toFixed(2)}/bu, break-even yield ${res.breakEvenYield ? res.breakEvenYield.toFixed(1) : 'N/A'} bu/ac, Cash operating margin $${res.cashOperatingMarginPerAc.toFixed(2)}/ac, Net margin (before unpaid labour/owned-land opp. cost) $${res.fullEconomicMarginPerAc.toFixed(2)}/ac ($${Math.round(res.fullEconomicMarginTotal).toLocaleString()} total). Every $1.00/bu price move shifts revenue by $${swingPerDollarBu.toLocaleString()}.`,
     });
     tables.push({
       title: `${cropName} Break-Even (${acres.toLocaleString()} ac @ ${expectedYield} bu/ac)`,
       headers: ['Metric', 'Per Acre', `${acres.toLocaleString()} Acres Total`],
       rows: [
-        ['Total Production Expenses', `$${expensePerAcre.toFixed(2)}`, `$${Math.round(expensePerAcre * acres).toLocaleString()}`],
-        ['Break-Even Grain Price', `$${expensePerBushel.toFixed(2)}/bu`, `At ${expectedYield} bu/ac`],
-        ['Break-Even Yield', `${breakEvenYield.toFixed(1)} bu/ac`, `At $${cashPrice.toFixed(2)}/bu`],
-        ['Est. Operating Margin (excl. debt/tax)', `$${opMarginPerAcre.toFixed(2)}`, `$${Math.round(opMarginPerAcre * acres).toLocaleString()}`],
+        ['Cash Variable Expenses', `$${res.variableExpensesPerAc.toFixed(2)}`, `$${Math.round(res.variableExpensesPerAc * acres).toLocaleString()}`],
+        ['Total Production Expenses', `$${res.fullEconomicCostPerAc.toFixed(2)}`, `$${Math.round(res.totalExpenses).toLocaleString()}`],
+        ['Cash Variable / Full Break-Even Price', `$${res.operatingBreakEvenPrice.toFixed(2)} / $${res.fullEconomicBreakEvenPrice.toFixed(2)}/bu`, `At ${expectedYield} bu/ac`],
+        ['Break-Even Yield', `${res.breakEvenYield ? res.breakEvenYield.toFixed(1) : 'N/A'} bu/ac`, `At $${cashPrice.toFixed(2)}/bu`],
+        ['Est. Net Margin (excl. unpaid labour/debt/tax)', `$${res.fullEconomicMarginPerAc.toFixed(2)}`, `$${Math.round(res.fullEconomicMarginTotal).toLocaleString()}`],
       ],
     });
   }
 
+  // Tool 3: Fertilizer Nutrient Economics & Marginal ROI (Reconciled Dec 16 DTN Benchmarks)
   if (/(fertilizer|nitrogen|\bn\b|urea|nh3|anhydrous|map|dap|uan|potash|sulphate|blend|nutrient|top[\s-]?dress|split[\s-]?n)/i.test(q)) {
     const ureaCostPerTonne = parsePromptNum(query, /urea[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1013);
-    const nh3CostPerTonne = parsePromptNum(query, /(?:nh3|anhydrous)[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1592);
-    const uanCostPerTonne = parsePromptNum(query, /uan[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 673);
+    const nh3CostPerTonne = parsePromptNum(query, /(?:nh3|anhydrous)[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1611);
+    const uanCostPerTonne = parsePromptNum(query, /uan[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 685);
     const mapCostPerTonne = parsePromptNum(query, /map[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1598);
     const extraN = parsePromptNum(query, /(?:add|extra|more|\+)?\s*([0-9]+(?:\.[0-9]+)?)\s*lb\s*n/i, 20);
     const lbPerTonne = 2204.62262;
     const ureaPerLbN = ureaCostPerTonne / (lbPerTonne * 0.46);
     const nh3PerLbN = nh3CostPerTonne / (lbPerTonne * 0.82);
     const uanPerLbN = uanCostPerTonne / (lbPerTonne * 0.28);
-    const mapPerLbP = mapCostPerTonne / (lbPerTonne * 0.52);
+    const mapPerLbP2O5 = mapCostPerTonne / (lbPerTonne * 0.52);
+    const mapPerLbElemP = mapPerLbP2O5 / 0.4364;
 
     const extraCostUrea = extraN * ureaPerLbN;
     const extraCostUan = extraN * uanPerLbN;
-    const beCanolaBu = extraCostUrea / 16.22;
+    const beCanolaBu = extraCostUrea / 16.09;
     const beWheatBu = extraCostUrea / 8.34;
-    const beBarleyBu = extraCostUrea / 4.85;
+    const beBarleyBu = extraCostUrea / 5.00;
 
     toolResults.push({
       tool: 'marginal_nitrogen_economics',
-      summary: `Current verified SK N unit costs (DTN FX Est., Urea down from $1,032 Dec 9 to ~$${ureaCostPerTonne}/t Dec 16): NH3 82-0-0 = $${nh3PerLbN.toFixed(2)}/lb N, Urea 46-0-0 = $${ureaPerLbN.toFixed(2)}/lb N, UAN 28-0-0 = $${uanPerLbN.toFixed(2)}/lb N. Adding +${extraN} lb N/ac via Urea costs $${extraCostUrea.toFixed(2)}/ac (or $${extraCostUan.toFixed(2)}/ac via UAN28, excluding application pass). Break-even marginal yield needed just to cover Urea cost: Canola (+${beCanolaBu.toFixed(2)} bu/ac @ $16.22/bu), CWRS Wheat (+${beWheatBu.toFixed(2)} bu/ac @ $8.34/bu), Feed Barley (+${beBarleyBu.toFixed(2)} bu/ac @ $4.85/bu).`,
+      summary: `Reconciled Dec 16, 2026 DTN FX Est. SK nutrient unit costs (Urea eased from $1,038 Dec 9 to ~$${ureaCostPerTonne}/t; MAP ~$${mapCostPerTonne}/t): NH3 82-0-0 = $${nh3PerLbN.toFixed(2)}/lb N, Urea 46-0-0 = $${ureaPerLbN.toFixed(2)}/lb N ($${(ureaPerLbN * 2.20462).toFixed(2)}/kg N), UAN 28-0-0 = $${uanPerLbN.toFixed(2)}/lb N, MAP 11-52-0 = $${mapPerLbP2O5.toFixed(2)}/lb P2O5 ($${mapPerLbElemP.toFixed(2)}/lb elemental P). Adding +${extraN} lb N/ac via Urea costs $${extraCostUrea.toFixed(2)}/ac (or $${extraCostUan.toFixed(2)}/ac via UAN28, excl. application). Break-even marginal yield response needed: Canola (+${beCanolaBu.toFixed(2)} bu/ac @ $16.09/bu), CWRS Wheat (+${beWheatBu.toFixed(2)} bu/ac @ $8.34/bu), Feed Barley (+${beBarleyBu.toFixed(2)} bu/ac @ $5.00/bu). Actual field yield response depends on soil-test residual N and moisture — BALER AI does not invent agronomic response curves.`,
     });
     tables.push({
       title: `Marginal Nitrogen Break-Even (+${extraN} lb N/ac via Urea @ $${ureaCostPerTonne}/t = $${extraCostUrea.toFixed(2)}/ac)`,
-      headers: ['Crop (Current SK Bid)', 'Cost of Extra N', 'Break-Even Yield Gain', '2× ROI Yield Target'],
+      headers: ['Crop (SK Benchmark Bid)', 'Cost of Extra N', 'Break-Even Yield Gain', '2× ROI Yield Target'],
       rows: [
-        ['Canola ($16.22/bu SK avg)', `$${extraCostUrea.toFixed(2)}/ac`, `+${beCanolaBu.toFixed(2)} bu/ac`, `+${(beCanolaBu * 2).toFixed(2)} bu/ac`],
+        ['Canola ($16.09/bu SK)', `$${extraCostUrea.toFixed(2)}/ac`, `+${beCanolaBu.toFixed(2)} bu/ac`, `+${(beCanolaBu * 2).toFixed(2)} bu/ac`],
         ['CWRS Wheat ($8.34/bu)', `$${extraCostUrea.toFixed(2)}/ac`, `+${beWheatBu.toFixed(2)} bu/ac`, `+${(beWheatBu * 2).toFixed(2)} bu/ac`],
-        ['Feed Barley ($4.85/bu)', `$${extraCostUrea.toFixed(2)}/ac`, `+${beBarleyBu.toFixed(2)} bu/ac`, `+${(beBarleyBu * 2).toFixed(2)} bu/ac`],
+        ['Feed Barley ($5.00/bu)', `$${extraCostUrea.toFixed(2)}/ac`, `+${beBarleyBu.toFixed(2)} bu/ac`, `+${(beBarleyBu * 2).toFixed(2)} bu/ac`],
       ],
     });
   }
 
+  // Tool 4: Machinery Ownership vs Custom Rental (PV + Separate Cash Debt Service)
   if (/(machinery|tractor|combine|seeder|sprayer|own.*rent|rental|custom)/i.test(q)) {
     const purchase = parsePromptNum(query, /\$([0-9][0-9,]{4,})/, 420000);
     const hours = parsePromptNum(query, /([0-9]+)\s*(?:hrs?|hours?)/i, 350);
-    const depr = (purchase - purchase * 0.43) / 8;
-    const fin = ((purchase + purchase * 0.43) / 2) * 0.0545;
-    const fixed = depr + fin + 14000 + 3200 + 2400;
-    const ownTotal = fixed + 48 * hours;
-    const rentTotal = 210 * hours;
-    toolResults.push({
-      tool: 'machinery_own_vs_rent',
-      summary: `Modelled $${purchase.toLocaleString()} machine over 8 yrs at 5.45% LOC (${hours} hrs/yr): Annual ownership ~$${Math.round(ownTotal).toLocaleString()} ($${(ownTotal / hours).toFixed(2)}/hr) vs custom/rental at $210/hr = $${Math.round(rentTotal).toLocaleString()}/yr. Breakeven crossover ≈ ${Math.round(fixed / (210 - 48))} hrs/yr.`,
-    });
+    const mach = E && typeof E.calculateMachineryOwnVsRent === 'function'
+      ? E.calculateMachineryOwnVsRent({ purchaseCost: purchase, salvageValue: Math.round(purchase * 0.43), usefulLifeYears: 8, interestRatePct: 5.45, annualMaintenance: 14000, annualInsurance: 3200, annualStorage: 2400, operatingCostPerUnit: 48, annualUsage: hours, rentalRatePerUnit: 210 })
+      : null;
+    if (mach) {
+      toolResults.push({
+        tool: 'machinery_own_vs_rent',
+        summary: `Deterministic Machinery Model ($${purchase.toLocaleString()} over 8 yrs @ 5.45%, ${hours} hrs/yr): Annual economic ownership $${mach.totalAnnualOwnership.toLocaleString()} ($${mach.ownershipCostPerHour.toFixed(2)}/hr, PV $${mach.presentValueOwnership.toLocaleString()}) vs custom/rental $${mach.totalAnnualRental.toLocaleString()}/yr (PV $${mach.presentValueRental.toLocaleString()}). ${mach.recommendation} Break-even utilization: ${mach.breakEvenUsage} hrs/yr. Cash loan service ($${mach.annualLoanPayment.toLocaleString()}/yr on 80% financed) is tracked separately from depreciation (zero double-counting).`,
+      });
+    } else {
+      const depr = (purchase - purchase * 0.43) / 8;
+      const fin = ((purchase + purchase * 0.43) / 2) * 0.0545;
+      const fixed = depr + fin + 14000 + 3200 + 2400;
+      const ownTotal = fixed + 48 * hours;
+      const rentTotal = 210 * hours;
+      toolResults.push({
+        tool: 'machinery_own_vs_rent',
+        summary: `Modelled $${purchase.toLocaleString()} machine over 8 yrs at 5.45% (${hours} hrs/yr): Annual ownership ~$${Math.round(ownTotal).toLocaleString()} ($${(ownTotal / hours).toFixed(2)}/hr) vs custom/rental at $210/hr = $${Math.round(rentTotal).toLocaleString()}/yr. Breakeven crossover ≈ ${Math.round(fixed / (210 - 48))} hrs/yr.`,
+      });
+    }
+  }
+
+  // Tool 5: 12-Month Cash Flow & Delayed Grain Delivery Liquidity Check
+  if (/(cash[\s-]?flow|deliver.*delay|delayed\s+deliver|line\s+of\s+credit|loc\b|working\s+capital|liquidity|shortfall)/i.test(q)) {
+    const delayMo = parsePromptNum(query, /([0-9]+)\s*(?:months?|mos?)/i, 2);
+    const estSales = Math.round(acres * expectedYield * cashPrice);
+    if (E && typeof E.calculateMonthlyCashFlow === 'function') {
+      const baseCf = E.calculateMonthlyCashFlow({ openingCash: 80000, expectedGrainSales: estSales, locInterestRatePct: 6.45, grainDeliveryDelayMonths: 0 });
+      const delayCf = E.calculateMonthlyCashFlow({ openingCash: 80000, expectedGrainSales: estSales, locInterestRatePct: 6.45, grainDeliveryDelayMonths: delayMo });
+      toolResults.push({
+        tool: 'monthly_cash_flow_simulator',
+        summary: `12-Month Cash-Flow Delivery Delay Check (${estSales.toLocaleString()} est. grain sales, 6.45% LOC): Base timing peak LOC needed = $${baseCf.peakOperatingLineNeeded.toLocaleString()} (LOC interest $${baseCf.totalLocInterest.toLocaleString()}, ${baseCf.shortfallMonthCount} shortfall months) -> Delaying deliveries by ${delayMo} months raises peak LOC needed to $${delayCf.peakOperatingLineNeeded.toLocaleString()} (+$${Math.round(delayCf.peakOperatingLineNeeded - baseCf.peakOperatingLineNeeded).toLocaleString()} extra credit line, LOC interest $${delayCf.totalLocInterest.toLocaleString()}, ${delayCf.shortfallMonthCount} shortfall months).`,
+      });
+      tables.push({
+        title: `12-Month Cash-Flow Impact of ${delayMo}-Month Grain Delivery Delay`,
+        headers: ['Scenario', 'Peak LOC Needed', 'Annual LOC Interest', 'Shortfall Months', 'Ending Cash'],
+        rows: [
+          ['Base Delivery Schedule', `$${baseCf.peakOperatingLineNeeded.toLocaleString()}`, `$${baseCf.totalLocInterest.toLocaleString()}`, String(baseCf.shortfallMonthCount), `$${baseCf.endingCash.toLocaleString()}`],
+          [`${delayMo}-Month Delayed Delivery`, `$${delayCf.peakOperatingLineNeeded.toLocaleString()}`, `$${delayCf.totalLocInterest.toLocaleString()}`, String(delayCf.shortfallMonthCount), `$${delayCf.endingCash.toLocaleString()}`],
+        ],
+      });
+    }
   }
 
   return { toolResults, tables };

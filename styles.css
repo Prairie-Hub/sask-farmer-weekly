@@ -6658,5 +6658,36 @@ body.bai-app .header-inner {
   .bai-wiz-foot { padding: 10px 14px; gap: 6px; flex-wrap: nowrap; }
 }
 
+/* Centralized Data Freshness & Provenance Badges */
+.bai-fresh-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.bai-fresh-current { background: #E3F7EC; color: #12693F; border: 1px solid #A9E3C2; }
+.bai-fresh-recent { background: #E8F3FE; color: #155599; border: 1px solid #B6D7FA; }
+.bai-fresh-estimated { background: #FFF6E0; color: #925600; border: 1px solid #F3D18A; }
+.bai-fresh-historical { background: #F1F4F2; color: #4A5A50; border: 1px solid #D3DDD6; }
+.bai-fresh-unverified { background: #FEECEC; color: #A62626; border: 1px solid #F7BABA; }
+
+/* Tornado Sensitivity Chart Bars */
+.bai-tornado-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.bai-tornado-row { display: grid; grid-template-columns: 170px 1fr 125px; align-items: center; gap: 10px; font-size: 12px; }
+.bai-tornado-track { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: 18px; background: #F3F6F4; border-radius: 6px; overflow: hidden; padding: 2px; }
+.bai-tornado-neg-wrap { display: flex; justify-content: flex-end; }
+.bai-tornado-pos-wrap { display: flex; justify-content: flex-start; }
+.bai-tornado-neg { background: #D94848; height: 100%; border-radius: 3px 0 0 3px; }
+.bai-tornado-pos { background: #18794E; height: 100%; border-radius: 0 3px 3px 0; }
+@media (max-width: 720px) {
+  .bai-tornado-row { grid-template-columns: 1fr; gap: 4px; }
+}
+
+
 
 

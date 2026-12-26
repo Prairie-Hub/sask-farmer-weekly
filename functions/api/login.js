@@ -65,30 +65,42 @@ export async function onRequestPost(context) {
 
   const record = JSON.parse(raw);
 
-  if (record.passwordHash && record.passwordSalt) {
-    if (!password) {
-      return jsonResponse({
-        ok: false,
-        needsPassword: true,
-        error: 'Please enter your Baler Twine account password to sign in.',
-      }, 401);
-    }
-    const candidateHash = await hashPassword(password, record.passwordSalt);
-    if (candidateHash !== record.passwordHash) {
-      return jsonResponse({
-        ok: false,
-        error: 'Incorrect password. Please try again.',
-      }, 401);
-    }
-  } else if (authMethod === 'account' && !password) {
+  if (!record.passwordHash || !record.passwordSalt) {
     return jsonResponse({
       ok: false,
-      error: 'Please enter your password or use Continue with Gmail for this address.',
-    }, 400);
+      needsGoogleAuth: true,
+      error: 'This account uses Google Sign-In. Please click "Continue with Google" to verify your identity.',
+    }, 401);
   }
 
-  return jsonResponse({
+  if (!password) {
+    return jsonResponse({
+      ok: false,
+      needsPassword: true,
+      error: 'Please enter your Baler Twine account password to sign in.',
+    }, 401);
+  }
+  const candidateHash = await hashPassword(password, record.passwordSalt);
+  if (candidateHash !== record.passwordHash) {
+    return jsonResponse({
+      ok: false,
+      error: 'Incorrect password. Please try again.',
+    }, 401);
+  }
+
+  let sessionToken = '';
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  };
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.issueSessionToken === 'function') {
+    sessionToken = await globalThis.BalerSession.issueSessionToken(record.email, env, 'producer');
+    headers['Set-Cookie'] = globalThis.BalerSession.buildSessionCookie(sessionToken);
+  }
+
+  return new Response(JSON.stringify({
     ok: true,
+    sessionToken: sessionToken || undefined,
     subscriber: {
       email: record.email,
       name: record.name || '',
@@ -96,10 +108,10 @@ export async function onRequestPost(context) {
       operation: record.operation || 'mixed',
       region: record.region || 'central',
       provider: record.provider || (email.endsWith('@gmail.com') ? 'gmail' : 'account'),
-      authMethod: record.authMethod || 'gmail',
+      authMethod: record.authMethod || 'account',
       status: record.status || 'active',
       subscribedAt: record.subscribedAt,
       updatedAt: record.updatedAt,
     },
-  });
+  }), { status: 200, headers });
 }

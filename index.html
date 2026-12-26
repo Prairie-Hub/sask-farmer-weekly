@@ -4490,55 +4490,68 @@
             </article>
           </div>
 
-          <!-- 5 Deterministic Calculator Tabs -->
+          <!-- 6 Deterministic Calculator Tabs -->
           <div class="bai-eco-tabs" role="tablist" aria-label="Farm Economics Calculators">
             <button type="button" class="bai-eco-tab is-active" data-eco-tab="breakeven">A. Crop Break-Even</button>
-            <button type="button" class="bai-eco-tab" data-eco-tab="fertilizer">B. Fertilizer Economics</button>
-            <button type="button" class="bai-eco-tab" data-eco-tab="rotation">C. Crop Rotation</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="fertilizer">B. Fertilizer &amp; ROI</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="rotation">C. Rotation (5/10-Yr)</button>
             <button type="button" class="bai-eco-tab" data-eco-tab="machinery">D. Machinery Own vs Rent</button>
-            <button type="button" class="bai-eco-tab" data-eco-tab="cashflow">E. Annual Cash Flow</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="cashflow">E. 12-Month Cash Flow</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="risk">F. Risk Simulator</button>
           </div>
 
           <!-- Tool A: Crop Break-Even -->
           <div class="panel bai-eco-pane" data-eco-pane="breakeven">
-            <h3 style="margin:0 0 12px;">A. Crop Break-Even Calculator (Deterministic)</h3>
+            <h3 style="margin:0 0 12px;">A. Crop Profitability &amp; Full Economic Break-Even (Deterministic)</h3>
             <div class="bai-form-grid">
               <div class="bai-field"><label for="eco-be-acres">Acres</label><input id="eco-be-acres" type="number" value="1000" /></div>
               <div class="bai-field"><label for="eco-be-yield">Expected Yield (bu/ac)</label><input id="eco-be-yield" type="number" step="0.5" value="44" /></div>
               <div class="bai-field"><label for="eco-be-price">Expected Grain Price ($/bu)</label><input id="eco-be-price" type="number" step="0.05" value="16.22" /></div>
               <div class="bai-field"><label for="eco-be-seed">Seed ($/ac)</label><input id="eco-be-seed" type="number" value="78" /></div>
               <div class="bai-field"><label for="eco-be-fert">Fertilizer ($/ac)</label><input id="eco-be-fert" type="number" value="148" /></div>
-              <div class="bai-field"><label for="eco-be-chem">Chemical ($/ac)</label><input id="eco-be-chem" type="number" value="64" /></div>
+              <div class="bai-field"><label for="eco-be-chem">Crop Protection ($/ac)</label><input id="eco-be-chem" type="number" value="64" /></div>
               <div class="bai-field"><label for="eco-be-fuel">Fuel ($/ac)</label><input id="eco-be-fuel" type="number" value="26" /></div>
-              <div class="bai-field"><label for="eco-be-mach">Machinery ($/ac)</label><input id="eco-be-mach" type="number" value="52" /></div>
-              <div class="bai-field"><label for="eco-be-labour">Labour ($/ac)</label><input id="eco-be-labour" type="number" value="24" /></div>
-              <div class="bai-field"><label for="eco-be-rent">Land Rental ($/ac)</label><input id="eco-be-rent" type="number" value="92" /></div>
+              <div class="bai-field"><label for="eco-be-repairs">Repairs ($/ac)</label><input id="eco-be-repairs" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-be-mach">Machinery Ownership ($/ac)</label><input id="eco-be-mach" type="number" value="52" /></div>
+              <div class="bai-field"><label for="eco-be-labour">Paid Labour ($/ac)</label><input id="eco-be-labour" type="number" value="24" /></div>
+              <div class="bai-field"><label for="eco-be-rent">Cash Land Rental ($/ac)</label><input id="eco-be-rent" type="number" value="92" /></div>
               <div class="bai-field"><label for="eco-be-ins">Crop Insurance ($/ac)</label><input id="eco-be-ins" type="number" value="22" /></div>
-              <div class="bai-field"><label for="eco-be-other">Other Expenses ($/ac)</label><input id="eco-be-other" type="number" value="18" /></div>
+              <div class="bai-field"><label for="eco-be-interest">Operating Interest ($/ac)</label><input id="eco-be-interest" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-be-post">Drying / Freight / Mktg ($/ac)</label><input id="eco-be-post" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-be-owned-opp">Owned-Land Opp. Cost ($/ac)</label><input id="eco-be-owned-opp" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-be-unpaid-lab">Unpaid Family Labour ($/ac)</label><input id="eco-be-unpaid-lab" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-be-other">Other Variable ($/ac)</label><input id="eco-be-other" type="number" value="18" /></div>
             </div>
             <div id="eco-be-output"></div>
           </div>
 
-          <!-- Tool B: Fertilizer Economics -->
+          <!-- Tool B: Fertilizer Economics & Marginal ROI -->
           <div class="panel bai-eco-pane hidden" data-eco-pane="fertilizer">
-            <h3 style="margin:0 0 12px;">B. Fertilizer Economics &amp; Blend Comparison</h3>
+            <h3 style="margin:0 0 12px;">B. Fertilizer Nutrient-Cost Intelligence &amp; Marginal ROI</h3>
             <div class="bai-form-grid">
-              <div class="bai-field"><label for="eco-fert-a-prod">Product A</label><select id="eco-fert-a-prod"><option value="urea" selected>Urea (46-0-0)</option><option value="uan">UAN Liquid (28-0-0)</option><option value="map">MAP (11-52-0)</option><option value="dap">DAP (18-46-0)</option><option value="ams">Ammonium Sulphate (21-0-0-24)</option><option value="potash">Potash (0-0-60)</option><option value="custom">Custom Blend</option></select></div>
+              <div class="bai-field"><label for="eco-fert-a-prod">Product A</label><select id="eco-fert-a-prod"><option value="urea" selected>Urea (46-0-0)</option><option value="nh3">Anhydrous Ammonia (82-0-0)</option><option value="uan">UAN Liquid (28-0-0)</option><option value="esn">ESN (44-0-0)</option><option value="map">MAP (11-52-0)</option><option value="dap">DAP (18-46-0)</option><option value="ams">Ammonium Sulphate (21-0-0-24)</option><option value="potash">Potash (0-0-60)</option><option value="mesz">MESZ (12-40-0-10S)</option><option value="custom">Custom Blend</option></select></div>
               <div class="bai-field"><label for="eco-fert-a-cost">Product A Cost ($/tonne)</label><input id="eco-fert-a-cost" type="number" value="1013" /></div>
               <div class="bai-field"><label for="eco-fert-a-rate">Product A Rate (lb/ac)</label><input id="eco-fert-a-rate" type="number" value="185" /></div>
-              <div class="bai-field"><label for="eco-fert-b-prod">Compare Product B</label><select id="eco-fert-b-prod"><option value="uan" selected>UAN Liquid (28-0-0)</option><option value="urea">Urea (46-0-0)</option><option value="map">MAP (11-52-0)</option><option value="dap">DAP (18-46-0)</option><option value="ams">Ammonium Sulphate (21-0-0-24)</option><option value="potash">Potash (0-0-60)</option></select></div>
-              <div class="bai-field"><label for="eco-fert-b-cost">Product B Cost ($/tonne)</label><input id="eco-fert-b-cost" type="number" value="695" /></div>
+              <div class="bai-field"><label for="eco-fert-b-prod">Compare Product B</label><select id="eco-fert-b-prod"><option value="uan" selected>UAN Liquid (28-0-0)</option><option value="nh3">Anhydrous Ammonia (82-0-0)</option><option value="urea">Urea (46-0-0)</option><option value="map">MAP (11-52-0)</option><option value="dap">DAP (18-46-0)</option><option value="ams">Ammonium Sulphate (21-0-0-24)</option><option value="potash">Potash (0-0-60)</option></select></div>
+              <div class="bai-field"><label for="eco-fert-b-cost">Product B Cost ($/tonne)</label><input id="eco-fert-b-cost" type="number" value="685" /></div>
               <div class="bai-field"><label for="eco-fert-b-rate">Product B Rate (lb/ac)</label><input id="eco-fert-b-rate" type="number" value="304" /></div>
+              <div class="bai-field"><label for="eco-fert-delivery">Delivery / Handling ($/t)</label><input id="eco-fert-delivery" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-fert-appcost">Custom Application ($/ac)</label><input id="eco-fert-appcost" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-fert-roi-addn">ROI Test: Extra N (lb/ac)</label><input id="eco-fert-roi-addn" type="number" value="20" /></div>
+              <div class="bai-field"><label for="eco-fert-roi-resp">Hypothetical Yield Gain (bu/ac)</label><input id="eco-fert-roi-resp" type="number" step="0.25" value="2.5" /></div>
               <div class="bai-field"><label for="eco-fert-cust-n">Custom Blend % N</label><input id="eco-fert-cust-n" type="number" value="28" /></div>
-              <div class="bai-field"><label for="eco-fert-cust-p">Custom Blend % P / S</label><input id="eco-fert-cust-p" type="number" value="12" /><input id="eco-fert-cust-k" type="hidden" value="0" /><input id="eco-fert-cust-s" type="hidden" value="8" /></div>
+              <div class="bai-field"><label for="eco-fert-cust-p">Custom Blend % P2O5</label><input id="eco-fert-cust-p" type="number" value="12" /><input id="eco-fert-cust-k" type="hidden" value="0" /><input id="eco-fert-cust-s" type="hidden" value="8" /></div>
             </div>
             <div id="eco-fert-output"></div>
           </div>
 
-          <!-- Tool C: Crop Rotation Economics -->
+          <!-- Tool C: Multi-Year Crop Rotation Economics (5-Yr & 10-Yr NPV) -->
           <div class="panel bai-eco-pane hidden" data-eco-pane="rotation">
-            <h3 style="margin:0 0 12px;">C. Crop Rotation Economics &amp; Yield Sensitivity</h3>
+            <h3 style="margin:0 0 12px;">C. Multi-Year Crop Rotation Economics (5-Year / 10-Year NPV)</h3>
             <div class="bai-form-grid">
+              <div class="bai-field"><label for="eco-rot-horizon">Planning Horizon</label><select id="eco-rot-horizon"><option value="5" selected>5-Year Rotation</option><option value="10">10-Year Rotation</option></select></div>
+              <div class="bai-field"><label for="eco-rot-disc">Discount Rate (% for NPV)</label><input id="eco-rot-disc" type="number" step="0.25" value="6.0" /></div>
+              <div class="bai-field"><label for="eco-rot-pulse-n">Optional Pulse N Credit ($/ac)</label><input id="eco-rot-pulse-n" type="number" value="0" /></div>
               <div class="bai-field"><label for="eco-rot-1-crop">Crop 1</label><input id="eco-rot-1-crop" type="text" value="Canola" /></div>
               <div class="bai-field"><label for="eco-rot-1-acres">Crop 1 Acres</label><input id="eco-rot-1-acres" type="number" value="1100" /></div>
               <div class="bai-field"><label for="eco-rot-1-yield">Crop 1 Yield (bu/ac)</label><input id="eco-rot-1-yield" type="number" value="44" /></div>
@@ -4563,35 +4576,58 @@
 
           <!-- Tool D: Machinery Ownership vs Rental -->
           <div class="panel bai-eco-pane hidden" data-eco-pane="machinery">
-            <h3 style="margin:0 0 12px;">D. Machinery Ownership vs Rental / Custom Comparison</h3>
+            <h3 style="margin:0 0 12px;">D. Machinery Ownership vs Custom Rental (PV &amp; Zero Double-Counting)</h3>
             <div class="bai-form-grid">
               <div class="bai-field"><label for="eco-mach-cost">Purchase Cost ($)</label><input id="eco-mach-cost" type="number" value="420000" /></div>
+              <div class="bai-field"><label for="eco-mach-down">Down Payment (%)</label><input id="eco-mach-down" type="number" value="20" min="0" max="100" /></div>
               <div class="bai-field"><label for="eco-mach-salvage">Salvage Value ($)</label><input id="eco-mach-salvage" type="number" value="180000" /></div>
               <div class="bai-field"><label for="eco-mach-life">Useful Life (Years)</label><input id="eco-mach-life" type="number" value="8" /></div>
+              <div class="bai-field"><label for="eco-mach-loan-term">Loan Term (Years)</label><input id="eco-mach-loan-term" type="number" value="5" /></div>
               <div class="bai-field"><label for="eco-mach-rate">Financing Rate (%)</label><input id="eco-mach-rate" type="number" step="0.05" value="5.45" /></div>
-              <div class="bai-field"><label for="eco-mach-maint">Maintenance ($/yr)</label><input id="eco-mach-maint" type="number" value="14000" /></div>
+              <div class="bai-field"><label for="eco-mach-maint">Repairs &amp; Maint. ($/yr)</label><input id="eco-mach-maint" type="number" value="14000" /></div>
               <div class="bai-field"><label for="eco-mach-ins">Insurance ($/yr)</label><input id="eco-mach-ins" type="number" value="3200" /></div>
               <div class="bai-field"><label for="eco-mach-store">Storage ($/yr)</label><input id="eco-mach-store" type="number" value="2400" /></div>
-              <div class="bai-field"><label for="eco-mach-op">Operating ($/hr or ac)</label><input id="eco-mach-op" type="number" value="48" /></div>
-              <div class="bai-field"><label for="eco-mach-units">Annual Use (hrs/ac)</label><input id="eco-mach-units" type="number" value="350" /></div>
-              <div class="bai-field"><label for="eco-mach-rent">Rental / Custom ($/unit)</label><input id="eco-mach-rent" type="number" value="210" /></div>
+              <div class="bai-field"><label for="eco-mach-downtime">Downtime Risk ($/yr)</label><input id="eco-mach-downtime" type="number" value="1500" /></div>
+              <div class="bai-field"><label for="eco-mach-op">Fuel &amp; Labour ($/hr)</label><input id="eco-mach-op" type="number" value="48" /></div>
+              <div class="bai-field"><label for="eco-mach-units">Annual Use (hrs/yr)</label><input id="eco-mach-units" type="number" value="350" /></div>
+              <div class="bai-field"><label for="eco-mach-rent">Custom / Rental ($/hr)</label><input id="eco-mach-rent" type="number" value="210" /></div>
             </div>
             <div id="eco-mach-output"></div>
           </div>
 
-          <!-- Tool E: Annual Cash Flow Planner -->
+          <!-- Tool E: 12-Month Farm Cash Flow Planner -->
           <div class="panel bai-eco-pane hidden" data-eco-pane="cashflow">
-            <h3 style="margin:0 0 12px;">E. Annual Seasonal Farm Cash Flow Planner</h3>
+            <h3 style="margin:0 0 12px;">E. 12-Month Farm Cash Flow &amp; Operating LOC Forecast</h3>
             <div class="bai-form-grid">
               <div class="bai-field"><label for="eco-cf-open">Opening Cash ($)</label><input id="eco-cf-open" type="number" value="120000" /></div>
               <div class="bai-field"><label for="eco-cf-sales">Expected Grain Sales ($)</label><input id="eco-cf-sales" type="number" value="1480000" /></div>
+              <div class="bai-field"><label for="eco-cf-live">Livestock &amp; Gov Receipts ($)</label><input id="eco-cf-live" type="number" value="0" /></div>
               <div class="bai-field"><label for="eco-cf-prepay">Input Prepayments ($)</label><input id="eco-cf-prepay" type="number" value="320000" /></div>
-              <div class="bai-field"><label for="eco-cf-opex">Operating Expenses ($)</label><input id="eco-cf-opex" type="number" value="460000" /></div>
+              <div class="bai-field"><label for="eco-cf-opex">Operating &amp; Payroll ($)</label><input id="eco-cf-opex" type="number" value="460000" /></div>
               <div class="bai-field"><label for="eco-cf-loan">Loan Payments ($)</label><input id="eco-cf-loan" type="number" value="165000" /></div>
               <div class="bai-field"><label for="eco-cf-rent">Land Rent ($)</label><input id="eco-cf-rent" type="number" value="294400" /></div>
-              <div class="bai-field"><label for="eco-cf-mach">Machinery Costs ($)</label><input id="eco-cf-mach" type="number" value="115000" /></div>
+              <div class="bai-field"><label for="eco-cf-mach">Machinery &amp; Taxes ($)</label><input id="eco-cf-mach" type="number" value="115000" /></div>
+              <div class="bai-field"><label for="eco-cf-loc-rate">LOC Interest Rate (%)</label><input id="eco-cf-loc-rate" type="number" step="0.25" value="6.45" /></div>
+              <div class="bai-field"><label for="eco-cf-delay">Grain Delivery Delay (mo)</label><input id="eco-cf-delay" type="number" min="0" max="6" value="0" /></div>
             </div>
             <div id="eco-cf-output"></div>
+          </div>
+
+          <!-- Tool F: Farm Financial Risk & Stress Simulator -->
+          <div class="panel bai-eco-pane hidden" data-eco-pane="risk">
+            <h3 style="margin:0 0 8px;">F. Farm Financial Risk &amp; Stress Simulator</h3>
+            <p class="section-sub" style="margin:0 0 12px;">Stress-test your Break-Even farm assumptions across Base, Optimistic, Adverse, and custom shocks with Tornado sensitivity ranking.</p>
+            <div class="bai-form-grid">
+              <div class="bai-field"><label for="eco-risk-price-delta">Grain Price Shock ($/bu)</label><input id="eco-risk-price-delta" type="number" step="0.25" value="-1.00" /></div>
+              <div class="bai-field"><label for="eco-risk-yield-pct">Crop Yield Shock (%)</label><input id="eco-risk-yield-pct" type="number" step="1" value="0" /></div>
+              <div class="bai-field"><label for="eco-risk-fert-pct">Fertilizer Cost Shock (%)</label><input id="eco-risk-fert-pct" type="number" step="1" value="12" /></div>
+              <div class="bai-field"><label for="eco-risk-fuel-pct">Fuel Cost Shock (%)</label><input id="eco-risk-fuel-pct" type="number" step="1" value="0" /></div>
+              <div class="bai-field"><label for="eco-risk-int-delta">Interest Rate Shock (+%)</label><input id="eco-risk-int-delta" type="number" step="0.25" value="0" /></div>
+              <div class="bai-field"><label for="eco-risk-rent-pct">Land Rent Shock (%)</label><input id="eco-risk-rent-pct" type="number" step="1" value="0" /></div>
+              <div class="bai-field"><label for="eco-risk-chem-pct">Crop Protection Shock (%)</label><input id="eco-risk-chem-pct" type="number" step="1" value="0" /></div>
+              <div class="bai-field"><label for="eco-risk-mach-pct">Machinery Cost Shock (%)</label><input id="eco-risk-mach-pct" type="number" step="1" value="0" /></div>
+            </div>
+            <div id="eco-risk-output"></div>
           </div>
 
           <!-- Saved Scenarios List -->
@@ -5112,9 +5148,9 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-26-baler-ai-6"></script>
-  <script src="./lib/market-adapters.js?v=2026-12-26-baler-ai-6"></script>
-  <script src="./app.js?v=2026-12-26-baler-ai-6"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-6"></script>
+  <script src="./lib/economics.js?v=2026-12-26-baler-ai-7"></script>
+  <script src="./lib/market-adapters.js?v=2026-12-26-baler-ai-7"></script>
+  <script src="./app.js?v=2026-12-26-baler-ai-7"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-7"></script>
 </body>
 </html>

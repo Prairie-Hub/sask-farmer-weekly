@@ -1,0 +1,111 @@
+// © 2026 BALER AI (Baler Twine — Saskatchewan Farm Intelligence). All Rights Reserved.
+// Shared Web-Crypto HMAC-SHA256 Signed Session Utility (globalThis.BalerSession).
+// Protects commercially sensitive farm profiles & admin actions against header spoofing.
+
+(function (root) {
+  'use strict';
+
+  const COOKIE_NAME = 'baler_session';
+  const DEFAULT_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
+  function toBase64Url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function fromBase64Url(str) {
+    const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+    const b64 = str.replace(/-/g, '+').replace(/_/g, '/') + pad;
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function constantTimeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+
+  function resolveSecret(env) {
+    return String((env && (env.SESSION_SECRET || env.ADMIN_API_KEY)) || 'baler-ai-ephemeral-signing-key-v1');
+  }
+
+  async function hmacSign(data, secret) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const sig = await crypto.subtle.sign('HMAC', key, enc.encode(data));
+    return toBase64Url(new Uint8Array(sig));
+  }
+
+  async function issueSessionToken(email, env, role = 'producer', ttlSeconds = DEFAULT_TTL_SECONDS) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const payload = {
+      sub: String(email || '').trim().toLowerCase(),
+      role: String(role || 'producer'),
+      iat: nowSec,
+      exp: nowSec + ttlSeconds,
+    };
+    const enc = new TextEncoder();
+    const payloadB64 = toBase64Url(enc.encode(JSON.stringify(payload)));
+    const sigB64 = await hmacSign(payloadB64, resolveSecret(env));
+    return `${payloadB64}.${sigB64}`;
+  }
+
+  async function verifySessionToken(token, env) {
+    const raw = String(token || '').trim();
+    const parts = raw.split('.');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      return { ok: false, error: 'Malformed session token.' };
+    }
+    const [payloadB64, providedSig] = parts;
+    const expectedSig = await hmacSign(payloadB64, resolveSecret(env));
+    if (!constantTimeEqual(providedSig, expectedSig)) {
+      return { ok: false, error: 'Invalid session signature.' };
+    }
+    let payload;
+    try {
+      const dec = new TextDecoder();
+      payload = JSON.parse(dec.decode(fromBase64Url(payloadB64)));
+    } catch {
+      return { ok: false, error: 'Corrupt session payload.' };
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (!payload.sub || !payload.exp || payload.exp < nowSec) {
+      return { ok: false, error: 'Session expired. Please sign in again.' };
+    }
+    return { ok: true, email: String(payload.sub).toLowerCase(), role: payload.role || 'producer', exp: payload.exp };
+  }
+
+  function extractSessionToken(request) {
+    if (!request || !request.headers) return '';
+    const hdr = String(request.headers.get('X-Baler-Session') || '').trim();
+    if (hdr) return hdr;
+    const auth = String(request.headers.get('Authorization') || '').trim();
+    if (auth.toLowerCase().startsWith('bearer ')) return auth.slice(7).trim();
+    const cookie = String(request.headers.get('Cookie') || '');
+    const m = cookie.match(/(?:^|;\s*)baler_session=([^;\s]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function buildSessionCookie(token, maxAgeSeconds = DEFAULT_TTL_SECONDS) {
+    return `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
+  }
+
+  root.BalerSession = {
+    COOKIE_NAME,
+    issueSessionToken,
+    verifySessionToken,
+    extractSessionToken,
+    buildSessionCookie,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

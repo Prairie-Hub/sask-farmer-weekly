@@ -114,9 +114,20 @@ export async function onRequestPost(context) {
 
   await env.SUBSCRIBERS_KV.put(key, JSON.stringify(record));
 
-  return jsonResponse({
+  let sessionToken = '';
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  };
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.issueSessionToken === 'function') {
+    sessionToken = await globalThis.BalerSession.issueSessionToken(record.email, env, 'producer');
+    headers['Set-Cookie'] = globalThis.BalerSession.buildSessionCookie(sessionToken);
+  }
+
+  return new Response(JSON.stringify({
     ok: true,
     isNewUser: !existing,
+    sessionToken: sessionToken || undefined,
     subscriber: {
       email: record.email,
       name: record.name,
@@ -133,5 +144,5 @@ export async function onRequestPost(context) {
       subscribedAt: record.subscribedAt,
       updatedAt: record.updatedAt,
     },
-  });
+  }), { status: 200, headers });
 }

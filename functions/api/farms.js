@@ -17,9 +17,27 @@ function cleanStr(val, max = 160) {
   return String(val == null ? '' : val).trim().slice(0, max);
 }
 
-function resolveAuthorizedEmail(request, bodyEmail) {
-  const headerEmail = cleanStr(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
+async function resolveAuthorizedEmail(request, bodyEmail, env) {
   const targetEmail = cleanStr(bodyEmail || '', 160).toLowerCase();
+  const sess = globalThis.BalerSession;
+  if (sess && typeof sess.extractSessionToken === 'function') {
+    const token = sess.extractSessionToken(request);
+    if (token) {
+      const verified = await sess.verifySessionToken(token, env);
+      if (!verified.ok) {
+        return { error: `Unauthorized: ${verified.error}`, status: 401 };
+      }
+      if (targetEmail && verified.email !== targetEmail) {
+        return { error: 'Forbidden: cross-user farm profile access denied.', status: 403 };
+      }
+      return { email: verified.email, sessionVerified: true };
+    }
+    if (env && String(env.REQUIRE_SIGNED_SESSION || '').toLowerCase() === 'true') {
+      return { error: 'Unauthorized: signed session required.', status: 401 };
+    }
+  }
+
+  const headerEmail = cleanStr(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
   if (headerEmail && targetEmail && headerEmail !== targetEmail) {
     return { error: 'Forbidden: cross-user farm profile access denied.', status: 403 };
   }
@@ -27,7 +45,7 @@ function resolveAuthorizedEmail(request, bodyEmail) {
   if (!email || !EMAIL_RE.test(email)) {
     return { error: 'Authentication required: valid user email missing.', status: 401 };
   }
-  return { email };
+  return { email, sessionVerified: false };
 }
 
 const VALID_FERT_PRODUCTS = new Set([
@@ -143,7 +161,7 @@ function sanitizeFarm(input) {
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const auth = resolveAuthorizedEmail(request, url.searchParams.get('email'));
+  const auth = await resolveAuthorizedEmail(request, url.searchParams.get('email'), env);
   if (auth.error) return jsonResponse({ ok: false, error: auth.error }, auth.status);
 
   if (!env.SUBSCRIBERS_KV) {
@@ -160,6 +178,20 @@ export async function onRequestGet(context) {
   try { farms = farmsRaw ? JSON.parse(farmsRaw) : []; } catch { farms = []; }
   try { scenarios = scenRaw ? JSON.parse(scenRaw) : []; } catch { scenarios = []; }
 
+  if (url.searchParams.get('export') === '1') {
+    const convRaw = await env.SUBSCRIBERS_KV.get(`ai_convs:${auth.email}`);
+    let conversations = [];
+    try { conversations = convRaw ? JSON.parse(convRaw) : []; } catch { conversations = []; }
+    return jsonResponse({
+      ok: true,
+      exportedAt: new Date().toISOString(),
+      owner: auth.email,
+      farms,
+      scenarios,
+      conversations,
+    });
+  }
+
   return jsonResponse({ ok: true, owner: auth.email, farms, scenarios });
 }
 
@@ -172,7 +204,7 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
-  const auth = resolveAuthorizedEmail(request, body.email);
+  const auth = await resolveAuthorizedEmail(request, body.email, env);
   if (auth.error) return jsonResponse({ ok: false, error: auth.error }, auth.status);
 
   if (!env.SUBSCRIBERS_KV) {
@@ -180,6 +212,15 @@ export async function onRequestPost(context) {
   }
 
   const action = cleanStr(body.action || 'save_farm', 40);
+
+  if (action === 'delete_all_user_data') {
+    await Promise.all([
+      env.SUBSCRIBERS_KV.put(`farms:${auth.email}`, '[]'),
+      env.SUBSCRIBERS_KV.put(`scenarios:${auth.email}`, '[]'),
+      env.SUBSCRIBERS_KV.put(`ai_convs:${auth.email}`, '[]'),
+    ]);
+    return jsonResponse({ ok: true, deletedAll: true, owner: auth.email });
+  }
 
   if (action === 'save_scenario') {
     const raw = await env.SUBSCRIBERS_KV.get(`scenarios:${auth.email}`);
@@ -214,7 +255,7 @@ export async function onRequestPost(context) {
 export async function onRequestDelete(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const auth = resolveAuthorizedEmail(request, url.searchParams.get('email'));
+  const auth = await resolveAuthorizedEmail(request, url.searchParams.get('email'), env);
   if (auth.error) return jsonResponse({ ok: false, error: auth.error }, auth.status);
 
   const farmId = cleanStr(url.searchParams.get('farmId') || '', 64);

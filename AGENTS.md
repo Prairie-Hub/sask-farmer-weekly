@@ -19,12 +19,13 @@
 2. **Baler AI 70B LLM + Full Historical Price & Weather Access:**
    - Keep `[ai]\nbinding = "AI"` and `SUBSCRIBERS_KV` in `wrangler.toml`.
    - Keep all 6 BALER AI Cloudflare Pages Functions in `functions/api/`: `ai-chat.js` (Llama 3.3 70B Workers AI + Gemini/OpenAI drop-in, multi-turn memory, full current+historical `editions.json` + `data/history/markets_history.json` + `data/history/weather_history.json` + `data/rag_index.json` + marginal N-ROI math + `plots[]`/`soilTest` personalization + consent-gated `proposedProfileUpdate` parser + PMRA/injection guards), `farms.js` (with `plots[]`, `soilTest`, `ownedPct`, `crops[].targetPrice`), `inputs.js`, `directory.js`, `subscriptions.js` (`LIVE_PAYMENTS_ENABLED=false`, `PLANS_UI_ENABLED=false`), `admin.js`.
-   - Keep `lib/economics.js`, `lib/market-adapters.js`, and `lib/baler-ai.js`.
+   - Keep `src/economics/` (modular deterministic engines: `validation`, `crop-profitability`, `fertilizer`, `crop-rotation`, `machinery`, `cashflow`, `sensitivity`), `scripts/bundle_economics.py`, `functions/api/_session.js`, `lib/economics.js`, `lib/market-adapters.js` (with centralized freshness badges), and `lib/baler-ai.js` (with 6-tool `#economics` including Risk Simulator & Tornado Chart).
 3. **Mandatory Sync, Test & Deploy Commands for Every Automation Run:**
    - Always start with `git pull --ff-only origin main`.
    - Never edit archived editions (`data/editions.json` index `1+`); only update or prepend index `0`.
-   - After any data update, run:
+   - After any data or economics update, run:
      ```bash
+     python3 scripts/bundle_economics.py
      python3 scripts/publish_edition.py --sync-seo
      python3 scripts/sync_static_html.py
      python3 scripts/db_store.py --ingest --with-live-boc --export-history

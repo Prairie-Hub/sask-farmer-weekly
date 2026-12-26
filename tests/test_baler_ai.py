@@ -91,10 +91,16 @@ PRESERVED_LEGACY_TABLES = [
 NODE_API_HARNESS = r"""
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 const rawInput = fs.readFileSync(0, 'utf8');
 const spec = JSON.parse(rawInput);
+
+const _req = createRequire(import.meta.url);
+const _repoRoot = path.resolve(path.dirname(spec.ragPath), '..');
+globalThis.BalerEconomics = _req(path.join(_repoRoot, 'lib', 'economics.js'));
+await import(pathToFileURL(path.join(_repoRoot, 'functions', 'api', '_session.js')).href);
 
 const kvStore = new Map(Object.entries(spec.kvInitial || {}));
 const kvPutMeta = {};
@@ -1063,6 +1069,117 @@ class TestAdminApi(unittest.TestCase):
         for entry in audit_log:
             self.assertEqual(entry["actor"], "admin@balertwine.ca")
             self.assertTrue(entry.get("ts"))
+
+
+class TestDirectiveSecurityAndAiEngine(unittest.TestCase):
+    """10. Verify Directive SEC-01/02/03 hardening & Layer-2 deterministic AI multi-factor risk shocks."""
+
+    def test_ai_multi_factor_risk_shock_deterministic(self) -> None:
+        out = run_api_steps(
+            [
+                {
+                    "handler": "ai-chat",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "grower@saskfarm.ca"},
+                    "body": {
+                        "email": "grower@saskfarm.ca",
+                        "message": "What happens to my farm's profitability if fertilizer costs increase by 12% and canola prices decline by $1.00 per bushel?",
+                        "farmProfile": {
+                            "farmName": "Prairie Horizon Farms",
+                            "soilZone": "dark_brown",
+                            "totalAcres": 640,
+                            "landRentPerAcre": 85,
+                            "plots": [
+                                {"plotName": "Plot 1", "crop": "Canola", "acres": 640, "expectedYield": 42, "targetPrice": 16.09, "estFertCostPerAc": 132}
+                            ],
+                        },
+                        "sharingPermissions": {"farmName": True, "soilZone": True, "acres": True, "crops": True, "expenses": True},
+                    },
+                }
+            ],
+            env={"AI_PROVIDER": "deterministic"},
+        )
+        res = out["results"][0]
+        self.assertEqual(res["status"], 200)
+        body = res["body"]
+        self.assertTrue(body["ok"])
+        # +12% on $132 fert = -$15.84/ac; -$1.00/bu on 42 bu = -$42.00/ac => -$57.84/ac (-$37,017.6 whole farm)
+        self.assertIn("-57.84", body["answer"].replace("-$", "-"))
+        self.assertIn("37,017", body["answer"])
+        self.assertGreaterEqual(len(body.get("tables", [])), 1)
+
+    def test_login_blocks_passwordless_google_and_session_tamper_401(self) -> None:
+        out = run_api_steps(
+            [
+                # 0: Passwordless Google OAuth user tries /api/login -> MUST fail with 401
+                {
+                    "handler": "login",
+                    "method": "POST",
+                    "body": {"email": "googleuser@gmail.com", "authMethod": "gmail"},
+                },
+                # 1: Tampered session token sent to /api/farms -> MUST fail with 401
+                {
+                    "handler": "farms",
+                    "method": "GET",
+                    "url": "https://balertwine.ca/api/farms?email=googleuser@gmail.com",
+                    "headers": {"X-Baler-Session": "eyJzdWIiOiJnb29nbGV1c2VyQGdtYWlsLmNvbSJ9.tampered_sig"},
+                },
+            ],
+            kv_initial={
+                "sub:googleuser@gmail.com": json.dumps({
+                    "email": "googleuser@gmail.com",
+                    "name": "Google Grower",
+                    "provider": "google",
+                    "authMethod": "google_oauth",
+                    "passwordHash": None,
+                    "passwordSalt": None,
+                    "status": "active",
+                })
+            },
+        )
+        self.assertEqual(out["results"][0]["status"], 401)
+        self.assertTrue(out["results"][0]["body"].get("needsGoogleAuth"))
+        self.assertEqual(out["results"][1]["status"], 401)
+
+    def test_farms_privacy_export_and_full_erasure(self) -> None:
+        out = run_api_steps(
+            [
+                {
+                    "handler": "farms",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "pipeda@saskfarm.ca"},
+                    "body": {
+                        "email": "pipeda@saskfarm.ca",
+                        "action": "save_farm",
+                        "farm": {"id": "f_priv_1", "farmName": "Private Acres", "totalAcres": 1200},
+                    },
+                },
+                {
+                    "handler": "farms",
+                    "method": "GET",
+                    "url": "https://balertwine.ca/api/farms?email=pipeda@saskfarm.ca&export=1",
+                    "headers": {"X-Baler-User": "pipeda@saskfarm.ca"},
+                },
+                {
+                    "handler": "farms",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "pipeda@saskfarm.ca"},
+                    "body": {"email": "pipeda@saskfarm.ca", "action": "delete_all_user_data"},
+                },
+                {
+                    "handler": "farms",
+                    "method": "GET",
+                    "url": "https://balertwine.ca/api/farms?email=pipeda@saskfarm.ca",
+                    "headers": {"X-Baler-User": "pipeda@saskfarm.ca"},
+                },
+            ]
+        )
+        self.assertEqual(out["results"][1]["status"], 200)
+        self.assertEqual(len(out["results"][1]["body"]["farms"]), 1)
+        self.assertTrue(out["results"][1]["body"].get("exportedAt"))
+        self.assertEqual(out["results"][2]["status"], 200)
+        self.assertTrue(out["results"][2]["body"].get("deletedAll"))
+        self.assertEqual(out["results"][3]["body"]["farms"], [])
 
 
 if __name__ == "__main__":
