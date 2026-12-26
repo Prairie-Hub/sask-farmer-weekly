@@ -49,6 +49,10 @@ All agricultural intelligence, pricing, weather, and program data used by **BALE
 | **SCIC (Saskatchewan Crop Insurance Corp.)** | `scic.ca` | Crop Insurance, AgriStability, AgriInvest, Wildlife Damage deadlines | Seasonal | Official Crown corporation |
 | **Agriculture and Agri-Food Canada (AAFC)** | `agriculture.canada.ca` | Federal programs (ACT, AgriInnovate, Advance Payments Program) | Ongoing | Official federal portal |
 | **Health Canada PMRA Label Search** | `pr-rp.hc-sc.gc.ca` | Registered Canadian crop protection product labels | Authoritative reference | Required reference for all crop protection queries — AI never invents rates/mixing |
+| **Saskatchewan Guide to Crop Protection** | `saskatchewan.ca` (`data/sk_crop_protection_pests.json`) | SK insect thresholds, disease/weed management & registered herbicide/fungicide/insecticide mode-of-action groups | Annual | Indexed in `data/rag_index.json` + `/api/pests` |
+| **Prairie Pest Monitoring Network (PPMN / AAFC Saskatoon)** | `prairiepest.ca` (`data/sk_crop_protection_pests.json`) | Official Prairie insect scouting protocols, economic thresholds & risk maps (flea beetle, grasshopper, wheat midge, bertha armyworm, diamondback moth, cutworms) | Seasonal / Annual | Indexed in `data/rag_index.json` + `/api/pests` |
+| **SaskSeed Guide 2026 (*Varieties of Grain Crops*)** | `saskseed.ca` (`data/sk_input_benchmarks.json`) | SK CWRS/CWAD wheat, canola, pea, lentil & barley variety performance & disease resistance (VB midge, FHB, Blackleg, Clubroot) | Annual | Indexed in `data/rag_index.json` + `/api/pests` |
+| **Alberta Agriculture Farm Input Prices & StatCan FIPI (18-10-0258-01)** | `agric.gov.ab.ca`, `statcan.gc.ca` (`data/sk_input_benchmarks.json`) | Western Canada retail fertilizer/fuel cost benchmarks & quarterly Farm Input Price Index | Monthly / Quarterly | Indexed in `data/rag_index.json` + `/api/pests` |
 
 ## 6. Quotation & Knowledge Verification Tiers
 
