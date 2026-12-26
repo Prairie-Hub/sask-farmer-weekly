@@ -5856,3 +5856,19 @@ body.bai-app .header-inner {
   .bai-ai-table-wrap .data-table { font-size: 11.5px; }
   .bai-ai-table-wrap .data-table th, .bai-ai-table-wrap .data-table td { padding: 6px 6px; }
 }
+
+.bai-ai-md-h {
+  margin: 12px 0 5px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--bai-forest);
+}
+.bai-ai-md-h:first-child { margin-top: 0; }
+.bai-ai-md-list {
+  margin: 4px 0 10px;
+  padding-left: 19px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bai-ai-md-list li { line-height: 1.5; }
