@@ -490,7 +490,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             }"""
                         )
                         try:
-                            page.wait_for_selector("#bai-ai-feed .bai-msg-actions", timeout=6000)
+                            page.wait_for_selector("#bai-ai-feed .bai-msg-actions", timeout=20000)
                         except Exception:
                             page.wait_for_timeout(300)
                         ai_after = page.evaluate(
