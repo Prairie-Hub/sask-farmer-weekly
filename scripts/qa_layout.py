@@ -494,13 +494,21 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         except Exception:
                             page.wait_for_timeout(300)
                         ai_after = page.evaluate(
-                            """() => ({
-                                msgCount: document.querySelectorAll('#bai-ai-feed .bai-msg').length,
-                                hasRetrieved: (document.getElementById('bai-ai-feed')?.textContent || '').includes('Retrieved'),
-                            })"""
+                            """() => {
+                                const aiDisc = (document.getElementById('bai-ai-legal-disclaimer')?.textContent || '').toLowerCase();
+                                const ftDisc = (document.getElementById('bai-global-legal-disclaimer')?.textContent || '').toLowerCase();
+                                const msgDisc = (document.querySelector('#bai-ai-feed .bai-msg-disclaimer')?.textContent || '').toLowerCase();
+                                return {
+                                    msgCount: document.querySelectorAll('#bai-ai-feed .bai-msg').length,
+                                    hasRetrieved: (document.getElementById('bai-ai-feed')?.textContent || '').includes('Retrieved'),
+                                    aiDiscOk: aiDisc.includes('ai can make mistakes') && aiDisc.includes('agrologist') && aiDisc.includes('agronomist') && aiDisc.includes('liability'),
+                                    msgDiscOk: msgDisc.includes('ai can make mistakes') && msgDisc.includes('agrologist'),
+                                    ftDiscOk: ftDisc.includes('ai can make mistakes') && ftDisc.includes('agrologist') && ftDisc.includes('liability'),
+                                };
+                            }"""
                         )
-                        if not ai_test["hadChip"] or ai_after["msgCount"] < 2 or not ai_after["hasRetrieved"]:
-                            errors.append(f"[{label}] #ask-ai interactive prompt failed: {ai_test} / {ai_after}")
+                        if not ai_test["hadChip"] or ai_after["msgCount"] < 2 or not ai_after["hasRetrieved"] or not ai_after["aiDiscOk"] or not ai_after["msgDiscOk"] or not ai_after["ftDiscOk"]:
+                            errors.append(f"[{label}] #ask-ai interactive prompt or legal disclaimer failed: {ai_test} / {ai_after}")
 
                     if bpg == "economics":
                         eco_check = page.evaluate(

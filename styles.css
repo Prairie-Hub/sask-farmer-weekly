@@ -6278,3 +6278,53 @@ body.bai-app .header-inner {
   .bai-zone-card-grid, .bai-n-live-meter, .bai-privacy-grid { grid-template-columns: 1fr; }
   .bai-crop-row { grid-template-columns: 1fr 1fr; }
 }
+
+/* AI Accuracy, Professional Agrologist & Legal Liability Disclaimers */
+.bai-dash-disclaimer {
+  margin: -4px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #5C6B61;
+}
+
+.bai-ai-disclaimer {
+  padding: 10px 14px;
+  background: #FFFBF2;
+  border-top: 1px solid #F1DEC0;
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: #5E4317;
+}
+.bai-ai-disclaimer strong { color: #3D2A0B; }
+
+.bai-msg-disclaimer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #DDE5DC;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #617066;
+}
+
+.bai-econ-disclaimer {
+  background: #FFFBF2;
+  border: 1px solid #EFE0C4;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #5C4218;
+}
+
+.bai-legal-disclaimer {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 251, 242, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #D7E2DA;
+}
+.bai-legal-disclaimer strong { color: #FFFFFF; }
+

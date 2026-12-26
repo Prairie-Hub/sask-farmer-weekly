@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-26-baler-ai-3" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-26-baler-ai-4" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -378,6 +378,7 @@
             <input id="bai-dash-ask-input" type="text" placeholder="Ask Baler AI: Should I add more nitrogen? Calculate my canola break-even, or compare urea vs UAN..." />
             <button type="submit" class="bai-btn-teal">Ask Baler AI &rarr;</button>
           </form>
+          <p class="bai-dash-disclaimer"><strong>Important:</strong> AI can make mistakes. Informational estimates only &mdash; always verify independently and consult a licensed <strong>Professional Agrologist (P.Ag.) / agronomist</strong> or qualified advisor before making farm or financial decisions.</p>
         </div>
 
         <div id="bai-dash-kpis" class="bai-kpi-grid" aria-label="Key Saskatchewan farm indicators"></div>
@@ -4417,8 +4418,8 @@
                 <div id="bai-ai-history-list" class="bai-ai-hist-list"></div>
               </div>
               <div class="bai-ai-memory-card">
-                <h4>Baler AI Verified Grounding</h4>
-                <p>Every calculation uses deterministic farm economics math and dated Saskatchewan sources. Missing data is explicitly disclosed — never fabricated.</p>
+                <h4>Baler AI Notice &amp; Grounding</h4>
+                <p><strong>AI can make mistakes.</strong> Outputs are informational only — always verify figures and consult a licensed Professional Agrologist (P.Ag.) or agronomist before field or financial decisions.</p>
               </div>
             </aside>
 
@@ -4429,6 +4430,9 @@
                 <input id="bai-ai-input" type="text" placeholder="Ask Baler AI about your break-even, fertilizer costs, SK grain markets, weather, or grants..." aria-label="Ask Baler AI" />
                 <button type="submit" class="bai-btn-teal">Send &rarr;</button>
               </form>
+              <div id="bai-ai-legal-disclaimer" class="bai-ai-disclaimer" role="note" aria-label="AI and legal disclaimer">
+                <strong>Important Legal &amp; AI Disclaimer &mdash; AI Can Make Mistakes:</strong> Baler AI provides general informational estimates only and does <strong>not</strong> constitute professional agronomic, agrological, veterinary, financial, tax, marketing, or legal advice. Always independently verify all grain bids, fertilizer costs, weather alerts, grant rules, and registered <strong>Health Canada PMRA product labels</strong>, and consult a licensed Saskatchewan <strong>Professional Agrologist (P.Ag.) / agronomist</strong> or qualified advisor before acting. Use at your own risk; to the fullest extent permitted by law, Baler Twine / BALER AI makes no warranties and accepts no liability for any crop loss, financial loss, or damages resulting from reliance on AI or website content.
+              </div>
             </div>
 
             <aside class="bai-ai-col">
@@ -4452,6 +4456,9 @@
       <!-- Page: Farm Economics Engine (Mockup 3 + Phase 5 Deterministic Suite) -->
       <section id="economics" class="section-block page-view" data-page="economics">
         <div class="container" style="display:flex;flex-direction:column;gap:18px;">
+          <div class="bai-econ-disclaimer" role="note">
+            <strong>Informational Planning Estimates Only:</strong> Calculator outputs and AI summaries may contain errors or rely on assumptions that differ from your farm. Always independently verify all input costs, grain contracts, financing terms, and agronomy rates with your <strong>licensed Professional Agrologist (P.Ag.) / agronomist</strong>, accountant, or lender before making operating or credit decisions. Baler Twine / BALER AI assumes no liability for financial or production outcomes.
+          </div>
           <div class="bai-eco-filter-bar">
             <div class="bai-field">
               <label for="bai-eco-scenario-name">Scenario Name</label>
@@ -4790,6 +4797,9 @@
           </ul>
         </div>
       </div>
+      <div id="bai-global-legal-disclaimer" class="bai-legal-disclaimer" role="note" aria-label="AI, agronomic and legal liability disclaimer">
+        <strong>AI, Agronomic &amp; Legal Disclaimer (Read Before Acting):</strong> <strong>AI can make mistakes</strong>, and automated market, weather, grant, or calculator outputs on this website may contain errors, omissions, or delayed data. All content, calculators, and Baler AI responses on <strong>balertwine.ca</strong> are provided <strong>&ldquo;as is&rdquo; for general informational purposes only</strong> and do <strong>not</strong> constitute professional agronomic, agrological, veterinary, financial, tax, grain-marketing, or legal advice. Always independently verify all contract bids, input rates, weather warnings, government program eligibility, and registered <strong>Health Canada PMRA product labels</strong> with official sources, and consult a <strong>licensed Saskatchewan Professional Agrologist (P.Ag.) / agronomist</strong>, veterinarian, accountant, or legal advisor before making field, livestock, or financial decisions. To the fullest extent permitted by Saskatchewan and Canadian law, Baler Twine&trade; / BALER AI and its operators disclaim all express or implied warranties and assume no liability or responsibility for any crop loss, yield shortfall, financial loss, penalty, or direct/indirect damages arising from reliance on this website or its AI tools.
+      </div>
       <div class="footer-bottom">
         <span class="footer-twine-mark">
           <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
@@ -4797,9 +4807,9 @@
             <path d="M7 4 C10 11, 14 11, 17 4" stroke="#F6B05B" stroke-width="1.8" stroke-linecap="round" />
             <circle cx="12" cy="8" r="2.7" fill="#E46B17" stroke="#FAF8F3" stroke-width="1" />
           </svg>
-          &copy; 2026 <strong>Baler Twine&trade;</strong> &middot; All Rights Reserved &middot; Updated Weekly &middot; Sundays 9:00 PM SK CST (<code>America/Regina</code>) &middot; <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.
+          &copy; 2026 <strong>Baler Twine&trade; / BALER AI</strong> &middot; All Rights Reserved &middot; Updated Weekly &middot; Sundays 9:00 PM SK CST (<code>America/Regina</code>) &middot; <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.
         </span>
-        <span>Unauthorized scraping, mirroring, or redistribution prohibited. Verify final contract bids, premiums &amp; deadlines directly via linked official portals.</span>
+        <span>Unauthorized scraping, mirroring, or redistribution prohibited. Use of this site constitutes acceptance of the informational-only disclaimer above.</span>
       </div>
     </div>
   </footer>
@@ -5143,9 +5153,9 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-26-baler-ai-3"></script>
-  <script src="./lib/market-adapters.js?v=2026-12-26-baler-ai-3"></script>
-  <script src="./app.js?v=2026-12-26-baler-ai-3"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-3"></script>
+  <script src="./lib/economics.js?v=2026-12-26-baler-ai-4"></script>
+  <script src="./lib/market-adapters.js?v=2026-12-26-baler-ai-4"></script>
+  <script src="./app.js?v=2026-12-26-baler-ai-4"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-26-baler-ai-4"></script>
 </body>
 </html>
