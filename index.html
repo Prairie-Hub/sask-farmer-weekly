@@ -76,6 +76,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
   <link rel="stylesheet" href="./styles.css?v=2026-12-21-e3b1aa65" />
+  <link rel="stylesheet" href="./modern-prairie.css" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -330,19 +331,19 @@
             <div class="profile-group">
               <span class="profile-label">Farm Area</span>
               <div id="profile-region-pills" class="pill-row">
-                <button type="button" class="pill" data-region="sw" aria-pressed="false">Southwest (Brown)</button>
-                <button type="button" class="pill" data-region="central" aria-pressed="true">Central (Dark Brown)</button>
-                <button type="button" class="pill" data-region="south_central" aria-pressed="false">South-Central / SE</button>
-                <button type="button" class="pill" data-region="ne_east" aria-pressed="false">East / NE (Black)</button>
+                <button type="button" class="pill" data-region="sw" data-zone="Brown (SW)" aria-pressed="false">Southwest (Brown)</button>
+                <button type="button" class="pill" data-region="central" data-zone="Dark Brown (Central)" aria-pressed="true">Central (Dark Brown)</button>
+                <button type="button" class="pill" data-region="south_central" data-zone="Dark Brown (South-Central)" aria-pressed="false">South-Central / SE</button>
+                <button type="button" class="pill" data-region="ne_east" data-zone="Black (E / NE)" aria-pressed="false">East / NE (Black)</button>
               </div>
             </div>
             <div class="profile-row-split">
               <div class="profile-group">
                 <span class="profile-label">Operation</span>
                 <div id="profile-focus-pills" class="pill-row">
-                  <button type="button" class="pill" data-focus="mixed" aria-pressed="true">Mixed Farm</button>
-                  <button type="button" class="pill" data-focus="grain" aria-pressed="false">Grain &amp; Pulses</button>
-                  <button type="button" class="pill" data-focus="cattle" aria-pressed="false">Cattle &amp; Forage</button>
+                  <button type="button" class="pill" data-focus="mixed" data-operation="Mixed Farm" aria-pressed="true">Mixed Farm</button>
+                  <button type="button" class="pill" data-focus="grain" data-operation="Grain &amp; Pulses" aria-pressed="false">Grain &amp; Pulses</button>
+                  <button type="button" class="pill" data-focus="cattle" data-operation="Cattle &amp; Forage" aria-pressed="false">Cattle &amp; Forage</button>
                 </div>
               </div>
               <div class="profile-group">
@@ -4093,5 +4094,6 @@
   <script src="./lib/market-adapters.js?v=2026-12-21-c146c7c0"></script>
   <script src="./app.js?v=2026-12-21-bbdb373d"></script>
   <script src="./lib/baler-ai.js?v=2026-12-21-d661aa16"></script>
+  <script src="./modern-prairie.js" defer></script>
 </body>
 </html>

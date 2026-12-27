@@ -1,0 +1,249 @@
+/* ==========================================================================
+   BALER TWINE — PRAIRIE TELEMETRY DESIGN SYSTEM (v2.0)
+   High-contrast cab-friendly UX, mobile card-tables, tabular numbers & profile pill
+   ========================================================================== */
+:root {
+  --bg-canvas: #fafaf9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f5f5f4;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --border-subtle: #e7e5e4;
+
+  --twine-gold: #d97706;
+  --twine-gold-light: #fef3c7;
+  --canola-accent: #eab308;
+  --prairie-green: #15803d;
+  --prairie-green-bg: #dcfce7;
+  --alert-red: #b91c1c;
+  --alert-red-bg: #fee2e2;
+
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+}
+
+body.bai-app {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tabular numerals across all financial, yield & market readouts */
+table,
+.metric,
+.price,
+.badge,
+input[type="number"],
+output,
+.wire-value,
+.bai-kpi-value,
+.bai-m3-val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Persistent Sticky Farm Profile Pill (mounted inside consolidated #sticky-filter-bar) */
+.bt-sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(250, 250, 249, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.65rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bt-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--twine-gold-light);
+  color: #78350f;
+  border: 1px solid #fcd34d;
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cab-Friendly Touch Targets (48px min on primary pills, tab controls & main form inputs) */
+.tab-btn,
+.filter-pill,
+#profile-bar .pill,
+.bai-eco-tab,
+.bai-btn-mint-hero,
+.bai-btn-ghost-dark,
+.bai-dash-ask-form input,
+.bai-dash-ask-form button,
+.bai-ai-composer input,
+.bai-ai-composer button,
+.calc-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.calc-field select,
+.bai-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.bai-field select {
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+@media (max-width: 768px) {
+  .tab-btn,
+  .filter-pill,
+  #profile-bar .pill,
+  .bai-eco-tab,
+  .bai-btn-mint-hero,
+  .bai-btn-ghost-dark,
+  .bai-dash-ask-form input,
+  .bai-dash-ask-form button,
+  .bai-ai-composer input,
+  .bai-ai-composer button,
+  .calc-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .calc-field select,
+  .bai-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .bai-field select {
+    min-height: 48px;
+    font-size: 0.95rem;
+  }
+}
+
+.tab-btn,
+.filter-pill {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-primary);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.tab-btn.active,
+.filter-pill.active,
+.tab-btn[aria-selected="true"],
+.filter-pill[aria-selected="true"] {
+  background: var(--text-primary);
+  color: #ffffff;
+  border-color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* High-Contrast Prairie Telemetry Cards & Action Signal Badges */
+.bt-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.signal-hold,
+.signal-buy {
+  display: inline-block;
+  background: var(--prairie-green-bg);
+  color: var(--prairie-green);
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.signal-sell,
+.signal-urgent {
+  display: inline-block;
+  background: var(--alert-red-bg);
+  color: var(--alert-red);
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+/* Single-Tab Panel Isolation */
+[data-tab-panel].is-hidden {
+  display: none !important;
+}
+
+/* Mobile Card-Table Conversion (Zero Horizontal Scrolling on Phones) */
+@media (max-width: 768px) {
+  .bt-profile-pill {
+    font-size: 0.76rem;
+    padding: 0.3rem 0.65rem;
+  }
+
+  table.bt-responsive-table,
+  table.bt-responsive-table thead,
+  table.bt-responsive-table tbody,
+  table.bt-responsive-table th,
+  table.bt-responsive-table td,
+  table.bt-responsive-table tr {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  table.bt-responsive-table thead {
+    display: none;
+  }
+
+  table.bt-responsive-table tr {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  table.bt-responsive-table tbody td,
+  table.bt-responsive-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    padding-left: 0;
+    border-bottom: 1px dashed var(--border-subtle);
+    text-align: right;
+    font-size: 0.9rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  table.bt-responsive-table tbody td:first-child {
+    padding-left: 0;
+  }
+
+  table.bt-responsive-table td:last-child {
+    border-bottom: none;
+    padding-bottom: 0.15rem;
+  }
+
+  table.bt-responsive-table td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 46%;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-align: left;
+    padding-right: 0.5rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    line-height: 1.35;
+  }
+}

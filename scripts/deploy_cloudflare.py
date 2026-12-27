@@ -26,7 +26,9 @@ API_BASE = "https://api.cloudflare.com/client/v4"
 ROOT_ALLOW_FILES = {
     "index.html",
     "styles.css",
+    "modern-prairie.css",
     "app.js",
+    "modern-prairie.js",
     "robots.txt",
     "sitemap.xml",
     "rss.xml",
