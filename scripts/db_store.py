@@ -1359,6 +1359,19 @@ def main() -> int:
 
                 apply_migrations()
                 seed_verified_reference_data()
+                statcan_json = args.history_dir / "statcan_5yr_prices.json"
+                if args.trigger_source == "weekly-edition" or not statcan_json.is_file():
+                    try:
+                        import subprocess
+                        sc_script = SITE_DIR / "scripts" / "fetch_statcan_history.py"
+                        if sc_script.is_file():
+                            sc_res = subprocess.run([sys.executable, str(sc_script)], cwd=str(SITE_DIR), capture_output=True, text=True, timeout=60)
+                            if sc_res.returncode == 0:
+                                print("Refreshed official StatCan 32-10-0077-01 5+ yr SK database & 6-mo SD forecasts")
+                            else:
+                                print(f"WARNING: StatCan 5-yr refresh preserved prior snapshot: {sc_res.stderr.strip()[:160]}", file=sys.stderr)
+                    except Exception as sc_exc:
+                        print(f"WARNING: StatCan 5-yr refresh preserved prior snapshot: {sc_exc}", file=sys.stderr)
                 idx = build_rag_index()
                 print(f"Refreshed BALER AI RAG index: {idx['documentCount']} verified chunks")
             except Exception as exc:

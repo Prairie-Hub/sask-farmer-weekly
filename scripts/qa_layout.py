@@ -541,12 +541,33 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     if bpg == "economics":
                         eco_check = page.evaluate(
                             """() => {
+                                const syncBar = document.getElementById('bai-eco-profile-sync-bar');
+                                const syncOk = Boolean(syncBar && syncBar.textContent.includes('Pulled Automatically from Your Farm Profile'));
+                                const dupVisible = ['eco-be-acres', 'eco-be-yield', 'eco-be-price', 'eco-be-fert', 'eco-be-rent', 'eco-be-other']
+                                    .filter((id) => {
+                                        const el = document.getElementById(id);
+                                        return !el || el.type !== 'hidden';
+                                    });
+                                const barGroups = Array.from(document.querySelectorAll('#bai-eco-bar-chart .bai-bar-group[data-focus-crop]'));
+                                const beforeCrop = document.getElementById('eco-be-crop')?.value || '';
+                                const beforeKpi0 = document.querySelector('#bai-eco-kpi-strip .bai-m3-kpi .bai-m3-val')?.textContent || '';
+                                if (barGroups.length >= 2) barGroups[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+                                const afterCrop = document.getElementById('eco-be-crop')?.value || '';
+                                const wholeBtn = document.querySelector('#economics [data-eco-scope="farm"]');
+                                if (wholeBtn) wholeBtn.click();
+                                const wholeLbl = document.querySelector('#bai-eco-kpi-strip .bai-m3-kpi .bai-m3-lbl')?.textContent || '';
+                                const cropBtn = document.querySelector('#economics [data-eco-scope="crop"]');
+                                if (cropBtn) cropBtn.click();
+                                if (barGroups.length >= 1) barGroups[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
                                 const riskBtn = document.querySelector('#economics [data-eco-tab="risk"]');
                                 if (riskBtn) riskBtn.click();
                                 const tornadoRows = document.querySelectorAll('#eco-risk-output .bai-tornado-row').length;
                                 const riskOverflow = document.documentElement.scrollWidth > window.innerWidth;
                                 const beBtn = document.querySelector('#economics [data-eco-tab="breakeven"]');
                                 if (beBtn) beBtn.click();
+                                const disc = document.getElementById('bai-global-legal-disclaimer');
+                                const discColor = disc ? getComputedStyle(disc).color : '';
+                                const compactHidden = getComputedStyle(document.getElementById('farm-compact-bar')).display === 'none';
                                 return {
                                     kpis: document.querySelectorAll('#bai-eco-kpi-strip .bai-m3-kpi').length,
                                     barSvg: Boolean(document.querySelector('#bai-eco-bar-chart svg')),
@@ -554,6 +575,13 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                                     tabs: document.querySelectorAll('#economics [data-eco-tab]').length,
                                     tornadoRows,
                                     riskOverflow,
+                                    syncOk,
+                                    dupVisible,
+                                    interactiveBarSwitch: beforeCrop !== afterCrop,
+                                    wholeFarmToggle: wholeLbl.includes('WHOLE-FARM'),
+                                    beforeKpi0Len: beforeKpi0.length,
+                                    discReadable: discColor !== 'rgb(215, 226, 218)' && discColor !== 'rgb(255, 255, 255)',
+                                    compactHidden,
                                 };
                             }"""
                         )
@@ -564,8 +592,14 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             or eco_check["tabs"] != 6
                             or eco_check["tornadoRows"] != 8
                             or eco_check["riskOverflow"]
+                            or not eco_check["syncOk"]
+                            or eco_check["dupVisible"]
+                            or not eco_check["interactiveBarSwitch"]
+                            or not eco_check["wholeFarmToggle"]
+                            or not eco_check["discReadable"]
+                            or not eco_check["compactHidden"]
                         ):
-                            errors.append(f"[{label}] #economics widgets/risk simulator incomplete: {eco_check}")
+                            errors.append(f"[{label}] #economics profile-linkage/interactivity/layout check failed: {eco_check}")
 
                     if bpg == "plans":
                         plans_check = page.evaluate(
