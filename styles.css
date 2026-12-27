@@ -4229,19 +4229,19 @@ table.data-table tbody tr:hover {
 
 .sk-live-radar-map {
   width: 100%;
-  height: 252px;
-  min-height: 252px;
+  height: 300px;
+  min-height: 300px;
   background: #0F172A;
   z-index: 1;
   transition: height 0.2s ease;
 }
 
 .sk-radar-stage.is-light-basemap .sk-live-radar-map {
-  background: #E7ECEF;
+  background: #E4ECF1;
 }
 
 .sk-radar-stage.is-expanded .sk-live-radar-map {
-  height: 390px;
+  height: 440px;
 }
 
 .sk-live-radar-map .leaflet-control-zoom {

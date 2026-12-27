@@ -6950,8 +6950,8 @@
     const stepBtns = Array.from(document.querySelectorAll('[data-radar-offset]'));
 
     const GEOMET_WMS = 'https://geo.weather.gc.ca/geomet';
-    const SK_CENTER = [51.65, -106.0];
-    const SK_ZOOM = 6;
+    const SK_CENTER = [51.35, -106.0];
+    const SK_ZOOM = 5.65;
     const HUB_COORDS = {
       central: [52.13, -106.67, 7],
       sw: [50.28, -107.79, 7],
@@ -7101,33 +7101,157 @@
       return { key: cacheKey, layer };
     }
 
+    let geoVectorGroup = null;
+    let currentViewCenter = SK_CENTER;
+    let currentViewZoom = SK_ZOOM;
+
+    function buildSkGeoOverlay(dark) {
+      if (!radarMap || !window.L) return;
+      if (geoVectorGroup) {
+        radarMap.removeLayer(geoVectorGroup);
+        geoVectorGroup = null;
+      }
+      const group = window.L.layerGroup();
+
+      const borderStroke = dark ? '#7DD3FC' : '#143D26';
+      const borderFill = dark ? '#132033' : '#EEF3EC';
+      const hwyColor = dark ? 'rgba(248, 250, 252, 0.34)' : 'rgba(30, 58, 42, 0.34)';
+      const waterColor = dark ? 'rgba(56, 189, 248, 0.48)' : 'rgba(37, 99, 235, 0.45)';
+      const subLabelColor = dark ? 'rgba(203, 213, 225, 0.58)' : 'rgba(51, 65, 85, 0.58)';
+
+      // Saskatchewan provincial boundary polygon (accurate 49°N–60°N, 110°W–101.36°W stepped eastern border)
+      const skBoundary = [
+        [49.0, -110.0],
+        [49.0, -101.36],
+        [50.45, -101.42],
+        [52.0, -101.55],
+        [53.5, -101.72],
+        [55.0, -101.95],
+        [57.5, -102.0],
+        [60.0, -102.0],
+        [60.0, -110.0],
+      ];
+      window.L.polygon(skBoundary, {
+        color: borderStroke,
+        weight: 2.2,
+        opacity: 0.9,
+        fillColor: borderFill,
+        fillOpacity: 0.14,
+        interactive: false,
+      }).addTo(group);
+
+      // Major Saskatchewan water corridors (South SK River / Lake Diefenbaker, North SK River, Last Mountain Lake)
+      const rivers = [
+        [[50.72, -110.0], [50.93, -109.1], [50.68, -107.85], [51.02, -106.82], [51.5, -106.72], [52.13, -106.67], [52.85, -105.9], [53.23, -105.05], [53.65, -103.3]],
+        [[53.55, -110.0], [53.15, -109.1], [52.77, -108.3], [52.52, -107.15], [53.2, -105.75], [53.23, -105.05]],
+        [[50.72, -104.95], [51.08, -105.22], [51.38, -105.28]],
+      ];
+      rivers.forEach((pts) => {
+        window.L.polyline(pts, {
+          color: waterColor,
+          weight: 2,
+          opacity: 0.85,
+          interactive: false,
+        }).addTo(group);
+      });
+
+      // Major Saskatchewan agricultural highway corridors (Hwy 1, Hwy 16, Hwy 11, Hwy 2, Hwy 7, Hwy 39)
+      const highways = [
+        // Hwy 1 (Trans-Canada): Maple Creek -> Swift Current -> Moose Jaw -> Regina -> Moosomin
+        [[49.98, -110.0], [50.28, -107.79], [50.39, -105.53], [50.45, -104.62], [50.14, -101.67]],
+        // Hwy 16 (Yellowhead): Lloydminster -> N. Battleford -> Saskatoon -> Yorkton -> MB border
+        [[53.28, -110.0], [52.77, -108.3], [52.13, -106.67], [51.78, -104.88], [51.21, -102.46], [50.95, -101.48]],
+        // Hwy 11 (Louis Riel Trail): Regina -> Chamberlain -> Saskatoon -> Prince Albert
+        [[50.45, -104.62], [51.24, -105.99], [52.13, -106.67], [53.2, -105.75]],
+        // Hwy 7: Calgary border -> Kindersley -> Rosetown -> Saskatoon
+        [[51.48, -110.0], [51.47, -109.16], [51.55, -107.99], [52.13, -106.67]],
+        // Hwy 2 & Hwy 6 / 39 corridors (Moose Jaw -> Weyburn -> Estevan, Regina -> Melfort)
+        [[50.39, -105.53], [49.66, -103.85], [49.14, -102.99]],
+        [[50.45, -104.62], [51.85, -104.6], [52.86, -104.61]],
+      ];
+      highways.forEach((pts) => {
+        window.L.polyline(pts, {
+          color: hwyColor,
+          weight: 1.5,
+          dashArray: '4 4',
+          interactive: false,
+        }).addTo(group);
+      });
+
+      // Subtle neighbouring jurisdiction context labels
+      [
+        ['ALBERTA', 52.3, -111.1],
+        ['MANITOBA', 52.0, -100.4],
+        ['MONTANA / ND', 48.45, -105.8],
+      ].forEach(([txt, lat, lng]) => {
+        window.L.marker([lat, lng], {
+          interactive: false,
+          icon: window.L.divIcon({
+            className: 'radar-region-watermark',
+            html: `<span style="color:${subLabelColor};font-size:9px;font-weight:700;letter-spacing:0.14em;white-space:nowrap;">${txt}</span>`,
+            iconSize: [0, 0],
+            iconAnchor: [28, 6],
+          }),
+        }).addTo(group);
+      });
+
+      group.addTo(radarMap);
+      geoVectorGroup = group;
+    }
+
     function applyBasemap(dark) {
       isDarkBasemap = dark;
       if (stageEl) stageEl.classList.toggle('is-light-basemap', !dark);
-      if (themeBtn) themeBtn.textContent = dark ? 'Light' : 'Dark';
+      if (themeBtn) themeBtn.textContent = dark ? 'Topo' : 'Satellite';
       if (!radarMap) return;
       if (baseLayer) radarMap.removeLayer(baseLayer);
       if (labelLayer) radarMap.removeLayer(labelLayer);
 
-      const baseSlug = dark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base';
-      const refSlug = dark ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference';
+      // Zero-API-key full-geography basemaps: Esri World_Topo_Map (roads, lakes, rivers, terrain) & Esri World_Imagery (Satellite)
+      const primaryUrl = dark
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
 
-      baseLayer = window.L.tileLayer(
-        `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${baseSlug}/MapServer/tile/{z}/{y}/{x}`,
-        { attribution: 'Basemap &copy; Esri', maxZoom: 12, detectRetina: true, zIndex: 1 }
-      ).addTo(radarMap);
+      let switchedToFallback = false;
+      baseLayer = window.L.tileLayer(primaryUrl, {
+        attribution: 'Basemap &copy; Esri',
+        maxZoom: 12,
+        opacity: dark ? 0.78 : 0.96,
+        zIndex: 1,
+      }).addTo(radarMap);
 
-      // Draw crisp city & highway reference labels ABOVE the radar layer (AccuWeather / TWN HD style)
-      labelLayer = window.L.tileLayer(
-        `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${refSlug}/MapServer/tile/{z}/{y}/{x}`,
-        { maxZoom: 12, detectRetina: true, opacity: 0.92, zIndex: 12 }
-      ).addTo(radarMap);
+      baseLayer.on('tileerror', () => {
+        if (switchedToFallback || !radarMap) return;
+        switchedToFallback = true;
+        if (baseLayer) radarMap.removeLayer(baseLayer);
+        baseLayer = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap',
+          maxZoom: 12,
+          opacity: dark ? 0.65 : 0.94,
+          zIndex: 1,
+        }).addTo(radarMap);
+      });
+
+      // Draw crisp place/boundary labels ABOVE the radar layer in Satellite mode
+      if (dark) {
+        labelLayer = window.L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 12, opacity: 0.9, zIndex: 12 }
+        ).addTo(radarMap);
+      } else {
+        labelLayer = null;
+      }
+
+      buildSkGeoOverlay(dark);
     }
 
     if (hasLeaflet) {
+      currentViewCenter = [51.35, -106.0];
+      currentViewZoom = 5.65;
       radarMap = window.L.map(mapEl, {
-        center: SK_CENTER,
-        zoom: SK_ZOOM,
+        center: currentViewCenter,
+        zoom: currentViewZoom,
+        zoomSnap: 0.25,
         minZoom: 5,
         maxZoom: 10,
         scrollWheelZoom: false,
@@ -7135,26 +7259,27 @@
         zoomControl: true,
       });
 
-      applyBasemap(true);
+      // Default to Esri World_Topo_Map so roads, lakes, rivers, terrain, and SK borders are immediately vivid & clear
+      applyBasemap(false);
 
-      // Subtle high-contrast Saskatchewan agricultural hub pins
+      // High-contrast Saskatchewan agricultural hub pins (cleanly spaced with zero label overlap)
       [
-        ['Saskatoon', 52.13, -106.67],
-        ['Regina', 50.45, -104.62],
-        ['Swift Current', 50.28, -107.79],
-        ['Yorkton', 51.21, -102.46],
-        ['Melfort', 52.86, -104.61],
-        ['Prince Albert', 53.2, -105.75],
-        ['N. Battleford', 52.77, -108.3],
-        ['Kindersley', 51.47, -109.16],
-        ['Weyburn', 49.66, -103.85],
-      ].forEach(([name, lat, lng]) => {
+        ['Saskatoon', 52.13, -106.67, [-6, 6]],
+        ['Regina', 50.45, -104.62, [-6, 6]],
+        ['Swift Current', 50.28, -107.79, [-6, 6]],
+        ['Yorkton', 51.21, -102.46, [-6, 6]],
+        ['Melfort', 52.86, -104.61, [-6, 6]],
+        ['Prince Albert', 53.2, -105.75, [-6, 6]],
+        ['N. Battleford', 52.77, -108.3, [-6, 6]],
+        ['Kindersley', 51.47, -109.16, [-6, 6]],
+        ['Weyburn', 49.66, -103.85, [-6, 6]],
+      ].forEach(([name, lat, lng, anchor]) => {
         window.L.circleMarker([lat, lng], {
-          radius: 3,
+          radius: 3.5,
           color: '#FFFFFF',
-          fillColor: '#F05514',
+          fillColor: '#E4571B',
           fillOpacity: 1,
-          weight: 1.25,
+          weight: 1.4,
           pane: 'markerPane',
         }).addTo(radarMap);
         window.L.marker([lat, lng], {
@@ -7163,7 +7288,7 @@
             className: 'radar-city-dot',
             html: name,
             iconSize: [0, 0],
-            iconAnchor: [-6, 6],
+            iconAnchor: anchor,
           }),
         }).addTo(radarMap);
       });
@@ -7345,8 +7470,16 @@
       });
     }
 
+    function refreshRadarLayout() {
+      if (!radarMap) return;
+      radarMap.invalidateSize({ animate: false });
+      radarMap.setView(currentViewCenter, currentViewZoom, { animate: false });
+    }
+
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
+        currentViewCenter = SK_CENTER;
+        currentViewZoom = SK_ZOOM;
         if (radarMap) radarMap.setView(SK_CENTER, SK_ZOOM);
       });
     }
@@ -7355,7 +7488,7 @@
       jumpBtn.addEventListener('click', () => {
         const panel = document.getElementById('sk-radar-panel');
         if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (radarMap) setTimeout(() => radarMap.invalidateSize(), 250);
+        if (radarMap) setTimeout(refreshRadarLayout, 250);
       });
     }
 
@@ -7364,21 +7497,38 @@
       tab.addEventListener('click', () => {
         const coords = HUB_COORDS[tab.dataset.awRegion];
         if (coords && radarMap) {
-          radarMap.setView([coords[0], coords[1]], coords[2]);
+          currentViewCenter = [coords[0], coords[1]];
+          currentViewZoom = coords[2];
+          radarMap.setView(currentViewCenter, currentViewZoom);
         }
       });
     });
 
-    // Ensure Leaflet resizes cleanly whenever #weather tab becomes visible
+    // Ensure Leaflet resizes and loads all geographic tiles cleanly whenever #weather becomes visible
     const weatherSec = document.getElementById('weather');
     if (weatherSec && typeof MutationObserver !== 'undefined') {
       const obs = new MutationObserver(() => {
         if (weatherSec.classList.contains('is-active-page') && radarMap) {
-          setTimeout(() => radarMap.invalidateSize(), 120);
+          setTimeout(refreshRadarLayout, 80);
+          setTimeout(() => radarMap && radarMap.invalidateSize({ animate: false }), 320);
         }
       });
       obs.observe(weatherSec, { attributes: true, attributeFilter: ['class'] });
     }
+    if (typeof ResizeObserver !== 'undefined' && mapEl) {
+      const ro = new ResizeObserver((entries) => {
+        const rect = entries[0] && entries[0].contentRect;
+        if (rect && rect.width > 40 && rect.height > 40 && radarMap) {
+          radarMap.invalidateSize({ animate: false });
+        }
+      });
+      ro.observe(mapEl);
+    }
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#weather' && radarMap) {
+        setTimeout(refreshRadarLayout, 100);
+      }
+    });
 
     // Render LIVE frame immediately at 0ms, then refine exact ECCC GeoMet timestamps asynchronously
     showFrame(frameIdx);
