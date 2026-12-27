@@ -7769,6 +7769,109 @@ table.data-table tbody tr:hover td {
   box-shadow: var(--bt-shadow-xs);
 }
 
+/* Interactive Markets Terminal Chart Crosshair & Floating Tooltip */
+.bai-term-chart-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.bai-term-tooltip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  min-width: 208px;
+  max-width: 268px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(11, 18, 32, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  color: #F8FAFC;
+  font-size: 11px;
+  line-height: 1.38;
+}
+
+.bai-term-tooltip[hidden] {
+  display: none;
+}
+
+.bai-term-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.bai-term-tip-head strong {
+  font-size: 12px;
+  color: #F8FAFC;
+}
+
+.bai-term-tip-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.bai-term-tip-badge.is-obs {
+  background: rgba(52, 211, 153, 0.16);
+  color: #6EE7B7;
+}
+
+.bai-term-tip-badge.is-fc {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7DD3FC;
+}
+
+.bai-term-tip-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 1px;
+}
+
+.bai-term-tip-val span {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #94A3B8;
+}
+
+.bai-term-tip-alt {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.8px;
+  font-weight: 600;
+  color: #94A3B8;
+  margin-bottom: 5px;
+}
+
+.bai-term-tip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 10.5px;
+  color: #CBD5E1;
+  padding-top: 3px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.bai-term-tip-row strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #F8FAFC;
+  white-space: nowrap;
+}
+
 
 
 
