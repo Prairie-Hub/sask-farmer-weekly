@@ -7134,9 +7134,8 @@
       window.L.polygon(skBoundary, {
         color: borderStroke,
         weight: 2.2,
-        opacity: 0.9,
-        fillColor: borderFill,
-        fillOpacity: 0.14,
+        opacity: 0.92,
+        fill: false,
         interactive: false,
       }).addTo(group);
 
@@ -7202,21 +7201,21 @@
     function applyBasemap(dark) {
       isDarkBasemap = dark;
       if (stageEl) stageEl.classList.toggle('is-light-basemap', !dark);
-      if (themeBtn) themeBtn.textContent = dark ? 'Topo' : 'Satellite';
+      if (themeBtn) themeBtn.textContent = dark ? 'Streets' : 'Satellite';
       if (!radarMap) return;
       if (baseLayer) radarMap.removeLayer(baseLayer);
       if (labelLayer) radarMap.removeLayer(labelLayer);
 
-      // Zero-API-key full-geography basemaps: Esri World_Topo_Map (roads, lakes, rivers, terrain) & Esri World_Imagery (Satellite)
+      // Zero-API-key full-geography basemaps: Crystal-clear Esri World_Imagery Satellite (default) & Esri World_Street_Map
       const primaryUrl = dark
         ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 
       let switchedToFallback = false;
       baseLayer = window.L.tileLayer(primaryUrl, {
-        attribution: 'Basemap &copy; Esri',
+        attribution: 'Imagery &copy; Esri',
         maxZoom: 12,
-        opacity: dark ? 0.78 : 0.96,
+        opacity: 1,
         zIndex: 1,
       }).addTo(radarMap);
 
@@ -7227,17 +7226,23 @@
         baseLayer = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '&copy; OpenStreetMap',
           maxZoom: 12,
-          opacity: dark ? 0.65 : 0.94,
+          opacity: 1,
           zIndex: 1,
         }).addTo(radarMap);
       });
 
-      // Draw crisp place/boundary labels ABOVE the radar layer in Satellite mode
+      // Draw crisp boundaries, highways & town names ABOVE the radar layer in Satellite mode
       if (dark) {
-        labelLayer = window.L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-          { maxZoom: 12, opacity: 0.9, zIndex: 12 }
-        ).addTo(radarMap);
+        labelLayer = window.L.layerGroup([
+          window.L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 12, opacity: 0.72, zIndex: 11 }
+          ),
+          window.L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 12, opacity: 0.95, zIndex: 12 }
+          ),
+        ]).addTo(radarMap);
       } else {
         labelLayer = null;
       }
@@ -7259,8 +7264,8 @@
         zoomControl: true,
       });
 
-      // Default to Esri World_Topo_Map so roads, lakes, rivers, terrain, and SK borders are immediately vivid & clear
-      applyBasemap(false);
+      // Default to crystal-clear Satellite Imagery (Esri World_Imagery at 100% opacity) + SK roads, rivers & borders
+      applyBasemap(true);
 
       // High-contrast Saskatchewan agricultural hub pins (cleanly spaced with zero label overlap)
       [
