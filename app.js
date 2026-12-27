@@ -3429,7 +3429,7 @@
       statusEl.textContent = `Page ${idx + 1} of ${PAGES.length} · ${pageMeta.label}`;
     }
 
-    document.title = `${pageMeta.title} — BALER AI`;
+    document.title = `${pageMeta.title} — Baler Twine`;
     try {
       window.dispatchEvent(new CustomEvent('baler:pagechange', { detail: { pageId: pageMeta.id, pageMeta } }));
     } catch {

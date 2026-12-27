@@ -4961,6 +4961,37 @@ body.bai-app .header-inner {
   color: #414F46;
 }
 
+.bai-sidebar-search-wrap {
+  padding: 4px 12px 10px;
+}
+
+.bai-sidebar-search-btn {
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 10px;
+  padding: 8px 11px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #E2EFE7;
+}
+
+.bai-sidebar-search-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+.bai-sidebar-search-btn .bai-search-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bai-sidebar-search-btn kbd {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #E2EFE7;
+}
+
 .bai-farm-select {
   max-width: 175px;
   border: 1px solid var(--bai-border);
@@ -5051,8 +5082,6 @@ body.bai-app .header-inner {
 }
 
 @media (max-width: 900px) {
-  .bai-search-btn .bai-search-label,
-  .bai-search-btn kbd,
   .bai-farm-select,
   .bai-user-label,
   .bai-cta-mint,
