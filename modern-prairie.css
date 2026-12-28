@@ -1015,20 +1015,31 @@ td.num {
 :root[data-theme="dark"] .bai-cite-tag {
   color: #86efac !important;
 }
-:root[data-theme="dark"] .bai-vancouver-refs {
-  background: #1b1917 !important;
-  border-color: rgba(245, 245, 244, 0.14) !important;
+:root[data-theme="dark"] .bai-vref-label {
+  color: #a8a29e !important;
 }
-:root[data-theme="dark"] .bai-vancouver-title {
+:root[data-theme="dark"] .bai-vref-num {
+  background: #292524 !important;
+  border-color: rgba(74, 222, 128, 0.32) !important;
   color: #86efac !important;
 }
-:root[data-theme="dark"] .bai-vancouver-list,
-:root[data-theme="dark"] .bai-vancouver-list li {
-  color: #d6d3d1 !important;
+:root[data-theme="dark"] .bai-vref-num:hover,
+:root[data-theme="dark"] .bai-vref-num.is-active {
+  background: #15803d !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
 }
-:root[data-theme="dark"] .bai-vancouver-list .bai-cite-tag {
+:root[data-theme="dark"] .bai-vref-popover {
+  background: #1b1917 !important;
+  border-color: rgba(74, 222, 128, 0.28) !important;
+  color: #e7e5e4 !important;
+}
+:root[data-theme="dark"] .bai-vref-popover .bai-cite-tag {
   background: rgba(34, 197, 94, 0.16) !important;
   color: #86efac !important;
+}
+:root[data-theme="dark"] .bai-vref-close {
+  color: #c2bcb2 !important;
 }
 :root[data-theme="dark"] .bai-followup-btn,
 :root[data-theme="dark"] .bai-convo-item,

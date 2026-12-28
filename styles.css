@@ -5502,40 +5502,83 @@ body.bai-app .header-inner {
   text-decoration: none;
 }
 .bai-cite-tag { font-weight: 800; font-size: 10px; text-transform: uppercase; color: #166534; }
-.bai-vancouver-refs {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #F6FAF7;
-  border: 1px solid #DDE8DF;
-}
-.bai-vancouver-title {
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--bai-forest);
-  margin-bottom: 6px;
-}
-.bai-vancouver-list {
-  margin: 0;
-  padding-left: 18px;
+.bai-vref-bar {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 5px;
+  margin-top: 9px;
+}
+.bai-vref-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748B;
+  margin-right: 2px;
+}
+.bai-vref-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  min-height: 22px !important;
+  border-radius: 6px;
+  border: 1px solid #C8DEC9;
+  background: #F0F7F1;
+  color: var(--bai-forest);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.bai-vref-num:hover,
+.bai-vref-num.is-active {
+  background: var(--bai-forest);
+  border-color: var(--bai-forest);
+  color: #FFFFFF;
+}
+.bai-vref-inline {
+  vertical-align: super;
+  font-size: 10px;
+  padding: 0 4px;
+  min-height: 18px !important;
+  margin: 0 1px;
+}
+.bai-vref-popover {
+  margin-top: 7px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #F6FAF7;
+  border: 1px solid #CFE0D2;
   font-size: 11.8px;
   line-height: 1.45;
   color: #334155;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
 }
-.bai-vancouver-list li {
-  padding-left: 2px;
-}
-.bai-vancouver-list .bai-cite-tag {
+.bai-vref-popover.hidden { display: none; }
+.bai-vref-popover .bai-cite-tag {
   margin-right: 5px;
   padding: 1px 5px;
   border-radius: 4px;
   background: #E6F4EA;
 }
+.bai-vref-close {
+  background: transparent;
+  border: none;
+  color: #64748B;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 4px;
+  min-height: 20px !important;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.bai-vref-close:hover { color: #0F172A; }
 
 .bai-followups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .bai-followup-btn {
