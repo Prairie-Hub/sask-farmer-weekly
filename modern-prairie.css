@@ -973,6 +973,87 @@ td.num {
   color: #86efac !important;
 }
 
+/* Ask Baler AI Chat Bubbles, Citations, Follow-ups, Plot Cards & History in Dark Mode */
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble {
+  background: #221f1c !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
+  color: #f5f5f4 !important;
+}
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble p,
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble li,
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble span,
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble div {
+  color: #f5f5f4 !important;
+}
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble strong,
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble h1,
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble h2,
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble h3,
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble h4 {
+  color: #fafaf9 !important;
+}
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble code {
+  background: #2c2825 !important;
+  color: #86efac !important;
+}
+:root[data-theme="dark"] .bai-msg-user .bai-msg-bubble {
+  background: #14532d !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+}
+:root[data-theme="dark"] .bai-msg-meta,
+:root[data-theme="dark"] .bai-msg-actions,
+:root[data-theme="dark"] .bai-timeline-meta,
+:root[data-theme="dark"] .bai-timeline-meta span {
+  color: #c2bcb2 !important;
+}
+:root[data-theme="dark"] .bai-cite-pill {
+  background: #292524 !important;
+  border-color: rgba(245, 245, 244, 0.18) !important;
+  color: #6ee7b7 !important;
+}
+:root[data-theme="dark"] .bai-cite-tag {
+  color: #86efac !important;
+}
+:root[data-theme="dark"] .bai-followup-btn,
+:root[data-theme="dark"] .bai-convo-item,
+:root[data-theme="dark"] .bai-convo-btn,
+:root[data-theme="dark"] .bai-conv-item,
+:root[data-theme="dark"] .bai-hist-item,
+:root[data-theme="dark"] #bai-ai-history-list button,
+:root[data-theme="dark"] #bai-ai-history-list a,
+:root[data-theme="dark"] #ask-ai .bai-ai-panel div[style*="#F6FAF7"],
+:root[data-theme="dark"] #ask-ai .bai-ai-panel div[style*="F6FAF7"],
+:root[data-theme="dark"] #ask-ai .bai-ai-panel div[style*="246, 250, 247"] {
+  background: #24211e !important;
+  border-color: rgba(245, 245, 244, 0.18) !important;
+  color: #f5f5f4 !important;
+}
+:root[data-theme="dark"] .bai-followup-btn:hover,
+:root[data-theme="dark"] #bai-ai-history-list button:hover {
+  background: #332f2b !important;
+  border-color: rgba(74, 222, 128, 0.45) !important;
+}
+
+/* Global Site Footer in Dark Mode */
+:root[data-theme="dark"] footer.site-footer,
+:root[data-theme="dark"] body.bai-app .site-footer {
+  background: #141210 !important;
+  border-top: 1px solid rgba(245, 245, 244, 0.14) !important;
+  color: #d6d3d1 !important;
+}
+:root[data-theme="dark"] .site-footer h4,
+:root[data-theme="dark"] .site-footer strong {
+  color: #fafaf9 !important;
+}
+:root[data-theme="dark"] .site-footer a {
+  color: #6ee7b7 !important;
+}
+:root[data-theme="dark"] .site-footer p,
+:root[data-theme="dark"] .site-footer small {
+  color: #b8b2a8 !important;
+}
+
 
 
 
