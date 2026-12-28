@@ -5502,6 +5502,40 @@ body.bai-app .header-inner {
   text-decoration: none;
 }
 .bai-cite-tag { font-weight: 800; font-size: 10px; text-transform: uppercase; color: #166534; }
+.bai-vancouver-refs {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #F6FAF7;
+  border: 1px solid #DDE8DF;
+}
+.bai-vancouver-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bai-forest);
+  margin-bottom: 6px;
+}
+.bai-vancouver-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.8px;
+  line-height: 1.45;
+  color: #334155;
+}
+.bai-vancouver-list li {
+  padding-left: 2px;
+}
+.bai-vancouver-list .bai-cite-tag {
+  margin-right: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #E6F4EA;
+}
 
 .bai-followups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .bai-followup-btn {

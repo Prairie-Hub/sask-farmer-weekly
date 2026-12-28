@@ -1015,6 +1015,21 @@ td.num {
 :root[data-theme="dark"] .bai-cite-tag {
   color: #86efac !important;
 }
+:root[data-theme="dark"] .bai-vancouver-refs {
+  background: #1b1917 !important;
+  border-color: rgba(245, 245, 244, 0.14) !important;
+}
+:root[data-theme="dark"] .bai-vancouver-title {
+  color: #86efac !important;
+}
+:root[data-theme="dark"] .bai-vancouver-list,
+:root[data-theme="dark"] .bai-vancouver-list li {
+  color: #d6d3d1 !important;
+}
+:root[data-theme="dark"] .bai-vancouver-list .bai-cite-tag {
+  background: rgba(34, 197, 94, 0.16) !important;
+  color: #86efac !important;
+}
 :root[data-theme="dark"] .bai-followup-btn,
 :root[data-theme="dark"] .bai-convo-item,
 :root[data-theme="dark"] .bai-convo-btn,
