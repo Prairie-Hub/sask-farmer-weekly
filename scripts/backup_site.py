@@ -30,6 +30,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -44,6 +45,7 @@ sys.path.insert(0, str(SITE_DIR / "scripts"))
 from fetch_subscribers import export_csv, fetch_prefix_kv_map  # noqa: E402
 
 DEFAULT_DRIVE_FOLDER_ID = os.environ.get("BALERTWINE_DRIVE_FOLDER_ID", "1Y_H-5xCtPhIcKvTijm84wh3Qv5zQMxUY")
+VERSIONED_BACKUP_ROOT_ID = os.environ.get("BALERTWINE_VERSIONED_BACKUP_FOLDER_ID", "13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN")
 ACCOUNT_ID = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "1531dcf1c195a26c83d17c9af3df847f")
 PROJECT_NAME = os.environ.get("CLOUDFLARE_PAGES_PROJECT", "baler-twine")
 CF_API_BASE = "https://api.cloudflare.com/client/v4"
@@ -442,15 +444,44 @@ def run_backup(
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
+def _resolve_versioned_folder(parent_id: str, explicit_label: str = "") -> tuple[str, str]:
+    """Inspect existing V{major}.{minor} folders in Website backup and create the next V{N}.0 folder."""
+    children = _list_drive_children(parent_id)
+    if explicit_label:
+        label = explicit_label.strip()
+        if label in children:
+            return children[label]["id"], label
+        fid = _ensure_subfolder(parent_id, label, children)
+        return fid, label
+
+    max_major = 0
+    for name in children:
+        m = re.match(r"^[Vv](\d+)(?:\.(\d+))?$", name.strip())
+        if m:
+            max_major = max(max_major, int(m.group(1)))
+    next_label = f"V{max_major + 1}.0"
+    fid = _ensure_subfolder(parent_id, next_label, children)
+    return fid, next_label
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Back up Baler Twine site, DB, and KV to Google Drive + check live health.")
     parser.add_argument("--folder-id", default=DEFAULT_DRIVE_FOLDER_ID, help="Google Drive root backup folder ID")
+    parser.add_argument("--version-bump", action="store_true", help="Create next V{N}.0 folder inside Website backup and upload a full versioned snapshot")
+    parser.add_argument("--version-label", default="", help="Explicit version folder name inside Website backup (e.g. V4.0)")
+    parser.add_argument("--version-root-id", default=VERSIONED_BACKUP_ROOT_ID, help="Parent Drive folder ID for versioned V{N}.0 backups")
     parser.add_argument("--skip-archive", action="store_true", help="Only refresh 01_Latest_Live_Snapshot (skip dated copy)")
     parser.add_argument("--health-only", action="store_true", help="Only verify Cloudflare live health")
     parser.add_argument("--auto-rollback", action="store_true", help="Automatically roll back Cloudflare Pages if latest prod deploy failed")
     args = parser.parse_args()
+
+    target_folder_id = args.folder_id
+    if args.version_bump or args.version_label:
+        target_folder_id, label = _resolve_versioned_folder(args.version_root_id, args.version_label)
+        print(f"VERSIONED BACKUP TARGET -> G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\{label} ({target_folder_id})")
+
     run_backup(
-        args.folder_id,
+        target_folder_id,
         skip_archive=args.skip_archive,
         auto_rollback=args.auto_rollback,
         health_only=args.health_only,
