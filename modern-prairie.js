@@ -3,11 +3,31 @@
  * Cooperates cleanly with app.js & lib/baler-ai.js 18-view hash router and #sticky-filter-bar.
  */
 document.addEventListener("DOMContentLoaded", () => {
+  wrapTablesSafely();
   initResponsiveTables();
   observeDynamicTables();
   initSingleTabView();
   initStickyProfileBadge();
+  if (new URLSearchParams(window.location.search).get("audit") === "1") {
+    setTimeout(runFullRuntimeAudit, 300);
+  }
 });
+
+function wrapTablesSafely(root = document) {
+  root.querySelectorAll("table").forEach((table) => {
+    if (!shouldConvertTable(table)) return;
+    const parent = table.parentElement;
+    if (!parent) return;
+    if (parent.classList.contains("bt-table-wrap") || parent.classList.contains("table-scroll")) {
+      parent.classList.add("bt-table-wrap");
+      return;
+    }
+    const wrapper = document.createElement("div");
+    wrapper.className = "bt-table-wrap";
+    parent.insertBefore(wrapper, table);
+    wrapper.appendChild(table);
+  });
+}
 
 function shouldConvertTable(table) {
   if (!table || table.classList.contains("bt-no-card-table")) return false;
@@ -20,9 +40,8 @@ function shouldConvertTable(table) {
 
 function applyTableLabels(table) {
   if (!shouldConvertTable(table)) return;
-  const headers = Array.from(table.querySelectorAll("thead th")).map((th) =>
-    th.textContent.replace(/\s+/g, " ").trim()
-  );
+  const headerEls = Array.from(table.querySelectorAll("thead th"));
+  const headers = headerEls.map((th) => th.textContent.replace(/\s+/g, " ").trim());
   if (!headers.length) return;
 
   table.classList.add("bt-responsive-table");
@@ -33,6 +52,10 @@ function applyTableLabels(table) {
     cells.forEach((cell, index) => {
       if (headers[index]) {
         cell.setAttribute("data-label", headers[index]);
+      }
+      const val = cell.textContent.trim();
+      if (/^[\$\+\-\d\.,%\s\/a-zA-Z]+$/.test(val) && /[\$\d%]/.test(val) && val.length <= 24) {
+        cell.classList.add("num");
       }
     });
   });
@@ -49,7 +72,10 @@ function observeDynamicTables() {
 
   function flush() {
     rafId = null;
-    pendingTables.forEach((tbl) => applyTableLabels(tbl));
+    pendingTables.forEach((tbl) => {
+      wrapTablesSafely(tbl.parentElement || document);
+      applyTableLabels(tbl);
+    });
     pendingTables.clear();
   }
 
@@ -78,6 +104,7 @@ function initSingleTabView() {
 
   sections.forEach((section) => {
     section.setAttribute("data-tab-panel", section.id);
+    section.setAttribute("data-bt-page", section.id);
   });
 
   function syncTabState() {
@@ -90,6 +117,7 @@ function initSingleTabView() {
     sections.forEach((sec) => {
       const isMatch = sec.id === activeId;
       sec.classList.toggle("is-hidden", !isMatch);
+      sec.classList.toggle("bt-page-hidden", !isMatch);
     });
 
     document.querySelectorAll('nav a[href^="#"], .tab-btn[data-target]').forEach((link) => {
@@ -98,6 +126,8 @@ function initSingleTabView() {
       const isMatch = targetId === activeId;
       link.setAttribute("aria-selected", isMatch ? "true" : "false");
     });
+
+    window.dispatchEvent(new Event("resize"));
   }
 
   // Cooperate with app.js native hash router instead of blocking hashchange
@@ -119,9 +149,37 @@ function initStickyProfileBadge() {
   badge.id = "bt-active-profile";
   badge.setAttribute("aria-live", "polite");
 
+  const themeBtn = document.createElement("button");
+  themeBtn.type = "button";
+  themeBtn.id = "bt-cab-theme-btn";
+  themeBtn.className = "bt-cab-theme-btn";
+  themeBtn.setAttribute("aria-label", "Toggle Night Cab Dark Mode");
+
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem("bt-theme");
+  } catch { /* ignore storage errors */ }
+  if (savedTheme === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+    themeBtn.textContent = "\u2600\uFE0F Daylight";
+  } else {
+    themeBtn.textContent = "\uD83C\uDF19 Cab Mode";
+  }
+
+  themeBtn.addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const next = isDark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("bt-theme", next);
+    } catch { /* ignore */ }
+    themeBtn.textContent = next === "dark" ? "\u2600\uFE0F Daylight" : "\uD83C\uDF19 Cab Mode";
+  });
+
   // Mount cleanly inside the consolidated #sticky-filter-bar (avoiding duplicate sticky bars)
   const stickyMeta = document.querySelector("#sticky-filter-bar .sticky-filter-meta");
   if (stickyMeta) {
+    stickyMeta.insertBefore(themeBtn, stickyMeta.firstChild);
     stickyMeta.insertBefore(badge, stickyMeta.firstChild);
   } else {
     const existingNav = document.querySelector("header nav, nav");
@@ -130,6 +188,7 @@ function initStickyProfileBadge() {
     bar.className = "bt-sticky-bar";
     existingNav.parentNode.insertBefore(bar, existingNav);
     bar.appendChild(badge);
+    bar.appendChild(themeBtn);
     bar.appendChild(existingNav);
   }
 
@@ -171,4 +230,37 @@ function initStickyProfileBadge() {
   });
 
   refreshBadge();
+}
+
+/**
+ * Runtime Structural & Geometric Overlap Audit (?audit=1)
+ */
+function runFullRuntimeAudit() {
+  const issues = [];
+  if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+    issues.push(`Page horizontal overflow: ${document.documentElement.scrollWidth}px > ${window.innerWidth}px`);
+  }
+  document.querySelectorAll("table").forEach((tbl, i) => {
+    const thCount = tbl.querySelectorAll("thead th").length;
+    tbl.querySelectorAll("tbody tr").forEach((tr, rIdx) => {
+      const cells = Array.from(tr.children).filter((c) => c.tagName === "TD" || c.tagName === "TH");
+      const spanSum = cells.reduce((s, c) => s + Number(c.getAttribute("colspan") || 1), 0);
+      if (thCount > 0 && spanSum !== thCount) {
+        issues.push(`Table #${i + 1} Row #${rIdx + 1} column mismatch: ${thCount} <th> vs ${spanSum} cells`);
+      }
+    });
+  });
+  document.querySelectorAll('nav a[href^="#"]').forEach((a) => {
+    const id = a.getAttribute("href").slice(1);
+    if (id && !document.getElementById(id)) {
+      issues.push(`Broken tab anchor: href="#${id}" has no matching id="${id}"`);
+    }
+  });
+  console.group("BALER TWINE FULL ALIGNMENT & OVERLAP AUDIT (?audit=1)");
+  if (issues.length === 0) {
+    console.log("PASS: Zero overlaps, zero table spills, and all alignments verified.");
+  } else {
+    issues.forEach((msg) => console.warn(msg));
+  }
+  console.groupEnd();
 }

@@ -247,3 +247,143 @@ output,
     line-height: 1.35;
   }
 }
+
+/* ==========================================================================
+   PRAIRIE TELEMETRY v3.0 — TABLE CONTAINMENT, NIGHT CAB MODE & PRINT OVERRIDE
+   ========================================================================== */
+.bt-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+}
+
+.bt-table-wrap table {
+  max-width: 100%;
+}
+
+.bt-table-wrap th,
+.bt-table-wrap td {
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+th.num,
+td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-cab-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.3rem 0.7rem;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.bt-cab-theme-btn:hover {
+  border-color: var(--twine-gold);
+  background: var(--twine-gold-light);
+  color: #78350f;
+}
+
+/* Night Cab Dark Mode (Opt-in via [data-theme="dark"] toggle for low-glare night cab use) */
+:root[data-theme="dark"] {
+  --bg-canvas: #0c0a09;
+  --bg-surface: #1c1917;
+  --bg-subtle: #292524;
+  --text-primary: #f5f5f4;
+  --text-secondary: #a8a29e;
+  --border-subtle: #292524;
+  --bt-canvas: #0c0a09;
+  --bt-surface: #1c1917;
+  --bt-surface-subtle: #292524;
+  --bt-border-hairline: rgba(245, 245, 244, 0.12);
+}
+
+:root[data-theme="dark"] body.bai-app {
+  background-color: #0c0a09;
+  color: #f5f5f4;
+}
+
+:root[data-theme="dark"] .site-header,
+:root[data-theme="dark"] .sticky-filter-bar,
+:root[data-theme="dark"] .wire-bar,
+:root[data-theme="dark"] .bai-sidebar {
+  background: rgba(28, 25, 23, 0.94);
+  border-color: rgba(245, 245, 244, 0.12);
+  color: #f5f5f4;
+}
+
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .zone-card,
+:root[data-theme="dark"] .call-card,
+:root[data-theme="dark"] .aw-panel,
+:root[data-theme="dark"] .bai-dash-hero,
+:root[data-theme="dark"] .bai-kpi-card,
+:root[data-theme="dark"] .bai-bento-card,
+:root[data-theme="dark"] .bai-dir-card,
+:root[data-theme="dark"] .bai-grant-card,
+:root[data-theme="dark"] .bai-ai-panel,
+:root[data-theme="dark"] .bai-ai-main-card,
+:root[data-theme="dark"] .bai-eco-filter-bar,
+:root[data-theme="dark"] .bai-m3-kpi,
+:root[data-theme="dark"] .profile-bar.profile-map-bar {
+  background: #1c1917;
+  border-color: rgba(245, 245, 244, 0.12);
+  color: #f5f5f4;
+}
+
+:root[data-theme="dark"] .bai-topbar-brand-pill strong,
+:root[data-theme="dark"] .bai-topbar-title,
+:root[data-theme="dark"] .wire-value,
+:root[data-theme="dark"] .bai-kpi-value,
+:root[data-theme="dark"] .bai-m3-val,
+:root[data-theme="dark"] .bai-dash-hero h2,
+:root[data-theme="dark"] .bai-bento-head h3,
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] h4 {
+  color: #fafaf9;
+}
+
+:root[data-theme="dark"] .bt-profile-pill {
+  background: #451a03;
+  color: #fcd34d;
+  border-color: #d97706;
+}
+
+:root[data-theme="dark"] table.data-table thead th {
+  background: #292524;
+  color: #e7e5e4;
+}
+
+:root[data-theme="dark"] table.data-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Print / Save Brief Override */
+@media print {
+  [data-tab-panel].is-hidden,
+  [data-bt-page].bt-page-hidden {
+    display: block !important;
+  }
+  .bt-cab-theme-btn {
+    display: none !important;
+  }
+  .bt-table-wrap {
+    overflow: visible;
+  }
+}
