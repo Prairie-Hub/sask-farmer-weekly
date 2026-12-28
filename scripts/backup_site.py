@@ -4,7 +4,7 @@
 Automated Google Drive backup & Cloudflare Pages uptime/failover guard for Baler Twine.
 
 Default Google Drive backup folder:
-  G:\\My Drive\\Ruwinda\\Bailertwine  (Drive Folder ID: 1Y_H-5xCtPhIcKvTijm84wh3Qv5zQMxUY)
+  G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\Live_Rolling  (Drive Folder ID: 14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-)
 
 Uploads:
   1. 01_Latest_Live_Snapshot/  (updated in-place — stable IDs, zero duplicates)
@@ -45,13 +45,13 @@ SITE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SITE_DIR / "scripts"))
 from fetch_subscribers import export_csv, fetch_prefix_kv_map  # noqa: E402
 
-DEFAULT_DRIVE_FOLDER_ID = os.environ.get("BALERTWINE_DRIVE_FOLDER_ID", "1Y_H-5xCtPhIcKvTijm84wh3Qv5zQMxUY")
+DEFAULT_DRIVE_FOLDER_ID = os.environ.get("BALERTWINE_DRIVE_FOLDER_ID", "14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-")
 VERSIONED_BACKUP_ROOT_ID = os.environ.get("BALERTWINE_VERSIONED_BACKUP_FOLDER_ID", "13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN")
 ACCOUNT_ID = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "1531dcf1c195a26c83d17c9af3df847f")
 PROJECT_NAME = os.environ.get("CLOUDFLARE_PAGES_PROJECT", "baler-twine")
 CF_API_BASE = "https://api.cloudflare.com/client/v4"
 
-EXCLUDE_TOP = {".git", ".wrangler", "__pycache__", "node_modules"}
+EXCLUDE_TOP = {".git", ".wrangler", "__pycache__", "node_modules", "Admin monthly report", "temp"}
 EXCLUDE_SUFFIXES = {".pyc", ".pyo", ".db-wal", ".db-shm"}
 
 RUNBOOK_MD = """# Baler Twine — Disaster Recovery & Failover Runbook
@@ -59,7 +59,7 @@ RUNBOOK_MD = """# Baler Twine — Disaster Recovery & Failover Runbook
 **Primary Production Domain:** https://balertwine.ca/  
 **Cloudflare Pages Project:** `baler-twine` (Account `1531dcf1c195a26c83d17c9af3df847f`)  
 **Cloudflare KV Namespace (`SUBSCRIBERS_KV`):** `6206e6054a8148fb9d2813e8cde91182`  
-**Default Off-Cloud Backup Folder:** `G:\\My Drive\\Ruwinda\\Bailertwine`  
+**Default Off-Cloud Backup Folder:** `G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\Live_Rolling`  
 **Independent Git Source Mirror:** `Prairie-Hub/sask-farmer-weekly` (`main` branch)
 
 ---
@@ -72,7 +72,7 @@ python3 scripts/restore_balertwine.py --rollback-cloudflare
 ```
 
 ## Scenario B: Full Site Redeploy From Google Drive Backup (<60 Seconds)
-If the repo or Cloudflare build was corrupted or wiped, grab `baler-twine-full-site-latest.tar.gz` (or any snapshot in `02_Daily_Archives/`) and `03_Disaster_Recovery/restore_balertwine.py` from `G:\\My Drive\\Ruwinda\\Bailertwine`:
+If the repo or Cloudflare build was corrupted or wiped, grab `baler-twine-full-site-latest.tar.gz` (or any snapshot in `02_Daily_Archives/`) and `03_Disaster_Recovery/restore_balertwine.py` from `G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\Live_Rolling`:
 
 ```bash
 export CLOUDFLARE_API_TOKEN="<your-cloudflare-api-token>"
@@ -91,7 +91,7 @@ python3 restore_balertwine.py --restore-kv subscribers-kv-latest.json
 
 ## Automated Backup Cadence
 - Every scheduled Baler Twine update automatically runs `python3 scripts/backup_site.py`, updating `01_Latest_Live_Snapshot/` in place and writing a timestamped immutable snapshot into `02_Daily_Archives/`.
-- Google Drive for Desktop automatically mirrors `G:\\My Drive\\Ruwinda\\Bailertwine` locally onto your Windows PC as an offline copy.
+- Google Drive for Desktop automatically mirrors `G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\Live_Rolling` locally onto your Windows PC as an offline copy.
 """
 
 
@@ -392,7 +392,7 @@ def run_backup(
         manifest = {
             "backedUpAtUtc": now.isoformat(),
             "siteUrl": "https://balertwine.ca/",
-            "driveFolder": "G:\\My Drive\\Ruwinda\\Bailertwine",
+            "driveFolder": "G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\Live_Rolling",
             "driveFolderId": folder_id,
             "git": _git_meta(),
             "latestEdition": {
@@ -466,7 +466,7 @@ def run_backup(
             "uploadedArchive": uploaded_archive,
         }
         print(
-            f"DRIVE BACKUP COMPLETE -> G:\\My Drive\\Ruwinda\\Bailertwine ({folder_id}) | "
+            f"DRIVE BACKUP COMPLETE -> G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\Live_Rolling ({folder_id}) | "
             f"archive={summary['archiveSizeMB']} MB ({archived_files} files) | "
             f"KV={len(kv_records)} keys ({len(active_subs)} active subs) | "
             f"Cloudflare live healthy={cf_health.get('healthy')}"

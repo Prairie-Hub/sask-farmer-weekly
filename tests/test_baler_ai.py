@@ -1334,6 +1334,48 @@ class TestDualWeeklyEmails(unittest.TestCase):
         self.assertEqual(adm_list, ["ruwindafdo@gmail.com"])
 
 
+class TestAdminReportAndGovernance(unittest.TestCase):
+    """12. Verify deterministic capital budgeting math and private admin report exclusions."""
+
+    def test_financial_model_finite_and_ordered_scenarios(self) -> None:
+        sys.path.insert(0, str(SITE_DIR / "scripts"))
+        from admin_report.financial_model import load_ledger, run_full_model
+
+        ledger, src = load_ledger()
+        res = run_full_model(ledger, src)
+        self.assertIn(src, ("baseline_template",))
+        c = res["scenarios"]["conservative"]
+        b = res["scenarios"]["base"]
+        o = res["scenarios"]["optimistic"]
+        self.assertGreaterEqual(o["projectNpv"], b["projectNpv"])
+        self.assertGreaterEqual(b["projectNpv"], c["projectNpv"])
+        self.assertGreater(b["profitabilityIndex"], 0)
+        self.assertIsNotNone(b["projectIrr"])
+        self.assertIsNotNone(b["projectMirr"])
+        self.assertIsNotNone(b["equityIrr"])
+        self.assertIsNotNone(b["undiscountedPaybackYears"])
+        self.assertEqual(len(res["sensitivityProjectNpv"]["matrix"]), 5)
+        self.assertEqual(len(res["sensitivityEquityNpv"]["matrix"]), 5)
+
+    def test_admin_report_privacy_exclusions(self) -> None:
+        gi = (SITE_DIR / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("Admin monthly report/", gi)
+        self.assertIn("temp/", gi)
+
+        sys.path.insert(0, str(SITE_DIR / "scripts"))
+        import backup_site
+        import deploy_cloudflare
+
+        self.assertIn("Admin monthly report", backup_site.EXCLUDE_TOP)
+        self.assertIn("temp", backup_site.EXCLUDE_TOP)
+        self.assertEqual(backup_site.DEFAULT_DRIVE_FOLDER_ID, "14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-")
+
+        assets = [route for route, _ in deploy_cloudflare._collect_assets()]
+        for route in assets:
+            self.assertNotIn("Admin monthly report", route)
+            self.assertFalse(route.startswith("/temp/"))
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
     runner = unittest.TextTestRunner(verbosity=2)

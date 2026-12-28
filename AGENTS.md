@@ -63,13 +63,25 @@
      ```bash
      python3 scripts/backup_site.py --version-bump
      ```
-     This inspects existing version folders (`V2.0`, `V3.0`, `V4.0`, …) inside `G:\My Drive\My Stuff\Projects\Bailertwine\Website backup` (Drive Folder ID `13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN`), automatically creates the next sequential `V{N}.0` folder, and uploads a complete immutable snapshot (`01_Latest_Live_Snapshot/`, `02_Daily_Archives/`, `03_Disaster_Recovery/`).
+     This inspects existing version folders (`V2.0`, `V3.0`, `V4.0`, …) inside `G:\My Drive\My Stuff\Projects\Bailertwine\Website backup` (Drive Folder ID `13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN`), automatically creates the next sequential `V{N}.0` folder, and uploads a complete immutable snapshot (`01_Latest_Live_Snapshot/`, `02_Daily_Archives/`, `03_Disaster_Recovery/`). Rolling backups from `deploy_cloudflare.py` write cleanly inside `Website backup/Live_Rolling/` (`14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-`).
    - Keep `google0f2696c92750283a.html` and `wrangler.toml` untouched, never commit `.wrangler/`, and keep chat updates minimal (send the summary via email to `ruwindafdo@gmail.com`).
 
-4. **Mandatory Continuity, Google Drive Work Log & Single-Source-of-Truth Git Contract:**
+4. **Mandatory Continuity, Clean 4-Folder Google Drive Layout & Single-Source-of-Truth Git Contract:**
    - **GitHub `main` is the Single Source of Truth:** Every session and scheduled automation MUST start with `git pull --ff-only origin main` and push all published changes (`git push origin main`) to `Prairie-Hub/sask-farmer-weekly` so automators never overwrite manual work or fall out of sync with live `https://balertwine.ca/`. If an automation session lacks GitHub push permissions (HTTP 403), it must clearly flag the stranded commit in its summary email and Google Drive backup manifest so a project-connected session can sync it immediately.
-   - **Mandatory `AGENT_WORK_LOG.md` Update on Google Drive:** After EVERY session, deploy, weekly edition publish, or milestone, update `AGENT_WORK_LOG.md` on Google Drive (Folder: `My Stuff/Projects/Bailertwine`, Folder ID `1Y_H-5xCtPhIcKvTijm84wh3Qv5zQMxUY`, File ID `1cK00d7mDP_ekADqHaozQMb503P4Mp7Gn`) in-place:
+   - **Clean 4-Folder Google Drive Root (`Bailertwine/`, `1Y_H-5xCtPhIcKvTijm84wh3Qv5zQMxUY`) — Keep Root Tidy (Zero Loose Files):**
+     - `Agent updates/` (`119ax0K7cnKFh28cUqlkrEQlA1lnEQjLa`): `AGENT_WORK_LOG.md` (`1cK00d7mDP_ekADqHaozQMb503P4Mp7Gn`), `AGENTS.md` (`19AW9DRfbJcSwmpgCi0lZa9AhmZIFU80V`), and `Admin monthly report/` (`1ma_LxnaQMskdovb_YCR4HacHxKMvCTiK`).
+     - `Website backup/` (`13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN`): `Live_Rolling/` (`14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-` housing `01_Latest_Live_Snapshot`, `02_Daily_Archives`, `03_Disaster_Recovery`) and immutable `V2.0/`, `V3.0/`, `V4.0/`, ….
+     - `Updates and Planning/` (`1q67030Qls6bVRX65HF0UP2aKLRDTcbH2`): Master specification PDFs.
+     - `Customer details/` (`19tWT9Jk1qZ1npV5jWiGn3YT6Bt_HSxvT`): Contacts workbook & reference media.
+   - **Mandatory `AGENT_WORK_LOG.md` Update on Google Drive:** After EVERY session, deploy, weekly edition publish, or milestone, update `AGENT_WORK_LOG.md` (`1cK00d7mDP_ekADqHaozQMb503P4Mp7Gn`, located inside `Agent updates/`) in-place:
      1. `gdrive readonly download 1cK00d7mDP_ekADqHaozQMb503P4Mp7Gn --out /tmp/AGENT_WORK_LOG.md`
      2. Update **Section 1 (Instant Session Handoff table)** if a deployment, edition, or backup changed, and append a dated entry to **Section 7 (Ongoing Session Logs)**.
      3. `gdrive mutate update 1cK00d7mDP_ekADqHaozQMb503P4Mp7Gn /tmp/AGENT_WORK_LOG.md` (always update in-place — never `mutate upload`, which creates a duplicate).
-   - **Strict Secrets Hygiene:** NEVER write plaintext API keys, Cloudflare tokens, OAuth secrets, or passwords to `AGENT_WORK_LOG.md`, Google Drive, or this public GitHub repository.
+   - **Strict Secrets Hygiene:** NEVER write plaintext API keys, Cloudflare tokens, OAuth secrets, or passwords to `AGENT_WORK_LOG.md`, Google Drive, PDFs, or this public GitHub repository.
+
+5. **Month-End & Year-End Executive Admin Report Contract (`ANTIGRAVITY_ADMIN_REPORT_SPEC.pdf` v1.1):**
+   - **Monthly Trigger:** Final calendar day of every month at **23:00 CST (America/Regina)** → `python3 scripts/build_admin_report.py --period YYYY-MM --upload-drive`.
+   - **Annual Trigger:** Every **December 31 at 23:30 CST (America/Regina)** → `python3 scripts/build_admin_report.py --annual YYYY --upload-drive`.
+   - **Strict Confidentiality:** `Admin monthly report/` and `temp/` MUST stay in `.gitignore`, excluded from `deploy_cloudflare.py`, and listed in `backup_site.EXCLUDE_TOP` so internal executive reports never deploy publicly to `https://balertwine.ca/`.
+   - **Deterministic Math & No-Fabrication Rule:** All Years 0–5 Pro Forma Cash Flow, Project NPV, Equity NPV, IRR, MIRR, PI, ROA/ROE, Payback, and 2-Way Sensitivity metrics execute deterministically in `scripts/admin_report/financial_model.py`. Unavailable external feeds (e.g., Cloudflare `Zone:Analytics:Read` or `Admin monthly report/inputs/gsc_export.json`) MUST be labeled `Data Feed Pending — Verify Credentials` — never fabricated. Compiled PDFs must pass the **≥ 50 pages**, 0 broken images, and 0 `NaN`/placeholder gate before uploading to Drive `Agent updates/Admin monthly report/` (`1ma_LxnaQMskdovb_YCR4HacHxKMvCTiK`).
+

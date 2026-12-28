@@ -8558,7 +8558,7 @@ table.data-table tbody tr:hover td {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .wr-hero-left {
@@ -8567,6 +8567,17 @@ table.data-table tbody tr:hover td {
   gap: 6px;
   min-width: 0;
   flex: 1 1 210px;
+}
+
+.wr-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wr-title-row svg {
+  flex-shrink: 0;
 }
 
 .wr-title {
@@ -8584,35 +8595,6 @@ table.data-table tbody tr:hover td {
   align-items: center;
 }
 
-.wr-hero-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 12px 6px 8px;
-  border-radius: 14px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  font-variant-numeric: tabular-nums;
-}
-
-.wr-hero-temps {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.wr-hero-hi {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.wr-hero-lo {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
 .wr-week-pill {
   display: inline-flex;
   align-items: center;
@@ -8627,93 +8609,8 @@ table.data-table tbody tr:hover td {
   white-space: nowrap;
 }
 
-.wr-visual-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.wr-days-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-  gap: 8px;
-}
-
-.wr-day-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 10px 8px 9px;
-  border-radius: 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  text-align: center;
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.wr-day-name {
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.wr-day-temps {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  line-height: 1.1;
-}
-
-.wr-day-temps strong {
-  font-size: 15.5px;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.wr-day-temps span {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.wr-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  min-height: 20px;
-}
-
-.wr-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.wr-chip.is-wind {
-  color: #0F766E;
-  border-color: rgba(15, 118, 110, 0.28);
-}
-
-.wr-chip.is-precip {
-  color: #0369A1;
-  border-color: rgba(3, 105, 161, 0.28);
-}
-
 .wr-spark-wrap {
-  padding: 8px 10px 4px;
+  padding: 10px 12px 6px;
   border-radius: 12px;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -8728,7 +8625,7 @@ table.data-table tbody tr:hover td {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .wr-spark-legend {
@@ -8752,7 +8649,7 @@ table.data-table tbody tr:hover td {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 132px;
+  max-height: 152px;
 }
 
 .wr-spark-line-hi {
@@ -8846,28 +8743,21 @@ table.data-table tbody tr:hover td {
 }
 
 /* Container-aware layout adaptation */
-@container (max-width: 579px) {
-  .wr-days-grid {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-  .wr-day-tile {
-    display: grid;
-    grid-template-columns: 54px 28px 66px minmax(44px, 1fr);
-    align-items: center;
-    text-align: left;
-    gap: 7px;
-    padding: 6px 8px;
-  }
-  .wr-chips {
-    display: none;
-  }
+@container (max-width: 420px) {
   .wr-spark-wrap {
-    display: none;
+    padding: 7px 6px 4px;
   }
-  .wr-hero-right {
-    width: 100%;
-    justify-content: space-between;
+  .wr-spark-head {
+    font-size: 9.5px;
+    white-space: nowrap;
+    gap: 6px;
+  }
+  .wr-spark-val-hi {
+    font-size: 16px;
+  }
+  .wr-spark-val-lo,
+  .wr-spark-day {
+    font-size: 14px;
   }
 }
 
@@ -8884,9 +8774,7 @@ table.data-table tbody tr:hover td {
 @media (forced-colors: active) {
   .zc-wx-day,
   .zc-wx-insight,
-  .wr-day-tile,
   .wr-impact-box,
-  .wr-bar-fill,
   .zc-wx-bar-fill {
     border: 1px solid CanvasText;
   }

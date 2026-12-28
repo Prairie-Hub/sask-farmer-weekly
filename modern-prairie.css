@@ -1128,8 +1128,6 @@ td.num {
 :root[data-theme="dark"] .zc-wx-now,
 :root[data-theme="dark"] .zc-wx-day,
 :root[data-theme="dark"] .zc-wx-insight,
-:root[data-theme="dark"] .wr-hero-right,
-:root[data-theme="dark"] .wr-day-tile,
 :root[data-theme="dark"] .wr-impact-box {
   background: #201e1b !important;
   border-color: rgba(245, 245, 244, 0.16) !important;
@@ -1139,16 +1137,13 @@ td.num {
   background: #141210 !important;
   border-color: rgba(245, 245, 244, 0.14) !important;
 }
-:root[data-theme="dark"] .zc-wx-bar,
-:root[data-theme="dark"] .wr-bar-track {
+:root[data-theme="dark"] .zc-wx-bar {
   background: rgba(245, 245, 244, 0.14) !important;
 }
 :root[data-theme="dark"] .zc-wx-now-temps strong,
 :root[data-theme="dark"] .zc-wx-day-hi,
 :root[data-theme="dark"] .zc-wx-insight strong,
 :root[data-theme="dark"] .wr-title,
-:root[data-theme="dark"] .wr-hero-hi,
-:root[data-theme="dark"] .wr-day-temps strong,
 :root[data-theme="dark"] .wr-impact-box p {
   color: #fafaf9 !important;
 }
@@ -1158,9 +1153,6 @@ td.num {
 :root[data-theme="dark"] .zc-wx-day-lo,
 :root[data-theme="dark"] .zc-wx-day-cue,
 :root[data-theme="dark"] .zc-wx-insight p,
-:root[data-theme="dark"] .wr-hero-lo,
-:root[data-theme="dark"] .wr-day-name,
-:root[data-theme="dark"] .wr-day-temps span,
 :root[data-theme="dark"] .wr-spark-head {
   color: #c7c2b8 !important;
 }
@@ -1176,19 +1168,6 @@ td.num {
   background: rgba(74, 222, 128, 0.14) !important;
   color: #86efac !important;
   border-color: rgba(74, 222, 128, 0.34) !important;
-}
-:root[data-theme="dark"] .wr-chip {
-  background: #181614 !important;
-  border-color: rgba(245, 245, 244, 0.18) !important;
-  color: #e7e5e4 !important;
-}
-:root[data-theme="dark"] .wr-chip.is-wind {
-  color: #5eead4 !important;
-  border-color: rgba(94, 234, 212, 0.35) !important;
-}
-:root[data-theme="dark"] .wr-chip.is-precip {
-  color: #7dd3fc !important;
-  border-color: rgba(125, 211, 252, 0.35) !important;
 }
 :root[data-theme="dark"] .wr-impact-box {
   border-left: 3px solid #fbbf24 !important;

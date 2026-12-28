@@ -1,0 +1,83 @@
+{
+  "isBaselineTemplate": true,
+  "currency": "CAD",
+  "notes": "Baseline illustrative assumption ledger for balertwine.ca capital budgeting. Copy to 'Admin monthly report/financial_ledger.json' (gitignored) to enter actual private accounting figures.",
+  "horizonYears": 5,
+  "initialCapex": {
+    "platformBuildAndBrand": 4500,
+    "dataPipelinesAndAutomation": 2500,
+    "legalTermsAndComplianceSetup": 1800,
+    "analyticsAndMonitoringSetup": 700,
+    "initialWorkingCapital": 1000
+  },
+  "annualOpex": {
+    "domainDnsSsl": 45,
+    "cloudflareWorkersAiAndKv": 180,
+    "marketAndWeatherDataApis": 600,
+    "emailAndBackupInfra": 120,
+    "engineeringMaintenanceHours": 96,
+    "engineeringHourlyRate": 45,
+    "accountingLegalAnnual": 850,
+    "annualInflationRate": 0.025
+  },
+  "taxAndDepreciation": {
+    "skSmallBusinessTaxRate": 0.11,
+    "ccaDepreciationRate": 0.30,
+    "nwcPercentOfRevenue": 0.05
+  },
+  "financing": {
+    "debtWeight": 0.20,
+    "equityWeight": 0.80,
+    "costOfDebtPreTax": 0.0625,
+    "costOfEquity": 0.145,
+    "debtTermYears": 5,
+    "reinvestmentRateMirr": 0.08
+  },
+  "unitEconomics": {
+    "cacPerPayingAccount": 38.0,
+    "avgMonthlySponsorFee": 450.0,
+    "avgDealerLeadFee": 28.0,
+    "avgProMonthlyArpu": 19.0,
+    "avgApiMonthlyArpu": 149.0,
+    "visitorToEmailConversion": 0.045,
+    "emailToPaidConversion": 0.035
+  },
+  "scenarios": {
+    "conservative": {
+      "label": "Conservative",
+      "description": "Organic word-of-mouth SK adoption, 1-2 regional sponsors, delayed SaaS tier activation.",
+      "revenueMultiplier": 1.0,
+      "years": [
+        {"year": 1, "sponsors": 1200, "dealerLeads": 600, "proSaas": 0, "apiLicenses": 0, "newPaidUsers": 0, "monthlyUniqueVisitors": 1200},
+        {"year": 2, "sponsors": 4800, "dealerLeads": 1800, "proSaas": 1140, "apiLicenses": 0, "newPaidUsers": 10, "monthlyUniqueVisitors": 2600},
+        {"year": 3, "sponsors": 8400, "dealerLeads": 3360, "proSaas": 3420, "apiLicenses": 0, "newPaidUsers": 20, "monthlyUniqueVisitors": 4400},
+        {"year": 4, "sponsors": 10800, "dealerLeads": 4620, "proSaas": 6840, "apiLicenses": 1788, "newPaidUsers": 30, "monthlyUniqueVisitors": 6200},
+        {"year": 5, "sponsors": 13200, "dealerLeads": 6000, "proSaas": 10260, "apiLicenses": 3576, "newPaidUsers": 40, "monthlyUniqueVisitors": 8000}
+      ]
+    },
+    "base": {
+      "label": "Base Case",
+      "description": "Steady Saskatchewan farm-community growth, 2-4 ag-retail sponsors, verified dealer leads, Year-2 Pro tier.",
+      "revenueMultiplier": 1.0,
+      "years": [
+        {"year": 1, "sponsors": 3600, "dealerLeads": 1400, "proSaas": 0, "apiLicenses": 0, "newPaidUsers": 0, "monthlyUniqueVisitors": 2200},
+        {"year": 2, "sponsors": 10800, "dealerLeads": 4200, "proSaas": 4560, "apiLicenses": 1788, "newPaidUsers": 28, "monthlyUniqueVisitors": 5200},
+        {"year": 3, "sponsors": 16200, "dealerLeads": 7840, "proSaas": 10260, "apiLicenses": 3576, "newPaidUsers": 50, "monthlyUniqueVisitors": 9400},
+        {"year": 4, "sponsors": 21600, "dealerLeads": 11200, "proSaas": 17100, "apiLicenses": 7152, "newPaidUsers": 75, "monthlyUniqueVisitors": 13500},
+        {"year": 5, "sponsors": 27000, "dealerLeads": 15120, "proSaas": 25080, "apiLicenses": 10728, "newPaidUsers": 105, "monthlyUniqueVisitors": 18000}
+      ]
+    },
+    "optimistic": {
+      "label": "Optimistic",
+      "description": "Strong Prairie network effects (SK/AB/MB spillover), regional OEM sponsorships, active Pro & Ag-Retail API tiers.",
+      "revenueMultiplier": 1.0,
+      "years": [
+        {"year": 1, "sponsors": 7200, "dealerLeads": 2800, "proSaas": 2280, "apiLicenses": 0, "newPaidUsers": 15, "monthlyUniqueVisitors": 3800},
+        {"year": 2, "sponsors": 18000, "dealerLeads": 8400, "proSaas": 11400, "apiLicenses": 5364, "newPaidUsers": 60, "monthlyUniqueVisitors": 9500},
+        {"year": 3, "sponsors": 27000, "dealerLeads": 15680, "proSaas": 23940, "apiLicenses": 10728, "newPaidUsers": 110, "monthlyUniqueVisitors": 17500},
+        {"year": 4, "sponsors": 37800, "dealerLeads": 22400, "proSaas": 38760, "apiLicenses": 17880, "newPaidUsers": 165, "monthlyUniqueVisitors": 26000},
+        {"year": 5, "sponsors": 48600, "dealerLeads": 29120, "proSaas": 54720, "apiLicenses": 25032, "newPaidUsers": 220, "monthlyUniqueVisitors": 35000}
+      ]
+    }
+  }
+}

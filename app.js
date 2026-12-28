@@ -4253,12 +4253,12 @@
   function renderRegionTempSparklineSvg(parsed) {
     const tDays = (parsed && parsed.days || []).filter((d) => d.high !== null);
     if (tDays.length < 2) return '';
-    const W = 780;
-    const H = 108;
-    const padL = 38;
-    const padR = 30;
-    const padT = 24;
-    const padB = 34;
+    const W = 640;
+    const H = 104;
+    const padL = 34;
+    const padR = 26;
+    const padT = 22;
+    const padB = 32;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const loBound = parsed.minTemp - 2;
@@ -4751,68 +4751,36 @@
           const parsed = parseRegionForecastDays(r.range || '');
           const firstDay = parsed.days[0] || null;
           const cond = firstDay ? { icon: firstDay.icon, label: firstDay.condLabel } : inferConditionFromText(r.range || '');
-          const hasHeroTemps = firstDay && firstDay.high !== null;
           const weekSpanPill = parsed.hasTemps
             ? `<span class="wr-week-pill">${wxMicroIcon('thermo')}<span>Week ${fmtSignedTemp(parsed.deepLow)} to ${fmtSignedTemp(parsed.peakHigh)}C</span></span>`
             : '';
-          const sparkSvg = parsed.hasTemps ? renderRegionTempSparklineSvg(parsed) : '';
-          const bodyHtml = parsed.days.length >= 2 && parsed.hasTemps
+          const sparkSvg = parsed.hasTemps && parsed.days.length >= 2 ? renderRegionTempSparklineSvg(parsed) : '';
+          const bodyHtml = sparkSvg
             ? `
-              <div class="wr-visual-body">
-                <div class="wr-days-grid" role="list" aria-label="Daily regional forecast">
-                  ${parsed.days.map((d) => {
-                    const bar = thermalBarStyle(d, parsed.minTemp, parsed.maxTemp);
-                    const chips = [];
-                    if (d.precip) chips.push(`<span class="wr-chip is-precip">${wxMicroIcon('precip')}<span>${escHtml(d.precip)}</span></span>`);
-                    if (d.wind) chips.push(`<span class="wr-chip is-wind">${wxMicroIcon('wind')}<span>${escHtml(d.wind)}</span></span>`);
-                    if (d.tag && !chips.length) chips.push(`<span class="wr-chip"><span>${escHtml(d.tag)}</span></span>`);
-                    return `
-                      <div class="wr-day-tile" role="listitem">
-                        <span class="wr-day-name">${escHtml(d.day)}</span>
-                        <span class="wr-day-ico">${weatherIconSvg(d.icon, 28)}</span>
-                        <div class="wr-day-temps">
-                          <strong>${fmtSignedTemp(d.high)}</strong>
-                          ${d.low !== null ? `<span>${fmtSignedTemp(d.low)}</span>` : ''}
-                        </div>
-                        <span class="wr-bar-track" aria-hidden="true"><span class="wr-bar-fill ${bar.toneClass}" style="left:${bar.leftPct}%;width:${bar.widthPct}%;"></span></span>
-                        <div class="wr-chips">${chips.join('')}</div>
-                      </div>
-                    `;
-                  }).join('')}
+              <div class="wr-spark-wrap">
+                <div class="wr-spark-head">
+                  <span>Temp Trend</span>
+                  <span class="wr-spark-legend"><span><i style="background:#F59E0B;"></i>High</span><span><i style="background:#38BDF8;"></i>Low</span></span>
                 </div>
-                ${sparkSvg ? `
-                  <div class="wr-spark-wrap">
-                    <div class="wr-spark-head">
-                      <span>Temperature Trend</span>
-                      <span class="wr-spark-legend"><span><i style="background:#F59E0B;"></i>High</span><span><i style="background:#38BDF8;"></i>Low</span></span>
-                    </div>
-                    ${sparkSvg}
-                  </div>
-                ` : ''}
+                ${sparkSvg}
               </div>
             `
-            : `<div class="weather-range">${escHtml(r.range)}</div>`;
+            : '';
 
           return `
             <article class="weather-region${isMatch ? ' active-zone' : ''}">
               <header class="wr-hero">
                 <div class="wr-hero-left">
-                  <h3 class="wr-title">${escHtml(r.name)}</h3>
+                  <div class="wr-title-row">
+                    ${weatherIconSvg(cond.icon, 26)}
+                    <h3 class="wr-title">${escHtml(r.name)}</h3>
+                  </div>
                   <div class="wr-badges">
                     <span class="badge ${isMatch ? 'badge-primary' : 'badge-neutral'}">${isMatch ? 'Your Area · ' : ''}${escHtml(r.zoneLabel)}</span>
                     <span class="badge badge-neutral">${escHtml(cond.label)}</span>
                     ${weekSpanPill}
                   </div>
                 </div>
-                ${hasHeroTemps ? `
-                  <div class="wr-hero-right">
-                    ${weatherIconSvg(cond.icon, 40)}
-                    <div class="wr-hero-temps">
-                      <span class="wr-hero-hi">${fmtSignedTemp(firstDay.high)}C</span>
-                      ${firstDay.low !== null ? `<span class="wr-hero-lo">Low ${fmtSignedTemp(firstDay.low)}C</span>` : ''}
-                    </div>
-                  </div>
-                ` : ''}
               </header>
               ${bodyHtml}
               <div class="wr-impact-box">
