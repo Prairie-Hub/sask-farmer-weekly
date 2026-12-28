@@ -2521,10 +2521,11 @@
     { id: 'events', label: 'Events', title: '2027 Farm Shows & AGMs' },
     { id: 'websites', label: 'Main Websites', title: 'Main SK Farm Websites' },
     { id: 'farm-profiles', label: 'Build My Farm Profile', title: 'Build My Farm Profile & AI Privacy' },
-    { id: 'plans', label: 'Open Access', title: 'BALER AI — Open Access' },
-    { id: 'admin', label: 'Admin Console', title: 'Administration & Moderation' },
+    { id: 'plans', label: 'Included Tools', title: 'Baler Twine — Open Access' },
+    { id: 'admin', label: 'Data & Editorial', title: 'Data Sources & Editorial' },
     { id: 'subscribe', label: 'Account', title: 'Account & Member Sign-In' }
   ];
+  const CONSUMER_PAGES = PAGES.filter((p) => p.id !== 'plans' && p.id !== 'admin');
   const SUB_ANCHOR_TO_PAGE = {
     'top-five-wrap': 'this-week',
     'weekly-calls-wrap': 'this-week',
@@ -3416,21 +3417,28 @@
       refreshMapSize();
     }
 
+    const cIdx = CONSUMER_PAGES.findIndex((p) => p.id === pageMeta.id);
     const prevBtn = document.getElementById('pager-prev');
     const nextBtn = document.getElementById('pager-next');
     const statusEl = document.getElementById('pager-status');
     if (prevBtn) {
-      const prevPage = PAGES[idx - 1];
-      if (prevPage) {
-        prevBtn.href = `#${prevPage.id}`;
-        prevBtn.textContent = `\u2190 Previous: ${prevPage.label}`;
-        prevBtn.classList.remove('is-hidden');
+      if (cIdx >= 0) {
+        const prevPage = CONSUMER_PAGES[cIdx - 1];
+        if (prevPage) {
+          prevBtn.href = `#${prevPage.id}`;
+          prevBtn.textContent = `\u2190 Previous: ${prevPage.label}`;
+          prevBtn.classList.remove('is-hidden');
+        } else {
+          prevBtn.classList.add('is-hidden');
+        }
       } else {
-        prevBtn.classList.add('is-hidden');
+        prevBtn.href = '#summary';
+        prevBtn.textContent = '\u2190 Back to Dashboard';
+        prevBtn.classList.remove('is-hidden');
       }
     }
     if (nextBtn) {
-      const nextPage = PAGES[idx + 1];
+      const nextPage = cIdx >= 0 ? CONSUMER_PAGES[cIdx + 1] : null;
       if (nextPage) {
         nextBtn.href = `#${nextPage.id}`;
         nextBtn.textContent = `Next: ${nextPage.label} \u2192`;
@@ -3440,7 +3448,9 @@
       }
     }
     if (statusEl) {
-      statusEl.textContent = `Page ${idx + 1} of ${PAGES.length} · ${pageMeta.label}`;
+      statusEl.textContent = cIdx >= 0
+        ? `Page ${cIdx + 1} of ${CONSUMER_PAGES.length} · ${pageMeta.label}`
+        : pageMeta.label;
     }
 
     document.title = `${pageMeta.title} — Baler Twine`;
@@ -6279,12 +6289,14 @@
           throw new Error((data && data.error) || 'Google sign-in verification failed.');
         }
         currentMember = data.subscriber;
+        if (data.sessionToken) currentMember.sessionToken = data.sessionToken;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
           localStorage.setItem(DISMISS_KEY, '1');
         } catch { /* ignore */ }
         applyMemberToSiteProfile(currentMember);
         renderState();
+        window.dispatchEvent(new CustomEvent('baler:authchange'));
         closeModal(true);
         showFeedback(
           memberFeedback,
@@ -6582,12 +6594,14 @@
         }
 
         currentMember = data.subscriber;
+        if (data.sessionToken) currentMember.sessionToken = data.sessionToken;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
           localStorage.setItem(DISMISS_KEY, '1');
         } catch { /* ignore */ }
         applyMemberToSiteProfile(currentMember);
         renderState();
+        window.dispatchEvent(new CustomEvent('baler:authchange'));
         if (onSuccess) onSuccess(currentMember);
       } catch (err) {
         showFeedback(feedbackEl, err.message || 'Unable to sign in right now. Please try again.', true);
@@ -6736,6 +6750,10 @@
         } catch { /* ignore */ }
         clearFeedback(memberFeedback);
         renderState();
+        try {
+          fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+        } catch { /* ignore */ }
+        window.dispatchEvent(new CustomEvent('baler:authchange'));
       });
     }
 

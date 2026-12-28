@@ -164,13 +164,17 @@ for (const step of spec.steps) {
     }
   }
 
-  const request = new Request(step.url || `https://balertwine.ca/api/${step.handler}`, init);
   const env = {
     SUBSCRIBERS_KV: mockKv,
     ASSETS: mockAssets,
     ...(spec.env || {}),
     ...(step.env || {}),
   };
+  if (step.asSessionEmail && globalThis.BalerSession?.issueSessionToken) {
+    const tok = await globalThis.BalerSession.issueSessionToken(step.asSessionEmail, env, step.asSessionRole || 'producer');
+    headers.set('X-Baler-Session', tok);
+  }
+  const request = new Request(step.url || `https://balertwine.ca/api/${step.handler}`, init);
 
   const res = await fn({ request, env, ctx: {}, next: () => mockAssets.fetch(request) });
   const text = await res.text();
@@ -963,7 +967,19 @@ class TestAdminApi(unittest.TestCase):
     """9. Verify /api/admin RBAC enforcement, moderation actions & immutable audit logging."""
 
     def test_admin_rbac_moderation_and_audit_log(self) -> None:
+        from datetime import datetime, timezone
+        today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         kv_seed = {
+            f"beh:day:{today_utc}": json.dumps({
+                "date": today_utc,
+                "totalEvents": 12,
+                "uniqueVisitors": ["v1", "v2", "v3"],
+                "prints": 2,
+                "tabs": {"markets": 5, "economics": 4},
+                "calcs": {"profit": 3},
+                "zones": {"dark_brown": 6},
+                "operations": {"grain": 6},
+            }),
             "directory:listings": json.dumps([
                 {
                     "id": "dir_pending_1",
@@ -991,52 +1007,69 @@ class TestAdminApi(unittest.TestCase):
             [
                 # 0: Unauthenticated GET -> 403
                 {"handler": "admin", "method": "GET"},
-                # 1: Non-admin user GET -> 403
-                {
-                    "handler": "admin",
-                    "method": "GET",
-                    "headers": {"X-Baler-User": "farmer@saskfarm.ca"},
-                },
-                # 2: Admin with missing X-Admin-Key when ADMIN_API_KEY is configured -> 401
+                # 1: Spoofed bare X-Baler-User header WITHOUT signed session -> 403
                 {
                     "handler": "admin",
                     "method": "GET",
                     "headers": {"X-Baler-User": "admin@balertwine.ca"},
+                },
+                # 2: Tampered session token -> 401
+                {
+                    "handler": "admin",
+                    "method": "GET",
+                    "headers": {"X-Baler-Session": "eyJzdWIiOiJhZG1pbkBiYWxlcnR3aW5lLmNhIn0.tampered"},
+                },
+                # 3: Signed non-admin user GET -> 403
+                {
+                    "handler": "admin",
+                    "method": "GET",
+                    "asSessionEmail": "farmer@saskfarm.ca",
+                },
+                # 4: Signed admin with missing X-Admin-Key when ADMIN_API_KEY is configured -> 401
+                {
+                    "handler": "admin",
+                    "method": "GET",
+                    "asSessionEmail": "admin@balertwine.ca",
                     "env": {"ADMIN_EMAILS": "admin@balertwine.ca", "ADMIN_API_KEY": "secret-2fa-key"},
                 },
-                # 3: Authorized admin reads stats -> 200
+                # 5: Signed authorized admin reads stats -> 200
                 {
                     "handler": "admin",
                     "method": "GET",
-                    "headers": {"X-Baler-User": "admin@balertwine.ca"},
+                    "asSessionEmail": "admin@balertwine.ca",
                 },
-                # 4: Authorized admin approves pending listing -> 200 + audit log
+                # 6: Signed authorized admin approves pending listing -> 200 + audit log
                 {
                     "handler": "admin",
                     "method": "POST",
-                    "headers": {"X-Baler-User": "admin@balertwine.ca"},
+                    "asSessionEmail": "admin@balertwine.ca",
                     "body": {
                         "action": "moderate_listing",
                         "targetId": "dir_pending_1",
                         "decision": "approved",
                     },
                 },
-                # 5: Authorized admin rejects pending quote -> 200 + audit log
+                # 7: Signed authorized admin rejects pending quote -> 200 + audit log
                 {
                     "handler": "admin",
                     "method": "POST",
-                    "headers": {"X-Baler-User": "admin@balertwine.ca"},
+                    "asSessionEmail": "admin@balertwine.ca",
                     "body": {
                         "action": "moderate_quote",
                         "targetId": "uq_pending_1",
                         "decision": "rejected",
                     },
                 },
-                # 6: Authorized admin reads updated stats & immutable audit log -> 200
+                # 8: Signed authorized admin reads updated stats & immutable audit log -> 200
                 {
                     "handler": "admin",
                     "method": "GET",
-                    "headers": {"X-Baler-User": "admin@balertwine.ca"},
+                    "asSessionEmail": "admin@balertwine.ca",
+                },
+                # 9: Logout clears HttpOnly session cookie
+                {
+                    "handler": "logout",
+                    "method": "POST",
                 },
             ],
             kv_initial=kv_seed,
@@ -1046,23 +1079,37 @@ class TestAdminApi(unittest.TestCase):
         self.assertEqual(r[0]["status"], 403)
         self.assertEqual(r[1]["status"], 403)
         self.assertEqual(r[2]["status"], 401)
+        self.assertEqual(r[3]["status"], 403)
+        self.assertEqual(r[4]["status"], 401)
 
-        # Initial stats before moderation
-        self.assertEqual(r[3]["status"], 200)
-        self.assertEqual(r[3]["body"]["stats"]["pendingListings"], 1)
-        self.assertEqual(r[3]["body"]["stats"]["pendingQuotes"], 1)
-        self.assertEqual(r[3]["body"]["stats"]["openReports"], 1)
+        # Initial stats before moderation + private admin analytics & subscription config
+        self.assertEqual(r[5]["status"], 200)
+        self.assertEqual(r[5]["body"]["stats"]["pendingListings"], 1)
+        self.assertEqual(r[5]["body"]["stats"]["pendingQuotes"], 1)
+        self.assertEqual(r[5]["body"]["stats"]["openReports"], 1)
+        self.assertIn("siteAnalytics", r[5]["body"])
+        self.assertGreaterEqual(r[5]["body"]["siteAnalytics"]["total7dEvents"], 12)
+        self.assertGreaterEqual(r[5]["body"]["siteAnalytics"]["unique7dVisitors"], 3)
+        self.assertEqual(r[5]["body"]["siteAnalytics"]["dailyBreakdown"][0]["prints"], 2)
+        self.assertIn("subscriptionConfig", r[5]["body"])
+        self.assertFalse(r[5]["body"]["subscriptionConfig"]["livePaymentsEnabled"])
+        self.assertFalse(r[5]["body"]["subscriptionConfig"]["plansUiEnabled"])
 
         # Approve listing & reject quote
-        self.assertEqual(r[4]["status"], 200)
-        self.assertEqual(r[4]["body"]["listing"]["moderationStatus"], "approved")
-        self.assertEqual(r[5]["status"], 200)
-        self.assertEqual(r[5]["body"]["quote"]["moderationStatus"], "rejected")
+        self.assertEqual(r[6]["status"], 200)
+        self.assertEqual(r[6]["body"]["listing"]["moderationStatus"], "approved")
+        self.assertEqual(r[7]["status"], 200)
+        self.assertEqual(r[7]["body"]["quote"]["moderationStatus"], "rejected")
 
         # Post-moderation stats & immutable audit:admin_log
-        self.assertEqual(r[6]["status"], 200)
-        self.assertEqual(r[6]["body"]["stats"]["pendingListings"], 0)
-        self.assertEqual(r[6]["body"]["stats"]["pendingQuotes"], 0)
+        self.assertEqual(r[8]["status"], 200)
+        self.assertEqual(r[8]["body"]["stats"]["pendingListings"], 0)
+        self.assertEqual(r[8]["body"]["stats"]["pendingQuotes"], 0)
+
+        # Logout clears cookie
+        self.assertEqual(r[9]["status"], 200)
+        self.assertIn("Max-Age=0", r[9]["headers"].get("set-cookie", ""))
+        self.assertIn("baler_session=;", r[9]["headers"].get("set-cookie", ""))
 
         audit_log = json.loads(out["kv"].get("audit:admin_log", "[]"))
         self.assertEqual(len(audit_log), 2)
@@ -1217,6 +1264,74 @@ class TestV4RetentionAndAutomationGuards(unittest.TestCase):
             rc = publish_edition.publish(cand_path, tmp_target, offline=True)
             self.assertEqual(rc, 1, f"Expected publish() to block overwriting archived issue {archived_id}")
             self.assertEqual(tmp_target.read_text(encoding="utf-8"), orig_text)
+
+
+class TestDualWeeklyEmails(unittest.TestCase):
+    """Verify dual-email generation, chart rendering, cleanliness guard, and recipient routing."""
+
+    def test_dual_emails_charts_cleanliness_and_routing(self) -> None:
+        import send_weekly_emails as swe
+
+        editions = json.loads((SITE_DIR / "data" / "editions.json").read_text(encoding="utf-8"))
+        statcan = json.loads((SITE_DIR / "data" / "history" / "statcan_5yr_prices.json").read_text(encoding="utf-8"))
+        ed = editions[0]
+
+        with tempfile.TemporaryDirectory(prefix="bt_email_test_") as tmp:
+            charts = swe.generate_email_charts(ed, statcan, Path(tmp))
+            self.assertTrue(charts["canola"].is_file())
+            self.assertTrue(charts["inputs"].is_file())
+            self.assertGreater(charts["canola"].stat().st_size, 10000)
+            self.assertGreater(charts["inputs"].stat().st_size, 10000)
+
+        cust_subj, cust_html = swe.build_customer_email(ed, statcan)
+        self.assertIn("Saskatchewan Farm Weekly", cust_subj)
+        self.assertIn("canola_trend_latest.png", cust_html)
+        self.assertIn("inputs_snapshot_latest.png", cust_html)
+        self.assertIn("Unsubscribe", cust_html.replace("unsubscribe", "Unsubscribe"))
+        # Cleanliness guard must pass on consumer email and reject internal leaks
+        swe.validate_customer_email_clean(cust_html)
+        with self.assertRaises(ValueError):
+            swe.validate_customer_email_clean(cust_html + " admin_emails")
+
+        analytics = {
+            "total7dEvents": 42,
+            "unique7dVisitors": 9,
+            "prints7d": 3,
+            "dailyBreakdown": [{"date": "2026-12-28", "events": 42, "uniqueVisitors": 9, "prints": 3}],
+            "topTabs": [("markets", 20)],
+            "topCalcs": [("breakeven", 8)],
+            "topHosts": [("www150.statcan.gc.ca", 5)],
+        }
+        sub_stats = {"activeCount": 5, "soilZone": {"dark_brown": 5}, "operation": {"mixed": 5}, "authMethod": {"google": 5}, "signupSource": {"tab": 5}}
+        pipeline_meta = {
+            "generatedAt": "2026-12-28 22:00 UTC",
+            "gitSha": "abc1234",
+            "gitBranch": "main",
+            "deployId": "dep-test",
+            "statcanSummary": "11 SK commodities",
+            "fipiSummary": "2026-04",
+            "normalizerSummary": "22 valid quotes",
+            "ragChunks": 155,
+            "qaSummary": "18/18 PASS",
+            "queues": {"pendingQuotes": 1, "pendingListings": 2, "openReports": 0},
+            "delivery": {"customerSubject": cust_subj, "customerCount": 4, "adminRecipients": ["ruwindafdo@gmail.com"], "status": "ok"},
+        }
+        adm_subj, adm_html = swe.build_admin_email(ed, analytics, sub_stats, pipeline_meta)
+        self.assertIn("[Admin]", adm_subj)
+        self.assertIn("7-Day Traffic Analytics", adm_html)
+        self.assertIn("PLANS_UI_ENABLED=false", adm_html)
+        self.assertIn("Pending Directory Listings", adm_html)
+
+        subs = [
+            {"email": "farmer1@example.com", "status": "active"},
+            {"email": "FARMER1@example.com", "status": "active"},
+            {"email": "ruwindafdo@gmail.com", "status": "active"},
+            {"email": "gone@example.com", "status": "unsubscribed"},
+            {"email": "farmer2@example.com", "status": "active"},
+        ]
+        cust_list, adm_list = swe.partition_recipients(subs, ["ruwindafdo@gmail.com"])
+        self.assertEqual(cust_list, ["farmer1@example.com", "farmer2@example.com"])
+        self.assertEqual(adm_list, ["ruwindafdo@gmail.com"])
 
 
 if __name__ == "__main__":

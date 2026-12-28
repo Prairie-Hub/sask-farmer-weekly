@@ -12,7 +12,7 @@ function jsonResponse(data, status = 200) {
 }
 
 function getAllowedAdmins(env) {
-  const raw = String(env.ADMIN_EMAILS || 'balertwineweekly@gmail.com,ruwindafdo@gmail.com');
+  const raw = String(env.ADMIN_EMAILS || 'ruwindafdo@gmail.com,ruwindfdo@gmail.com,balertwineweekly@gmail.com');
   return new Set(
     raw
       .split(',')
@@ -21,8 +21,24 @@ function getAllowedAdmins(env) {
   );
 }
 
-function authenticateAdmin(request, env) {
-  const actor = String(request.headers.get('X-Baler-User') || '').trim().toLowerCase();
+async function authenticateAdmin(request, env) {
+  const hasSessionApi =
+    globalThis.BalerSession &&
+    typeof globalThis.BalerSession.extractSessionToken === 'function' &&
+    typeof globalThis.BalerSession.verifySessionToken === 'function';
+  if (!hasSessionApi) {
+    return { ok: false, status: 403, error: 'Forbidden: signed administrator session required.' };
+  }
+  const sessionToken = globalThis.BalerSession.extractSessionToken(request);
+  if (!sessionToken) {
+    return { ok: false, status: 403, error: 'Forbidden: signed administrator session required.' };
+  }
+  const verified = await globalThis.BalerSession.verifySessionToken(sessionToken, env);
+  if (!verified || !verified.ok || !verified.email) {
+    return { ok: false, status: 401, error: 'Unauthorized: invalid or expired session.' };
+  }
+  const actor = String(verified.email).trim().toLowerCase();
+
   const admins = getAllowedAdmins(env);
   if (!actor || !admins.has(actor)) {
     return { ok: false, status: 403, error: 'Forbidden: administrator role required.' };
@@ -36,6 +52,112 @@ function authenticateAdmin(request, env) {
     }
   }
   return { ok: true, actor };
+}
+
+function getRecentUtcDates(days = 7) {
+  const out = [];
+  const now = new Date();
+  for (let i = 0; i < days; i += 1) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
+    out.push(d.toISOString().slice(0, 10));
+  }
+  return out;
+}
+
+function mergeCounts(target, source) {
+  if (!source || typeof source !== 'object') return;
+  for (const [k, v] of Object.entries(source)) {
+    const n = Number(v) || 0;
+    if (n > 0) target[k] = (target[k] || 0) + n;
+  }
+}
+
+async function buildSiteAnalytics(kv) {
+  const dates = getRecentUtcDates(7);
+  const rawDays = await Promise.all(dates.map((d) => kv.get(`beh:day:${d}`).catch(() => null)));
+
+  const unique7d = new Set();
+  const tabs = {};
+  const calcs = {};
+  const zones = {};
+  const operations = {};
+  let total7dEvents = 0;
+  let prints7d = 0;
+  let todayEvents = 0;
+  let todayUniqueVisitors = 0;
+  const dailyBreakdown = [];
+
+  for (let i = 0; i < dates.length; i += 1) {
+    const date = dates[i];
+    let parsed = null;
+    try { parsed = rawDays[i] ? JSON.parse(rawDays[i]) : null; } catch { parsed = null; }
+    const evCount = parsed ? (Number(parsed.totalEvents) || 0) : 0;
+    const visList = parsed && Array.isArray(parsed.uniqueVisitors) ? parsed.uniqueVisitors : [];
+    const dayPrints = parsed ? (Number(parsed.prints) || 0) : 0;
+
+    if (i === 0) {
+      todayEvents = evCount;
+      todayUniqueVisitors = visList.length;
+    }
+    total7dEvents += evCount;
+    prints7d += dayPrints;
+    visList.forEach((v) => unique7d.add(String(v)));
+    if (parsed) {
+      mergeCounts(tabs, parsed.tabs);
+      mergeCounts(calcs, parsed.calcs);
+      mergeCounts(zones, parsed.zones);
+      mergeCounts(operations, parsed.operations);
+    }
+    dailyBreakdown.push({ date, events: evCount, uniqueVisitors: visList.length, prints: dayPrints });
+  }
+
+  let activeSubscribers = null;
+  if (typeof kv.list === 'function') {
+    try {
+      const listed = await kv.list({ prefix: 'sub:' });
+      const keys = listed && Array.isArray(listed.keys) ? listed.keys : [];
+      activeSubscribers = keys.length;
+    } catch {
+      activeSubscribers = null;
+    }
+  }
+
+  const topTabs = Object.entries(tabs)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([tab, count]) => ({ tab, count }));
+
+  const topCalcs = Object.entries(calcs)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([calc, count]) => ({ calc, count }));
+
+  return {
+    todayDate: dates[0],
+    todayEvents,
+    todayUniqueVisitors,
+    total7dEvents,
+    unique7dVisitors: unique7d.size,
+    prints7d,
+    activeSubscribers,
+    topTabs,
+    topCalcs,
+    zones,
+    operations,
+    dailyBreakdown,
+  };
+}
+
+function buildSubscriptionConfig(env) {
+  return {
+    livePaymentsEnabled: String(env.LIVE_PAYMENTS_ENABLED || 'false').toLowerCase() === 'true',
+    plansUiEnabled: String(env.PLANS_UI_ENABLED || 'false').toLowerCase() === 'true',
+    tiers: [
+      { id: 'free', name: 'Free', aiDailyLimit: 15 },
+      { id: 'pro', name: 'Pro', aiDailyLimit: 250 },
+      { id: 'business', name: 'Business', aiDailyLimit: 500 },
+    ],
+  };
 }
 
 async function appendAuditLog(env, actor, action, target, detail) {
@@ -59,8 +181,10 @@ async function appendAuditLog(env, actor, action, target, detail) {
 
 export async function onRequestGet(context) {
   const { request, env } = context;
-  const auth = authenticateAdmin(request, env);
+  const auth = await authenticateAdmin(request, env);
   if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status);
+
+  const subscriptionConfig = buildSubscriptionConfig(env);
 
   if (!env.SUBSCRIBERS_KV) {
     return jsonResponse({
@@ -68,6 +192,21 @@ export async function onRequestGet(context) {
       actor: auth.actor,
       storageConnected: false,
       stats: { pendingQuotes: 0, pendingListings: 0, openReports: 0, aiEvents: 0 },
+      siteAnalytics: {
+        todayDate: new Date().toISOString().slice(0, 10),
+        todayEvents: 0,
+        todayUniqueVisitors: 0,
+        total7dEvents: 0,
+        unique7dVisitors: 0,
+        prints7d: 0,
+        activeSubscribers: null,
+        topTabs: [],
+        topCalcs: [],
+        zones: {},
+        operations: {},
+        dailyBreakdown: [],
+      },
+      subscriptionConfig,
       pendingQuotes: [],
       pendingListings: [],
       reports: [],
@@ -76,12 +215,13 @@ export async function onRequestGet(context) {
     });
   }
 
-  const [qRaw, lRaw, rRaw, aiRaw, auRaw] = await Promise.all([
+  const [qRaw, lRaw, rRaw, aiRaw, auRaw, siteAnalytics] = await Promise.all([
     env.SUBSCRIBERS_KV.get('inputs:user_quotes'),
     env.SUBSCRIBERS_KV.get('directory:listings'),
     env.SUBSCRIBERS_KV.get('directory:reports'),
     env.SUBSCRIBERS_KV.get('logs:ai_events'),
     env.SUBSCRIBERS_KV.get('audit:admin_log'),
+    buildSiteAnalytics(env.SUBSCRIBERS_KV),
   ]);
 
   const quotes = qRaw ? JSON.parse(qRaw) : [];
@@ -100,6 +240,8 @@ export async function onRequestGet(context) {
       openReports: reports.length,
       aiEvents: aiEvents.length,
     },
+    siteAnalytics,
+    subscriptionConfig,
     pendingQuotes: quotes.slice(0, 50),
     pendingListings: listings.slice(0, 50),
     reports: reports.slice(0, 50),
@@ -110,7 +252,7 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  const auth = authenticateAdmin(request, env);
+  const auth = await authenticateAdmin(request, env);
   if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status);
 
   let body;

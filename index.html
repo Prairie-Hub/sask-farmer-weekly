@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#FAF8F3" />
+  <meta name="theme-color" content="#0c0a09" />
+  <script>(function(){try{if(localStorage.getItem('bt-theme')==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#FAF8F3');}}catch(e){}})();</script>
   <title>Baler Twine — Saskatchewan Farm Weekly | Your Farm. Your Numbers. Smarter Decisions.</title>
   <meta name="description" content="Baler Twine — AI-powered Saskatchewan agricultural intelligence &amp; farm economics platform: Ask Baler AI assistant, crop break-even &amp; fertilizer calculators, grain &amp; cattle bids, 4-hour FutureCast radar, input quotes, equipment directory, grants &amp; personalized weekly reports." />
   <meta name="robots" content="index, follow" />
@@ -11,13 +12,13 @@
   <link rel="canonical" href="https://balertwine.ca/" />
   <meta property="og:site_name" content="Baler Twine" />
   <meta property="og:title" content="Baler Twine — Saskatchewan Farm Weekly" />
-  <meta property="og:description" content="AI-powered Saskatchewan agricultural intelligence &amp; farm economics platform: Ask Baler AI, deterministic calculators, cash bids, ECCC radar, inputs, equipment &amp; grants." />
+  <meta property="og:description" content="AI-powered Saskatchewan agricultural intelligence &amp; farm economics platform: Ask Baler AI, farm economics calculators, cash bids, ECCC radar, inputs, equipment &amp; grants." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://balertwine.ca/" />
   <meta property="og:image" content="https://balertwine.ca/assets/baler-twine-og.jpg?v=2" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Baler Twine — Saskatchewan Farm Weekly" />
-  <meta name="twitter:description" content="Your farm. Your numbers. Smarter decisions. AI farm assistant, deterministic economics engine, SK cash bids, ECCC radar, inputs, equipment &amp; grants." />
+  <meta name="twitter:description" content="Your farm. Your numbers. Smarter decisions. AI farm assistant, farm economics calculators, SK cash bids, ECCC radar, inputs, equipment &amp; grants." />
   <meta name="twitter:image" content="https://balertwine.ca/assets/baler-twine-og.jpg?v=2" />
   <script type="application/ld+json">
     {
@@ -34,7 +35,7 @@
             "@type": "Organization",
             "name": "Baler Twine"
           },
-          "description": "AI-powered Saskatchewan agricultural intelligence and farm economics platform covering grain and pulse prices, Canfax cattle and LPI windows, weather alerts, DTN CAD/t fertilizer baselines, deterministic farm economics calculators, equipment directory, grants, and verified official links.",
+          "description": "AI-powered Saskatchewan agricultural intelligence and farm economics platform covering grain and pulse prices, Canfax cattle and LPI windows, weather alerts, DTN CAD/t fertilizer baselines, farm economics calculators, equipment directory, grants, and verified official links.",
           "publisher": {
             "@type": "Organization",
             "name": "Baler Twine",
@@ -129,9 +130,8 @@
     </nav>
 
     <div class="bai-nav-group-label">General</div>
-    <nav class="bai-sidebar-nav" aria-label="Account and platform settings">
+    <nav class="bai-sidebar-nav" id="bai-sidebar-general-nav" aria-label="Account and platform settings">
       <a href="#farm-profiles"><span class="bai-nav-left">Build My Farm Profile</span></a>
-      <a href="#admin"><span class="bai-nav-left">Admin Console</span></a>
       <a href="#subscribe"><span class="bai-nav-left">Account &amp; Alerts</span></a>
     </nav>
   </aside>
@@ -387,7 +387,7 @@
             <div>
               <span class="bai-pill bai-pill-success">Baler Twine &middot; Your Farm. Your Numbers. Smarter Decisions.</span>
               <h2 id="bai-dash-greeting">Good day, Saskatchewan Producer</h2>
-              <p id="bai-dash-sub" class="bai-dash-sub">Verified Saskatchewan grain markets, ECCC weather intelligence, deterministic farm economics &amp; official grants.</p>
+              <p id="bai-dash-sub" class="bai-dash-sub">Saskatchewan grain &amp; cattle markets, weather radar, farm calculators, and government grant programs.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <a href="#economics" class="btn btn-sm">Farm Economics</a>
@@ -1885,7 +1885,7 @@
             <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:12px;">
               <div>
                 <h3 style="margin:0;">Input Price Intelligence &amp; Supplier Quotations</h3>
-                <p class="section-sub" style="margin:2px 0 0;">Strictly distinguishes Verified Supplier Quotes, User-Submitted Quotes (Unverified), Historical Observations &amp; FX-Estimated Indices.</p>
+                <p class="section-sub" style="margin:2px 0 0;">Compare Saskatchewan fertilizer, seed, fuel, and farm supply prices by source &mdash; from farmer-shared quotes to official benchmarks.</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <select id="bai-inputs-cat-filter" class="sticky-select" aria-label="Filter input category">
@@ -1897,10 +1897,10 @@
                   <option value="lubricants">Lubricants</option>
                   <option value="supplies">Other Farm Supplies</option>
                 </select>
-                <select id="bai-inputs-tier-filter" class="sticky-select" aria-label="Filter verification tier">
-                  <option value="all">All Verification Tiers</option>
+                <select id="bai-inputs-tier-filter" class="sticky-select" aria-label="Filter price source">
+                  <option value="all">All Price Sources</option>
                   <option value="verified_supplier">Verified Supplier</option>
-                  <option value="user_submitted">User-Submitted (Unverified)</option>
+                  <option value="user_submitted">Farmer-Shared (Unverified)</option>
                   <option value="historical_observation">Historical Observation</option>
                   <option value="estimated_index">Estimated FX Index</option>
                 </select>
@@ -1909,13 +1909,13 @@
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
-                  <tr><th>Product &amp; Specs</th><th>Category</th><th>Price</th><th>Location &amp; Date</th><th>Verification Tier</th><th>Source</th></tr>
+                  <tr><th>Product &amp; Specs</th><th>Category</th><th>Price</th><th>Location &amp; Date</th><th>Price Source</th><th>Source</th></tr>
                 </thead>
                 <tbody id="bai-inputs-tbody"></tbody>
               </table>
             </div>
             <details style="margin-top:14px;">
-              <summary style="cursor:pointer;font-weight:700;color:var(--pine);">+ Submit Local Saskatchewan Input Quotation (Labelled User-Submitted)</summary>
+              <summary style="cursor:pointer;font-weight:700;color:var(--pine);">+ Share a Local Saskatchewan Input Quote</summary>
               <form id="bai-submit-quote-form" class="bai-form-grid" style="margin-top:12px;">
                 <div class="bai-field"><label for="bai-q-cat">Category</label><select id="bai-q-cat"><option value="fertilizer">Fertilizer</option><option value="seed">Seed</option><option value="crop_protection">Crop Protection</option><option value="fuel">Fuel</option><option value="lubricants">Lubricants</option><option value="supplies">Other Supplies</option></select></div>
                 <div class="bai-field"><label for="bai-q-product">Product Name</label><input id="bai-q-product" type="text" required placeholder="e.g. Granular Urea 46-0-0" /></div>
@@ -1926,8 +1926,8 @@
                 <div class="bai-field"><label for="bai-q-date">Quote Date</label><input id="bai-q-date" type="date" value="2026-12-26" /></div>
                 <div class="bai-field"><label for="bai-q-specs">Specifications</label><input id="bai-q-specs" type="text" placeholder="Cash prepay / picked up / analysis" /></div>
                 <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <small style="color:var(--muted);">User-submitted quotes are queued for review and never presented as verified supplier prices.</small>
-                  <button type="submit" class="bai-btn-teal">Submit User Quote</button>
+                  <small style="color:var(--muted);">Farmer-shared quotes are clearly labelled as community submissions so everyone can compare local pricing.</small>
+                  <button type="submit" class="bai-btn-teal">Share Local Quote</button>
                 </div>
               </form>
             </details>
@@ -2363,7 +2363,7 @@
             <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:12px;">
               <div>
                 <h3 style="margin:0;">Saskatchewan Equipment &amp; Custom Services Directory</h3>
-                <p class="section-sub" style="margin:2px 0 0;">Search 9 categories, report inaccurate listings, or submit listings for moderation. Online payments remain disabled until full moderation verification.</p>
+                <p class="section-sub" style="margin:2px 0 0;">Browse Saskatchewan farm equipment, rentals, and custom services &mdash; or post your own local listing.</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <input id="bai-dir-search" type="search" class="sticky-select" placeholder="Search listings, towns..." aria-label="Search equipment directory" />
@@ -2383,7 +2383,7 @@
             </div>
             <div id="bai-dir-grid" class="bai-dir-grid"></div>
             <details style="margin-top:14px;">
-              <summary style="cursor:pointer;font-weight:700;color:var(--pine);">+ Create Equipment / Custom Service Listing (Moderated Directory)</summary>
+              <summary style="cursor:pointer;font-weight:700;color:var(--pine);">+ Post an Equipment or Custom Service Listing</summary>
               <form id="bai-dir-submit-form" class="bai-form-grid" style="margin-top:12px;">
                 <div class="bai-field"><label for="bai-d-cat">Category</label><select id="bai-d-cat"><option value="tractors">Tractors</option><option value="combines">Combines</option><option value="seeders">Seeders</option><option value="sprayers">Sprayers</option><option value="headers">Headers</option><option value="trailers">Trailers</option><option value="parts">Parts</option><option value="rentals">Equipment Rentals</option><option value="custom_services">Custom Ag Services</option></select></div>
                 <div class="bai-field"><label for="bai-d-title">Listing Title</label><input id="bai-d-title" type="text" required placeholder="e.g. 60 ft Air Drill Rental" /></div>
@@ -4431,7 +4431,7 @@
                 <li><strong>Fertilizer &amp; Iron Benchmarks:</strong> DTN CAD/t fertilizer baselines &amp; 2027 soil-zone crop margins.</li>
               </ul>
               <div class="sub-privacy-box">
-                <strong>100% Free &amp; CASL-Compliant Privacy:</strong> Works with Gmail, SaskTel.net, Outlook, iCloud, Yahoo, or your farm domain. Your email is stored securely on Cloudflare and is never sold or shared with third-party advertisers. Unsubscribe in one click anytime.
+                <strong>100% Free &amp; CASL-Compliant Privacy:</strong> Works with Gmail, SaskTel.net, Outlook, iCloud, Yahoo, or your farm domain. Your email is stored securely and is never sold or shared with third-party advertisers. Unsubscribe in one click anytime.
               </div>
             </aside>
           </div>
@@ -4451,8 +4451,8 @@
                 <div id="bai-ai-history-list" class="bai-ai-hist-list"></div>
               </div>
               <div class="bai-ai-memory-card">
-                <h4>Baler AI Verified Grounding</h4>
-                <p>Every calculation uses deterministic farm economics math and dated Saskatchewan sources. Missing data is explicitly disclosed — never fabricated.</p>
+                <h4>How Baler AI Works</h4>
+                <p>Calculations use your farm profile numbers alongside dated Saskatchewan market, weather, and program data. If something isn&rsquo;t available, Baler AI will tell you plainly.</p>
               </div>
             </aside>
 
@@ -4475,7 +4475,7 @@
                 <div id="bai-ai-sharing-toggles"></div>
               </div>
               <div class="bai-ai-panel">
-                <span class="bai-micro-label">RETRIEVED SOURCES &amp; FRESHNESS</span>
+                <span class="bai-micro-label">SOURCES USED</span>
                 <div id="bai-ai-sources-timeline"></div>
               </div>
             </aside>
@@ -4546,7 +4546,7 @@
 
           <!-- Tool A: Crop Break-Even -->
           <div class="panel bai-eco-pane" data-eco-pane="breakeven">
-            <h3 style="margin:0 0 10px;">A. Crop Profitability &amp; Full Economic Break-Even (Deterministic)</h3>
+            <h3 style="margin:0 0 10px;">A. Crop Profitability &amp; Break-Even Calculator</h3>
             <div id="bai-eco-profile-sync-bar" class="bai-eco-profile-sync" aria-live="polite"></div>
             <!-- Profile-owned fields kept synced automatically from the active Farm Profile (not asked twice) -->
             <input id="eco-be-acres" type="hidden" value="1100" />
@@ -4653,7 +4653,7 @@
 
           <!-- Tool D: Machinery Ownership vs Rental -->
           <div class="panel bai-eco-pane hidden" data-eco-pane="machinery">
-            <h3 style="margin:0 0 12px;">D. Machinery Ownership vs Custom Rental (PV &amp; Zero Double-Counting)</h3>
+            <h3 style="margin:0 0 12px;">D. Machinery Ownership vs. Custom Rental</h3>
             <div class="bai-form-grid">
               <div class="bai-field"><label for="eco-mach-cost">Purchase Cost ($)</label><input id="eco-mach-cost" type="number" value="420000" /></div>
               <div class="bai-field"><label for="eco-mach-down">Down Payment (%)</label><input id="eco-mach-down" type="number" value="20" min="0" max="100" /></div>
@@ -4831,19 +4831,19 @@
       <section id="plans" class="section-block page-view" data-page="plans">
         <div class="container" style="display:flex;flex-direction:column;gap:18px;">
           <div class="panel">
-            <h2 style="margin:0 0 4px;">Baler Twine &mdash; Open Access</h2>
-            <p class="section-sub" style="margin:0 0 12px;">All Baler Twine calculators, farm profiles, market intelligence, and AI assistant tools are currently open for Saskatchewan producers. Paid account options are turned off for now.</p>
+            <h2 style="margin:0 0 4px;">Baler Twine &mdash; Open Access for Saskatchewan Producers</h2>
+            <p class="section-sub" style="margin:0 0 12px;">Every farm calculator, market benchmark, weather radar, grant lookup, and Baler AI tool is included for Saskatchewan farmers and ranchers.</p>
             <div id="bai-plans-usage-bar"></div>
           </div>
           <div id="bai-plans-grid"></div>
         </div>
       </section>
 
-      <!-- Page: Administration Console (Phase 15) -->
+      <!-- Page: Data Sources & Editorial Verification (Admin Console unlocked for authorized admins only) -->
       <section id="admin" class="section-block page-view" data-page="admin">
         <div class="container">
           <div class="panel">
-            <h2 style="margin:0 0 10px;">Baler Twine Administration &amp; Moderation Console</h2>
+            <h2 id="bai-admin-heading" style="margin:0 0 10px;">Data Sources &amp; Editorial Verification</h2>
             <div id="bai-admin-body"></div>
           </div>
         </div>
@@ -4854,8 +4854,8 @@
       <div class="container">
         <div class="page-pager">
           <a id="pager-prev" href="#summary" class="btn">&larr; Previous</a>
-          <span id="pager-status" class="pager-status">Page 1 of 11 &middot; Summary</span>
-          <a id="pager-next" href="#this-week" class="btn btn-primary">Next: This Week &rarr;</a>
+          <span id="pager-status" class="pager-status">Page 1 of 16 &middot; Dashboard</span>
+          <a id="pager-next" href="#ask-ai" class="btn btn-primary">Next: Ask Baler AI &rarr;</a>
         </div>
       </div>
     </nav>
@@ -5244,8 +5244,8 @@
   <script src="./assets/vendor/leaflet.min.js"></script>
   <script src="./lib/economics.js?v=2026-12-28-5eb5f29f"></script>
   <script src="./lib/market-adapters.js?v=2026-12-28-b5eaf174"></script>
-  <script src="./app.js?v=2026-12-28-7375a755"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-a02f2f47"></script>
-  <script src="./modern-prairie.js?v=2026-12-28-85723d28" defer></script>
+  <script src="./app.js?v=2026-12-28-b8a11584"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-b69f9c6d"></script>
+  <script src="./modern-prairie.js?v=2026-12-28-7a642bc0" defer></script>
 </body>
 </html>

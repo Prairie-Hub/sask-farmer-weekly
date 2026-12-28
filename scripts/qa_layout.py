@@ -605,12 +605,39 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         plans_check = page.evaluate(
                             """() => ({
                                 sidebarPlansLink: Boolean(document.querySelector('#bai-sidebar a[href="#plans"]')),
+                                sidebarAdminLink: Boolean(document.querySelector('#bai-sidebar a[href="#admin"]')),
                                 tierCards: document.querySelectorAll('#bai-plans-grid .bai-plan-card').length,
                                 hasOpenAccess: (document.getElementById('plans')?.textContent || '').toLowerCase().includes('open access'),
+                                leakedPhrases: (() => {
+                                    const banned = [
+                                        'paid account options are turned off',
+                                        'no paid tiers active',
+                                        'account tiers are currently turned off',
+                                        'admin_emails',
+                                        'rag knowledge chunks',
+                                        'online payments remain disabled',
+                                        'sqlite',
+                                    ];
+                                    const ids = ['plans', 'admin', 'equipment', 'markets', 'ask-ai'];
+                                    const hits = [];
+                                    for (const id of ids) {
+                                        const txt = (document.getElementById(id)?.textContent || '').toLowerCase();
+                                        for (const b of banned) {
+                                            if (txt.includes(b)) hits.push(`${id}:${b}`);
+                                        }
+                                    }
+                                    return hits;
+                                })(),
                             })"""
                         )
-                        if plans_check["sidebarPlansLink"] or plans_check["tierCards"] != 0 or not plans_check["hasOpenAccess"]:
-                            errors.append(f"[{label}] Subscription tiers must stay disabled (no sidebar #plans link or Free/Pro/Business cards): {plans_check}")
+                        if (
+                            plans_check["sidebarPlansLink"]
+                            or plans_check["sidebarAdminLink"]
+                            or plans_check["tierCards"] != 0
+                            or not plans_check["hasOpenAccess"]
+                            or plans_check["leakedPhrases"]
+                        ):
+                            errors.append(f"[{label}] Consumer-facing separation / disabled-tiers check failed: {plans_check}")
 
                     if screenshots_dir and bpg in ("ask-ai", "economics", "crop-intelligence", "weekly-intelligence"):
                         page.evaluate("window.scrollTo(0, 0);")
@@ -626,18 +653,38 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         const fcRows = term ? term.querySelectorAll('.bai-term-fc-table tbody tr').length : 0;
                         const sdKpis = term ? term.querySelectorAll('.bai-term-sd-kpi').length : 0;
                         const hasFan = Boolean(term && term.querySelector('.bai-term-svg polygon'));
+                        const activeRange = term ? (term.querySelector('.bai-term-range-btn.is-active')?.getAttribute('data-mkt-range') || '') : '';
                         const overflow = document.documentElement.scrollWidth > window.innerWidth;
-                        return { fcRows, sdKpis, hasFan, overflow };
+                        return { fcRows, sdKpis, hasFan, activeRange, overflow };
                     }"""
                 )
-                if mkt_5yr_chk["fcRows"] != 2 or mkt_5yr_chk["sdKpis"] != 4 or not mkt_5yr_chk["hasFan"] or mkt_5yr_chk["overflow"]:
-                    errors.append(f"[{label}] #markets 5-year StatCan history & 2-month precision SD forecast check failed: {mkt_5yr_chk}")
+                if mkt_5yr_chk["fcRows"] != 2 or mkt_5yr_chk["sdKpis"] != 4 or not mkt_5yr_chk["hasFan"] or mkt_5yr_chk["activeRange"] != "1y" or mkt_5yr_chk["overflow"]:
+                    errors.append(f"[{label}] #markets 1Y default & 2-month precision SD forecast check failed: {mkt_5yr_chk}")
                 if screenshots_dir:
                     page.wait_for_timeout(100)
                     page.screenshot(path=str(screenshots_dir / f"{label}_markets_5yr_sd.png"))
+                    if label == "desktop":
+                        page.screenshot(path=str(screenshots_dir / "desktop_markets.png"))
 
                 page.evaluate("window.location.hash = '#summary'; window.scrollTo(0, 0);")
                 page.wait_for_timeout(200)
+                if screenshots_dir and label == "desktop":
+                    page.screenshot(path=str(screenshots_dir / "desktop_summary.png"))
+
+                theme_chk = page.evaluate(
+                    """() => {
+                        const btn = document.getElementById('bt-cab-theme-btn');
+                        const defaultTheme = document.documentElement.getAttribute('data-theme');
+                        if (btn) btn.click();
+                        const toggledTheme = document.documentElement.getAttribute('data-theme');
+                        if (btn) btn.click();
+                        const restoredTheme = document.documentElement.getAttribute('data-theme');
+                        return { defaultTheme, toggledTheme, restoredTheme };
+                    }"""
+                )
+                if theme_chk["defaultTheme"] != "dark" or theme_chk["toggledTheme"] != "light" or theme_chk["restoredTheme"] != "dark":
+                    errors.append(f"[{label}] Night Cab default theme check failed: {theme_chk}")
+
                 drawer_chk = page.evaluate(
                     """() => {
                         const sb = document.getElementById('bai-sidebar');

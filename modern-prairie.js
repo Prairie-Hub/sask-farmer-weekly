@@ -164,17 +164,18 @@ function initStickyProfileBadge() {
   try {
     savedTheme = localStorage.getItem("bt-theme");
   } catch { /* ignore storage errors */ }
-  if (savedTheme === "dark") {
-    document.documentElement.setAttribute("data-theme", "dark");
-    themeBtn.textContent = "\u2600\uFE0F Daylight";
-  } else {
-    themeBtn.textContent = "\uD83C\uDF19 Cab Mode";
-  }
+  const activeTheme = savedTheme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", activeTheme);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", activeTheme === "dark" ? "#0c0a09" : "#FAF8F3");
+  themeBtn.textContent = activeTheme === "dark" ? "\u2600\uFE0F Daylight" : "\uD83C\uDF19 Cab Mode";
 
   themeBtn.addEventListener("click", () => {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     const next = isDark ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
+    const mt = document.querySelector('meta[name="theme-color"]');
+    if (mt) mt.setAttribute("content", next === "dark" ? "#0c0a09" : "#FAF8F3");
     try {
       localStorage.setItem("bt-theme", next);
     } catch { /* ignore */ }

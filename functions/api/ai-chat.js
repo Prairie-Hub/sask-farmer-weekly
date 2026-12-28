@@ -1184,7 +1184,7 @@ export async function onRequestPost(context) {
 
   let answerText = '';
   let providerUsed = 'deterministic_grounded_rag';
-  let modelLabel = 'Grounded Verification Engine';
+  let modelLabel = 'Baler AI';
 
   const ext = await callExternalProvider(env, systemPrompt, history, userPrompt);
   if (ext && ext.text) {
