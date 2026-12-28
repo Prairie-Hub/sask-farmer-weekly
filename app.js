@@ -3677,7 +3677,36 @@
       wRegions.find((r) => r.zone === profile.zone) ||
       wRegions[0] ||
       {};
-    const weatherShort = String(matchedWeather.range || 'See regional forecast').split('→').slice(0, 2).join('→').trim();
+    const wParsed = parseRegionForecastDays(matchedWeather.range || '');
+    const wDay0 = wParsed.days[0] || null;
+    const wDay0Cond = wDay0 ? { icon: wDay0.icon, label: wDay0.condLabel } : inferConditionFromText(matchedWeather.range || '');
+    const wFreezeThaw = wParsed.crossesZero;
+    const weatherKpiHtml = wDay0 && wDay0.high !== null
+      ? `<span class="zc-wx-kpi-inline">${weatherIconSvg(wDay0Cond.icon, 20)}<span>${fmtSignedTemp(wDay0.high)}${wDay0.low !== null ? ` / ${fmtSignedTemp(wDay0.low)}C` : 'C'} &middot; Peak ${fmtSignedTemp(wParsed.peakHigh)}C</span></span>`
+      : escHtml(String(matchedWeather.range || 'See regional forecast').split('→').slice(0, 1).join('').trim());
+    const zcDays = wParsed.days.slice(0, 6);
+    const zcStripHtml = wParsed.days.length >= 2 && wParsed.hasTemps
+      ? `<div class="zc-wx-strip" data-days="${zcDays.length}" role="list" aria-label="Multi-day regional forecast">${zcDays.map((d) => {
+          const bar = thermalBarStyle(d, wParsed.minTemp, wParsed.maxTemp);
+          const rawCue = d.precip || d.wind || d.tag || '';
+          const shortCue = d.precip
+            ? d.precip
+                .replace(/^Light snow$/i, 'Snow')
+                .replace(/^Trace snow$/i, 'Trace')
+            : (d.wind ? d.wind.replace(' km/h', '') : rawCue);
+          const cueIcon = d.precip ? 'precip' : (d.wind ? 'wind' : '');
+          return `
+            <div class="zc-wx-day" role="listitem">
+              <span class="zc-wx-day-lbl">${escHtml(d.day)}</span>
+              <span class="zc-wx-day-ico">${weatherIconSvg(d.icon, 22)}</span>
+              <span class="zc-wx-day-hi">${fmtSignedTemp(d.high)}</span>
+              ${d.low !== null ? `<span class="zc-wx-day-lo">${fmtSignedTemp(d.low)}</span>` : '<span class="zc-wx-day-lo">&nbsp;</span>'}
+              <span class="zc-wx-bar" aria-hidden="true"><span class="zc-wx-bar-fill ${bar.toneClass}" style="left:${bar.leftPct}%;width:${bar.widthPct}%;"></span></span>
+              ${shortCue ? `<span class="zc-wx-day-cue" title="${escHtml(rawCue)}">${cueIcon ? wxMicroIcon(cueIcon) : ''}<span>${escHtml(shortCue)}</span></span>` : '<span class="zc-wx-day-cue">&nbsp;</span>'}
+            </div>
+          `;
+        }).join('')}</div>`
+      : `<p class="zone-card-body">${escHtml(matchedWeather.range || '')}</p>`;
 
     const rentalZones = ed.rentalRates?.zones || [];
     const rz = rentalZones.find((z) => z.zone === profile.zone) || rentalZones[0] || {};
@@ -3765,7 +3794,7 @@
       </div>
       <div class="zone-kpi-card">
         <span class="zone-kpi-label">${escHtml(reg.label)} Weather</span>
-        <span class="zone-kpi-val" style="font-size:0.92rem;">${escHtml(weatherShort)}</span>
+        <span class="zone-kpi-val" style="font-size:0.92rem;">${weatherKpiHtml}</span>
         <span class="zone-kpi-sub">${escHtml(core.weatherAlerts.active ? core.weatherAlerts.badge : reg.towns)}</span>
       </div>
       <div class="zone-kpi-card">
@@ -3776,17 +3805,37 @@
     `;
 
     gridEl.innerHTML = `
-      <article class="zone-card">
+      <article class="zone-card zone-card-weather">
         <div class="zone-card-head">
           <span class="zone-card-eyebrow">Weather &amp; Moisture</span>
-          <span class="badge badge-warning">Regional</span>
+          <span class="badge ${core.weatherAlerts.active ? toneBadgeClass(core.weatherAlerts.severity) : (wFreezeThaw ? 'badge-warning' : 'badge-neutral')}">${escHtml(core.weatherAlerts.active ? 'Alert Active' : (wFreezeThaw ? 'Freeze-Thaw' : 'Regional'))}</span>
         </div>
-        <h3>${escHtml(matchedWeather.name || reg.label)}</h3>
-        <p class="zone-card-body">${escHtml(matchedWeather.range || '')}</p>
-        <ul class="zone-card-list">
-          <li><strong>Zone Impact:</strong> ${escHtml(matchedWeather.impact || core.weatherAlerts.summary || '')}</li>
-          <li><strong>2027 Moisture Carry-In:</strong> ${escHtml(ed.weather?.seasonal?.moistureTitle || 'Check zone moisture Outlook')}</li>
-        </ul>
+        <div class="zc-wx-hero">
+          <div class="zc-wx-hero-txt">
+            <h3>${escHtml(matchedWeather.name || reg.label)}</h3>
+            <span class="zc-wx-cond-lbl">${escHtml(wDay0Cond.label)}${wParsed.hasTemps ? ` &middot; Week ${fmtSignedTemp(wParsed.deepLow)} to ${fmtSignedTemp(wParsed.peakHigh)}C` : ''}</span>
+          </div>
+          ${wDay0 && wDay0.high !== null ? `
+            <div class="zc-wx-now">
+              ${weatherIconSvg(wDay0Cond.icon, 36)}
+              <div class="zc-wx-now-temps">
+                <strong>${fmtSignedTemp(wDay0.high)}</strong>
+                ${wDay0.low !== null ? `<span>${fmtSignedTemp(wDay0.low)}C</span>` : ''}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+        ${zcStripHtml}
+        <div class="zc-wx-insights">
+          <div class="zc-wx-insight">
+            <span class="zc-wx-ins-ico is-impact">${wxMicroIcon('impact')}</span>
+            <div><strong>Zone Impact</strong><p>${escHtml(matchedWeather.impact || core.weatherAlerts.summary || '')}</p></div>
+          </div>
+          <div class="zc-wx-insight">
+            <span class="zc-wx-ins-ico is-moisture">${wxMicroIcon('moisture')}</span>
+            <div><strong>2027 Moisture Carry-In</strong><p>${escHtml(ed.weather?.seasonal?.moistureTitle || 'Check zone moisture outlook')}</p></div>
+          </div>
+        </div>
         <div class="zone-card-foot">
           <span class="badge badge-neutral">${escHtml(reg.zoneTitle)}</span>
           <a href="#weather" class="btn btn-sm btn-primary">Open Weather Page &rarr;</a>
@@ -4047,10 +4096,32 @@
       const heavy = kind === 'snow';
       return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4A4.5 4.5 0 0 0 9.5 22z" fill="${heavy ? stormFill : cloudFill}" stroke="${cloudStroke}" stroke-width="1.5"/><circle cx="12.5" cy="26.5" r="1.6" fill="${snowColor}"/><circle cx="18" cy="28.5" r="1.7" fill="${snowColor}"/><circle cx="23.5" cy="26.5" r="1.6" fill="${snowColor}"/>${heavy ? `<path d="M10 31.5h14" stroke="${snowColor}" stroke-width="1.6" stroke-linecap="round"/>` : ''}</svg>`;
     }
+    if (kind === 'fog') {
+      return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 20.5h17a4.2 4.2 0 0 0 .4-8.4 5.8 5.8 0 0 0-11-1.3 4.3 4.3 0 0 0-6.4 9.7z" fill="${cloudFill}" stroke="${cloudStroke}" stroke-width="1.4"/><path d="M8 24.5h20M11 28.5h14" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/></svg>`;
+    }
     if (kind === 'cold') {
       return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 5v26M6.7 11.5l22.6 13M29.3 11.5l-22.6 13" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round"/><path d="M15 8l3 2.8L21 8M15 28l3-2.8L21 28M9.5 16l2.5-2-1.8-2.6M26.5 20l-2.5 2 1.8 2.6" stroke="#E0F2FE" stroke-width="1.6" stroke-linecap="round"/></svg>`;
     }
     return `<svg width="${s}" height="${s}" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 24.5h16.8a4.7 4.7 0 0 0 .5-9.3 6.2 6.2 0 0 0-11.8-1.4 4.7 4.7 0 0 0-5.5 10.7z" fill="${cloudFill}" stroke="${cloudStroke}" stroke-width="1.5"/></svg>`;
+  }
+
+  function wxMicroIcon(type) {
+    if (type === 'wind') {
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/></svg>';
+    }
+    if (type === 'precip') {
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7l5.5 6.8a7 7 0 1 1-11 0L12 2.7z"/></svg>';
+    }
+    if (type === 'impact') {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/></svg>';
+    }
+    if (type === 'moisture') {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>';
+    }
+    if (type === 'thermo') {
+      return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>';
+    }
+    return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
   }
 
   function mapWmoCode(code) {
@@ -4058,7 +4129,7 @@
     if (c === 0) return { icon: 'sun', label: 'Clear Sky', precipHint: 0 };
     if (c <= 2) return { icon: 'partly', label: 'Partly Cloudy', precipHint: 10 };
     if (c === 3) return { icon: 'cloud', label: 'Overcast', precipHint: 20 };
-    if (c === 45 || c === 48) return { icon: 'cloud', label: 'Freezing Fog', precipHint: 25 };
+    if (c === 45 || c === 48) return { icon: 'fog', label: 'Freezing Fog', precipHint: 25 };
     if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { icon: 'rain_snow', label: 'Rain / Freezing Mix', precipHint: 65 };
     if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { icon: 'snow', label: 'Snow / Flurries', precipHint: 70 };
     if (c >= 95) return { icon: 'snow', label: 'Storm Conditions', precipHint: 80 };
@@ -4073,15 +4144,179 @@
       const m = s.match(/(\d+)\s*%/);
       return { icon: 'flurries', label: 'Snow Flurries', precipPct: m ? Number(m[1]) : 60 };
     }
+    if (/fog|rime|mist/.test(s)) return { icon: 'fog', label: 'Fog / Rime', precipPct: 15 };
     if (/frostbite|wc\s*-\d+|arctic|bitter/.test(s)) return { icon: 'cold', label: 'Bitter Arctic Chill', precipPct: 10 };
     if (/sun|clear/.test(s)) return { icon: 'sun', label: 'Mostly Sunny & Cold', precipPct: 10 };
-    if (/wind/.test(s)) return { icon: 'partly', label: 'Breezy & Partly Cloudy', precipPct: 20 };
+    if (/cloudy|overcast/.test(s)) return { icon: 'cloud', label: 'Cloudy', precipPct: 15 };
+    if (/wind|breez/.test(s)) return { icon: 'partly', label: 'Breezy & Partly Cloudy', precipPct: 20 };
     return { icon: 'partly', label: 'Seasonal Prairie Sky', precipPct: 15 };
   }
 
   function parseSignedTemp(str) {
     const m = String(str || '').match(/([+-]?\d+(?:\.\d+)?)\s*°?C/i);
     return m ? Math.round(parseFloat(m[1])) : null;
+  }
+
+  function fmtSignedTemp(t) {
+    if (t === null || t === undefined || Number.isNaN(Number(t))) return '—';
+    const n = Math.round(Number(t));
+    return `${n > 0 ? '+' : ''}${n}°`;
+  }
+
+  function parseRegionForecastDays(rangeStr) {
+    const raw = String(rangeStr || '').trim();
+    const parts = raw ? raw.split(/\s*(?:→|->)\s*/).map((s) => s.trim()).filter(Boolean) : [];
+    const days = parts.map((seg, idx) => {
+      const dayMatch = seg.match(/^((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:\s*[–-]\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun))?)/i);
+      const day = dayMatch ? dayMatch[1].replace(/\s*-\s*/g, '–').replace(/\s+/g, '') : `Day ${idx + 1}`;
+      const temps = [...seg.matchAll(/([+-]?\d+(?:\.\d+)?)\s*°C/gi)].map((m) => Math.round(parseFloat(m[1])));
+      let high = null;
+      let low = null;
+      if (temps.length) {
+        const lowMatch = seg.match(/(?:lows?|night|overnight)\s*(?:to\s*)?([+-]?\d+)\s*°?C/i);
+        if (seg.includes('/') && temps.length >= 2) {
+          high = temps[0];
+          low = Math.min(...temps.slice(1));
+        } else if (lowMatch && temps.length >= 2) {
+          high = temps[0];
+          low = Math.round(parseFloat(lowMatch[1]));
+        } else if (temps.length >= 2) {
+          high = Math.max(...temps);
+          low = Math.min(...temps);
+        } else {
+          high = temps[0];
+        }
+        if (low !== null && low > high) {
+          const tmp = high;
+          high = low;
+          low = tmp;
+        }
+      }
+      const cond = inferConditionFromText(seg);
+      const windM = seg.match(/(\d+(?:\s*[–-]\s*\d+)?\s*km\/h)/i);
+      const wind = windM ? windM[1].replace(/\s+/g, ' ').replace(/-/g, '–') : '';
+      const precipM = seg.match(/(~?\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:cm|mm)|trace\s+flurries|light\s+flurries)/i);
+      let precip = '';
+      if (precipM) {
+        const p = precipM[1].trim();
+        precip = /trace/i.test(p) ? 'Trace snow' : (/light/i.test(p) ? 'Light snow' : p);
+      }
+      let tag = '';
+      if (!wind && !precip) {
+        if (/fog|rime/i.test(seg)) tag = 'Fog/Rime';
+        else if (/clearing/i.test(seg)) tag = 'Clearing';
+        else if (/crisp\s*am/i.test(seg)) tag = 'Crisp AM';
+        else if (/breez|wind/i.test(seg)) tag = 'Breezy';
+        else if (/cloudy|overcast/i.test(seg)) tag = 'Cloudy';
+        else if (/calm/i.test(seg)) tag = 'Calm';
+      }
+      return { day, high, low, icon: cond.icon, condLabel: cond.label, wind, precip, tag };
+    });
+
+    const allTemps = [];
+    const highs = [];
+    const lows = [];
+    days.forEach((d) => {
+      if (d.high !== null) { allTemps.push(d.high); highs.push(d.high); }
+      if (d.low !== null) { allTemps.push(d.low); lows.push(d.low); }
+    });
+    let minTemp = allTemps.length ? Math.min(...allTemps) : -10;
+    let maxTemp = allTemps.length ? Math.max(...allTemps) : 0;
+    const peakHigh = highs.length ? Math.max(...highs) : maxTemp;
+    const deepLow = lows.length ? Math.min(...lows) : minTemp;
+    if (maxTemp - minTemp < 6) {
+      minTemp -= 3;
+      maxTemp += 3;
+    }
+    return {
+      days,
+      minTemp,
+      maxTemp,
+      peakHigh,
+      deepLow,
+      crossesZero: minTemp < 0 && maxTemp > 0,
+      hasTemps: allTemps.length >= 2,
+    };
+  }
+
+  function thermalBarStyle(day, minTemp, maxTemp) {
+    const span = Math.max(maxTemp - minTemp, 1);
+    const hi = day.high !== null ? day.high : maxTemp;
+    const lo = day.low !== null ? day.low : Math.max(minTemp, hi - 4);
+    const leftPct = Math.max(0, Math.min(92, ((lo - minTemp) / span) * 100));
+    const rightPct = Math.max(leftPct + 12, Math.min(100, ((hi - minTemp) / span) * 100));
+    const widthPct = Math.max(12, rightPct - leftPct);
+    const toneClass = hi > 0 ? 'is-warm' : (hi >= -6 ? 'is-mild' : 'is-cold');
+    return { leftPct: leftPct.toFixed(1), widthPct: widthPct.toFixed(1), toneClass };
+  }
+
+  function renderRegionTempSparklineSvg(parsed) {
+    const tDays = (parsed && parsed.days || []).filter((d) => d.high !== null);
+    if (tDays.length < 2) return '';
+    const W = 780;
+    const H = 108;
+    const padL = 38;
+    const padR = 30;
+    const padT = 24;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const loBound = parsed.minTemp - 2;
+    const hiBound = parsed.maxTemp + 2;
+    const ySpan = Math.max(hiBound - loBound, 4);
+    const xFor = (i) => padL + (tDays.length === 1 ? plotW / 2 : (i / (tDays.length - 1)) * plotW);
+    const yFor = (v) => padT + plotH - ((v - loBound) / ySpan) * plotH;
+
+    const hiPts = tDays.map((d, i) => ({ x: xFor(i), y: yFor(d.high), val: d.high, day: d.day }));
+    const loPts = tDays.map((d, i) => ({ x: xFor(i), y: yFor(d.low !== null ? d.low : d.high - 4), val: d.low !== null ? d.low : null, day: d.day }));
+
+    const hiPath = hiPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const loPath = loPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const ribbonPath = [
+      ...hiPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`),
+      ...loPts.slice().reverse().map((p) => `L${p.x.toFixed(1)},${p.y.toFixed(1)}`),
+      'Z'
+    ].join(' ');
+
+    const zeroLine = parsed.crossesZero
+      ? (() => {
+          const zy = yFor(0).toFixed(1);
+          return `<line x1="${padL}" y1="${zy}" x2="${W - padR}" y2="${zy}" class="wr-spark-zero"/><text x="${padL - 6}" y="${(Number(zy) + 3.5).toFixed(1)}" text-anchor="end" class="wr-spark-zero-lbl">0°</text>`;
+        })()
+      : '';
+
+    const hiNodes = hiPts.map((p) => `
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" class="wr-spark-dot-hi"/>
+      <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" class="wr-spark-val-hi">${fmtSignedTemp(p.val)}</text>
+    `).join('');
+
+    const loNodes = loPts.map((p) => p.val === null ? '' : `
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.9" class="wr-spark-dot-lo"/>
+      <text x="${p.x.toFixed(1)}" y="${(p.y + 13).toFixed(1)}" text-anchor="middle" class="wr-spark-val-lo">${fmtSignedTemp(p.val)}</text>
+    `).join('');
+
+    const xLabels = hiPts.map((p) => `
+      <text x="${p.x.toFixed(1)}" y="${H - 4}" text-anchor="middle" class="wr-spark-day">${escHtml(p.day)}</text>
+    `).join('');
+
+    const uid = `wrGrad_${Math.abs(Math.round(loBound * 10 + hiBound))}_${tDays.length}`;
+    return `
+      <svg viewBox="0 0 ${W} ${H}" class="wr-spark-svg" role="img" aria-label="Temperature outlook from ${fmtSignedTemp(parsed.deepLow)}C to ${fmtSignedTemp(parsed.peakHigh)}C">
+        <defs>
+          <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.16"/>
+          </linearGradient>
+        </defs>
+        ${zeroLine}
+        <path d="${ribbonPath}" fill="url(#${uid})"/>
+        <path d="${loPath}" fill="none" class="wr-spark-line-lo"/>
+        <path d="${hiPath}" fill="none" class="wr-spark-line-hi"/>
+        ${loNodes}
+        ${hiNodes}
+        ${xLabels}
+      </svg>
+    `;
   }
 
   function buildWeeklyForecastModel(hubKey, ed) {
@@ -4513,23 +4748,78 @@
         .map((r) => {
           const isMatch = profile.localOnly || reg.weatherMatch.test(r.name || '') || r.zone === profile.zone;
           const srcHtml = renderSourceLink(r.sourceUrl, r.sourceLabel || 'Forecast', true);
-          const firstSeg = (r.range || '').split(/→|->/)[0] || r.range || '';
-          const cond = inferConditionFromText(firstSeg);
-          const firstT = parseSignedTemp(firstSeg);
-          const tempBadge = firstT !== null ? `${firstT > 0 ? '+' : ''}${firstT}°C` : '';
+          const parsed = parseRegionForecastDays(r.range || '');
+          const firstDay = parsed.days[0] || null;
+          const cond = firstDay ? { icon: firstDay.icon, label: firstDay.condLabel } : inferConditionFromText(r.range || '');
+          const hasHeroTemps = firstDay && firstDay.high !== null;
+          const weekSpanPill = parsed.hasTemps
+            ? `<span class="wr-week-pill">${wxMicroIcon('thermo')}<span>Week ${fmtSignedTemp(parsed.deepLow)} to ${fmtSignedTemp(parsed.peakHigh)}C</span></span>`
+            : '';
+          const sparkSvg = parsed.hasTemps ? renderRegionTempSparklineSvg(parsed) : '';
+          const bodyHtml = parsed.days.length >= 2 && parsed.hasTemps
+            ? `
+              <div class="wr-visual-body">
+                <div class="wr-days-grid" role="list" aria-label="Daily regional forecast">
+                  ${parsed.days.map((d) => {
+                    const bar = thermalBarStyle(d, parsed.minTemp, parsed.maxTemp);
+                    const chips = [];
+                    if (d.precip) chips.push(`<span class="wr-chip is-precip">${wxMicroIcon('precip')}<span>${escHtml(d.precip)}</span></span>`);
+                    if (d.wind) chips.push(`<span class="wr-chip is-wind">${wxMicroIcon('wind')}<span>${escHtml(d.wind)}</span></span>`);
+                    if (d.tag && !chips.length) chips.push(`<span class="wr-chip"><span>${escHtml(d.tag)}</span></span>`);
+                    return `
+                      <div class="wr-day-tile" role="listitem">
+                        <span class="wr-day-name">${escHtml(d.day)}</span>
+                        <span class="wr-day-ico">${weatherIconSvg(d.icon, 28)}</span>
+                        <div class="wr-day-temps">
+                          <strong>${fmtSignedTemp(d.high)}</strong>
+                          ${d.low !== null ? `<span>${fmtSignedTemp(d.low)}</span>` : ''}
+                        </div>
+                        <span class="wr-bar-track" aria-hidden="true"><span class="wr-bar-fill ${bar.toneClass}" style="left:${bar.leftPct}%;width:${bar.widthPct}%;"></span></span>
+                        <div class="wr-chips">${chips.join('')}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                ${sparkSvg ? `
+                  <div class="wr-spark-wrap">
+                    <div class="wr-spark-head">
+                      <span>Temperature Trend</span>
+                      <span class="wr-spark-legend"><span><i style="background:#F59E0B;"></i>High</span><span><i style="background:#38BDF8;"></i>Low</span></span>
+                    </div>
+                    ${sparkSvg}
+                  </div>
+                ` : ''}
+              </div>
+            `
+            : `<div class="weather-range">${escHtml(r.range)}</div>`;
+
           return `
             <article class="weather-region${isMatch ? ' active-zone' : ''}">
-              <div class="weather-region-head-row">
-                <strong style="font-size:14px;">${escHtml(r.name)}</strong>
-                <span class="weather-region-temp">${weatherIconSvg(cond.icon, 24)}<span>${escHtml(tempBadge)}</span></span>
+              <header class="wr-hero">
+                <div class="wr-hero-left">
+                  <h3 class="wr-title">${escHtml(r.name)}</h3>
+                  <div class="wr-badges">
+                    <span class="badge ${isMatch ? 'badge-primary' : 'badge-neutral'}">${isMatch ? 'Your Area · ' : ''}${escHtml(r.zoneLabel)}</span>
+                    <span class="badge badge-neutral">${escHtml(cond.label)}</span>
+                    ${weekSpanPill}
+                  </div>
+                </div>
+                ${hasHeroTemps ? `
+                  <div class="wr-hero-right">
+                    ${weatherIconSvg(cond.icon, 40)}
+                    <div class="wr-hero-temps">
+                      <span class="wr-hero-hi">${fmtSignedTemp(firstDay.high)}C</span>
+                      ${firstDay.low !== null ? `<span class="wr-hero-lo">Low ${fmtSignedTemp(firstDay.low)}C</span>` : ''}
+                    </div>
+                  </div>
+                ` : ''}
+              </header>
+              ${bodyHtml}
+              <div class="wr-impact-box">
+                ${wxMicroIcon('impact')}
+                <p>${escHtml(r.impact)}</p>
               </div>
-              <div class="call-top">
-                <span class="badge ${isMatch ? 'badge-primary' : 'badge-neutral'}">${isMatch ? 'Your Area · ' : ''}${escHtml(r.zoneLabel)}</span>
-                <span class="badge badge-neutral">${escHtml(cond.label)}</span>
-              </div>
-              <div class="weather-range">${escHtml(r.range)}</div>
-              <p class="weather-impact">${escHtml(r.impact)}</p>
-              ${srcHtml ? `<div class="card-foot-link">${srcHtml}</div>` : ''}
+              ${srcHtml ? `<footer class="wr-foot">${srcHtml}</footer>` : ''}
             </article>
           `;
         })
