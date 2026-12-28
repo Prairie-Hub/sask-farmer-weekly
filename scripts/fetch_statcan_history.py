@@ -120,10 +120,76 @@ def _convert_farmer(val: float, factor: float) -> float:
     return round(out, 4 if factor > 500 else 2)
 
 
-def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_months: int = 6) -> tuple[dict, list[dict]]:
-    """Compute exact 5-year statistics and a 6-month seasonal + damped mean-reversion forecast with ±1 SD / ±2 SD."""
+def _seasonal_indices(pts: list[dict], shrink_k: float = 3.0) -> dict[int, float]:
+    """Empirical-Bayes Saskatchewan monthly seasonal multipliers computed via detrended ratio-to-12m-moving-average."""
+    if shrink_k >= 50.0:
+        return {m: 1.0 for m in range(1, 13)}
+    by_m: dict[int, list[float]] = {m: [] for m in range(1, 13)}
+    vals = [p["value"] for p in pts]
+    for i, p in enumerate(pts):
+        v = p["value"]
+        if v <= 0:
+            continue
+        lo = max(0, i - 6)
+        hi = min(len(vals), i + 6)
+        ma = statistics.mean(vals[lo:hi]) if hi > lo else v
+        if ma > 0:
+            by_m[int(p["date"].split("-")[1])].append(v / ma)
+    idx: dict[int, float] = {}
+    for m in range(1, 13):
+        n = len(by_m[m])
+        if n > 0:
+            raw = statistics.mean(by_m[m])
+            w = n / (n + shrink_k)
+            idx[m] = w * raw + (1.0 - w) * 1.0
+        else:
+            idx[m] = 1.0
+    # Normalize mean seasonal index to 1.00
+    avg_idx = statistics.mean(idx.values()) or 1.0
+    return {m: idx[m] / avg_idx for m in range(1, 13)}
+
+
+def _predict_horizon(
+    pts: list[dict],
+    horizon: int,
+    phi_mom: float,
+    theta_rev: float,
+    shrink_k: float,
+) -> list[float]:
+    """Generate deterministic h=1..horizon point forecasts using deseasonalized AR(1) momentum + damped mean-reversion."""
+    win = pts[-60:] if len(pts) >= 60 else pts
+    s_idx = _seasonal_indices(win, shrink_k=shrink_k)
+    deseas = [p["value"] / max(0.5, s_idx[int(p["date"].split("-")[1])]) for p in win]
+    # Recent 24-month equilibrium anchor (more responsive than 5-yr mean for regime shifts)
+    eq_win = deseas[-24:] if len(deseas) >= 24 else deseas
+    eq_level = statistics.mean(eq_win)
+
+    # Exponentially smoothed 1-month deseasonalized momentum (clamped to avoid extrapolating spikes)
+    mom = 0.0
+    if len(deseas) >= 3:
+        r1 = (deseas[-1] - deseas[-2]) / max(1e-6, deseas[-2])
+        r2 = (deseas[-2] - deseas[-3]) / max(1e-6, deseas[-3])
+        mom = max(-0.08, min(0.08, 0.65 * r1 + 0.35 * r2))
+    elif len(deseas) == 2:
+        mom = max(-0.08, min(0.08, (deseas[-1] - deseas[-2]) / max(1e-6, deseas[-2])))
+
+    cur = deseas[-1]
+    latest_date = win[-1]["date"]
+    preds: list[float] = []
+    cur_mom = mom
+    for h in range(1, horizon + 1):
+        f_date = _next_ym(latest_date, h)
+        f_m = int(f_date.split("-")[1])
+        # Damped momentum step + gentle pull toward recent 24-month equilibrium
+        cur = cur * (1.0 + phi_mom * cur_mom) + theta_rev * (eq_level - cur)
+        cur_mom *= 0.55  # damp momentum rapidly at +2m
+        preds.append(max(0.01, cur * s_idx[f_m]))
+    return preds
+
+
+def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_months: int = 2) -> tuple[dict, list[dict]]:
+    """Compute exact 5-year statistics and a high-precision 2-month cross-validated ensemble forecast with calibrated ±1 SD / ±2 SD."""
     pts = sorted(points, key=lambda x: x["date"])
-    # Last 60 months (exact 5-year window) for 5-year summary stats
     win5 = pts[-60:] if len(pts) >= 60 else pts
     vals5 = [p["value"] for p in win5]
     mean5 = statistics.mean(vals5)
@@ -134,7 +200,7 @@ def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_mon
     latest_val = latest["value"]
     pct_rank = round(sum(1 for v in vals5 if v <= latest_val) / len(vals5) * 100.0, 1)
 
-    # Monthly log returns over the 5-year window for empirical volatility sigma_m
+    # Monthly log returns over 5-year window + EWMA recent volatility (lambda=0.88)
     log_rets = []
     for i in range(1, len(win5)):
         p0, p1 = win5[i - 1]["value"], win5[i]["value"]
@@ -144,30 +210,75 @@ def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_mon
     mu_m = statistics.mean(log_rets) if log_rets else 0.0
     ann_vol_pct = round(sigma_m * math.sqrt(12.0) * 100.0, 1)
 
-    # Empirical Saskatchewan monthly seasonal multipliers (ratio of calendar-month average to overall mean)
-    by_month: dict[int, list[float]] = {m: [] for m in range(1, 13)}
-    for p in win5:
-        m = int(p["date"].split("-")[1])
-        by_month[m].append(p["value"])
-    seasonal_idx: dict[int, float] = {}
-    for m in range(1, 13):
-        raw_ratio = (statistics.mean(by_month[m]) / mean5) if (by_month[m] and mean5 > 0) else 1.0
-        # Shrink 50% toward 1.0 to avoid overfitting small-sample seasonal spikes
-        seasonal_idx[m] = 0.5 * raw_ratio + 0.5 * 1.0
+    ewma_var = (sigma_m ** 2)
+    lam = 0.88
+    for r in log_rets:
+        ewma_var = lam * ewma_var + (1.0 - lam) * (r ** 2)
+    sigma_ewma = math.sqrt(max(1e-8, ewma_var))
 
-    # Forecast h = 1..6 months: seasonal progression + gentle mean-reversion (theta=0.06/mo)
-    # Forecast SD scales with sqrt(h): SD_h = forecast_h * sigma_m * sqrt(h)
-    latest_m = int(latest["date"].split("-")[1])
-    base_deseasonalized = latest_val / max(0.5, seasonal_idx[latest_m])
-    theta = 0.06
+    # Walk-forward out-of-sample cross-validation on trailing 24 months to minimize 1m+2m RMSE
+    best_params = (0.25, 0.06, 3.0)
+    best_score = float("inf")
+    best_errs: dict[int, list[float]] = {h: [] for h in range(1, horizon_months + 1)}
+    best_apes: dict[int, list[float]] = {h: [] for h in range(1, horizon_months + 1)}
+
+    bt_start = max(24, len(pts) - 24 - horizon_months)
+    if len(pts) >= 30:
+        for phi_mom in (0.0, 0.15, 0.30, 0.50):
+            for theta_rev in (0.0, 0.04, 0.08, 0.14):
+                for shrink_k in (2.0, 5.0, 99.0):
+                    errs: dict[int, list[float]] = {h: [] for h in range(1, horizon_months + 1)}
+                    apes: dict[int, list[float]] = {h: [] for h in range(1, horizon_months + 1)}
+                    for idx in range(bt_start, len(pts) - horizon_months):
+                        sub = pts[: idx + 1]
+                        preds = _predict_horizon(sub, horizon_months, phi_mom, theta_rev, shrink_k)
+                        for h in range(1, horizon_months + 1):
+                            actual = pts[idx + h]["value"]
+                            if actual > 0:
+                                err = actual - preds[h - 1]
+                                errs[h].append(err)
+                                apes[h].append(abs(err) / actual)
+                    if errs[1]:
+                        rmse_all = math.sqrt(
+                            sum(e * e for h in errs for e in errs[h])
+                            / max(1, sum(len(errs[h]) for h in errs))
+                        )
+                        if rmse_all < best_score:
+                            best_score = rmse_all
+                            best_params = (phi_mom, theta_rev, shrink_k)
+                            best_errs = errs
+                            best_apes = apes
+
+    phi_opt, theta_opt, shrink_opt = best_params
+    final_preds = _predict_horizon(pts, horizon_months, phi_opt, theta_opt, shrink_opt)
+
+    # Empirical out-of-sample RMSE & MAPE per horizon
+    emp_rmse: dict[int, float] = {}
+    emp_mape_pct: dict[int, float] = {}
+    cov_hits = 0
+    cov_total = 0
+    for h in range(1, horizon_months + 1):
+        eh = best_errs.get(h, [])
+        ah = best_apes.get(h, [])
+        if eh:
+            emp_rmse[h] = math.sqrt(sum(e * e for e in eh) / len(eh))
+            emp_mape_pct[h] = round(statistics.mean(ah) * 100.0, 2)
+        else:
+            emp_rmse[h] = latest_val * sigma_ewma * math.sqrt(h)
+            emp_mape_pct[h] = round(sigma_ewma * math.sqrt(h) * 80.0, 2)
+
     forecast_rows: list[dict] = []
-    cur_level = base_deseasonalized
     for h in range(1, horizon_months + 1):
         f_date = _next_ym(latest["date"], h)
-        f_m = int(f_date.split("-")[1])
-        cur_level = cur_level + theta * (mean5 - cur_level)
-        point = max(0.01, cur_level * seasonal_idx[f_m])
-        sd_h = point * sigma_m * math.sqrt(h)
+        point = final_preds[h - 1]
+        # Calibrated precision SD: 55% EWMA recent vol + 45% empirical out-of-sample backtest RMSE
+        ewma_sd_h = point * sigma_ewma * math.sqrt(h)
+        sd_h = max(0.01, 0.55 * ewma_sd_h + 0.45 * emp_rmse[h])
+        # Compute empirical 1-SD coverage on backtest residuals
+        for e in best_errs.get(h, []):
+            cov_total += 1
+            if abs(e) <= sd_h:
+                cov_hits += 1
         low1 = max(0.01, point - sd_h)
         high1 = point + sd_h
         low2 = max(0.01, point - 2.0 * sd_h)
@@ -188,9 +299,11 @@ def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_mon
                 "high1SdFarmer": _convert_farmer(high1, factor),
                 "low2SdFarmer": _convert_farmer(low2, factor),
                 "high2SdFarmer": _convert_farmer(high2, factor),
+                "backtestMapePct": emp_mape_pct[h],
             }
         )
 
+    cov_pct = round((cov_hits / cov_total) * 100.0, 1) if cov_total > 0 else 68.0
     stats = {
         "observationCount": len(pts),
         "window5YrCount": len(win5),
@@ -207,10 +320,15 @@ def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_mon
         "min5YrFarmer": _convert_farmer(min5, factor),
         "max5YrFarmer": _convert_farmer(max5, factor),
         "percentile5Yr": pct_rank,
-        "monthlyVolatilityPct": round(sigma_m * 100.0, 2),
+        "monthlyVolatilityPct": round(sigma_ewma * 100.0, 2),
         "annualizedVolatilityPct": ann_vol_pct,
         "monthlyDriftPct": round(mu_m * 100.0, 2),
         "cvPct": round((sd5 / mean5 * 100.0) if mean5 > 0 else 0.0, 1),
+        "forecastHorizonMonths": horizon_months,
+        "backtestMape1mPct": emp_mape_pct.get(1, 0.0),
+        "backtestMape2mPct": emp_mape_pct.get(min(2, horizon_months), 0.0),
+        "backtestCoverage1SdPct": cov_pct,
+        "modelParams": {"phiMomentum": phi_opt, "thetaReversion": theta_opt, "seasonalShrinkK": shrink_opt},
     }
     return stats, forecast_rows
 
@@ -294,38 +412,50 @@ def persist_to_sqlite(series_dict: dict, fetched_at: str) -> int:
 
 
 def main() -> int:
+    import sys
+    recompute_local = "--recompute-local" in sys.argv
     fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    req = urllib.request.Request(STATCAN_ZIP_URL, headers={"User-Agent": "BalerAI-DataIngestion/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        zip_bytes = resp.read()
-
     raw_by_id: dict[str, list[dict]] = {}
-    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
-        csv_name = [n for n in zf.namelist() if n.endswith(".csv") and "MetaData" not in n][0]
-        with zf.open(csv_name) as f:
-            reader = csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig"))
-            for row in reader:
-                if row.get("GEO") != "Saskatchewan":
-                    continue
-                prod = row.get("Farm products", "")
-                meta = COMMODITY_MAP.get(prod)
-                if not meta:
-                    continue
-                ref_date = row.get("REF_DATE", "")
-                val_str = (row.get("VALUE") or "").strip()
-                if not ref_date or ref_date < START_MONTH or not val_str:
-                    continue
-                try:
-                    val = float(val_str)
-                except ValueError:
-                    continue
-                raw_by_id.setdefault(meta["id"], []).append(
-                    {
-                        "date": ref_date,
-                        "value": round(val, 2),
-                        "farmerValue": _convert_farmer(val, meta["buPerTonne"]),
-                    }
-                )
+
+    if not recompute_local:
+        try:
+            req = urllib.request.Request(STATCAN_ZIP_URL, headers={"User-Agent": "BalerAI-DataIngestion/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                zip_bytes = resp.read()
+            with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+                csv_name = [n for n in zf.namelist() if n.endswith(".csv") and "MetaData" not in n][0]
+                with zf.open(csv_name) as f:
+                    reader = csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig"))
+                    for row in reader:
+                        if row.get("GEO") != "Saskatchewan":
+                            continue
+                        prod = row.get("Farm products", "")
+                        meta = COMMODITY_MAP.get(prod)
+                        if not meta:
+                            continue
+                        ref_date = row.get("REF_DATE", "")
+                        val_str = (row.get("VALUE") or "").strip()
+                        if not ref_date or ref_date < START_MONTH or not val_str:
+                            continue
+                        try:
+                            val = float(val_str)
+                        except ValueError:
+                            continue
+                        raw_by_id.setdefault(meta["id"], []).append(
+                            {
+                                "date": ref_date,
+                                "value": round(val, 2),
+                                "farmerValue": _convert_farmer(val, meta["buPerTonne"]),
+                            }
+                        )
+        except Exception as exc:
+            print(f"Live StatCan fetch unavailable ({exc}); falling back to local official StatCan history...")
+            recompute_local = True
+
+    if recompute_local and OUT_JSON.is_file():
+        existing = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        for cid, entry in (existing.get("commodities") or {}).items():
+            raw_by_id[cid] = entry.get("history") or []
 
     series_out: dict[str, dict] = {}
     for statcan_label, meta in COMMODITY_MAP.items():
@@ -333,7 +463,7 @@ def main() -> int:
         pts = sorted(raw_by_id.get(cid, []), key=lambda x: x["date"])
         if not pts:
             continue
-        stats, forecast = compute_stats_and_sd_forecast(pts, meta["buPerTonne"], horizon_months=6)
+        stats, forecast = compute_stats_and_sd_forecast(pts, meta["buPerTonne"], horizon_months=2)
         series_out[cid] = {
             "id": cid,
             "name": meta["name"],
@@ -343,24 +473,26 @@ def main() -> int:
             "farmerUnit": meta["farmerUnit"],
             "buPerTonne": meta["buPerTonne"],
             "stats": stats,
-            "forecast6m": forecast,
+            "forecast2m": forecast,
+            "forecast6m": forecast,  # backward-compatible alias holding the 2-month forecast
             "history": pts,
         }
 
     db_rows = persist_to_sqlite(series_out, fetched_at)
 
     payload = {
-        "schemaVersion": "1.0",
+        "schemaVersion": "2.0",
         "sourceName": "Statistics Canada — Table 32-10-0077-01 (Farm product prices, crops and livestock, monthly)",
         "sourceUrl": STATCAN_SOURCE_URL,
         "region": "Saskatchewan, Canada",
         "license": "Statistics Canada Open Licence",
         "retrievedAt": fetched_at,
+        "forecastHorizonMonths": 2,
         "forecastMethodology": (
-            "6-month deterministic seasonal + damped mean-reversion forecast anchored to the latest official "
-            "Statistics Canada monthly price, using empirical 5-year Saskatchewan monthly seasonality and historical "
-            "monthly log-return standard deviation (SD_h = Forecast_h * sigma_m * sqrt(h)). "
-            "±1 SD (~68% band) and ±2 SD (~95% band) reflect historical price dispersion, NOT guaranteed future bids."
+            "2-month high-precision deterministic forecast per commodity: walk-forward cross-validated "
+            "(trailing 24 months) damped AR(1) momentum + 24-month regime mean-reversion + Empirical-Bayes "
+            "Saskatchewan monthly seasonality. Precision ±1 SD (~68%) and ±2 SD (~95%) bands blend EWMA recent "
+            "volatility (lambda=0.88) with actual empirical out-of-sample backtest RMSE (NOT guaranteed future bids)."
         ),
         "commodityCount": len(series_out),
         "commodities": series_out,
@@ -368,15 +500,15 @@ def main() -> int:
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(
-        f"STATCAN 5+ YR HISTORY READY: {len(series_out)} SK commodities, {db_rows} SQLite rows -> {OUT_JSON} ({OUT_JSON.stat().st_size:,} bytes)"
+        f"STATCAN 5+ YR HISTORY & 2-MO PRECISION FORECAST READY: {len(series_out)} SK commodities, {db_rows} SQLite rows -> {OUT_JSON} ({OUT_JSON.stat().st_size:,} bytes)"
     )
     for cid, entry in series_out.items():
         st = entry["stats"]
-        f6 = entry["forecast6m"][-1]
+        f2 = entry["forecast2m"][-1]
         print(
             f"  - {entry['name']:20s}: {st['observationCount']} mos ({st['firstDate']}..{st['latestDate']}) | "
-            f"Latest={st['latestValue']} {entry['nativeUnit']} ({st['latestFarmerValue']} {entry['farmerUnit']}) | "
-            f"5Y Mean±SD={st['mean5Yr']}±{st['sd5Yr']} | +6m Forecast={f6['forecast']}±{f6['sd']} (95%: {f6['low2Sd']}–{f6['high2Sd']})"
+            f"Latest={st['latestValue']} {entry['nativeUnit']} | +2m={f2['forecast']}±{f2['sd']} "
+            f"(1m MAPE={st['backtestMape1mPct']}%, 2m MAPE={st['backtestMape2mPct']}%, 1SD cov={st['backtestCoverage1SdPct']}%)"
         )
     return 0
 

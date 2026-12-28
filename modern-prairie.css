@@ -921,14 +921,19 @@ td.num {
 }
 
 /* Farm Economics Snapshot SVG Gauge & Dividers in Dark Mode */
-:root[data-theme="dark"] .bai-gauge-svg path:first-of-type {
+:root[data-theme="dark"] .bai-gauge-svg path:first-of-type,
+:root[data-theme="dark"] .bai-gauge-track {
   stroke: #332f2b !important;
 }
-:root[data-theme="dark"] .bai-gauge-svg text:first-of-type {
+:root[data-theme="dark"] .bai-gauge-arc {
+  stroke: #22c55e !important;
+}
+:root[data-theme="dark"] .bai-gauge-svg text:first-of-type,
+:root[data-theme="dark"] .bai-gauge-val {
   fill: #4ade80 !important;
 }
-:root[data-theme="dark"] .bai-gauge-svg text:last-of-type {
-  fill: #d6d3d1 !important;
+:root[data-theme="dark"] .bai-gauge-caption {
+  color: #d6d3d1 !important;
 }
 :root[data-theme="dark"] .bai-mini-stats,
 :root[data-theme="dark"] hr {

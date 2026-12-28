@@ -630,8 +630,8 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         return { fcRows, sdKpis, hasFan, overflow };
                     }"""
                 )
-                if mkt_5yr_chk["fcRows"] != 6 or mkt_5yr_chk["sdKpis"] != 4 or not mkt_5yr_chk["hasFan"] or mkt_5yr_chk["overflow"]:
-                    errors.append(f"[{label}] #markets 5-year StatCan history & 6-month SD forecast check failed: {mkt_5yr_chk}")
+                if mkt_5yr_chk["fcRows"] != 2 or mkt_5yr_chk["sdKpis"] != 4 or not mkt_5yr_chk["hasFan"] or mkt_5yr_chk["overflow"]:
+                    errors.append(f"[{label}] #markets 5-year StatCan history & 2-month precision SD forecast check failed: {mkt_5yr_chk}")
                 if screenshots_dir:
                     page.wait_for_timeout(100)
                     page.screenshot(path=str(screenshots_dir / f"{label}_markets_5yr_sd.png"))

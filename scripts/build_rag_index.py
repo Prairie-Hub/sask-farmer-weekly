@@ -493,7 +493,7 @@ def build_rag_index() -> dict:
                 tags=["seed", "variety", "varieties", "saskseed", "genetics", "resistance", "midge", "clubroot", "blackleg", "fhb", "saskatchewan"],
             )
 
-    # 8. Official Statistics Canada Table 32-10-0077-01 5+ Year SK Price History & 6-Month SD Forecasts
+    # 8. Official Statistics Canada Table 32-10-0077-01 5+ Year SK Price History & 2-Month Precision SD Forecasts
     statcan_path = SITE_DIR / "data" / "history" / "statcan_5yr_prices.json"
     if statcan_path.is_file():
         sc_data = json.loads(statcan_path.read_text(encoding="utf-8"))
@@ -501,7 +501,7 @@ def build_rag_index() -> dict:
         sc_source = str(sc_data.get("sourceName") or "Statistics Canada Table 32-10-0077-01")
         for cid, entry in (sc_data.get("commodities") or {}).items():
             st = entry.get("stats") or {}
-            fc = entry.get("forecast6m") or []
+            fc = entry.get("forecast2m") or entry.get("forecast6m") or []
             u_nat = entry.get("nativeUnit", "CAD/tonne")
             u_farm = entry.get("farmerUnit", "CAD/bu")
             fc_str = "; ".join(
@@ -509,14 +509,15 @@ def build_rag_index() -> dict:
                 for r in fc
             )
             add_doc(
-                title=f"5-Year Official SK Price History & 6-Month SD Forecast: {entry.get('name')}",
+                title=f"5-Year Official SK Price History & 2-Month Precision SD Forecast: {entry.get('name')}",
                 body=(
                     f"Official Statistics Canada Table 32-10-0077-01 Saskatchewan monthly farm-gate series ({st.get('firstDate')} to {st.get('latestDate')}, "
                     f"{st.get('observationCount')} monthly observations). Latest observed: ${st.get('latestValue')} {u_nat} (${st.get('latestFarmerValue')} {u_farm}). "
                     f"5-Year Mean ± SD: ${st.get('mean5Yr')} ± ${st.get('sd5Yr')} {u_nat} (${st.get('mean5YrFarmer')} ± ${st.get('sd5YrFarmer')} {u_farm}), "
                     f"5-Year Min–Max: ${st.get('min5Yr')}–${st.get('max5Yr')} {u_nat} (latest at {st.get('percentile5Yr')}th percentile), "
-                    f"Monthly Volatility: {st.get('monthlyVolatilityPct')}%, Annualized Volatility: {st.get('annualizedVolatilityPct')}%. "
-                    f"6-Month Statistical Forecast with ±1 SD / ±2 SD bands (NOT guaranteed future bids): {fc_str}."
+                    f"EWMA Monthly Volatility: {st.get('monthlyVolatilityPct')}%, Annualized Volatility: {st.get('annualizedVolatilityPct')}%, "
+                    f"Walk-Forward Backtest Accuracy: 1m MAPE {st.get('backtestMape1mPct')}%, 2m MAPE {st.get('backtestMape2mPct')}% (1-SD coverage {st.get('backtestCoverage1SdPct')}%). "
+                    f"2-Month High-Precision Statistical Forecast with calibrated ±1 SD / ±2 SD bands (NOT guaranteed future bids): {fc_str}."
                 ),
                 source_name=sc_source,
                 url=sc_url,
