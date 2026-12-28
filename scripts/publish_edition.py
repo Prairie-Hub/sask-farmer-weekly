@@ -567,7 +567,9 @@ def sync_seo_files(archive: list[dict]) -> None:
         return f"{lastmod}-baler-ai"
 
     doc = re.sub(r'(href="\./styles\.css)(?:\?[^"]*)?(")', rf'\g<1>?v={_asset_ver_for("styles.css")}\g<2>', doc, count=1)
+    doc = re.sub(r'(href="\./modern-prairie\.css)(?:\?[^"]*)?(")', rf'\g<1>?v={_asset_ver_for("modern-prairie.css")}\g<2>', doc, count=1)
     doc = re.sub(r'(src="\./app\.js)(?:\?[^"]*)?(")', rf'\g<1>?v={_asset_ver_for("app.js")}\g<2>', doc, count=1)
+    doc = re.sub(r'(src="\./modern-prairie\.js)(?:\?[^"]*)?(")', rf'\g<1>?v={_asset_ver_for("modern-prairie.js")}\g<2>', doc, count=1)
     for lib_name in ("economics.js", "market-adapters.js", "baler-ai.js"):
         doc = re.sub(
             rf'(src="\./lib/{re.escape(lib_name)})(?:\?[^"]*)?(")',

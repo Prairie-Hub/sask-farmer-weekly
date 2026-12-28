@@ -15,7 +15,13 @@
 /styles.css
   Cache-Control: no-cache, must-revalidate
 
+/modern-prairie.css
+  Cache-Control: no-cache, must-revalidate
+
 /app.js
+  Cache-Control: no-cache, must-revalidate
+
+/modern-prairie.js
   Cache-Control: no-cache, must-revalidate
 
 /data/weekly-issue.json
