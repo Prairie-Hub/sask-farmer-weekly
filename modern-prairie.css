@@ -381,36 +381,96 @@ td.num {
 
 /* Night Cab Dark Mode (Opt-in via [data-theme="dark"] toggle for low-glare night cab use) */
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --bg-canvas: #0c0a09;
-  --bg-surface: #1c1917;
-  --bg-subtle: #292524;
+  --bg-surface: #181614;
+  --bg-subtle: #24211e;
   --text-primary: #f5f5f4;
-  --text-secondary: #a8a29e;
-  --border-subtle: #292524;
+  --text-secondary: #b8b2a8;
+  --border-subtle: rgba(245, 245, 244, 0.14);
   --bt-canvas: #0c0a09;
-  --bt-surface: #1c1917;
-  --bt-surface-subtle: #292524;
-  --bt-border-hairline: rgba(245, 245, 244, 0.12);
+  --bt-surface: #181614;
+  --bt-surface-subtle: #24211e;
+  --bt-border-hairline: rgba(245, 245, 244, 0.14);
+  --prairie-green: #4ade80;
+  --prairie-green-bg: rgba(34, 197, 94, 0.18);
+  --alert-red: #f87171;
+  --alert-red-bg: rgba(239, 68, 68, 0.18);
 }
 
+/* Override core styles.css variables scoped on body so all legacy & BALER AI components inherit dark mode */
+:root[data-theme="dark"] body,
 :root[data-theme="dark"] body.bai-app {
+  color-scheme: dark;
+  --bg: #0c0a09;
+  --surface: #181614;
+  --surface-alt: #24211e;
+  --ink: #f5f5f4;
+  --muted: #b8b2a8;
+  --pine: #4ade80;
+  --pine-hover: #86efac;
+  --pine-ink: #071b10;
+  --wheat: #fbbf24;
+  --wheat-soft: rgba(251, 191, 36, 0.15);
+  --border: rgba(245, 245, 244, 0.14);
+  --border-strong: rgba(245, 245, 244, 0.24);
+  --success: #4ade80;
+  --success-bg: rgba(34, 197, 94, 0.16);
+  --warning: #fbbf24;
+  --warning-bg: rgba(245, 158, 11, 0.16);
+  --error: #f87171;
+  --error-bg: rgba(239, 68, 68, 0.16);
+  --primary-bg: rgba(74, 222, 128, 0.14);
   background-color: #0c0a09;
   color: #f5f5f4;
 }
 
-:root[data-theme="dark"] .site-header,
-:root[data-theme="dark"] .sticky-filter-bar,
-:root[data-theme="dark"] .wire-bar,
-:root[data-theme="dark"] .bai-sidebar {
-  background: rgba(28, 25, 23, 0.94);
-  border-color: rgba(245, 245, 244, 0.12);
-  color: #f5f5f4;
+:root[data-theme="dark"] a {
+  color: #6ee7b7;
+}
+:root[data-theme="dark"] a:hover {
+  color: #a7f3d0;
 }
 
+/* Header, Topbar, Sticky Bar, Wire Ribbon & Sidebar */
+:root[data-theme="dark"] .site-header,
+:root[data-theme="dark"] .bai-topbar,
+:root[data-theme="dark"] .sticky-filter-bar,
+:root[data-theme="dark"] .bt-sticky-bar,
+:root[data-theme="dark"] .wire-bar,
+:root[data-theme="dark"] .bai-sidebar {
+  background: rgba(24, 22, 20, 0.96) !important;
+  border-color: rgba(245, 245, 244, 0.14) !important;
+  color: #f5f5f4 !important;
+}
+
+:root[data-theme="dark"] .bai-sidebar-link,
+:root[data-theme="dark"] .bai-sidebar-search-btn,
+:root[data-theme="dark"] .bai-sidebar-close-btn {
+  background: #24211e !important;
+  color: #f5f5f4 !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
+}
+:root[data-theme="dark"] .bai-sidebar-link:hover,
+:root[data-theme="dark"] .bai-sidebar-link.active,
+:root[data-theme="dark"] .bai-sidebar-link[aria-current="page"] {
+  background: rgba(74, 222, 128, 0.18) !important;
+  color: #86efac !important;
+}
+:root[data-theme="dark"] .bai-sidebar-section-label,
+:root[data-theme="dark"] .sticky-label {
+  color: #b8b2a8 !important;
+}
+
+/* All Panels, Cards, Modals & Sub-surfaces (fixes white-on-white .panel & hardcoded light cards) */
+:root[data-theme="dark"] .panel,
 :root[data-theme="dark"] .card,
+:root[data-theme="dark"] .bt-card,
 :root[data-theme="dark"] .zone-card,
 :root[data-theme="dark"] .call-card,
 :root[data-theme="dark"] .aw-panel,
+:root[data-theme="dark"] .aw-day-card,
+:root[data-theme="dark"] .aw-index-card,
 :root[data-theme="dark"] .bai-dash-hero,
 :root[data-theme="dark"] .bai-kpi-card,
 :root[data-theme="dark"] .bai-bento-card,
@@ -419,13 +479,58 @@ td.num {
 :root[data-theme="dark"] .bai-ai-panel,
 :root[data-theme="dark"] .bai-ai-main-card,
 :root[data-theme="dark"] .bai-eco-filter-bar,
+:root[data-theme="dark"] .bai-eco-pane,
 :root[data-theme="dark"] .bai-m3-kpi,
-:root[data-theme="dark"] .profile-bar.profile-map-bar {
-  background: #1c1917;
-  border-color: rgba(245, 245, 244, 0.12);
-  color: #f5f5f4;
+:root[data-theme="dark"] .bai-m3-card,
+:root[data-theme="dark"] .bai-wiz-modal,
+:root[data-theme="dark"] .bai-wiz-body,
+:root[data-theme="dark"] .bai-plot-card,
+:root[data-theme="dark"] .bai-farm-builder-spotlight,
+:root[data-theme="dark"] .profile-bar.profile-map-bar,
+:root[data-theme="dark"] .sk-map-frame,
+:root[data-theme="dark"] .banner-caption,
+:root[data-theme="dark"] .section-banner figcaption,
+:root[data-theme="dark"] .page-banner-cap,
+:root[data-theme="dark"] .visual-banner-cap {
+  background: #181614 !important;
+  border-color: rgba(245, 245, 244, 0.14) !important;
+  color: #f5f5f4 !important;
 }
 
+/* Secondary nested containers inside panels */
+:root[data-theme="dark"] .bai-eco-profile-sync,
+:root[data-theme="dark"] .bai-eco-scope-pills,
+:root[data-theme="dark"] .bai-ai-active-header,
+:root[data-theme="dark"] .bai-ai-farm-badge,
+:root[data-theme="dark"] .bai-saved-row,
+:root[data-theme="dark"] .bai-ai-msg-bot,
+:root[data-theme="dark"] .bai-ai-quick-btn,
+:root[data-theme="dark"] .bai-consent-card,
+:root[data-theme="dark"] .calc-box,
+:root[data-theme="dark"] .calc-output,
+:root[data-theme="dark"] .section-icon-badge {
+  background: #24211e !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
+  color: #f5f5f4 !important;
+}
+
+:root[data-theme="dark"] .bai-saved-row.is-selected {
+  background: rgba(34, 197, 94, 0.16) !important;
+  border-color: rgba(74, 222, 128, 0.4) !important;
+}
+
+/* Global Legal Disclaimer remains ultra-legible in dark mode */
+:root[data-theme="dark"] #bai-global-legal-disclaimer {
+  background: #1e1b18 !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
+  border-left: 4px solid #4ade80 !important;
+  color: #e7e5e4 !important;
+}
+:root[data-theme="dark"] #bai-global-legal-disclaimer strong {
+  color: #fafaf9 !important;
+}
+
+/* Typography & Muted Labels */
 :root[data-theme="dark"] .bai-topbar-brand-pill strong,
 :root[data-theme="dark"] .bai-topbar-title,
 :root[data-theme="dark"] .wire-value,
@@ -436,24 +541,224 @@ td.num {
 :root[data-theme="dark"] h1,
 :root[data-theme="dark"] h2,
 :root[data-theme="dark"] h3,
-:root[data-theme="dark"] h4 {
+:root[data-theme="dark"] h4,
+:root[data-theme="dark"] strong,
+:root[data-theme="dark"] .bai-donut-row span,
+:root[data-theme="dark"] .bai-donut-row strong,
+:root[data-theme="dark"] .bai-bar-label,
+:root[data-theme="dark"] .bai-toggle-row,
+:root[data-theme="dark"] .bai-toggle-row span {
+  color: #fafaf9 !important;
+}
+
+:root[data-theme="dark"] .section-sub,
+:root[data-theme="dark"] .wire-label,
+:root[data-theme="dark"] .bai-dir-meta,
+:root[data-theme="dark"] .bai-dir-meta span,
+:root[data-theme="dark"] .bai-dir-card p,
+:root[data-theme="dark"] .aw-temp-lo,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] label,
+:root[data-theme="dark"] .bai-bar-sub,
+:root[data-theme="dark"] .bai-donut-center text,
+:root[data-theme="dark"] .bai-eco-chart-legend,
+:root[data-theme="dark"] .bai-eco-sub,
+:root[data-theme="dark"] .bai-ai-panel p {
+  color: #c2bcb2 !important;
+}
+
+:root[data-theme="dark"] .wire-sub,
+:root[data-theme="dark"] .wire-delta.up,
+:root[data-theme="dark"] .pos,
+:root[data-theme="dark"] .delta-up {
+  color: #6ee7b7 !important;
+}
+
+:root[data-theme="dark"] .wire-delta.down,
+:root[data-theme="dark"] .neg,
+:root[data-theme="dark"] .delta-down {
+  color: #fca5a5 !important;
+}
+
+/* Form Controls, Selects, Inputs & Buttons (fixes dark text on dark inputs/selects) */
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .sticky-select,
+:root[data-theme="dark"] .bai-edition-select {
+  background-color: #24211e !important;
+  color: #fafaf9 !important;
+  border: 1px solid rgba(245, 245, 244, 0.24) !important;
+}
+
+:root[data-theme="dark"] select option {
+  background-color: #181614;
   color: #fafaf9;
 }
 
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #a8a29e !important;
+}
+
+/* Interactive Buttons, Pills & Tabs */
+:root[data-theme="dark"] #bai-sidebar-mobile-btn,
+:root[data-theme="dark"] .bai-topbar-btn,
+:root[data-theme="dark"] .bai-topbar-icon-btn,
+:root[data-theme="dark"] .bai-topbar-user-btn,
+:root[data-theme="dark"] .btn,
+:root[data-theme="dark"] .btn-sm,
+:root[data-theme="dark"] .btn-ghost,
+:root[data-theme="dark"] .btn-secondary,
+:root[data-theme="dark"] .btn-outline,
+:root[data-theme="dark"] .pill,
+:root[data-theme="dark"] .tab-btn,
+:root[data-theme="dark"] .filter-pill,
+:root[data-theme="dark"] .source-chip,
+:root[data-theme="dark"] .aw-city-tab,
+:root[data-theme="dark"] .bai-eco-tab,
+:root[data-theme="dark"] .bai-eco-scope-btn,
+:root[data-theme="dark"] .sticky-reset-btn,
+:root[data-theme="dark"] .sticky-map-btn {
+  background: #24211e !important;
+  color: #f5f5f4 !important;
+  border-color: rgba(245, 245, 244, 0.22) !important;
+}
+
+:root[data-theme="dark"] .pill:hover,
+:root[data-theme="dark"] .btn:hover,
+:root[data-theme="dark"] .aw-city-tab:hover,
+:root[data-theme="dark"] .bai-eco-tab:hover,
+:root[data-theme="dark"] .source-chip:hover {
+  background: #332f2b !important;
+  border-color: rgba(245, 245, 244, 0.35) !important;
+}
+
+/* Primary & Active Action Buttons (crisp high-contrast emerald green + white text) */
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .bai-btn-teal,
+:root[data-theme="dark"] .bai-btn-mint-hero,
+:root[data-theme="dark"] .bai-topbar-ask-btn,
+:root[data-theme="dark"] .pill.active,
+:root[data-theme="dark"] .pill[aria-pressed="true"],
+:root[data-theme="dark"] .tab-btn.active,
+:root[data-theme="dark"] .filter-pill.active,
+:root[data-theme="dark"] .aw-city-tab.active,
+:root[data-theme="dark"] .bai-eco-tab.active,
+:root[data-theme="dark"] .bai-eco-scope-btn.active {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border-color: #22c55e !important;
+}
+
 :root[data-theme="dark"] .bt-profile-pill {
-  background: #451a03;
-  color: #fcd34d;
-  border-color: #d97706;
+  background: #451a03 !important;
+  color: #fcd34d !important;
+  border-color: #d97706 !important;
+}
+
+:root[data-theme="dark"] .bt-cab-theme-btn {
+  background: #24211e !important;
+  color: #fcd34d !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+}
+
+/* Tables & Badges */
+:root[data-theme="dark"] table.data-table,
+:root[data-theme="dark"] table.data-table tbody,
+:root[data-theme="dark"] table.data-table tr,
+:root[data-theme="dark"] table.data-table td {
+  background: #181614 !important;
+  color: #f5f5f4 !important;
+  border-color: rgba(245, 245, 244, 0.12) !important;
 }
 
 :root[data-theme="dark"] table.data-table thead th {
-  background: #292524;
-  color: #e7e5e4;
+  background: #24211e !important;
+  color: #fafaf9 !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
 }
 
 :root[data-theme="dark"] table.data-table tbody tr:hover td {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.04) !important;
 }
+
+:root[data-theme="dark"] .badge,
+:root[data-theme="dark"] .tag,
+:root[data-theme="dark"] .tier-badge {
+  background: #292524 !important;
+  color: #e7e5e4 !important;
+  border-color: rgba(245, 245, 244, 0.18) !important;
+}
+
+/* SVG Donut & Bar Charts inside Economics */
+:root[data-theme="dark"] .bai-donut-svg text,
+:root[data-theme="dark"] .bai-bar-axis {
+  fill: #e7e5e4 !important;
+  color: #c2bcb2 !important;
+}
+:root[data-theme="dark"] .bai-bar-group.is-selected {
+  background: rgba(74, 222, 128, 0.12) !important;
+  border-color: #4ade80 !important;
+}
+:root[data-theme="dark"] .bai-bar-group.is-selected .bai-bar-label,
+:root[data-theme="dark"] .bai-bar-group.is-selected .bai-bar-sub,
+:root[data-theme="dark"] .bai-bar-legend,
+:root[data-theme="dark"] .bai-bar-legend span,
+:root[data-theme="dark"] .bai-bar-hint {
+  color: #e7e5e4 !important;
+}
+:root[data-theme="dark"] .aw-temp-bar-track {
+  background: #332f2b !important;
+}
+
+/* Final Dark Mode Polish: Topbar User/Bell, Map Frame, Radar Controls, Tool A Sync Chips & Privacy Box */
+:root[data-theme="dark"] .bai-user-btn,
+:root[data-theme="dark"] .bai-notif-btn,
+:root[data-theme="dark"] .bai-user-chip,
+:root[data-theme="dark"] .bai-bell-btn,
+:root[data-theme="dark"] .radar-seg-group,
+:root[data-theme="dark"] .radar-seg-btn,
+:root[data-theme="dark"] .radar-step-btn,
+:root[data-theme="dark"] .radar-scrubber,
+:root[data-theme="dark"] .bai-eco-sync-chip,
+:root[data-theme="dark"] .bai-eco-result-card,
+:root[data-theme="dark"] .bai-eco-kpi-card,
+:root[data-theme="dark"] .bai-privacy-box,
+:root[data-theme="dark"] .bai-ai-plot-chip,
+:root[data-theme="dark"] .bai-scope-btn,
+:root[data-theme="dark"] .sk-map-shell,
+:root[data-theme="dark"] .sk-map-wrap,
+:root[data-theme="dark"] .sk-map-stage {
+  background: #24211e !important;
+  color: #f5f5f4 !important;
+  border-color: rgba(245, 245, 244, 0.18) !important;
+}
+
+:root[data-theme="dark"] .bai-scope-btn.is-active,
+:root[data-theme="dark"] .bai-scope-btn.active {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border-color: #22c55e !important;
+}
+
+:root[data-theme="dark"] .radar-seg-btn.is-active,
+:root[data-theme="dark"] .radar-step-btn.is-active {
+  background: #ea580c !important;
+  color: #ffffff !important;
+  border-color: #f97316 !important;
+}
+
+:root[data-theme="dark"] .bai-eco-sync-title,
+:root[data-theme="dark"] .bai-dash-sub,
+:root[data-theme="dark"] .bai-kpi-label,
+:root[data-theme="dark"] .bai-ai-farm-badge span,
+:root[data-theme="dark"] .aw-precip-pill {
+  color: #d6d3d1 !important;
+}
+
+
 
 /* Print / Save Brief Override */
 @media print {
