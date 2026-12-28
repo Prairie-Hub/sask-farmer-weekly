@@ -1085,6 +1085,8 @@ export async function onRequestPost(context) {
         start: agroQ.start,
         end: agroQ.end,
         env,
+        customerEmail: userKey && userKey.includes('@') ? userKey : null,
+        farmId: farmCtx && farmCtx.id ? farmCtx.id : 'default',
       });
       if (agro && agro.ok) {
         const locName = agro.location.name;
@@ -1092,8 +1094,11 @@ export async function onRequestPost(context) {
         const ws = agro.winterSeason;
         const n14 = agro.next14Days;
         const cw = agro.customWindow;
+        const fmtVs10 = (v, unit) => (v && v.normal10Yr != null
+          ? `${v.status} (${v.pctOfNormal}% of 10-yr avg ${v.normal10Yr} ${unit})`
+          : '10-yr baseline unavailable');
         const lines = [
-          `LIVE VERIFIED AGRO-CLIMATE OBSERVATIONS & FORECAST FOR ${locName.toUpperCase()} (${agro.location.lat}N, ${agro.location.lon}W):`,
+          `LIVE VERIFIED AGRO-CLIMATE OBSERVATIONS & 10-YR NORMAL COMPARISON FOR ${locName.toUpperCase()} (${agro.location.lat}N, ${agro.location.lon}W):`,
         ];
         const tableRows = [];
         if (cw) {
@@ -1102,25 +1107,25 @@ export async function onRequestPost(context) {
           if (cw.wetOrSnowEvents && cw.wetOrSnowEvents.length) {
             lines.push(`  Daily Events: ${cw.wetOrSnowEvents.map((e) => `${e.date}: ${e.snow ? `${e.snow.toFixed(1)} cm snow` : ''}${e.snow && e.rain ? ' + ' : ''}${e.rain ? `${e.rain.toFixed(1)} mm rain` : ''} (${e.tmax}/${e.tmin}°C)`).join('; ')}`);
           }
-          tableRows.push([agroQ.windowLabel || `${cw.start} to ${cw.end}`, `${s.snowCm} cm`, `${s.rainMm} mm`, `${s.precipMm} mm`, `${s.gdd5} GDD5`]);
+          tableRows.push([agroQ.windowLabel || `${cw.start} to ${cw.end}`, `${s.snowCm} cm`, `${s.rainMm} mm`, `${s.gdd5} GDD5`, 'Requested window']);
         }
-        lines.push(`- ${ws.label}: Cumulative Snow = ${ws.snowCm} cm (${ws.snowDays} snow days), Rain = ${ws.rainMm} mm, Total Precip/SWE = ${ws.precipMm} mm, Coldest = ${ws.minTempC}°C, Days <= -20°C = ${ws.coldMinus20Days}.`);
-        lines.push(`- ${gs.label}: Cumulative Rain = ${gs.rainMm} mm, Snow = ${gs.snowCm} cm, Total Precip = ${gs.precipMm} mm, Growing Degree Days (Base 5°C) = ${gs.gdd5}, GDD (Base 0°C) = ${gs.gdd0}, Frost-Free Days = ${gs.frostFreeDays}.`);
+        lines.push(`- ${ws.label}: Cumulative Snow = ${ws.snowCm} cm [${fmtVs10(ws.snowVs10Yr, 'cm')}] (${ws.snowDays} snow days), Rain = ${ws.rainMm} mm, SWE = ${ws.precipMm} mm, Coldest = ${ws.minTempC}°C.`);
+        lines.push(`- ${gs.label}: Cumulative Rain = ${gs.rainMm} mm [${fmtVs10(gs.rainVs10Yr, 'mm')}], Growing Degree Days (Base 5°C) = ${gs.gdd5} [${fmtVs10(gs.gddVs10Yr, 'GDD5')}], Base 0°C = ${gs.gdd0}, Frost-Free Days = ${gs.frostFreeDays}.`);
         lines.push(`- Next 14-Day Forecast (${n14.start || 'upcoming'} to ${n14.end || ''}): Forecast Snow = ${n14.snowCm} cm, Rain = ${n14.rainMm} mm, Total Precip = ${n14.precipMm} mm, GDD5 = ${n14.gdd5}.`);
-        tableRows.push([ws.label, `${ws.snowCm} cm`, `${ws.rainMm} mm`, `${ws.precipMm} mm`, `Min ${ws.minTempC}°C`]);
-        tableRows.push([gs.label, `${gs.snowCm} cm`, `${gs.rainMm} mm`, `${gs.precipMm} mm`, `${gs.gdd5} GDD5`]);
-        tableRows.push(['Next 14-Day Trend', `${n14.snowCm} cm`, `${n14.rainMm} mm`, `${n14.precipMm} mm`, `${n14.gdd5} GDD5`]);
+        tableRows.push([ws.label, `${ws.snowCm} cm`, `${ws.rainMm} mm`, `Min ${ws.minTempC}°C`, fmtVs10(ws.snowVs10Yr, 'cm')]);
+        tableRows.push([gs.label, `${gs.snowCm} cm`, `${gs.rainMm} mm`, `${gs.gdd5} GDD5`, `Rain: ${fmtVs10(gs.rainVs10Yr, 'mm')} | GDD: ${fmtVs10(gs.gddVs10Yr, 'GDD5')}`]);
+        tableRows.push(['Next 14-Day Trend', `${n14.snowCm} cm`, `${n14.rainMm} mm`, `${n14.gdd5} GDD5`, 'ECCC GEM 14-day outlook']);
 
         agroClimateBlock = lines.join('\n');
         toolRun.toolResults.unshift({
           tool: 'prairie_agro_climate',
           summary: cw
-            ? `${locName} (${cw.start} to ${cw.end}): ${cw.summary.snowCm} cm snow, ${cw.summary.rainMm} mm rain (${cw.summary.precipMm} mm total precip); Winter cumulative: ${ws.snowCm} cm snow; Growing season: ${gs.rainMm} mm rain & ${gs.gdd5} GDD (Base 5°C); Next 14d: ${n14.snowCm} cm snow.`
-            : `${locName}: Growing Season ${gs.rainMm} mm rain & ${gs.gdd5} GDD (Base 5°C); Winter ${ws.snowCm} cm snow; Next 14d forecast ${n14.snowCm} cm snow / ${n14.rainMm} mm rain.`,
+            ? `${locName} (${cw.start} to ${cw.end}): ${cw.summary.snowCm} cm snow, ${cw.summary.rainMm} mm rain; Winter snow ${ws.snowCm} cm (${fmtVs10(ws.snowVs10Yr, 'cm')}); Growing season ${gs.rainMm} mm rain (${fmtVs10(gs.rainVs10Yr, 'mm')}) & ${gs.gdd5} GDD5 (${fmtVs10(gs.gddVs10Yr, 'GDD5')}).`
+            : `${locName}: Growing Season ${gs.rainMm} mm rain (${fmtVs10(gs.rainVs10Yr, 'mm')}) & ${gs.gdd5} GDD5 (${fmtVs10(gs.gddVs10Yr, 'GDD5')}); Winter ${ws.snowCm} cm snow (${fmtVs10(ws.snowVs10Yr, 'cm')}).`,
         });
         toolRun.tables.unshift({
-          title: `Agro-Climate Summary — ${locName}`,
-          headers: ['Period', 'Snow', 'Rain', 'Total Precip', 'Heat / Temp'],
+          title: `Agro-Climate & 10-Yr Normal — ${locName}`,
+          headers: ['Period', 'Snow', 'Rain', 'Heat / Temp', 'vs 10-Yr Avg'],
           rows: tableRows,
         });
         citations.unshift({

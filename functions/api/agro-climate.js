@@ -127,24 +127,82 @@ function daysInMonth(year, month1) {
   return new Date(Date.UTC(year, month1, 0)).getUTCDate();
 }
 
+const NRCAN_POPULATED_CODES = new Set(['CITY', 'TOWN', 'VILG', 'HAM', 'MUN2', 'UNP', 'RV', 'IR', 'LGD', 'DIST']);
+
 async function resolvePrairieLocation(rawLocation) {
   const clean = String(rawLocation || '').trim();
-  const low = clean.toLowerCase()
-    .replace(/\b(sk|ab|saskatchewan|alberta|canada|farm|area|central|sw|se|nw|ne|rm)\b/g, ' ')
-    .replace(/[,/·()|-]+/g, ' ')
+  if (!clean) return PRAIRIE_TOWNS['saskatoon'];
+
+  // 0. Direct lat,lon support (e.g. "50.996, -107.129")
+  const coordMatch = clean.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if (coordMatch) {
+    const lat = Number(coordMatch[1]);
+    const lon = Number(coordMatch[2]);
+    if (lat >= 48 && lat <= 61 && lon >= -120 && lon <= -100) {
+      return { name: `${lat.toFixed(3)}°N, ${Math.abs(lon).toFixed(3)}°W (SK)`, lat: Number(lat.toFixed(4)), lon: Number(lon.toFixed(4)), province: 'SK' };
+    }
+  }
+
+  // Detect explicit RM pattern ("RM of Canaan", "RM 225", "R.M. #225")
+  const rmNumMatch = clean.match(/\b(?:r\.?m\.?|rural\s+municipality)\s*(?:of\s+)?(?:#|no\.?\s*)?(\d{1,3})\b/i);
+  const rmNameMatch = clean.match(/\b(?:r\.?m\.?|rural\s+municipality)\s+of\s+([a-zA-Z.' -]{2,40})/i);
+
+  // Clean query without stripping directional town words like "Central" (Central Butte) or "North" (North Battleford)
+  let low = clean.toLowerCase()
+    .replace(/\s*[—–-]\s*(sw|se|nw|ne|central|east|west|north|south|brown|dark brown|black).*$/i, '')
+    .replace(/\b(sk|ab|saskatchewan|sask\.?|alberta|canada|farm|area)\b/g, ' ')
+    .replace(/[,/·()|]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-  // 1. Direct match against built-in SK/Prairie towns
+  // 1. Direct or word-boundary match against built-in SK/Prairie towns
   if (low && PRAIRIE_TOWNS[low]) return PRAIRIE_TOWNS[low];
-  for (const [k, v] of Object.entries(PRAIRIE_TOWNS)) {
-    if (low.includes(k)) return v;
+  if (low) {
+    for (const [k, v] of Object.entries(PRAIRIE_TOWNS)) {
+      const re = new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+      if (re.test(low)) return v;
+    }
   }
 
-  // 2. Live Open-Meteo Geocoding API (Canada, prioritizing Saskatchewan first, then Alberta)
+  // 2. Official Natural Resources Canada (NRCan) Geographical Names API — Province 47 = Saskatchewan
+  // Covers 100% of Saskatchewan cities, towns, villages, hamlets, and Rural Municipalities (RMs).
+  const nrcanQuery = rmNumMatch
+    ? `No. ${rmNumMatch[1]}`
+    : (rmNameMatch ? rmNameMatch[1].trim() : low);
+
+  if (nrcanQuery && nrcanQuery.length >= 2) {
+    try {
+      const nrcanUrl = `https://geogratis.gc.ca/services/geoname/en/geonames.json?q=${encodeURIComponent(nrcanQuery)}&province=47&num=12`;
+      const res = await fetch(nrcanUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } });
+      if (res.ok) {
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        if (items.length) {
+          const qLow = nrcanQuery.toLowerCase();
+          // Prefer exact populated place / municipality match, then any populated place / RM, then first SK hit
+          const exactPop = items.find((it) => NRCAN_POPULATED_CODES.has(it.concise?.code) && String(it.name || '').toLowerCase() === qLow);
+          const rmHit = (rmNumMatch || rmNameMatch)
+            ? items.find((it) => it.concise?.code === 'MUN2' || /no\.\s*\d+/i.test(it.name || ''))
+            : null;
+          const anyPop = items.find((it) => NRCAN_POPULATED_CODES.has(it.concise?.code));
+          const best = rmHit || exactPop || anyPop || items[0];
+          if (best && typeof best.latitude === 'number' && typeof best.longitude === 'number') {
+            return {
+              name: `${best.name}, SK`,
+              lat: Number(best.latitude.toFixed(4)),
+              lon: Number(best.longitude.toFixed(4)),
+              province: 'SK',
+            };
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  // 3. Live Open-Meteo Geocoding API (Canada, prioritizing Saskatchewan first, then Alberta)
   if (low.length >= 2) {
     try {
-      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(low)}&count=6&language=en&format=json&countryCode=CA`;
+      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(low)}&count=10&language=en&format=json&countryCode=CA`;
       const res = await fetch(geoUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } });
       if (res.ok) {
         const data = await res.json();
@@ -167,7 +225,7 @@ async function resolvePrairieLocation(rawLocation) {
     } catch (_) {}
   }
 
-  return PRAIRIE_TOWNS['saskatoon'];
+  return { ...PRAIRIE_TOWNS['saskatoon'], fallback: true };
 }
 
 function summarizeDaily(rows) {
@@ -243,7 +301,146 @@ function zipDailyPayload(daily) {
   return out;
 }
 
-async function queryAgroClimate({ location, start, end, env }) {
+function classifyVs10YrNormal(actual, normal) {
+  if (normal == null || normal <= 0) {
+    return { status: 'Average', pctOfNormal: 100, normal10Yr: normal };
+  }
+  const pct = Math.round((Number(actual || 0) / normal) * 100);
+  const status = pct >= 110 ? 'High' : (pct < 90 ? 'Low' : 'Average');
+  return { status, pctOfNormal: pct, normal10Yr: Number(normal.toFixed(1)) };
+}
+
+async function compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndMmDd, env) {
+  const kv = env && env.SUBSCRIBERS_KV;
+  const normKey = `agro_10yr_norm_v1:${loc.lat}:${loc.lon}:${growYear}:${winterEndMmDd}`;
+  if (kv) {
+    try {
+      const cached = await kv.get(normKey, 'json');
+      if (cached) return cached;
+    } catch (_) {}
+  }
+
+  const startYr = growYear - 10;
+  const endYr = growYear - 1;
+  const normUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${startYr}-04-01&end_date=${endYr}-12-31&daily=temperature_2m_max,temperature_2m_min,rain_sum,snowfall_sum&timezone=${encodeURIComponent(tz)}`;
+  const raw = await fetch(normUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  const rows = zipDailyPayload(raw && raw.daily);
+  if (!rows.length) return null;
+
+  const growRainByYr = {};
+  const growGdd5ByYr = {};
+  const winterSnowByYr = {};
+
+  const wEndMonth = Number(winterEndMmDd.slice(0, 2));
+  const wEndDay = Number(winterEndMmDd.slice(3, 5));
+
+  for (const r of rows) {
+    const yr = Number(r.date.slice(0, 4));
+    const mo = Number(r.date.slice(5, 7));
+    const dy = Number(r.date.slice(8, 10));
+    const rain = Number(r.rain || 0);
+    const snow = Number(r.snow || 0);
+
+    // Growing season Apr 1 – Oct 31
+    if (mo >= 4 && mo <= 10 && yr >= startYr && yr <= endYr) {
+      growRainByYr[yr] = (growRainByYr[yr] || 0) + rain;
+      if (r.tmax != null && r.tmin != null) {
+        const g5 = Math.max(0, (r.tmax + r.tmin) / 2 - 5);
+        growGdd5ByYr[yr] = (growGdd5ByYr[yr] || 0) + g5;
+      }
+    }
+
+    // Winter window matching Nov 1 .. winterEndMmDd (same calendar cutoff!)
+    if (mo >= 11) {
+      // Nov or Dec of winter season starting in `yr`
+      const withinCutoff = wEndMonth < 11 || (mo < wEndMonth || (mo === wEndMonth && dy <= wEndDay));
+      if (withinCutoff && yr >= startYr && yr <= endYr) {
+        winterSnowByYr[yr] = (winterSnowByYr[yr] || 0) + snow;
+      }
+    } else if (mo <= 3 && wEndMonth <= 3) {
+      // Jan–Mar belonging to winter season starting in `yr - 1`
+      const withinCutoff = mo < wEndMonth || (mo === wEndMonth && dy <= wEndDay);
+      const wSeasonYr = yr - 1;
+      if (withinCutoff && wSeasonYr >= startYr && wSeasonYr <= endYr) {
+        winterSnowByYr[wSeasonYr] = (winterSnowByYr[wSeasonYr] || 0) + snow;
+      }
+    }
+  }
+
+  const avgOf = (obj) => {
+    const vals = Object.values(obj);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  };
+
+  const normals = {
+    window: `${startYr}–${endYr} (10-Yr ERA5-Land Avg)`,
+    growRain10YrMm: avgOf(growRainByYr),
+    growGdd5_10Yr: avgOf(growGdd5ByYr),
+    winterSnow10YrCm: avgOf(winterSnowByYr),
+    yearsSampled: Object.keys(growRainByYr).length,
+  };
+
+  if (kv && normals.yearsSampled >= 5) {
+    try { await kv.put(normKey, JSON.stringify(normals), { expirationTtl: 604800 }); } catch (_) {}
+  }
+  return normals;
+}
+
+async function persistCustomerAgroClimate(env, customerEmail, farmId, payload) {
+  const kv = env && env.SUBSCRIBERS_KV;
+  const email = String(customerEmail || '').trim().toLowerCase();
+  if (!kv || !email || !email.includes('@') || !payload || !payload.ok) return false;
+  const key = `customer_agro_climate:${email}`;
+  try {
+    const existing = (await kv.get(key, 'json')) || { email, farms: {}, history: [] };
+    const fid = String(farmId || payload.location.name || 'default').trim();
+    const record = {
+      farmId: fid,
+      location: payload.location.name,
+      lat: payload.location.lat,
+      lon: payload.location.lon,
+      growingSeason: {
+        label: payload.growingSeason.label,
+        rainMm: payload.growingSeason.rainMm,
+        rain10YrAvgMm: payload.growingSeason.rainVs10Yr?.normal10Yr ?? null,
+        rainStatus: payload.growingSeason.rainVs10Yr?.status || 'Average',
+        rainPctOfNormal: payload.growingSeason.rainVs10Yr?.pctOfNormal ?? 100,
+        gdd5: payload.growingSeason.gdd5,
+        gdd5_10YrAvg: payload.growingSeason.gddVs10Yr?.normal10Yr ?? null,
+        gddStatus: payload.growingSeason.gddVs10Yr?.status || 'Average',
+        gddPctOfNormal: payload.growingSeason.gddVs10Yr?.pctOfNormal ?? 100,
+      },
+      winterSeason: {
+        label: payload.winterSeason.label,
+        snowCm: payload.winterSeason.snowCm,
+        snow10YrAvgCm: payload.winterSeason.snowVs10Yr?.normal10Yr ?? null,
+        snowStatus: payload.winterSeason.snowVs10Yr?.status || 'Average',
+        snowPctOfNormal: payload.winterSeason.snowVs10Yr?.pctOfNormal ?? 100,
+      },
+      next14Days: {
+        snowCm: payload.next14Days.snowCm,
+        rainMm: payload.next14Days.rainMm,
+      },
+      recordedAt: payload.retrievedAt,
+    };
+    existing.farms = existing.farms || {};
+    existing.farms[fid] = record;
+    existing.updatedAt = payload.retrievedAt;
+    const hist = Array.isArray(existing.history) ? existing.history : [];
+    const todayPrefix = payload.retrievedAt.slice(0, 10);
+    const filtered = hist.filter((h) => !(h.farmId === fid && String(h.recordedAt || '').startsWith(todayPrefix)));
+    filtered.unshift(record);
+    existing.history = filtered.slice(0, 60);
+    await kv.put(key, JSON.stringify(existing));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function queryAgroClimate({ location, start, end, env, customerEmail, farmId }) {
   const loc = await resolvePrairieLocation(location);
   const now = new Date();
   const todayYmd = toYmd(now);
@@ -259,98 +456,116 @@ async function queryAgroClimate({ location, start, end, env }) {
   const winterStartYear = curMonth >= 11 ? curYear : curYear - 1;
   const winterStart = `${winterStartYear}-11-01`;
   const winterEnd = (curMonth >= 11 || curMonth <= 3) ? todayYmd : `${winterStartYear + 1}-03-31`;
+  const winterEndMmDd = winterEnd.slice(5, 10);
 
-  const cacheKey = `agro_climate_v1:${loc.lat}:${loc.lon}:${todayYmd}:${start || ''}:${end || ''}`;
+  const cacheKey = `agro_climate_v2:${loc.lat}:${loc.lon}:${todayYmd}:${start || ''}:${end || ''}`;
   const kv = env && env.SUBSCRIBERS_KV;
+  let payload = null;
   if (kv) {
     try {
-      const cached = await kv.get(cacheKey, 'json');
-      if (cached) return cached;
+      payload = await kv.get(cacheKey, 'json');
     } catch (_) {}
   }
 
-  // Archive end date is capped at 5 days ago (ERA5-Land latency), seamless forecast fills past 30 days + next 14 days
-  const archiveMaxDate = new Date(now.getTime() - 5 * 86400000);
-  const archiveMaxYmd = toYmd(archiveMaxDate);
-  const reqStart = [growStart, winterStart, start || growStart].sort()[0];
-  const reqEndArchive = archiveMaxYmd;
+  if (!payload) {
+    const archiveMaxDate = new Date(now.getTime() - 5 * 86400000);
+    const archiveMaxYmd = toYmd(archiveMaxDate);
+    const reqStart = [growStart, winterStart, start || growStart].sort()[0];
+    const reqEndArchive = archiveMaxYmd;
 
-  const tz = loc.province === 'AB' ? 'America/Edmonton' : 'America/Regina';
-  const dailyFields = 'temperature_2m_max,temperature_2m_min,rain_sum,snowfall_sum,precipitation_sum';
+    const tz = loc.province === 'AB' ? 'America/Edmonton' : 'America/Regina';
+    const dailyFields = 'temperature_2m_max,temperature_2m_min,rain_sum,snowfall_sum,precipitation_sum';
 
-  const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=${dailyFields}&past_days=30&forecast_days=14&timezone=${encodeURIComponent(tz)}`;
-  const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${reqStart}&end_date=${reqEndArchive}&daily=${dailyFields}&timezone=${encodeURIComponent(tz)}`;
+    const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=${dailyFields}&past_days=30&forecast_days=14&timezone=${encodeURIComponent(tz)}`;
+    const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${reqStart}&end_date=${reqEndArchive}&daily=${dailyFields}&timezone=${encodeURIComponent(tz)}`;
 
-  // Fetch current/seasonal archive + seamless past-30d/future-14d forecast in parallel
-  const [fcRes, arRes] = await Promise.all([
-    fetch(forecastUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    fetch(archiveUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-  ]);
+    // Fetch current/seasonal archive + seamless past-30d/future-14d forecast + 10-yr historical normal in parallel
+    const [fcRes, arRes, normals10Yr] = await Promise.all([
+      fetch(forecastUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(archiveUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndMmDd, env).catch(() => null),
+    ]);
 
-  // Merge by date (forecast API past_days overrides last 30 days for freshest ECCC GEM observations)
-  const byDate = new Map();
-  for (const row of zipDailyPayload(arRes && arRes.daily)) {
-    byDate.set(row.date, { ...row, source: 'ERA5-Land Archive' });
-  }
-  for (const row of zipDailyPayload(fcRes && fcRes.daily)) {
-    byDate.set(row.date, { ...row, source: row.date > todayYmd ? 'ECCC GEM 14-Day Forecast' : 'ECCC GEM Observed' });
-  }
+    const byDate = new Map();
+    for (const row of zipDailyPayload(arRes && arRes.daily)) {
+      byDate.set(row.date, { ...row, source: 'ERA5-Land Archive' });
+    }
+    for (const row of zipDailyPayload(fcRes && fcRes.daily)) {
+      byDate.set(row.date, { ...row, source: row.date > todayYmd ? 'ECCC GEM 14-Day Forecast' : 'ECCC GEM Observed' });
+    }
 
-  const allRows = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
-  const growRows = allRows.filter((r) => r.date >= growStart && r.date <= growEnd);
-  const winterRows = allRows.filter((r) => r.date >= winterStart && r.date <= winterEnd);
-  const futureRows = allRows.filter((r) => r.date > todayYmd).slice(0, 14);
-  const last14Rows = allRows.filter((r) => r.date <= todayYmd).slice(-14);
+    const allRows = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+    const growRows = allRows.filter((r) => r.date >= growStart && r.date <= growEnd);
+    const winterRows = allRows.filter((r) => r.date >= winterStart && r.date <= winterEnd);
+    const futureRows = allRows.filter((r) => r.date > todayYmd).slice(0, 14);
+    const last14Rows = allRows.filter((r) => r.date <= todayYmd).slice(-14);
 
-  let customWindow = null;
-  if (start && end) {
-    const cRows = allRows.filter((r) => r.date >= start && r.date <= end);
-    customWindow = {
-      start,
-      end,
-      summary: summarizeDaily(cRows),
-      wetOrSnowEvents: cRows.filter((r) => (r.snow || 0) >= 0.2 || (r.rain || 0) >= 0.5).slice(0, 20),
+    const growSummary = summarizeDaily(growRows);
+    const winterSummary = summarizeDaily(winterRows);
+
+    const rainVs10Yr = classifyVs10YrNormal(growSummary.rainMm, normals10Yr ? normals10Yr.growRain10YrMm : null);
+    const gddVs10Yr = classifyVs10YrNormal(growSummary.gdd5, normals10Yr ? normals10Yr.growGdd5_10Yr : null);
+    const snowVs10Yr = classifyVs10YrNormal(winterSummary.snowCm, normals10Yr ? normals10Yr.winterSnow10YrCm : null);
+
+    let customWindow = null;
+    if (start && end) {
+      const cRows = allRows.filter((r) => r.date >= start && r.date <= end);
+      customWindow = {
+        start,
+        end,
+        summary: summarizeDaily(cRows),
+        wetOrSnowEvents: cRows.filter((r) => (r.snow || 0) >= 0.2 || (r.rain || 0) >= 0.5).slice(0, 20),
+      };
+    }
+
+    payload = {
+      ok: allRows.length > 0,
+      location: loc,
+      timezone: tz,
+      retrievedAt: new Date().toISOString(),
+      normalsWindow: normals10Yr ? normals10Yr.window : '10-Yr ERA5-Land Historical Avg',
+      sources: [
+        {
+          name: 'ERA5-Land Historical Reanalysis (ECMWF Copernicus via Open-Meteo Archive)',
+          url: 'https://open-meteo.com/en/docs/historical-weather-api',
+        },
+        {
+          name: 'Environment & Climate Change Canada GEM / Open-Meteo Seamless Forecast',
+          url: 'https://open-meteo.com/en/docs',
+        },
+      ],
+      growingSeason: {
+        label: `Growing Season ${growYear} (${growStart} to ${growEnd})`,
+        start: growStart,
+        end: growEnd,
+        ...growSummary,
+        rainVs10Yr,
+        gddVs10Yr,
+      },
+      winterSeason: {
+        label: `Winter ${winterStartYear}/${String(winterStartYear + 1).slice(-2)} (${winterStart} to ${winterEnd})`,
+        start: winterStart,
+        end: winterEnd,
+        ...winterSummary,
+        snowVs10Yr,
+      },
+      last14Days: summarizeDaily(last14Rows),
+      next14Days: {
+        start: futureRows[0]?.date || null,
+        end: futureRows[futureRows.length - 1]?.date || null,
+        ...summarizeDaily(futureRows),
+      },
+      customWindow,
     };
+
+    if (kv && payload.ok) {
+      try { await kv.put(cacheKey, JSON.stringify(payload), { expirationTtl: 14400 }); } catch (_) {}
+    }
   }
 
-  const payload = {
-    ok: allRows.length > 0,
-    location: loc,
-    timezone: tz,
-    retrievedAt: new Date().toISOString(),
-    sources: [
-      {
-        name: 'ERA5-Land Historical Reanalysis (ECMWF Copernicus via Open-Meteo Archive)',
-        url: 'https://open-meteo.com/en/docs/historical-weather-api',
-      },
-      {
-        name: 'Environment & Climate Change Canada GEM / Open-Meteo Seamless Forecast',
-        url: 'https://open-meteo.com/en/docs',
-      },
-    ],
-    growingSeason: {
-      label: `Growing Season ${growYear} (${growStart} to ${growEnd})`,
-      start: growStart,
-      end: growEnd,
-      ...summarizeDaily(growRows),
-    },
-    winterSeason: {
-      label: `Winter ${winterStartYear}/${String(winterStartYear + 1).slice(-2)} (${winterStart} to ${winterEnd})`,
-      start: winterStart,
-      end: winterEnd,
-      ...summarizeDaily(winterRows),
-    },
-    last14Days: summarizeDaily(last14Rows),
-    next14Days: {
-      start: futureRows[0]?.date || null,
-      end: futureRows[futureRows.length - 1]?.date || null,
-      ...summarizeDaily(futureRows),
-    },
-    customWindow,
-  };
-
-  if (kv && payload.ok) {
-    try { await kv.put(cacheKey, JSON.stringify(payload), { expirationTtl: 14400 }); } catch (_) {}
+  // Persist per-customer agro-climate telemetry in Cloudflare KV database
+  if (customerEmail && payload && payload.ok) {
+    payload.savedForCustomer = await persistCustomerAgroClimate(env, customerEmail, farmId, payload);
   }
   return payload;
 }
@@ -362,22 +577,41 @@ async function queryAgroClimate({ location, start, end, env }) {
 function parseAgroClimateQuestion(message, fallbackLocation) {
   const q = String(message || '').trim();
   const low = q.toLowerCase();
-  const isWeatherQuery = /\b(snow|snowfall|rain|rainfall|precip|precipitation|moisture|degree\s*days?|gdd|heat\s*units|how\s+much\s+(snow|rain)|winter\s+snow|growing\s+season\s+rain|cumulative\s+(rain|snow))\b/i.test(q);
+  const isWeatherQuery = /\b(snow|snowfall|snowpack|rain|rainfall|precip|precipitation|moisture|degree\s*days?|gdd|heat|temperature|temp|frost|drought|how\s+much\s+(snow|rain)|winter\s+snow|growing\s+season|cumulative\s+(rain|snow)|10[- ]?yr|10[- ]?year\s+average)\b/i.test(q);
   if (!isWeatherQuery) return null;
 
-  // 1. Extract location from prompt (known SK/AB towns or "in <Place>")
+  // 1. Extract location from prompt (RM pattern, known SK/AB towns with word boundaries, or ALL "in/at/near/around/for <Place>" clauses)
   let location = null;
-  for (const k of Object.keys(PRAIRIE_TOWNS)) {
-    if (low.includes(k)) {
-      location = PRAIRIE_TOWNS[k].name;
-      break;
+  const rmMatch = q.match(/\b((?:r\.?m\.?|rural\s+municipality)\s+(?:of\s+[a-zA-Z.'-]+(?:\s+[a-zA-Z.'-]+)?|(?:#|no\.?\s*)?\d{1,3}))\b/i);
+  if (rmMatch && rmMatch[1]) {
+    location = rmMatch[1].trim();
+  }
+  if (!location) {
+    // Check longer town names first with word boundaries
+    const sortedTowns = Object.keys(PRAIRIE_TOWNS).sort((a, b) => b.length - a.length);
+    for (const k of sortedTowns) {
+      const re = new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+      if (re.test(low)) {
+        location = PRAIRIE_TOWNS[k].name;
+        break;
+      }
     }
   }
   if (!location) {
-    const inMatch = q.match(/\b(?:in|at|near|around|for)\s+(?:that\s+)?([A-Z][a-zA-Z.'-]+(?:\s+[A-Z][a-zA-Z.'-]+){0,2})(?:\s+(?:farm|sk|ab|saskatchewan|alberta))?/i);
-    if (inMatch && inMatch[1]) {
-      const cand = inMatch[1].replace(/\b(the|first|last|this|next|past|december|november|january|february|march|april|may|june|july|august|september|october|winter|summer|spring|fall|grow|growing|season|farm)\b/gi, '').trim();
-      if (cand.length >= 3) location = cand;
+    const STOP_WORDS = /\b(the|a|an|my|our|your|this|that|first|second|third|last|next|past|previous|two|three|four|one|week|weeks|day|days|month|months|year|years|half|january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec|winter|summer|spring|fall|autumn|grow|growing|season|farm|area|snow|snowfall|rain|rainfall|precip|precipitation|heat|units|gdd|degree|weather|climate|average|normal|10|yr|sk|ab|saskatchewan|alberta|canada)\b/gi;
+    const prepRe = /\b(?:in|at|near|around|for)\s+(?:that\s+|the\s+)?([a-zA-Z][a-zA-Z.'-]*(?:\s+[a-zA-Z][a-zA-Z.'-]*){0,3})/gi;
+    const candidates = [];
+    let m;
+    while ((m = prepRe.exec(q)) !== null) {
+      const cleaned = m[1]
+        .replace(STOP_WORDS, ' ')
+        .replace(/\b(?:did|do|does|was|were|is|are|get|got|have|had|with|from|to|of)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (cleaned.length >= 3) candidates.push(cleaned);
+    }
+    if (candidates.length) {
+      location = candidates[candidates.length - 1];
     }
   }
   if (!location) location = fallbackLocation || 'Saskatoon, SK';
@@ -445,9 +679,44 @@ export async function onRequest(context) {
   const location = url.searchParams.get('location') || 'Saskatoon, SK';
   const start = url.searchParams.get('start') || null;
   const end = url.searchParams.get('end') || null;
+  const farmId = (url.searchParams.get('farmId') || 'default').trim().slice(0, 80);
+
+  let customerEmail = null;
+  try {
+    const sess = globalThis.BalerSession;
+    if (sess && typeof sess.extractSessionToken === 'function') {
+      const token = sess.extractSessionToken(request);
+      if (token) {
+        const verified = await sess.verifySessionToken(token, env);
+        if (verified && verified.ok && verified.email) {
+          customerEmail = String(verified.email).trim().toLowerCase();
+        }
+      }
+    }
+  } catch (_) {}
+  if (!customerEmail) {
+    const cand = String(request.headers.get('X-Baler-User') || url.searchParams.get('email') || '').trim().toLowerCase();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(cand)) {
+      customerEmail = cand;
+    }
+  }
+
+  if (url.searchParams.get('history') === '1') {
+    if (!customerEmail) {
+      return jsonRes({ ok: false, error: 'Customer email or signed session required for climate history.' }, 401);
+    }
+    try {
+      const kv = env && env.SUBSCRIBERS_KV;
+      const raw = kv ? await kv.get(`customer_agro_climate:${customerEmail}`) : null;
+      const parsed = raw ? JSON.parse(raw) : { email: customerEmail, updatedAt: null, farms: {}, history: [] };
+      return jsonRes({ ok: true, ...parsed }, 200);
+    } catch (err) {
+      return jsonRes({ ok: false, error: String(err && err.message ? err.message : err) }, 500);
+    }
+  }
 
   try {
-    const data = await queryAgroClimate({ location, start, end, env });
+    const data = await queryAgroClimate({ location, start, end, env, customerEmail, farmId });
     return jsonRes(data, data.ok ? 200 : 502);
   } catch (err) {
     return jsonRes({ ok: false, error: String(err && err.message ? err.message : err) }, 500);

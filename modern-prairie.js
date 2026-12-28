@@ -130,13 +130,18 @@ function initSingleTabView() {
     window.dispatchEvent(new Event("resize"));
   }
 
-  // Cooperate with app.js native hash router instead of blocking hashchange
+  // Cooperate with app.js native hash router & programmatic setActivePage() calls
   window.addEventListener("hashchange", () => setTimeout(syncTabState, 0));
+  window.addEventListener("popstate", () => setTimeout(syncTabState, 0));
   document.addEventListener("click", (e) => {
-    const link = e.target.closest('nav a[href^="#"], .tab-btn[data-target]');
+    const link = e.target.closest('a[href^="#"], .tab-btn[data-target]');
     if (!link) return;
-    setTimeout(syncTabState, 20);
+    setTimeout(syncTabState, 0);
   });
+  if (typeof MutationObserver !== "undefined" && document.body) {
+    const pageObs = new MutationObserver(() => syncTabState());
+    pageObs.observe(document.body, { attributes: true, attributeFilter: ["data-active-page"] });
+  }
 
   syncTabState();
 }

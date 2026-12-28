@@ -5089,12 +5089,21 @@ body.bai-app .header-inner {
 @media (max-width: 900px) {
   .bai-farm-select,
   .bai-user-label,
-  .bai-cta-mint,
-  body.bai-app #issue-select {
+  .bai-cta-mint {
     display: none;
   }
+  body.bai-app #issue-select {
+    display: inline-block;
+    max-width: 126px;
+    min-height: 34px;
+    padding: 4px 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 8px;
+    text-overflow: ellipsis;
+  }
   .bai-topbar-title {
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 
@@ -5626,6 +5635,38 @@ body.bai-app .header-inner {
   gap: 8px;
   font-size: 11px;
   color: #5D6B62;
+}
+.bai-agro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin: 2px 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1px solid transparent;
+}
+.bai-agro-badge.is-high {
+  background: #DCFCE7;
+  border-color: #86EFAC;
+  color: #166534;
+}
+.bai-agro-badge.is-avg {
+  background: #E0F2FE;
+  border-color: #7DD3FC;
+  color: #075985;
+}
+.bai-agro-badge.is-low {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  color: #92400E;
+}
+.bai-agro-saved {
+  font-weight: 700;
+  color: #166534;
 }
 
 .bai-followups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }

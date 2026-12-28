@@ -3367,7 +3367,10 @@
     }
 
     document.querySelectorAll('.page-view').forEach((sec) => {
-      sec.classList.toggle('is-active-page', sec.dataset.page === pageMeta.id);
+      const isMatch = sec.dataset.page === pageMeta.id;
+      sec.classList.toggle('is-active-page', isMatch);
+      sec.classList.toggle('is-hidden', !isMatch);
+      sec.classList.toggle('bt-page-hidden', !isMatch);
     });
 
     document.querySelectorAll('.main-nav a, #mobile-drawer a, .bai-sidebar-nav a').forEach((link) => {
