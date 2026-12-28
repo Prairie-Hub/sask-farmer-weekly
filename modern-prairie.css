@@ -178,73 +178,154 @@ output,
   display: none !important;
 }
 
-/* Mobile Card-Table Conversion (Zero Horizontal Scrolling on Phones) */
+/* Mobile Card-Table Conversion (Zero Horizontal Scrolling or Jumbling on Phones) */
 @media (max-width: 768px) {
   .bt-profile-pill {
     font-size: 0.76rem;
     padding: 0.3rem 0.65rem;
   }
 
+  .table-scroll,
+  .bt-table-wrap {
+    overflow-x: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
   table.bt-responsive-table,
+  table.data-table.bt-responsive-table {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: auto !important;
+  }
+
   table.bt-responsive-table thead,
+  table.data-table.bt-responsive-table thead {
+    display: none !important;
+  }
+
   table.bt-responsive-table tbody,
-  table.bt-responsive-table th,
-  table.bt-responsive-table td,
-  table.bt-responsive-table tr {
-    display: block;
-    width: 100%;
-    max-width: 100%;
+  table.data-table.bt-responsive-table tbody {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100% !important;
   }
 
-  table.bt-responsive-table thead {
-    display: none;
-  }
-
-  table.bt-responsive-table tr {
+  table.bt-responsive-table tbody tr,
+  table.data-table.bt-responsive-table tbody tr {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    padding: 0.75rem 0.9rem;
-    margin-bottom: 0.75rem;
+    border-radius: 12px;
+    padding: 0.7rem 0.85rem;
+    margin: 0;
     box-shadow: var(--shadow-card);
   }
 
+  /* Reset legacy sticky first-column & min-width overrides from styles.css */
   table.bt-responsive-table tbody td,
-  table.bt-responsive-table td {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.45rem 0;
-    padding-left: 0;
+  table.data-table.bt-responsive-table tbody td,
+  table.bt-responsive-table tbody td:first-child,
+  table.data-table.bt-responsive-table tbody td:first-child {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    z-index: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    border-right: none !important;
+    box-shadow: none !important;
+    background: transparent;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+
+  /* Card Title Header (First Column — full width, clean stacked title + subtitle) */
+  table.bt-responsive-table tbody td:first-child,
+  table.data-table.bt-responsive-table tbody td:first-child {
+    display: block !important;
+    text-align: left !important;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem !important;
+    margin-bottom: 0.4rem;
+    font-size: 0.94rem;
+    line-height: 1.38;
+  }
+
+  table.bt-responsive-table tbody td:first-child::before,
+  table.data-table.bt-responsive-table tbody td:first-child::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 0.2rem;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  table.bt-responsive-table tbody td:first-child small,
+  table.bt-responsive-table tbody td:first-child .sub-note {
+    display: block;
+    margin-top: 0.18rem;
+    text-align: left;
+  }
+
+  /* Remaining Data Rows — clean 2-column CSS Grid (Label Left | Value Right) */
+  table.bt-responsive-table tbody td:not(:first-child),
+  table.data-table.bt-responsive-table tbody td:not(:first-child) {
+    display: grid !important;
+    grid-template-columns: minmax(96px, 44%) minmax(0, 1fr);
+    column-gap: 0.65rem;
+    row-gap: 0.15rem;
+    align-items: start;
+    padding: 0.45rem 0.1rem !important;
     border-bottom: 1px dashed var(--border-subtle);
     text-align: right;
-    font-size: 0.9rem;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    font-size: 0.88rem;
+    line-height: 1.4;
   }
 
-  table.bt-responsive-table tbody td:first-child {
-    padding-left: 0;
-  }
-
-  table.bt-responsive-table td:last-child {
-    border-bottom: none;
-    padding-bottom: 0.15rem;
-  }
-
-  table.bt-responsive-table td::before {
+  table.bt-responsive-table tbody td:not(:first-child)::before,
+  table.data-table.bt-responsive-table tbody td:not(:first-child)::before {
     content: attr(data-label);
-    flex: 0 0 auto;
-    max-width: 46%;
+    grid-column: 1;
+    grid-row: 1 / span 4;
     font-weight: 700;
     color: var(--text-secondary);
     text-align: left;
-    padding-right: 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     line-height: 1.35;
+    padding-top: 0.08rem;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  table.bt-responsive-table tbody td:not(:first-child) > * {
+    grid-column: 2;
+    justify-self: end;
+    text-align: right;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  table.bt-responsive-table tbody td:last-child,
+  table.data-table.bt-responsive-table tbody td:last-child {
+    border-bottom: none;
+    padding-bottom: 0.15rem !important;
   }
 }
 
