@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-26T08:35:56Z",
+  "generatedAtUtc": "2026-12-28T04:39:23Z",
   "alerts": [
     {
       "snapshot_date": "2026-12-10",
@@ -107,6 +107,17 @@
       "alert_body": "Environment Canada winter storm warnings stretch from the Alberta border to Manitoba border across Saskatoon, Regina, Swift Current, Moose Jaw, Yorkton, Melfort, Humboldt, and Prince Albert (excluding Weyburn/Estevan SE corner). Heavy snow and blowing snow create near-zero visibility on Highways 1, 11, and 16 Monday into Tuesday afternoon, followed by -15°C to -22°C Arctic cold Wed–Thu and calmer -7°C to -12°C White Christmas Friday.",
       "farm_actions_json": "[\"Hold all Monday–Tuesday grain truck & cattle liner dispatches on Highways 1, 11, and 16 until plows clear drifts Wednesday.\", \"Check livestock waterers, windbreaks, and extra straw bedding before 60–70 km/h blizzard gusts and Wednesday's -20°C plunge.\", \"Fuel snow-clearing loaders/tractors with winter-blended diesel and verify standby generator & shop heater lines ahead of potential rural power outages.\", \"Keep grain bin aeration fans shut during blowing snow to prevent moisture/snow ingestion into ducts.\"]",
       "enso_title": "2026–27 Winter Outlook: Strong / 'Super' El Niño (ECCC & AAFC Dec 11)",
+      "moisture_title": "Soil Moisture Carry-In & 2027 Spring Watch (AAFC Drought Monitor & SK Final Crop Report)",
+      "alert_url": "https://weather.gc.ca/?alertTableFilterProv=SK",
+      "forecast_url": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
+    },
+    {
+      "snapshot_date": "2026-12-28",
+      "edition_id": "2026-12-28",
+      "alert_title": "Post-Blizzard Moderation Across SK — Zero Active ECCC Alerts (Dec 28)",
+      "alert_body": "Environment Canada's live alerts feed reports 0 active warnings across Saskatchewan as of Dec 28. Following last week's 15–30 cm winter storm, a milder ridge pushes SW SK highs to +1°C to +4°C Mon–Thu while Central and Eastern regions moderate from Monday's crisp -12°C to -21°C morning lows into -1°C to -5°C highs mid-week, with light NYE flurries possible Dec 31.",
+      "farm_actions_json": "[\"Clear compacted snowdrifts from bin hopper doors, cattle windbreak exits, and fuel tanks during milder mid-week highs.\", \"Check livestock waterers, bowls, and crusted pastures daily as SW freeze-thaw swings (+4°C day / -6°C night) can ice over troughs.\", \"Use calm visibility and frozen gravel grid roads to catch up on deferred post-blizzard grain & hay deliveries ahead of New Year's.\", \"Check aeration vents and bin eaves after blowing snow so warm shop/midday thaws don't introduce melt moisture into grain.\"]",
+      "enso_title": "2026–27 Winter Outlook: El Niño Advisory Active (NOAA CPC Dec 10 / Dec 21)",
       "moisture_title": "Soil Moisture Carry-In & 2027 Spring Watch (AAFC Drought Monitor & SK Final Crop Report)",
       "alert_url": "https://weather.gc.ca/?alertTableFilterProv=SK",
       "forecast_url": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
@@ -464,6 +475,50 @@
       "impact": "Regina–Moose Jaw corridor under Winter Storm Warning (Weyburn/Estevan lighter snow but drifting); expect highway closures Mon night.",
       "source_label": "Env. Canada Regina",
       "source_url": "https://weather.gc.ca/en/location/index.html?coords=50.45,-104.62"
+    },
+    {
+      "snapshot_date": "2026-12-28",
+      "edition_id": "2026-12-28",
+      "region_name": "East & Northeast (Yorkton / Melfort / Tisdale)",
+      "soil_zone": "black",
+      "zone_label": "Black Soil Zone",
+      "forecast_range": "Mon -8°C / -18°C to -12°C (clearing) → Tue -3°C to -4°C (31 km/h wind) → Wed -4°C to -5°C → Thu -4°C to -6°C (fog/rime) → Fri–Sat -2°C to -6°C / -12°C",
+      "impact": "Steady deep-winter frost protects snowpack insulation across Black soil zones; inspect shelterbelt windbreaks for heavy snow load.",
+      "source_label": "Env. Canada SK",
+      "source_url": "https://weather.gc.ca/city/pages/sk-24_metric_e.html"
+    },
+    {
+      "snapshot_date": "2026-12-28",
+      "edition_id": "2026-12-28",
+      "region_name": "Southwest (Swift Current / Maple Creek)",
+      "soil_zone": "brown",
+      "zone_label": "Brown Soil Zone",
+      "forecast_range": "Mon +1°C / -7°C (cloudy, 22 km/h) → Tue +4°C / -4°C (breezy 32 km/h) → Wed +1°C / -6°C → Thu +1°C / -8°C (light flurries ~0.6 cm) → Fri–Sat -4°C / -13°C to -9°C",
+      "impact": "Mild freeze-thaw window through Dec 31; ideal for clearing yard drifts and moving bales, watch for slick rural grid roads overnight.",
+      "source_label": "Env. Canada SK",
+      "source_url": "https://weather.gc.ca/city/pages/sk-39_metric_e.html"
+    },
+    {
+      "snapshot_date": "2026-12-28",
+      "edition_id": "2026-12-28",
+      "region_name": "Central (Saskatoon / Rosetown)",
+      "soil_zone": "dark_brown",
+      "zone_label": "Dark Brown Soil Zone",
+      "forecast_range": "Mon -7°C / -21°C (crisp AM, calm) → Tue -1°C / -7°C → Wed -1°C / -11°C → Thu -4°C / -16°C (light breeze) → Fri -4°C / -16°C (fog/rime) → Sat -3°C / -7°C",
+      "impact": "Bitter Monday start moderates nicely Tue–Wed for bin-door inspections, cattle handling, and year-end equipment hauling.",
+      "source_label": "Env. Canada SK",
+      "source_url": "https://weather.gc.ca/city/pages/sk-40_metric_e.html"
+    },
+    {
+      "snapshot_date": "2026-12-28",
+      "edition_id": "2026-12-28",
+      "region_name": "South-Central & SE (Regina / Moose Jaw / Weyburn)",
+      "soil_zone": "dark_brown",
+      "zone_label": "Dark Brown / SE Transition",
+      "forecast_range": "Mon -5°C / -12°C (morning fog) → Tue -1°C / -12°C (breezy 29 km/h) → Wed -2°C / -6°C → Thu 0°C / -6°C (trace flurries) → Fri–Sat -2°C / -13°C to -5°C",
+      "impact": "Calm, seasonal post-Christmas week with good visibility along Hwy 1/11/39; watch morning freezing fog Monday.",
+      "source_label": "Env. Canada SK",
+      "source_url": "https://weather.gc.ca/city/pages/sk-32_metric_e.html"
     }
   ]
 }

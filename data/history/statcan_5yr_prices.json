@@ -4,7 +4,7 @@
   "sourceUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210007701",
   "region": "Saskatchewan, Canada",
   "license": "Statistics Canada Open Licence",
-  "retrievedAt": "2026-12-28T01:53:21Z",
+  "retrievedAt": "2026-12-28T04:39:23Z",
   "forecastHorizonMonths": 2,
   "forecastMethodology": "2-month high-precision deterministic forecast per commodity: walk-forward cross-validated (trailing 24 months) damped AR(1) momentum + 24-month regime mean-reversion + Empirical-Bayes Saskatchewan monthly seasonality. Precision \u00b11 SD (~68%) and \u00b12 SD (~95%) bands blend EWMA recent volatility (lambda=0.88) with actual empirical out-of-sample backtest RMSE (NOT guaranteed future bids).",
   "commodityCount": 11,
