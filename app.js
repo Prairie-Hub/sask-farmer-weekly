@@ -16,7 +16,7 @@
       "id": "2026-12-28",
       "issueNumber": 4,
       "type": "structured",
-      "publishedAt": "2026-12-28T04:39:12Z",
+      "publishedAt": "2026-12-28T05:12:16Z",
       "weekLabel": "Week of December 28, 2026",
       "seasonLabel": "2026/27 Crop Year · CGC Week 22 · Final Year-End Countdown",
       "headline": "AAFC Cuts Canola Exports -1.4 MMT, ICE Mar Firms to $789.10/t, and 3 Days to Dec 31",
@@ -124,10 +124,10 @@
     "sk_diesel": {
       "retailCadLitre": 1.98,
       "guideFarmCadLitre": 1.257,
-      "asOf": "2026-12-11",
-      "note": "SK retail preserved from Dec 11 Kalibrate (Regina $1.91, Saskatoon $1.98). NRCan Dec 15 weekly avg Canada wholesale diesel dropped to $1.61/L (down from $2.23/L Oct 20 peak); crude eased further Dec 24.",
-      "sourceLabel": "NRCan / WP Dec 19",
-      "sourceUrl": "https://www.producer.com/markets/diesel-prices-respond-to-falling-crude-oil-values/"
+      "asOf": "2026-12-24",
+      "note": "Kalibrate Dec 24 daily pump survey: Regina diesel fell -1.6¢ to $1.841/L, Saskatoon $1.978/L (-1.0¢), Moose Jaw $2.026/L, Prince Albert $2.047/L. NRCan Dec 15 Canada wholesale diesel dropped to $1.61/L (down from $2.23/L Oct 20 peak).",
+      "sourceLabel": "Kalibrate Dec 24 / NRCan",
+      "sourceUrl": "https://charting.kalibrate.com/WPPS_Public/DPPS_Public.htm"
     },
     "weather_alerts": {
       "active": false,
@@ -469,8 +469,8 @@
         },
         {
           "label": "Farm Diesel (Marked)",
-          "value": "Regina $1.91 · Saskatoon $1.98/L (Dec 11)",
-          "note": "Dropped after 7% weekly crude/ULSD slide; purple farm fuel saves SK provincial tax.",
+          "value": "Regina $1.84 · Saskatoon $1.98/L (Dec 24)",
+          "note": "Kalibrate Dec 24 retail (-1.6¢ Regina, -1.0¢ Saskatoon) & NRCan $1.61/L wholesale; purple farm fuel saves SK provincial tax.",
           "sourceLabel": "SK Fuel Tax",
           "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions"
         },
@@ -1382,7 +1382,7 @@
       "playbook": [
         "Set GTC target orders ahead of holiday elevator slowdowns (Dec 24–Jan 2) and Friday's Dec 18 AAFC S&D report.",
         "At ~4.95% big-bank prime, holding $16.10/bu canola costs ~$0.066/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Defer when PDQ 4-quadrant carry (+$0.45 to +$0.64/bu May–Jul) exceeds ~$0.11/bu/mo or use 0% APP.",
-        "Track the BoC CAD/USD rate (0.6958 / 1.4371 Dec 11 official avg) alongside ICE futures when judging local SK basis spreads and protein premiums."
+        "Track the BoC CAD/USD rate (0.6974 / 1.4339 Dec 24 BoC close) alongside ICE futures when judging local SK basis spreads and protein premiums."
       ],
       "statcanUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210007701",
       "aafcUrl": "https://www.producer.com/daily/canola-export-forecast-cut-in-latest-agriculture-canada-estimates/",
@@ -1656,8 +1656,8 @@
         },
         {
           "label": "SCIC / Western LPI Coverage Index",
-          "value": "Mar 15: Fed $282 / Feeder $434 · Jun 7: Fed $300 / Feeder $436 · Aug 30: Fed $280 / Feeder $432",
-          "asOf": "Dec 21, 2026",
+          "value": "Mar 22: Fed $288 / Feeder $436 SKMan · May 17: Fed $302 / Feeder $438 SKMan · Jun 14: Fed $306 / Sep 6: Feeder $444",
+          "asOf": "Dec 23, 2026",
           "sourceTier": "Government / Crown",
           "sourceTierTone": "success",
           "sourceLabel": "LPI Index (ABP / SCIC)",
@@ -1683,8 +1683,8 @@
         },
         {
           "label": "U.S. Trade & Cutout Trend",
-          "value": "US Live $207–$210 North / $214 South · Rail $325–$328 · Choice ~$360/cwt",
-          "asOf": "Dec 21, 2026",
+          "value": "US Live $210–$212 North / $216 South · Rail $330–$335 · CME Dec 221.45 / Feb 227.05 / Apr 230.15",
+          "asOf": "Dec 24, 2026",
           "sourceTier": "Industry Benchmark",
           "sourceTierTone": "success",
           "sourceLabel": "ABP Cattle Report",
@@ -1756,7 +1756,7 @@
           "title": "Farm Fuel & Excise Watch",
           "badge": "Wholesale $1.61/L",
           "tone": "success",
-          "body": "NRCan Canada wholesale diesel fell to $1.61/L as of Dec 15 (lowest since mid-July, off Oct 20's $2.23/L peak). SK retail preserved at Dec 11 Kalibrate ($1.91 Regina / $1.98 Saskatoon).",
+          "body": "NRCan Canada wholesale diesel fell to $1.61/L as of Dec 15 (lowest since mid-July, off Oct 20's $2.23/L peak). Kalibrate Dec 24 SK retail shows Regina at $1.84/L (-1.6¢) and Saskatoon at $1.98/L (-1.0¢).",
           "advice": "Price bulk winter purple diesel dips before late-winter demand tightens; watch Apr 1, 2027 excise tax schedule.",
           "sourceLabel": "WP / NRCan",
           "sourceUrl": "https://www.producer.com/markets/diesel-prices-respond-to-falling-crude-oil-values/"
