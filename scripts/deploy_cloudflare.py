@@ -276,6 +276,7 @@ REQUIRED_DEPLOY_FILES = (
     "data/editions.json",
     "data/rag_index.json",
     "data/history/statcan_5yr_prices.json",
+    "data/history/statcan_fipi_sk.json",
     "data/sk_crop_protection_pests.json",
     "data/sk_input_benchmarks.json",
     "migrations/002_customer_agro_climate.sql",

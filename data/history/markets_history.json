@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-28T05:12:38Z",
+  "generatedAtUtc": "2026-12-28T21:39:16Z",
   "iceFutures": [
     {
       "as_of_date": "2026-12-10",
@@ -896,7 +896,7 @@
       "label": "USD/CAD",
       "value": 1.4339,
       "cad_usd": 0.6974,
-      "source_url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
+      "source_url": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=3"
     }
   ],
   "cropCashBids": [
@@ -1615,8 +1615,8 @@
       "as_of_date": "2026-12-18",
       "as_of_label": "Dec 18, 2026 (Dec 24 FX)",
       "nutrient": "Urea (46-0-0)",
-      "usd_short_ton": "$636 USD/ton ($0.69/lb N)",
-      "est_cad_tonne": "~$1,005 CAD/t",
+      "usd_short_ton": "$636 USD/st ($0.69 USD/lb N)",
+      "est_cad_tonne": "~$1,005 CAD/t (~$0.99 CAD/lb N)",
       "yoy": "+12% YoY (slightly lower MoM)",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly"
@@ -1625,8 +1625,8 @@
       "as_of_date": "2026-12-18",
       "as_of_label": "Dec 18, 2026 (Dec 24 FX)",
       "nutrient": "Anhydrous Ammonia (82-0-0)",
-      "usd_short_ton": "$1,010 USD/ton ($0.62/lb N)",
-      "est_cad_tonne": "~$1,596 CAD/t",
+      "usd_short_ton": "$1,010 USD/st ($0.62 USD/lb N)",
+      "est_cad_tonne": "~$1,596 CAD/t (~$0.88 CAD/lb N)",
       "yoy": "+17% YoY (slightly lower MoM)",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly"
@@ -1665,9 +1665,9 @@
       "as_of_date": "2026-12-18",
       "as_of_label": "Dec 18, 2026 (Dec 24 FX)",
       "nutrient": "UAN28 / UAN32 Liquid",
-      "usd_short_ton": "$429 / $487 USD/ton",
-      "est_cad_tonne": "~$678 / ~$770 CAD/t",
-      "yoy": "+5% YoY ($0.76–$0.77/lb N)",
+      "usd_short_ton": "$429 / $487 USD/st",
+      "est_cad_tonne": "~$678 / ~$770 CAD/t (~$1.10 CAD/lb N)",
+      "yoy": "+5% YoY ($0.76–$0.77 USD/lb N)",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly"
     }

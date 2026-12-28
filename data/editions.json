@@ -337,8 +337,8 @@
       "fertilizers": [
         {
           "nutrient": "Urea (46-0-0)",
-          "usdShortTon": "$636 USD/ton ($0.69/lb N)",
-          "estCadTonne": "~$1,005 CAD/t",
+          "usdShortTon": "$636 USD/st ($0.69 USD/lb N)",
+          "estCadTonne": "~$1,005 CAD/t (~$0.99 CAD/lb N)",
           "yoy": "+12% YoY (slightly lower MoM)",
           "tone": "success",
           "expectation": "Down from $657 USD/st Nov; best dry-N benchmark before spring logistics tighten.",
@@ -352,11 +352,11 @@
         },
         {
           "nutrient": "Anhydrous Ammonia (82-0-0)",
-          "usdShortTon": "$1,010 USD/ton ($0.62/lb N)",
-          "estCadTonne": "~$1,596 CAD/t",
+          "usdShortTon": "$1,010 USD/st ($0.62 USD/lb N)",
+          "estCadTonne": "~$1,596 CAD/t (~$0.88 CAD/lb N)",
           "yoy": "+17% YoY (slightly lower MoM)",
           "tone": "warning",
-          "expectation": "Lowest $/lb N in DTN index ($0.62/lb N) despite +17% YoY strength.",
+          "expectation": "Lowest $/lb N in DTN index ($0.62 USD / ~$0.88 CAD per lb N) despite +17% YoY strength.",
           "sourceLabel": "DTN Dec 23",
           "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
           "asOf": "Dec 18, 2026 (Dec 24 FX)",
@@ -412,9 +412,9 @@
         },
         {
           "nutrient": "UAN28 / UAN32 Liquid",
-          "usdShortTon": "$429 / $487 USD/ton",
-          "estCadTonne": "~$678 / ~$770 CAD/t",
-          "yoy": "+5% YoY ($0.76–$0.77/lb N)",
+          "usdShortTon": "$429 / $487 USD/st",
+          "estCadTonne": "~$678 / ~$770 CAD/t (~$1.10 CAD/lb N)",
+          "yoy": "+5% YoY ($0.76–$0.77 USD/lb N)",
           "tone": "neutral",
           "expectation": "Liquid N edged up slightly MoM; compare against Feb 3 SWEAP split-N rebate economics.",
           "sourceLabel": "DTN Dec 23",
@@ -457,8 +457,8 @@
         },
         {
           "label": "Farm Diesel (Marked)",
-          "value": "Regina $1.84 · Saskatoon $1.98/L (Dec 24)",
-          "note": "Kalibrate Dec 24 retail (-1.6¢ Regina, -1.0¢ Saskatoon) & NRCan $1.61/L wholesale; purple farm fuel saves SK provincial tax.",
+          "value": "Est. Marked ~$1.69–$1.83/L (Clear $1.84–$1.98)",
+          "note": "Kalibrate Dec 24 clear retail (Regina $1.841, Saskatoon $1.978/L) minus 15¢/L SK provincial farm fuel tax exemption; NRCan Dec 15 wholesale $1.61/L.",
           "sourceLabel": "SK Fuel Tax",
           "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions"
         },
@@ -470,7 +470,7 @@
           "sourceUrl": "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/"
         }
       ],
-      "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/09/fertilizer-prices-remain-varied-5-8",
+      "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
       "skGuideUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner"
     },
     "cropBudgets": {
@@ -1726,7 +1726,7 @@
           "title": "Nitrogen (Urea / NH3 / UAN)",
           "badge": "Best Dry-N Ratio",
           "tone": "success",
-          "body": "DTN Dec 14–18 survey (pub. Dec 23) puts urea at $636 USD/st (~$1,005 CAD/t at Dec 24 FX) and NH3 at $1,010 USD/st ($0.62/lb N)—both slightly lower MoM despite +12–17% YoY gains.",
+          "body": "DTN Dec 14–18 survey (pub. Dec 23) puts urea at $636 USD/st (~$1,005 CAD/t, ~$0.99 CAD/lb N at Dec 24 FX) and NH3 at $1,010 USD/st ($0.62 USD/lb N / ~$0.88 CAD/lb N)—both slightly lower MoM despite +12–17% YoY gains.",
           "advice": "Layer partial spring N needs on dips or match with forward grain sales; prep for Feb 3 SWEAP split-N rebate.",
           "sourceLabel": "DTN Dec 23",
           "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly"

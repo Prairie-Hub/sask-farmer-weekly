@@ -1,0 +1,732 @@
+{
+  "schemaVersion": 1,
+  "tableId": "18-10-0258-01",
+  "sourceName": "Statistics Canada — Farm Input Price Index (Saskatchewan)",
+  "sourceUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801",
+  "basePeriod": "2012=100",
+  "geography": "Saskatchewan",
+  "updatedAt": "2026-12-28",
+  "latestQuarter": "2026-04",
+  "series": {
+    "total": {
+      "id": "total",
+      "statcanLabel": "Farm input total",
+      "label": "Farm Input Total",
+      "shortLabel": "Total Inputs",
+      "latestDate": "2026-04",
+      "latestValue": 192.8,
+      "yoyPct": 12.7,
+      "twoYrPct": 18.7,
+      "min5Yr": 115.3,
+      "max5Yr": 192.8,
+      "mean5Yr": 151.1,
+      "observationCount": 26,
+      "history": [
+        {
+          "date": "2022-07",
+          "value": 151.4
+        },
+        {
+          "date": "2022-10",
+          "value": 153.5
+        },
+        {
+          "date": "2023-01",
+          "value": 155.9
+        },
+        {
+          "date": "2023-04",
+          "value": 157.3
+        },
+        {
+          "date": "2023-07",
+          "value": 158.7
+        },
+        {
+          "date": "2023-10",
+          "value": 159.6
+        },
+        {
+          "date": "2024-01",
+          "value": 160.7
+        },
+        {
+          "date": "2024-04",
+          "value": 162.4
+        },
+        {
+          "date": "2024-07",
+          "value": 161.3
+        },
+        {
+          "date": "2024-10",
+          "value": 163.4
+        },
+        {
+          "date": "2025-01",
+          "value": 168.5
+        },
+        {
+          "date": "2025-04",
+          "value": 171.1
+        },
+        {
+          "date": "2025-07",
+          "value": 178.0
+        },
+        {
+          "date": "2025-10",
+          "value": 176.7
+        },
+        {
+          "date": "2026-01",
+          "value": 183.6
+        },
+        {
+          "date": "2026-04",
+          "value": 192.8
+        }
+      ]
+    },
+    "crop_production": {
+      "id": "crop_production",
+      "statcanLabel": "Crop production",
+      "label": "Crop Production Inputs",
+      "shortLabel": "Crop Production",
+      "latestDate": "2026-04",
+      "latestValue": 156.4,
+      "yoyPct": 10.3,
+      "twoYrPct": 15.7,
+      "min5Yr": 100.1,
+      "max5Yr": 156.4,
+      "mean5Yr": 128.9,
+      "observationCount": 26,
+      "history": [
+        {
+          "date": "2022-07",
+          "value": 133.0
+        },
+        {
+          "date": "2022-10",
+          "value": 136.8
+        },
+        {
+          "date": "2023-01",
+          "value": 138.5
+        },
+        {
+          "date": "2023-04",
+          "value": 136.2
+        },
+        {
+          "date": "2023-07",
+          "value": 132.4
+        },
+        {
+          "date": "2023-10",
+          "value": 134.1
+        },
+        {
+          "date": "2024-01",
+          "value": 133.5
+        },
+        {
+          "date": "2024-04",
+          "value": 135.2
+        },
+        {
+          "date": "2024-07",
+          "value": 131.8
+        },
+        {
+          "date": "2024-10",
+          "value": 134.1
+        },
+        {
+          "date": "2025-01",
+          "value": 137.2
+        },
+        {
+          "date": "2025-04",
+          "value": 141.8
+        },
+        {
+          "date": "2025-07",
+          "value": 140.9
+        },
+        {
+          "date": "2025-10",
+          "value": 141.7
+        },
+        {
+          "date": "2026-01",
+          "value": 147.2
+        },
+        {
+          "date": "2026-04",
+          "value": 156.4
+        }
+      ]
+    },
+    "fertilizer": {
+      "id": "fertilizer",
+      "statcanLabel": "Fertilizer",
+      "label": "Fertilizer (Total)",
+      "shortLabel": "Fertilizer",
+      "latestDate": "2026-04",
+      "latestValue": 177.2,
+      "yoyPct": 25.9,
+      "twoYrPct": 41.0,
+      "min5Yr": 78.9,
+      "max5Yr": 177.2,
+      "mean5Yr": 125.0,
+      "observationCount": 26,
+      "history": [
+        {
+          "date": "2022-07",
+          "value": 150.9
+        },
+        {
+          "date": "2022-10",
+          "value": 158.3
+        },
+        {
+          "date": "2023-01",
+          "value": 140.0
+        },
+        {
+          "date": "2023-04",
+          "value": 130.9
+        },
+        {
+          "date": "2023-07",
+          "value": 116.4
+        },
+        {
+          "date": "2023-10",
+          "value": 121.8
+        },
+        {
+          "date": "2024-01",
+          "value": 118.0
+        },
+        {
+          "date": "2024-04",
+          "value": 125.7
+        },
+        {
+          "date": "2024-07",
+          "value": 113.9
+        },
+        {
+          "date": "2024-10",
+          "value": 118.1
+        },
+        {
+          "date": "2025-01",
+          "value": 125.6
+        },
+        {
+          "date": "2025-04",
+          "value": 140.8
+        },
+        {
+          "date": "2025-07",
+          "value": 135.9
+        },
+        {
+          "date": "2025-10",
+          "value": 134.7
+        },
+        {
+          "date": "2026-01",
+          "value": 147.9
+        },
+        {
+          "date": "2026-04",
+          "value": 177.2
+        }
+      ]
+    },
+    "nitrogen": {
+      "id": "nitrogen",
+      "statcanLabel": "Nitrogen fertilizers",
+      "label": "Nitrogen Fertilizers",
+      "shortLabel": "Nitrogen Fert.",
+      "latestDate": "2026-04",
+      "latestValue": 168.4,
+      "yoyPct": 35.7,
+      "twoYrPct": 52.7,
+      "min5Yr": 75.1,
+      "max5Yr": 174.9,
+      "mean5Yr": 116.0,
+      "observationCount": 26,
+      "history": [
+        {
+          "date": "2022-07",
+          "value": 148.3
+        },
+        {
+          "date": "2022-10",
+          "value": 157.2
+        },
+        {
+          "date": "2023-01",
+          "value": 135.1
+        },
+        {
+          "date": "2023-04",
+          "value": 118.7
+        },
+        {
+          "date": "2023-07",
+          "value": 106.8
+        },
+        {
+          "date": "2023-10",
+          "value": 111.3
+        },
+        {
+          "date": "2024-01",
+          "value": 103.2
+        },
+        {
+          "date": "2024-04",
+          "value": 110.3
+        },
+        {
+          "date": "2024-07",
+          "value": 97.2
+        },
+        {
+          "date": "2024-10",
+          "value": 102.7
+        },
+        {
+          "date": "2025-01",
+          "value": 109.3
+        },
+        {
+          "date": "2025-04",
+          "value": 124.1
+        },
+        {
+          "date": "2025-07",
+          "value": 121.0
+        },
+        {
+          "date": "2025-10",
+          "value": 116.3
+        },
+        {
+          "date": "2026-01",
+          "value": 132.7
+        },
+        {
+          "date": "2026-04",
+          "value": 168.4
+        }
+      ]
+    },
+    "machinery_fuel": {
+      "id": "machinery_fuel",
+      "statcanLabel": "Machinery fuel",
+      "label": "Machinery Fuel",
+      "shortLabel": "Machinery Fuel",
+      "latestDate": "2026-04",
+      "latestValue": 144.9,
+      "yoyPct": 49.8,
+      "twoYrPct": 40.3,
+      "min5Yr": 50.1,
+      "max5Yr": 150.4,
+      "mean5Yr": 100.1,
+      "observationCount": 26,
+      "history": [
+        {
+          "date": "2022-07",
+          "value": 133.8
+        },
+        {
+          "date": "2022-10",
+          "value": 128.3
+        },
+        {
+          "date": "2023-01",
+          "value": 106.7
+        },
+        {
+          "date": "2023-04",
+          "value": 101.1
+        },
+        {
+          "date": "2023-07",
+          "value": 107.4
+        },
+        {
+          "date": "2023-10",
+          "value": 102.8
+        },
+        {
+          "date": "2024-01",
+          "value": 97.3
+        },
+        {
+          "date": "2024-04",
+          "value": 103.3
+        },
+        {
+          "date": "2024-07",
+          "value": 100.1
+        },
+        {
+          "date": "2024-10",
+          "value": 96.4
+        },
+        {
+          "date": "2025-01",
+          "value": 103.6
+        },
+        {
+          "date": "2025-04",
+          "value": 96.7
+        },
+        {
+          "date": "2025-07",
+          "value": 100.5
+        },
+        {
+          "date": "2025-10",
+          "value": 98.0
+        },
+        {
+          "date": "2026-01",
+          "value": 106.4
+        },
+        {
+          "date": "2026-04",
+          "value": 144.9
+        }
+      ]
+    },
+    "seed": {
+      "id": "seed",
+      "statcanLabel": "Commercial seed and plant",
+      "label": "Commercial Seed & Plant",
+      "shortLabel": "Seed & Plant",
+      "latestDate": "2026-04",
+      "latestValue": 153.0,
+      "yoyPct": 2.5,
+      "twoYrPct": -1.0,
+      "min5Yr": 130.5,
+      "max5Yr": 154.6,
+      "mean5Yr": 143.8,
+      "observationCount": 26,
+      "history": [
+        {
+          "date": "2022-07",
+          "value": 133.4
+        },
+        {
+          "date": "2022-10",
+          "value": 133.4
+        },
+        {
+          "date": "2023-01",
+          "value": 153.2
+        },
+        {
+          "date": "2023-04",
+          "value": 153.2
+        },
+        {
+          "date": "2023-07",
+          "value": 153.2
+        },
+        {
+          "date": "2023-10",
+          "value": 153.2
+        },
+        {
+          "date": "2024-01",
+          "value": 154.6
+        },
+        {
+          "date": "2024-04",
+          "value": 154.6
+        },
+        {
+          "date": "2024-07",
+          "value": 154.6
+        },
+        {
+          "date": "2024-10",
+          "value": 154.6
+        },
+        {
+          "date": "2025-01",
+          "value": 149.2
+        },
+        {
+          "date": "2025-04",
+          "value": 149.3
+        },
+        {
+          "date": "2025-07",
+          "value": 149.3
+        },
+        {
+          "date": "2025-10",
+          "value": 149.3
+        },
+        {
+          "date": "2026-01",
+          "value": 152.9
+        },
+        {
+          "date": "2026-04",
+          "value": 153.0
+        }
+      ]
+    },
+    "machine_repairs": {
+      "id": "machine_repairs",
+      "statcanLabel": "Machine repairs",
+      "label": "Machine Repairs",
+      "shortLabel": "Machine Repairs",
+      "latestDate": "2026-04",
+      "latestValue": 170.2,
+      "yoyPct": 17.6,
+      "twoYrPct": 19.4,
+      "min5Yr": 124.3,
+      "max5Yr": 170.2,
+      "mean5Yr": 136.1,
+      "observationCount": 26,
+      "history": [
+        {
+          "date": "2022-07",
+          "value": 133.3
+        },
+        {
+          "date": "2022-10",
+          "value": 127.5
+        },
+        {
+          "date": "2023-01",
+          "value": 127.2
+        },
+        {
+          "date": "2023-04",
+          "value": 128.3
+        },
+        {
+          "date": "2023-07",
+          "value": 130.5
+        },
+        {
+          "date": "2023-10",
+          "value": 132.3
+        },
+        {
+          "date": "2024-01",
+          "value": 134.0
+        },
+        {
+          "date": "2024-04",
+          "value": 142.6
+        },
+        {
+          "date": "2024-07",
+          "value": 143.0
+        },
+        {
+          "date": "2024-10",
+          "value": 143.4
+        },
+        {
+          "date": "2025-01",
+          "value": 145.3
+        },
+        {
+          "date": "2025-04",
+          "value": 144.7
+        },
+        {
+          "date": "2025-07",
+          "value": 146.1
+        },
+        {
+          "date": "2025-10",
+          "value": 152.5
+        },
+        {
+          "date": "2026-01",
+          "value": 158.2
+        },
+        {
+          "date": "2026-04",
+          "value": 170.2
+        }
+      ]
+    },
+    "machinery": {
+      "id": "machinery",
+      "statcanLabel": "Machinery and motor vehicles",
+      "label": "Machinery & Motor Vehicles",
+      "shortLabel": "Machinery",
+      "latestDate": "2026-04",
+      "latestValue": 208.6,
+      "yoyPct": 19.5,
+      "twoYrPct": 26.4,
+      "min5Yr": 116.0,
+      "max5Yr": 208.6,
+      "mean5Yr": 154.0,
+      "observationCount": 26,
+      "history": [
+        {
+          "date": "2022-07",
+          "value": 151.8
+        },
+        {
+          "date": "2022-10",
+          "value": 152.3
+        },
+        {
+          "date": "2023-01",
+          "value": 150.6
+        },
+        {
+          "date": "2023-04",
+          "value": 155.7
+        },
+        {
+          "date": "2023-07",
+          "value": 159.1
+        },
+        {
+          "date": "2023-10",
+          "value": 159.9
+        },
+        {
+          "date": "2024-01",
+          "value": 160.6
+        },
+        {
+          "date": "2024-04",
+          "value": 165.0
+        },
+        {
+          "date": "2024-07",
+          "value": 166.5
+        },
+        {
+          "date": "2024-10",
+          "value": 168.3
+        },
+        {
+          "date": "2025-01",
+          "value": 175.8
+        },
+        {
+          "date": "2025-04",
+          "value": 174.6
+        },
+        {
+          "date": "2025-07",
+          "value": 184.4
+        },
+        {
+          "date": "2025-10",
+          "value": 187.1
+        },
+        {
+          "date": "2026-01",
+          "value": 193.6
+        },
+        {
+          "date": "2026-04",
+          "value": 208.6
+        }
+      ]
+    },
+    "insurance": {
+      "id": "insurance",
+      "statcanLabel": "Production insurance",
+      "label": "Production Insurance",
+      "shortLabel": "Crop Insurance",
+      "latestDate": "2026-04",
+      "latestValue": 152.4,
+      "yoyPct": -1.6,
+      "twoYrPct": 4.9,
+      "min5Yr": 82.6,
+      "max5Yr": 154.8,
+      "mean5Yr": 118.6,
+      "observationCount": 26,
+      "history": [
+        {
+          "date": "2022-07",
+          "value": 94.1
+        },
+        {
+          "date": "2022-10",
+          "value": 94.1
+        },
+        {
+          "date": "2023-01",
+          "value": 133.7
+        },
+        {
+          "date": "2023-04",
+          "value": 133.7
+        },
+        {
+          "date": "2023-07",
+          "value": 133.7
+        },
+        {
+          "date": "2023-10",
+          "value": 133.7
+        },
+        {
+          "date": "2024-01",
+          "value": 145.3
+        },
+        {
+          "date": "2024-04",
+          "value": 145.3
+        },
+        {
+          "date": "2024-07",
+          "value": 145.3
+        },
+        {
+          "date": "2024-10",
+          "value": 145.3
+        },
+        {
+          "date": "2025-01",
+          "value": 154.8
+        },
+        {
+          "date": "2025-04",
+          "value": 154.8
+        },
+        {
+          "date": "2025-07",
+          "value": 154.8
+        },
+        {
+          "date": "2025-10",
+          "value": 154.8
+        },
+        {
+          "date": "2026-01",
+          "value": 152.4
+        },
+        {
+          "date": "2026-04",
+          "value": 152.4
+        }
+      ]
+    }
+  }
+}

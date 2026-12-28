@@ -617,12 +617,12 @@ function runDeterministicTools(query, farmCtx, chunks) {
     });
   }
 
-  // Tool 3: Fertilizer Nutrient Economics & Marginal ROI (Reconciled Dec 16 DTN Benchmarks)
+  // Tool 3: Fertilizer Nutrient Economics & Marginal ROI (Reconciled Dec 18 DTN / Dec 24 FX Benchmarks)
   if (/(fertilizer|nitrogen|\bn\b|urea|nh3|anhydrous|map|dap|uan|potash|sulphate|blend|nutrient|top[\s-]?dress|split[\s-]?n)/i.test(q)) {
-    const ureaCostPerTonne = parsePromptNum(query, /urea[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1013);
-    const nh3CostPerTonne = parsePromptNum(query, /(?:nh3|anhydrous)[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1611);
-    const uanCostPerTonne = parsePromptNum(query, /uan[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 685);
-    const mapCostPerTonne = parsePromptNum(query, /map[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1598);
+    const ureaCostPerTonne = parsePromptNum(query, /urea[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1005);
+    const nh3CostPerTonne = parsePromptNum(query, /(?:nh3|anhydrous)[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1596);
+    const uanCostPerTonne = parsePromptNum(query, /uan[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 678);
+    const mapCostPerTonne = parsePromptNum(query, /map[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1589);
     const extraN = parsePromptNum(query, /(?:add|extra|more|\+)?\s*([0-9]+(?:\.[0-9]+)?)\s*lb\s*n/i, 20);
     const lbPerTonne = 2204.62262;
     const ureaPerLbN = ureaCostPerTonne / (lbPerTonne * 0.46);

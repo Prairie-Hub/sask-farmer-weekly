@@ -1,0 +1,21 @@
+item_id,ui_section,display_name,unit_label,soil_zone,pricing_tier,n_quotes,n_sk_direct,weighted_net_val,median_net_val,iqr_p25,iqr_p75,latest_quote_date,data_provenance,confidence_tier
+calc_prepay_loc,calculators,Prepay vs. LOC Benchmark Rate,% APR,Provincial,WalkIn_Retail,1,0,5.45,5.45,5.45,5.45,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+calc_sim_defaults,calculators,2027 Soil-Zone Simulator Defaults,CAD / ac,Dark_Brown,InSeason_Spot,1,0,555.0,555.0,555.0,555.0,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+chem_crop_protection,summary_cards,Crop Protection (Chem),CAD / ac,Dark_Brown,WalkIn_Retail,1,0,75.0,75.0,75.0,75.0,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fert_dap_18_46_0,fertilizer_table,DAP Phosphate (18-46-0),CAD / t,Provincial,InSeason_Spot,1,0,1488.93,1488.93,1488.93,1488.93,2026-12-18,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fert_map_11_52_0,fertilizer_table,MAP Phosphate (11-52-0),CAD / t,Provincial,InSeason_Spot,1,0,1588.51,1588.51,1588.51,1588.51,2026-12-18,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fert_nh3_82_0_0,fertilizer_table,Anhydrous Ammonia (82-0-0),CAD / t,Provincial,InSeason_Spot,1,0,1596.41,1596.41,1596.41,1596.41,2026-12-18,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fert_potash_0_0_60,fertilizer_table,Potash MOP (0-0-60),CAD / t,Provincial,InSeason_Spot,1,0,802.95,802.95,802.95,802.95,2026-12-18,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fert_uan28,fertilizer_table,UAN28 Liquid,CAD / t,Provincial,InSeason_Spot,1,0,678.08,678.08,678.08,678.08,2026-12-18,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fert_uan32,fertilizer_table,UAN32 Liquid,CAD / t,Provincial,InSeason_Spot,1,0,769.75,769.75,769.75,769.75,2026-12-18,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fert_urea_46_0_0,fertilizer_table,Urea (46-0-0),CAD / t,Provincial,InSeason_Spot,1,0,1005.26,1005.26,1005.26,1005.26,2026-12-18,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fin_app_advance,summary_cards,APP Cash Advance Rate,% APR,Provincial,PreBuy_Pallet,1,0,0.0,0.0,0.0,0.0,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fin_operating_prime,summary_cards,Operating Credit (Big-Bank Prime),% APR,Provincial,WalkIn_Retail,1,0,4.95,4.95,4.95,4.95,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fuel_diesel_clear,benchmark_audit,Clear Retail Diesel (Kalibrate Ref),CAD / L,Black,WalkIn_Retail,1,1,2.047,2.047,2.047,2.047,2026-12-24,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fuel_diesel_clear,benchmark_audit,Clear Retail Diesel (Kalibrate Ref),CAD / L,Brown,WalkIn_Retail,1,1,2.026,2.026,2.026,2.026,2026-12-24,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fuel_diesel_clear,benchmark_audit,Clear Retail Diesel (Kalibrate Ref),CAD / L,Dark_Brown,WalkIn_Retail,2,2,1.909,1.909,1.841,1.978,2026-12-24,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fuel_diesel_marked,summary_cards,Farm Diesel (Marked / Dyed Bulk),CAD / L,Dark_Brown,Bulk_Delivered,2,0,1.759,1.76,1.691,1.828,2026-12-24,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+ins_hail_scic,summary_cards,Hail & SCIC Multi-Peril Hail,CAD / ac,Provincial,InSeason_Spot,1,0,14.0,14.0,14.0,14.0,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+seed_canola_hybrid,summary_cards,Canola Hybrid Seed,CAD / ac,Dark_Brown,PreBuy_Pallet,1,0,85.0,85.0,85.0,85.0,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+seed_cereal_pulse_flax,summary_cards,Cereal / Pulse / Flax Seed,CAD / ac,Dark_Brown,WalkIn_Retail,1,0,24.0,24.0,24.0,24.0,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+twine_baler_standard,supplemental,"Baler Twine (Normalized 1,000 ft)","CAD / 1,000 ft",Provincial,WalkIn_Retail,1,0,2.9,2.9,2.9,2.9,2026-12-15,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative

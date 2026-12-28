@@ -1,8 +1,8 @@
 {
-  "generatedAtUtc": "2026-12-28T05:12:38Z",
+  "generatedAtUtc": "2026-12-28T21:39:16Z",
   "databaseFile": "data/bale_twine.db",
   "tableCount": 31,
-  "totalRows": 1714,
+  "totalRows": 1716,
   "snapshotDates": [
     "2026-12-10",
     "2026-12-11",
@@ -16,8 +16,8 @@
   "minSnapshotDate": "2026-12-10",
   "maxSnapshotDate": "2026-12-28",
   "tables": {
-    "snapshots": 14,
-    "raw_editions": 14,
+    "snapshots": 15,
+    "raw_editions": 15,
     "macro_ticker": 61,
     "fx_rates": 11,
     "ice_canola_futures": 23,

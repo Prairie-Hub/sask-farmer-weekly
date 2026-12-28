@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+# © 2026 BALER AI (Baler Twine — Saskatchewan Farm Intelligence). All Rights Reserved.
+"""Fetch official Statistics Canada Saskatchewan Farm Input Price Index (FIPI)
+from Table 18-10-0258-01 (Base 2012=100), compute YoY / 2-yr / 5-yr stats,
+export data/history/statcan_fipi_sk.json, and refresh data/sk_input_benchmarks.json.
+"""
+
+from __future__ import annotations
+
+import csv
+from datetime import datetime, timezone
+import io
+import json
+from pathlib import Path
+import statistics
+import urllib.request
+import zipfile
+
+SITE_DIR = Path(__file__).resolve().parent.parent
+EDITIONS_PATH = SITE_DIR / "data" / "editions.json"
+OUT_FIPI_JSON = SITE_DIR / "data" / "history" / "statcan_fipi_sk.json"
+BENCHMARKS_JSON = SITE_DIR / "data" / "sk_input_benchmarks.json"
+
+STATCAN_FIPI_ZIP_URL = "https://www150.statcan.gc.ca/n1/tbl/csv/18100258-eng.zip"
+STATCAN_FIPI_SOURCE_URL = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801"
+START_PERIOD = "2020-01"
+
+# Official StatCan 18-10-0258-01 "Price index" series labels for Saskatchewan
+SERIES_MAP = {
+    "Farm input total": {"id": "total", "label": "Farm Input Total", "short": "Total Inputs"},
+    "Crop production": {"id": "crop_production", "label": "Crop Production Inputs", "short": "Crop Production"},
+    "Fertilizer": {"id": "fertilizer", "label": "Fertilizer (Total)", "short": "Fertilizer"},
+    "Nitrogen fertilizers": {"id": "nitrogen", "label": "Nitrogen Fertilizers", "short": "Nitrogen Fert."},
+    "Machinery fuel": {"id": "machinery_fuel", "label": "Machinery Fuel", "short": "Machinery Fuel"},
+    "Commercial seed and plant": {"id": "seed", "label": "Commercial Seed & Plant", "short": "Seed & Plant"},
+    "Machine repairs": {"id": "machine_repairs", "label": "Machine Repairs", "short": "Machine Repairs"},
+    "Machinery and motor vehicles": {"id": "machinery", "label": "Machinery & Motor Vehicles", "short": "Machinery"},
+    "Production insurance": {"id": "insurance", "label": "Production Insurance", "short": "Crop Insurance"},
+}
+
+
+def _yoy_pct(points: list[dict], idx: int, lag: int = 4) -> float | None:
+    if idx < lag:
+        return None
+    cur = points[idx]["value"]
+    prev = points[idx - lag]["value"]
+    if prev <= 0:
+        return None
+    return round((cur - prev) / prev * 100.0, 1)
+
+
+def fetch_fipi_sk() -> dict:
+    req = urllib.request.Request(
+        STATCAN_FIPI_ZIP_URL,
+        headers={"User-Agent": "BALER-AI-SK-Inputs/2.0 (+https://balertwine.ca/)"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw_zip = resp.read()
+
+    raw_series: dict[str, list[dict]] = {}
+    with zipfile.ZipFile(io.BytesIO(raw_zip)) as zf:
+        csv_names = [n for n in zf.namelist() if n.endswith(".csv") and "MetaData" not in n]
+        if not csv_names:
+            raise RuntimeError("No data CSV found inside StatCan 18100258-eng.zip")
+        with zf.open(csv_names[0]) as fh:
+            reader = csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8-sig"))
+            fields = set(reader.fieldnames or [])
+            # Note: Table 18-10-0258-01 uses "Price index" (NOT "Farm input")
+            idx_col = "Price index" if "Price index" in fields else "Farm input"
+            if idx_col not in fields:
+                raise RuntimeError(f"Unexpected StatCan FIPI CSV columns: {sorted(fields)}")
+
+            for row in reader:
+                if row.get("GEO") != "Saskatchewan":
+                    continue
+                ref = (row.get("REF_DATE") or "").strip()
+                if ref < START_PERIOD:
+                    continue
+                label = (row.get(idx_col) or "").strip()
+                if label not in SERIES_MAP:
+                    continue
+                val_str = (row.get("VALUE") or "").strip()
+                if not val_str:
+                    continue
+                try:
+                    val = float(val_str)
+                except ValueError:
+                    continue
+                raw_series.setdefault(label, []).append({"date": ref, "value": round(val, 1)})
+
+    if not raw_series:
+        raise RuntimeError("No Saskatchewan FIPI series extracted from Table 18-10-0258-01")
+
+    series_out: dict[str, dict] = {}
+    latest_quarter = ""
+    for statcan_label, meta in SERIES_MAP.items():
+        pts = sorted(raw_series.get(statcan_label, []), key=lambda r: r["date"])
+        if not pts:
+            continue
+        vals = [p["value"] for p in pts]
+        latest = pts[-1]
+        if latest["date"] > latest_quarter:
+            latest_quarter = latest["date"]
+        series_out[meta["id"]] = {
+            "id": meta["id"],
+            "statcanLabel": statcan_label,
+            "label": meta["label"],
+            "shortLabel": meta["short"],
+            "latestDate": latest["date"],
+            "latestValue": latest["value"],
+            "yoyPct": _yoy_pct(pts, len(pts) - 1, lag=4),
+            "twoYrPct": _yoy_pct(pts, len(pts) - 1, lag=8),
+            "min5Yr": min(vals),
+            "max5Yr": max(vals),
+            "mean5Yr": round(statistics.mean(vals), 1),
+            "observationCount": len(pts),
+            "history": pts[-16:],  # last 4 years of quarterly observations
+        }
+
+    return {
+        "schemaVersion": 1,
+        "tableId": "18-10-0258-01",
+        "sourceName": "Statistics Canada — Farm Input Price Index (Saskatchewan)",
+        "sourceUrl": STATCAN_FIPI_SOURCE_URL,
+        "basePeriod": "2012=100",
+        "geography": "Saskatchewan",
+        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "latestQuarter": latest_quarter,
+        "series": series_out,
+    }
+
+
+def refresh_sk_input_benchmarks(fipi_payload: dict) -> None:
+    if not BENCHMARKS_JSON.is_file():
+        return
+    bench = json.loads(BENCHMARKS_JSON.read_text(encoding="utf-8"))
+    bench["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    ed_data = json.loads(EDITIONS_PATH.read_text(encoding="utf-8")) if EDITIONS_PATH.is_file() else {}
+    ed0 = (ed_data.get("editions") or [{}])[0] if isinstance(ed_data, dict) else ed_data[0]
+    fx = (ed0.get("cad_usd") or {}).get("cadPerUsd", 1.4339)
+
+    for tr in bench.get("westernCanadaInputTrends") or []:
+        cat = tr.get("category", "")
+        if "Nitrogen" in cat:
+            tr["benchmark"] = (
+                f"DTN Dec 14–18 survey (pub. Dec 23) at Dec 24 BoC FX ({fx}): "
+                "Urea ~$1,005 CAD/t ($636 USD/st, $0.69 USD / ~$0.99 CAD per lb N), "
+                "NH3 ~$1,596 CAD/t ($1,010 USD/st, $0.62 USD / ~$0.88 CAD per lb N), "
+                "UAN28 ~$678 CAD/t (~$1.10 CAD/lb N)."
+            )
+            tr["sourceUrl"] = "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly"
+            tr["asOf"] = "2026-12-18"
+        elif "Phosphate" in cat:
+            tr["benchmark"] = (
+                f"DTN Dec 14–18 survey (pub. Dec 23) at Dec 24 BoC FX ({fx}): "
+                "MAP ~$1,589 CAD/t ($1,005 USD/st), DAP ~$1,489 CAD/t ($942 USD/st), "
+                "Potash ~$803 CAD/t ($508 USD/st; local SK mines reduce freight vs U.S. parity)."
+            )
+            tr["asOf"] = "2026-12-18"
+        elif "Farm Diesel" in cat:
+            tr["benchmark"] = (
+                "Kalibrate Dec 24 clear retail: Regina $1.841/L, Saskatoon $1.978/L; "
+                "Est. SK marked/dyed farm diesel ~$1.69–$1.83/L after 15¢/L provincial farm fuel tax exemption. "
+                "NRCan Dec 15 wholesale $1.61/L; SK Crop Planning Guide baseline $1.257/L."
+            )
+            tr["asOf"] = "2026-12-24"
+
+    # Embed compact FIPI summary
+    s = fipi_payload.get("series") or {}
+    bench["statcanFipiSk"] = {
+        "tableId": fipi_payload.get("tableId"),
+        "latestQuarter": fipi_payload.get("latestQuarter"),
+        "basePeriod": fipi_payload.get("basePeriod"),
+        "sourceUrl": fipi_payload.get("sourceUrl"),
+        "highlights": {
+            k: {
+                "latestValue": v["latestValue"],
+                "yoyPct": v["yoyPct"],
+                "twoYrPct": v["twoYrPct"],
+            }
+            for k, v in s.items()
+            if k in ("total", "fertilizer", "nitrogen", "machinery_fuel", "seed", "machine_repairs")
+        },
+    }
+
+    BENCHMARKS_JSON.write_text(json.dumps(bench, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    payload = fetch_fipi_sk()
+    OUT_FIPI_JSON.parent.mkdir(parents=True, exist_ok=True)
+    OUT_FIPI_JSON.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    refresh_sk_input_benchmarks(payload)
+    print(
+        f"[FIPI OK] {payload['tableId']} SK latestQuarter={payload['latestQuarter']} "
+        f"series={len(payload['series'])} -> {OUT_FIPI_JSON.relative_to(SITE_DIR)}"
+    )
+    for sid, entry in payload["series"].items():
+        yoy = f"{entry['yoyPct']:+.1f}%" if entry["yoyPct"] is not None else "n/a"
+        print(f"  - {sid:18s}: {entry['latestValue']:>5.1f} ({entry['latestDate']}, YoY {yoy})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

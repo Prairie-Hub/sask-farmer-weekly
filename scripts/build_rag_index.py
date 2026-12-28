@@ -493,6 +493,31 @@ def build_rag_index() -> dict:
                 tags=["seed", "variety", "varieties", "saskseed", "genetics", "resistance", "midge", "clubroot", "blackleg", "fhb", "saskatchewan"],
             )
 
+    # 4b. Official Statistics Canada Table 18-10-0258-01 SK Farm Input Price Index (FIPI)
+    fipi_path = SITE_DIR / "data" / "history" / "statcan_fipi_sk.json"
+    if fipi_path.is_file():
+        fipi = json.loads(fipi_path.read_text(encoding="utf-8"))
+        fipi_url = str(fipi.get("sourceUrl") or "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801")
+        fipi_q = str(fipi.get("latestQuarter") or "2026-04")
+        summary_parts = []
+        for sid, entry in (fipi.get("series") or {}).items():
+            yoy = f"{entry['yoyPct']:+.1f}% YoY" if entry.get("yoyPct") is not None else "n/a YoY"
+            two_yr = f"{entry['twoYrPct']:+.1f}% 2-yr" if entry.get("twoYrPct") is not None else ""
+            summary_parts.append(f"{entry.get('label')}: {entry.get('latestValue')} ({yoy}{', ' + two_yr if two_yr else ''})")
+        if summary_parts:
+            add_doc(
+                title=f"Statistics Canada Saskatchewan Farm Input Price Index (FIPI, Table 18-10-0258-01, {fipi_q})",
+                body=f"Official quarterly Saskatchewan Farm Input Price Index (Base 2012=100) as of {fipi_q}. " + "; ".join(summary_parts) + ".",
+                source_name="Statistics Canada Table 18-10-0258-01 (FIPI)",
+                url=fipi_url,
+                published_date=str(fipi.get("updatedAt") or "2026-12-28"),
+                doc_type="statcan_fipi",
+                validity_period="120 days",
+                verification_status="verified_official",
+                is_current=True,
+                tags=["fipi", "statcan", "input", "inflation", "fertilizer", "nitrogen", "fuel", "seed", "repairs", "insurance", "saskatchewan"],
+            )
+
     # 8. Official Statistics Canada Table 32-10-0077-01 5+ Year SK Price History & 2-Month Precision SD Forecasts
     statcan_path = SITE_DIR / "data" / "history" / "statcan_5yr_prices.json"
     if statcan_path.is_file():

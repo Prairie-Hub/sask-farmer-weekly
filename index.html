@@ -492,7 +492,7 @@
         <ul class="zone-card-list">
           <li><strong>#1 Net Margin:</strong> +$132/ac (BE $13.21/bu at $16.36)</li>
           <li><strong>#2 Zone Crop:</strong> Yellow Peas (+$42/ac · BE $9.38)</li>
-          <li><strong>Fertilizer Baseline:</strong> Urea (46-0-0) at ~$1,005 CAD/t · MAP ~$1,589</li>
+          <li><strong>Fertilizer Baseline:</strong> Urea (46-0-0) at ~$1,005 CAD/t (~$0.99 CAD/lb N) · MAP ~$1,589</li>
         </ul>
         <div class="zone-card-foot">
           <span class="badge badge-neutral">2027 Simulator Loaded</span>
@@ -1933,6 +1933,18 @@
             </details>
           </section>
 
+          <!-- Official Statistics Canada Saskatchewan Farm Input Price Index (Table 18-10-0258-01) -->
+          <section id="bai-fipi-panel" class="panel" aria-label="Statistics Canada Saskatchewan Farm Input Price Index">
+            <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <h3 style="margin:0;">Official Saskatchewan Farm Input Price Index (StatCan FIPI)</h3>
+                <p id="bai-fipi-meta" class="section-sub" style="margin:2px 0 0;">Statistics Canada Table 18-10-0258-01 (Base 2012=100) · Official Canadian quarterly cost trend anchor alongside weekly U.S. DTN FX parity.</p>
+              </div>
+              <a class="source-pill" href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801" target="_blank" rel="noopener noreferrer">StatCan 18-10-0258-01 &#8599;</a>
+            </div>
+            <div id="bai-fipi-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;"></div>
+          </section>
+
           <div id="inputs-pulse-grid" class="three-col">
           <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
             <div>
@@ -1940,7 +1952,7 @@
                 <h3>Nitrogen (Urea / NH3 / UAN)</h3>
                 <span class="badge badge-success">Best Dry-N Ratio</span>
               </div>
-              <p class="dispatch-body" style="margin-bottom:8px;">DTN Dec 14–18 survey (pub. Dec 23) puts urea at $636 USD/st (~$1,005 CAD/t at Dec 24 FX) and NH3 at $1,010 USD/st ($0.62/lb N)—both slightly lower MoM despite +12–17% YoY gains.</p>
+              <p class="dispatch-body" style="margin-bottom:8px;">DTN Dec 14–18 survey (pub. Dec 23) puts urea at $636 USD/st (~$1,005 CAD/t, ~$0.99 CAD/lb N at Dec 24 FX) and NH3 at $1,010 USD/st ($0.62 USD/lb N / ~$0.88 CAD/lb N)—both slightly lower MoM despite +12–17% YoY gains.</p>
               <p style="font-size:13px;font-weight:600;margin:0;">Layer partial spring N needs on dips or match with forward grain sales; prep for Feb 3 SWEAP split-N rebate.</p>
             </div>
             <div class="card-foot-link"><a class="source-pill" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly" target="_blank" rel="noopener noreferrer">DTN Dec 23 ↗</a></div>
@@ -1977,14 +1989,14 @@
                 <h3>Baseline Fertilizer &amp; 2027 Input Cost Expectations</h3>
                 <p id="input-baselines-note" class="section-sub" style="margin-top:4px;">DTN Retail Fertilizer Index (Dec 14–18, 2026 survey published Dec 23) converted to CAD/tonne using Dec 24 BoC FX (1.4339) × 1.10231. Separate U.S. FX-converted retail index from local SK elevator quotes.</p>
               </div>
-              <span class="badge badge-primary">DTN Dec 9 &amp; SK Guide</span>
+              <span class="badge badge-primary">DTN Dec 23 &amp; SK Guide</span>
             </div>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
                   <tr>
                     <th>Nutrient / Product</th>
-                    <th>Dec 9 DTN USD</th>
+                    <th>DTN U.S. Retail (USD)</th>
                     <th>Est. SK CAD/t</th>
                     <th>YoY Trend</th>
                     <th>Winter / Spring Expectation</th>
@@ -1996,8 +2008,8 @@
               <strong>Urea (46-0-0)</strong>
               <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 18, 2026 (Dec 24 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly" target="_blank" rel="noopener noreferrer">DTN Dec 23 ↗</a></div>
             </td>
-            <td class="mono" data-label="Dec 9 DTN USD">$636 USD/ton ($0.69/lb N)</td>
-            <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,005 CAD/t</strong></td>
+            <td class="mono" data-label="DTN U.S. Retail (USD)">$636 USD/st ($0.69 USD/lb N)</td>
+            <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,005 CAD/t (~$0.99 CAD/lb N)</strong></td>
             <td data-label="YoY Trend"><span class="badge badge-success">+12% YoY (slightly lower MoM)</span></td>
             <td data-label="Winter / Spring Expectation">Down from $657 USD/st Nov; best dry-N benchmark before spring logistics tighten.</td>
           </tr>
@@ -2007,10 +2019,10 @@
               <strong>Anhydrous Ammonia (82-0-0)</strong>
               <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 18, 2026 (Dec 24 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly" target="_blank" rel="noopener noreferrer">DTN Dec 23 ↗</a></div>
             </td>
-            <td class="mono" data-label="Dec 9 DTN USD">$1,010 USD/ton ($0.62/lb N)</td>
-            <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,596 CAD/t</strong></td>
+            <td class="mono" data-label="DTN U.S. Retail (USD)">$1,010 USD/st ($0.62 USD/lb N)</td>
+            <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,596 CAD/t (~$0.88 CAD/lb N)</strong></td>
             <td data-label="YoY Trend"><span class="badge badge-warning">+17% YoY (slightly lower MoM)</span></td>
-            <td data-label="Winter / Spring Expectation">Lowest $/lb N in DTN index ($0.62/lb N) despite +17% YoY strength.</td>
+            <td data-label="Winter / Spring Expectation">Lowest $/lb N in DTN index ($0.62 USD / ~$0.88 CAD per lb N) despite +17% YoY strength.</td>
           </tr>
         
           <tr>
@@ -2018,7 +2030,7 @@
               <strong>MAP Phosphate (11-52-0)</strong>
               <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 18, 2026 (Dec 24 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly" target="_blank" rel="noopener noreferrer">DTN Dec 23 ↗</a></div>
             </td>
-            <td class="mono num" data-label="Dec 9 DTN USD">$1,005 USD/ton</td>
+            <td class="mono num" data-label="DTN U.S. Retail (USD)">$1,005 USD/ton</td>
             <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,589 CAD/t</strong></td>
             <td data-label="YoY Trend"><span class="badge badge-error">+14% YoY (slightly higher MoM)</span></td>
             <td data-label="Winter / Spring Expectation">Remains tight on curtailed global runs; trim excess rates where soil-test P allows.</td>
@@ -2029,7 +2041,7 @@
               <strong>DAP Phosphate (18-46-0)</strong>
               <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 18, 2026 (Dec 24 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly" target="_blank" rel="noopener noreferrer">DTN Dec 23 ↗</a></div>
             </td>
-            <td class="mono num" data-label="Dec 9 DTN USD">$942 USD/ton</td>
+            <td class="mono num" data-label="DTN U.S. Retail (USD)">$942 USD/ton</td>
             <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,489 CAD/t</strong></td>
             <td data-label="YoY Trend"><span class="badge badge-warning">+8% YoY (slightly lower MoM)</span></td>
             <td data-label="Winter / Spring Expectation">Down -$6 USD/st MoM; compare starter P banding vs. broadcast.</td>
@@ -2040,7 +2052,7 @@
               <strong>Potash MOP (0-0-60)</strong>
               <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 18, 2026 (Dec 24 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly" target="_blank" rel="noopener noreferrer">DTN Dec 23 ↗</a></div>
             </td>
-            <td class="mono num" data-label="Dec 9 DTN USD">$508 USD/ton</td>
+            <td class="mono num" data-label="DTN U.S. Retail (USD)">$508 USD/ton</td>
             <td class="mono" data-label="Est. SK CAD/t"><strong>~$803 CAD/t</strong></td>
             <td data-label="YoY Trend"><span class="badge badge-neutral">+5% YoY (unchanged MoM)</span></td>
             <td data-label="Winter / Spring Expectation">Most affordable major macronutrient; SK-mined supply remains steady.</td>
@@ -2051,9 +2063,9 @@
               <strong>UAN28 / UAN32 Liquid</strong>
               <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 18, 2026 (Dec 24 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly" target="_blank" rel="noopener noreferrer">DTN Dec 23 ↗</a></div>
             </td>
-            <td class="mono num" data-label="Dec 9 DTN USD">$429 / $487 USD/ton</td>
-            <td class="mono" data-label="Est. SK CAD/t"><strong>~$678 / ~$770 CAD/t</strong></td>
-            <td data-label="YoY Trend"><span class="badge badge-neutral">+5% YoY ($0.76–$0.77/lb N)</span></td>
+            <td class="mono num" data-label="DTN U.S. Retail (USD)">$429 / $487 USD/st</td>
+            <td class="mono" data-label="Est. SK CAD/t"><strong>~$678 / ~$770 CAD/t (~$1.10 CAD/lb N)</strong></td>
+            <td data-label="YoY Trend"><span class="badge badge-neutral">+5% YoY ($0.76–$0.77 USD/lb N)</span></td>
             <td data-label="Winter / Spring Expectation">Liquid N edged up slightly MoM; compare against Feb 3 SWEAP split-N rebate economics.</td>
           </tr>
         </tbody>
@@ -2090,8 +2102,8 @@
         
           <div class="baseline-card">
             <span class="baseline-label">Farm Diesel (Marked)</span>
-            <span class="baseline-val">Regina $1.84 · Saskatoon $1.98/L (Dec 24)</span>
-            <p class="baseline-note">Kalibrate Dec 24 retail (-1.6¢ Regina, -1.0¢ Saskatoon) &amp; NRCan $1.61/L wholesale; purple farm fuel saves SK provincial tax.</p>
+            <span class="baseline-val">Est. Marked ~$1.69–$1.83/L (Clear $1.84–$1.98)</span>
+            <p class="baseline-note">Kalibrate Dec 24 clear retail (Regina $1.841, Saskatoon $1.978/L) minus 15¢/L SK provincial farm fuel tax exemption; NRCan Dec 15 wholesale $1.61/L.</p>
             <div style="margin-top:auto;padding-top:4px;"><a class="source-link" href="https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions" target="_blank" rel="noopener noreferrer">SK Fuel Tax ↗</a></div>
           </div>
         
@@ -2138,7 +2150,7 @@
                   </div>
                   <div class="calc-field">
                     <label id="sim-price-label" for="sim-price">Target Price ($/bu)</label>
-                    <input id="sim-price" type="number" class="text-input mono" value="16.09" min="0" step="0.05">
+                    <input id="sim-price" type="number" class="text-input mono" value="16.36" min="0" step="0.05">
                   </div>
                   <div class="calc-field">
                     <label for="sim-seed">Seed &amp; Treat ($/ac)</label>
@@ -4561,6 +4573,32 @@
               <div class="bai-field"><label for="eco-be-owned-opp">Owned-Land Opp. Cost ($/ac)</label><input id="eco-be-owned-opp" type="number" value="0" /></div>
               <div class="bai-field"><label for="eco-be-unpaid-lab">Unpaid Family Labour ($/ac)</label><input id="eco-be-unpaid-lab" type="number" value="0" /></div>
             </div>
+            <details id="bai-wage-helper" class="bai-wage-helper" style="margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft, rgba(27,82,53,0.04));">
+              <summary style="cursor:pointer;font-weight:700;color:var(--pine);font-size:13px;">SK Operator Hourly Wage Estimator ($/hr &times; hr/ac &rarr; $/ac)</summary>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px;">
+                <div class="bai-field" style="min-width:130px;flex:1;">
+                  <label for="eco-wage-rate">Operator Wage ($/hr)</label>
+                  <input id="eco-wage-rate" type="number" step="0.5" min="15" max="120" value="28" />
+                </div>
+                <div class="bai-field" style="min-width:130px;flex:1;">
+                  <label for="eco-wage-hrs">Field Hours / Acre</label>
+                  <input id="eco-wage-hrs" type="number" step="0.02" min="0.1" max="5" value="0.85" />
+                </div>
+                <div style="flex:1.4;min-width:190px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface, #fff);">
+                  <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Calculated Labour Rate</div>
+                  <div id="eco-wage-calc-out" class="mono" style="font-size:16px;font-weight:800;color:var(--pine);">$23.80 / ac</div>
+                  <small style="color:var(--muted);font-size:11px;">SK Ag 2026–27 Custom Guide ref: $28/hr</small>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;">
+                <button type="button" class="pill" data-wage-preset="24">$24/hr Entry</button>
+                <button type="button" class="pill" data-wage-preset="28">$28/hr SK Guide</button>
+                <button type="button" class="pill" data-wage-preset="34">$34/hr Senior Op</button>
+                <span style="flex:1;"></span>
+                <button type="button" id="eco-wage-apply-paid" class="bai-btn-teal" style="padding:6px 12px;font-size:12px;">Apply to Paid Labour</button>
+                <button type="button" id="eco-wage-apply-unpaid" class="btn btn-sm" style="padding:6px 12px;font-size:12px;">Apply to Unpaid Labour</button>
+              </div>
+            </details>
             <div id="eco-be-output"></div>
           </div>
 
@@ -4569,10 +4607,10 @@
             <h3 style="margin:0 0 12px;">B. Fertilizer Nutrient-Cost Intelligence &amp; Marginal ROI</h3>
             <div class="bai-form-grid">
               <div class="bai-field"><label for="eco-fert-a-prod">Product A</label><select id="eco-fert-a-prod"><option value="urea" selected>Urea (46-0-0)</option><option value="nh3">Anhydrous Ammonia (82-0-0)</option><option value="uan">UAN Liquid (28-0-0)</option><option value="esn">ESN (44-0-0)</option><option value="map">MAP (11-52-0)</option><option value="dap">DAP (18-46-0)</option><option value="ams">Ammonium Sulphate (21-0-0-24)</option><option value="potash">Potash (0-0-60)</option><option value="mesz">MESZ (12-40-0-10S)</option><option value="custom">Custom Blend</option></select></div>
-              <div class="bai-field"><label for="eco-fert-a-cost">Product A Cost ($/tonne)</label><input id="eco-fert-a-cost" type="number" value="1013" /></div>
+              <div class="bai-field"><label for="eco-fert-a-cost">Product A Cost ($/tonne)</label><input id="eco-fert-a-cost" type="number" value="1005" /></div>
               <div class="bai-field"><label for="eco-fert-a-rate">Product A Rate (lb/ac)</label><input id="eco-fert-a-rate" type="number" value="185" /></div>
               <div class="bai-field"><label for="eco-fert-b-prod">Compare Product B</label><select id="eco-fert-b-prod"><option value="uan" selected>UAN Liquid (28-0-0)</option><option value="nh3">Anhydrous Ammonia (82-0-0)</option><option value="urea">Urea (46-0-0)</option><option value="map">MAP (11-52-0)</option><option value="dap">DAP (18-46-0)</option><option value="ams">Ammonium Sulphate (21-0-0-24)</option><option value="potash">Potash (0-0-60)</option></select></div>
-              <div class="bai-field"><label for="eco-fert-b-cost">Product B Cost ($/tonne)</label><input id="eco-fert-b-cost" type="number" value="685" /></div>
+              <div class="bai-field"><label for="eco-fert-b-cost">Product B Cost ($/tonne)</label><input id="eco-fert-b-cost" type="number" value="678" /></div>
               <div class="bai-field"><label for="eco-fert-b-rate">Product B Rate (lb/ac)</label><input id="eco-fert-b-rate" type="number" value="304" /></div>
               <div class="bai-field"><label for="eco-fert-delivery">Delivery / Handling ($/t)</label><input id="eco-fert-delivery" type="number" value="0" /></div>
               <div class="bai-field"><label for="eco-fert-appcost">Custom Application ($/ac)</label><input id="eco-fert-appcost" type="number" value="0" /></div>
@@ -5204,10 +5242,10 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-28-79dd3774"></script>
-  <script src="./lib/market-adapters.js?v=2026-12-28-c146c7c0"></script>
-  <script src="./app.js?v=2026-12-28-ea312186"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-ad7d6d9c"></script>
+  <script src="./lib/economics.js?v=2026-12-28-5eb5f29f"></script>
+  <script src="./lib/market-adapters.js?v=2026-12-28-b5eaf174"></script>
+  <script src="./app.js?v=2026-12-28-7375a755"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-a02f2f47"></script>
   <script src="./modern-prairie.js?v=2026-12-28-85723d28" defer></script>
 </body>
 </html>
