@@ -1074,6 +1074,69 @@ export async function onRequestPost(context) {
     verificationStatus: ch.verificationStatus || 'verified',
   }));
 
+  // Live Prairie Agro-Climate Tool (Historical daily snow/rain/GDD + 14-day future trend for any SK/AB town)
+  let agroClimateBlock = '';
+  try {
+    const agroEngine = globalThis.BalerAgroClimate;
+    const agroQ = agroEngine ? agroEngine.parseAgroClimateQuestion(message, farmCtx && farmCtx.location) : null;
+    if (agroQ) {
+      const agro = await agroEngine.queryAgroClimate({
+        location: agroQ.location,
+        start: agroQ.start,
+        end: agroQ.end,
+        env,
+      });
+      if (agro && agro.ok) {
+        const locName = agro.location.name;
+        const gs = agro.growingSeason;
+        const ws = agro.winterSeason;
+        const n14 = agro.next14Days;
+        const cw = agro.customWindow;
+        const lines = [
+          `LIVE VERIFIED AGRO-CLIMATE OBSERVATIONS & FORECAST FOR ${locName.toUpperCase()} (${agro.location.lat}N, ${agro.location.lon}W):`,
+        ];
+        const tableRows = [];
+        if (cw) {
+          const s = cw.summary;
+          lines.push(`- Requested Window (${agroQ.windowLabel || `${cw.start} to ${cw.end}`}): Snowfall = ${s.snowCm} cm (${s.snowDays} snow days), Rain = ${s.rainMm} mm, Total Precip/SWE = ${s.precipMm} mm, Avg High/Low = ${s.avgMaxC}°C / ${s.avgMinC}°C, GDD5 = ${s.gdd5}.`);
+          if (cw.wetOrSnowEvents && cw.wetOrSnowEvents.length) {
+            lines.push(`  Daily Events: ${cw.wetOrSnowEvents.map((e) => `${e.date}: ${e.snow ? `${e.snow.toFixed(1)} cm snow` : ''}${e.snow && e.rain ? ' + ' : ''}${e.rain ? `${e.rain.toFixed(1)} mm rain` : ''} (${e.tmax}/${e.tmin}°C)`).join('; ')}`);
+          }
+          tableRows.push([agroQ.windowLabel || `${cw.start} to ${cw.end}`, `${s.snowCm} cm`, `${s.rainMm} mm`, `${s.precipMm} mm`, `${s.gdd5} GDD5`]);
+        }
+        lines.push(`- ${ws.label}: Cumulative Snow = ${ws.snowCm} cm (${ws.snowDays} snow days), Rain = ${ws.rainMm} mm, Total Precip/SWE = ${ws.precipMm} mm, Coldest = ${ws.minTempC}°C, Days <= -20°C = ${ws.coldMinus20Days}.`);
+        lines.push(`- ${gs.label}: Cumulative Rain = ${gs.rainMm} mm, Snow = ${gs.snowCm} cm, Total Precip = ${gs.precipMm} mm, Growing Degree Days (Base 5°C) = ${gs.gdd5}, GDD (Base 0°C) = ${gs.gdd0}, Frost-Free Days = ${gs.frostFreeDays}.`);
+        lines.push(`- Next 14-Day Forecast (${n14.start || 'upcoming'} to ${n14.end || ''}): Forecast Snow = ${n14.snowCm} cm, Rain = ${n14.rainMm} mm, Total Precip = ${n14.precipMm} mm, GDD5 = ${n14.gdd5}.`);
+        tableRows.push([ws.label, `${ws.snowCm} cm`, `${ws.rainMm} mm`, `${ws.precipMm} mm`, `Min ${ws.minTempC}°C`]);
+        tableRows.push([gs.label, `${gs.snowCm} cm`, `${gs.rainMm} mm`, `${gs.precipMm} mm`, `${gs.gdd5} GDD5`]);
+        tableRows.push(['Next 14-Day Trend', `${n14.snowCm} cm`, `${n14.rainMm} mm`, `${n14.precipMm} mm`, `${n14.gdd5} GDD5`]);
+
+        agroClimateBlock = lines.join('\n');
+        toolRun.toolResults.unshift({
+          tool: 'prairie_agro_climate',
+          summary: cw
+            ? `${locName} (${cw.start} to ${cw.end}): ${cw.summary.snowCm} cm snow, ${cw.summary.rainMm} mm rain (${cw.summary.precipMm} mm total precip); Winter cumulative: ${ws.snowCm} cm snow; Growing season: ${gs.rainMm} mm rain & ${gs.gdd5} GDD (Base 5°C); Next 14d: ${n14.snowCm} cm snow.`
+            : `${locName}: Growing Season ${gs.rainMm} mm rain & ${gs.gdd5} GDD (Base 5°C); Winter ${ws.snowCm} cm snow; Next 14d forecast ${n14.snowCm} cm snow / ${n14.rainMm} mm rain.`,
+        });
+        toolRun.tables.unshift({
+          title: `Agro-Climate Summary — ${locName}`,
+          headers: ['Period', 'Snow', 'Rain', 'Total Precip', 'Heat / Temp'],
+          rows: tableRows,
+        });
+        citations.unshift({
+          id: `agro_climate_${agro.location.lat}_${agro.location.lon}`,
+          sourceName: 'ECMWF Copernicus ERA5-Land & Environment Canada GEM (via Open-Meteo)',
+          title: `Daily Historical & 14-Day Forecast Agro-Climate Record: ${locName}`,
+          url: 'https://open-meteo.com/en/docs/historical-weather-api',
+          publishedDate: retrievedAt.slice(0, 10),
+          retrievedAt,
+          isCurrent: true,
+          verificationStatus: 'verified_official',
+        });
+      }
+    }
+  } catch (_) {}
+
   const untrustedContext = chunks
     .map((ch, idx) => `[SOURCE ${idx + 1} | ${ch.isCurrent ? 'CURRENT' : 'HISTORICAL'} | ${ch.publishedDate} | ${ch.sourceName}]: ${cleanText(ch.text || ch.content, 500)}`)
     .join('\n');
@@ -1084,7 +1147,7 @@ export async function onRequestPost(context) {
     'You are BALER AI — a sharp, deeply knowledgeable senior Saskatchewan agricultural economist, grain marketing analyst, integrated pest management (IPM) specialist, and soil-fertility/agronomy advisor ("Your farm. Your numbers. Smarter decisions.").',
     '',
     'COMMUNICATION & REASONING STYLE:',
-    '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices, weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, AND the verified Saskatchewan Pest, Crop Protection & SaskSeed 2026 database (insects, economic thresholds, diseases, weeds, herbicide/fungicide/insecticide mode-of-action groups, resistance warnings, and variety resistance).',
+    '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices, weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, LIVE historical daily snow/rain/Growing Degree Days (GDD Base 5°C & 0°C) + 14-day future trends for ANY Saskatchewan or Prairie town via ERA5-Land & ECCC GEM, AND the verified Saskatchewan Pest, Crop Protection & SaskSeed 2026 database (insects, economic thresholds, diseases, weeds, herbicide/fungicide/insecticide mode-of-action groups, resistance warnings, and variety resistance).',
     '- When asked about insects, diseases, weeds, pesticides, insecticides, fungicides, herbicides, seed treatments, or crop varieties, give actionable, structured Saskatchewan IPM guidance: (1) official economic threshold & scouting window, (2) registered Canadian mode-of-action groups & active ingredient classes, (3) Saskatchewan resistance & rotation watchouts (e.g., Group 2+9+4 kochia, Group 11-insensitive Ascochyta/Anthracnose, avoiding standalone Group 11 at wheat heading for FHB DON risk, bee safety in flowering canola), (4) genetic/cultural options from SaskSeed 2026 (VB midge-tolerant wheat, CR canola, Rlm blackleg rotation), and (5) refer to the official Health Canada PMRA label & a licensed P.Ag. for exact product rates, water volumes, PHIs, and tank-mix directions.',
     '- When the farmer shares per-plot field data (`plots[]` with crop, acres, dropdown fertilizer blend % or old-school N-P-K-S details), reference each plot specifically in your reasoning and fertilizer/break-even advice.',
     '- Synthesize ALL relevant dimensions together! For example, when asked "should I add more nitrogen?", combine: (1) current & historical Urea/NH3/UAN cost per lb N, (2) current & historical crop cash prices and exact marginal break-even bushel response, (3) Saskatchewan topsoil moisture carry-in (83% adequate), recent snowpack, and Strong El Niño spring moisture/thaw risk by soil zone (Brown vs Dark Brown vs Black), (4) practical risk management (0–24" soil-test residual nitrate check, split-N / top-dress flexibility & SWEAP rebates, seed-placed safety), and (5) clear next steps tailored to the farmer\'s shared profile.',
@@ -1101,6 +1164,7 @@ export async function onRequestPost(context) {
     '7. If the farmer shared new plot acres or fertilizer blends in chat, explicitly ask for their consent to save those changes using the confirmation card below — NEVER claim you already overwrote their profile without their click.',
     '8. CITATION STYLE (VANCOUVER): Reference retrieved sources inline with Vancouver-style numbered brackets (e.g., [1], [2]). NEVER print raw URLs or hyperlinks (http:// or https://) in your chat text — the interface renders the numbered Vancouver reference list automatically.',
     '',
+    agroClimateBlock,
     fullDataContext ? `FULL VERIFIED CURRENT & HISTORICAL SITE DATA (retrieved ${retrievedAt.slice(0, 10)}):\n${fullDataContext}` : '',
     pestContextBlock,
     farmCtx ? `FARMER\'S SHARED PROFILE CONTEXT:\n${JSON.stringify(farmCtx)}` : 'FARMER\'S SHARED PROFILE CONTEXT: Not shared.',

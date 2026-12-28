@@ -1037,6 +1037,22 @@ td.num {
 :root[data-theme="dark"] .bai-vref-close {
   color: #c2bcb2 !important;
 }
+:root[data-theme="dark"] .bai-agro-panel {
+  background: #1b1917 !important;
+  border-color: rgba(245, 245, 244, 0.14) !important;
+}
+:root[data-theme="dark"] .bai-agro-tile {
+  background: #24211e !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
+}
+:root[data-theme="dark"] .bai-agro-tile strong {
+  color: #86efac !important;
+}
+:root[data-theme="dark"] .bai-agro-tile span,
+:root[data-theme="dark"] .bai-agro-tile small,
+:root[data-theme="dark"] .bai-agro-foot {
+  color: #c2bcb2 !important;
+}
 :root[data-theme="dark"] .bai-followup-btn,
 :root[data-theme="dark"] .bai-convo-item,
 :root[data-theme="dark"] .bai-convo-btn,

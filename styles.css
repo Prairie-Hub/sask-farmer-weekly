@@ -5559,6 +5559,75 @@ body.bai-app .header-inner {
 }
 .bai-vref-close:hover { color: #0F172A; }
 
+/* Live Saskatchewan Agro-Climate Panel (Cumulative Rain, Winter Snow & GDD) */
+.bai-agro-panel {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #F6FAF7;
+  border: 1px solid #D5E4D8;
+}
+.bai-agro-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.bai-agro-head h4 {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--bai-forest);
+}
+.bai-agro-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 900px) {
+  .bai-agro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .bai-agro-grid { grid-template-columns: 1fr; }
+}
+.bai-agro-tile {
+  background: #FFFFFF;
+  border: 1px solid #DDE7DF;
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.bai-agro-tile span {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5D6B62;
+}
+.bai-agro-tile strong {
+  font-size: 17px;
+  color: var(--bai-forest);
+  font-variant-numeric: tabular-nums;
+}
+.bai-agro-tile small {
+  font-size: 11px;
+  color: #5D6B62;
+  line-height: 1.35;
+}
+.bai-agro-foot {
+  margin-top: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #5D6B62;
+}
+
 .bai-followups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .bai-followup-btn {
   background: #FAFBF9;
