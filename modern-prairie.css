@@ -1015,19 +1015,15 @@ td.num {
 :root[data-theme="dark"] .bai-cite-tag {
   color: #86efac !important;
 }
-:root[data-theme="dark"] .bai-vref-label {
-  color: #a8a29e !important;
+:root[data-theme="dark"] .bai-vref-sup {
+  background: transparent !important;
+  border: none !important;
+  color: #6ee7b7 !important;
 }
-:root[data-theme="dark"] .bai-vref-num {
-  background: #292524 !important;
-  border-color: rgba(74, 222, 128, 0.32) !important;
-  color: #86efac !important;
-}
-:root[data-theme="dark"] .bai-vref-num:hover,
-:root[data-theme="dark"] .bai-vref-num.is-active {
-  background: #15803d !important;
-  border-color: #22c55e !important;
-  color: #ffffff !important;
+:root[data-theme="dark"] .bai-vref-sup:hover,
+:root[data-theme="dark"] .bai-vref-sup.is-active {
+  color: #a7f3d0 !important;
+  text-decoration: underline;
 }
 :root[data-theme="dark"] .bai-vref-popover {
   background: #1b1917 !important;
