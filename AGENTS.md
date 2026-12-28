@@ -37,6 +37,7 @@
      python3 scripts/db_store.py --ingest --with-live-boc --export-history
      python3 scripts/db_migrations.py
      python3 scripts/build_rag_index.py
+     python3 check_alignment.py
      python3 audit_consistency.py
      node tests/test_economics.mjs
      python3 tests/test_baler_ai.py
@@ -46,5 +47,10 @@
      ```bash
      python3 scripts/deploy_cloudflare.py
      ```
-     (`deploy_cloudflare.py` compiles `_worker.js` with all APIs, deploys `lib/` + `data/rag_index.json` + `data/sk_crop_protection_pests.json` + `data/sk_input_benchmarks.json` + `data/history/`, and runs automatic Google Drive backup to `G:\My Drive\Ruwinda\Bailertwine`.)
+     (`deploy_cloudflare.py` compiles `_worker.js` with all APIs, deploys `lib/` + `modern-prairie.css` + `modern-prairie.js` + `data/rag_index.json` + `data/sk_crop_protection_pests.json` + `data/sk_input_benchmarks.json` + `data/history/`, and runs automatic rolling Google Drive backup.)
+   - **Mandatory Versioned Backup for Every Major ("Hard") Website Update:** After every major UI, feature, or structural website update, ALWAYS run:
+     ```bash
+     python3 scripts/backup_site.py --version-bump
+     ```
+     This inspects existing version folders (`V2.0`, `V3.0`, `V4.0`, …) inside `G:\My Drive\My Stuff\Projects\Bailertwine\Website backup` (Drive Folder ID `13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN`), automatically creates the next sequential `V{N}.0` folder, and uploads a complete immutable snapshot (`01_Latest_Live_Snapshot/`, `02_Daily_Archives/`, `03_Disaster_Recovery/`).
    - Keep `google0f2696c92750283a.html` and `wrangler.toml` untouched, never commit `.wrangler/`, and keep chat updates minimal (send the summary via email to `ruwindafdo@gmail.com`).
