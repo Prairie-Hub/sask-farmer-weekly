@@ -75,7 +75,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-21-06b98bd6" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-21-0849e301" />
   <link rel="stylesheet" href="./modern-prairie.css" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -3658,8 +3658,9 @@
               <div class="bai-field"><label for="bai-fp-rent">Est. Land Rental ($/ac)</label><input id="bai-fp-rent" type="number" min="0" /></div>
               <div class="bai-field"><label for="bai-fp-other">Other Production Expenses ($/ac)</label><input id="bai-fp-other" type="number" min="0" /></div>
               <div class="bai-field bai-field-span2">
-                <label for="bai-fp-rot-1">Crop Rotation (Select Crops)</label>
+                <label for="bai-fp-rot-1">Crop Rotation by Plot (Select Plot &amp; Crops)</label>
                 <input id="bai-fp-rotation" type="hidden" />
+                <div id="bai-fp-rot-plot-tabs" class="bai-rot-plot-tabs" role="tablist" aria-label="Select plot for crop rotation"></div>
                 <div id="bai-fp-rotation-picker" class="bai-rot-picker" data-rot-target="bai-fp-rotation">
                   <div class="bai-rot-slot"><span>Year 1</span><select id="bai-fp-rot-1" data-rot-idx="0" aria-label="Rotation Year 1 crop"></select></div>
                   <div class="bai-rot-slot"><span>Year 2</span><select id="bai-fp-rot-2" data-rot-idx="1" aria-label="Rotation Year 2 crop"></select></div>
@@ -4108,7 +4109,7 @@
   <script src="./lib/economics.js?v=2026-12-21-79dd3774"></script>
   <script src="./lib/market-adapters.js?v=2026-12-21-c146c7c0"></script>
   <script src="./app.js?v=2026-12-21-bbdb373d"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-21-c37edc61"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-21-d466c8d7"></script>
   <script src="./modern-prairie.js" defer></script>
 </body>
 </html>
