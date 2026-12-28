@@ -262,12 +262,126 @@ def _git_meta() -> tuple[str, str]:
         return "", "Baler Twine automated deploy"
 
 
+REQUIRED_DEPLOY_FILES = (
+    "index.html",
+    "styles.css",
+    "modern-prairie.css",
+    "app.js",
+    "modern-prairie.js",
+    "lib/baler-ai.js",
+    "lib/economics.js",
+    "lib/market-adapters.js",
+    "google0f2696c92750283a.html",
+    "wrangler.toml",
+    "data/editions.json",
+    "data/rag_index.json",
+    "data/history/statcan_5yr_prices.json",
+    "data/sk_crop_protection_pests.json",
+    "data/sk_input_benchmarks.json",
+    "migrations/002_customer_agro_climate.sql",
+)
+
+REQUIRED_API_ROUTES = (
+    "/api/admin",
+    "/api/agro-climate",
+    "/api/ai-chat",
+    "/api/directory",
+    "/api/farms",
+    "/api/google-auth",
+    "/api/inputs",
+    "/api/login",
+    "/api/pests",
+    "/api/subscribe",
+    "/api/subscriptions",
+    "/api/track",
+    "/api/unsubscribe",
+)
+
+
+def _pre_deploy_safety_gate(worker_js: str) -> None:
+    """Block deployment if any V4.0 file, API route, binding, UI guard, or archived edition is missing/corrupted."""
+    errors: list[str] = []
+
+    for rel in REQUIRED_DEPLOY_FILES:
+        p = SITE_DIR / rel
+        if not p.is_file() or p.stat().st_size == 0:
+            errors.append(f"Missing or empty required file: {rel}")
+
+    for route in REQUIRED_API_ROUTES:
+        if f'"{route}"' not in worker_js:
+            errors.append(f"Compiled _worker.js missing required API route: {route}")
+
+    wrangler_path = SITE_DIR / "wrangler.toml"
+    if wrangler_path.is_file():
+        wtxt = wrangler_path.read_text(encoding="utf-8", errors="ignore")
+        if 'binding = "AI"' not in wtxt:
+            errors.append("wrangler.toml missing Workers AI binding ('binding = \"AI\"')")
+        if "SUBSCRIBERS_KV" not in wtxt:
+            errors.append("wrangler.toml missing SUBSCRIBERS_KV binding")
+
+    baler_js = SITE_DIR / "lib" / "baler-ai.js"
+    if baler_js.is_file():
+        btxt = baler_js.read_text(encoding="utf-8", errors="ignore")
+        if "const SUBSCRIPTION_TIERS_ENABLED = false;" not in btxt:
+            errors.append("lib/baler-ai.js missing 'const SUBSCRIPTION_TIERS_ENABLED = false;' guard")
+        if "bai-vref-sup" not in btxt:
+            errors.append("lib/baler-ai.js missing superscript Vancouver citation markup ('bai-vref-sup')")
+
+    mp_js = SITE_DIR / "modern-prairie.js"
+    if mp_js.is_file():
+        mptxt = mp_js.read_text(encoding="utf-8", errors="ignore")
+        if "bt-cab-theme-btn" not in mptxt:
+            errors.append("modern-prairie.js missing Night Cab Dark Mode toggle ('bt-cab-theme-btn')")
+
+    idx_html = SITE_DIR / "index.html"
+    if idx_html.is_file():
+        itxt = idx_html.read_text(encoding="utf-8", errors="ignore")
+        if "bai-notif-drawer" not in itxt:
+            errors.append("index.html missing Notification Centre ('bai-notif-drawer')")
+        if "bai-global-legal-disclaimer" not in itxt:
+            errors.append("index.html missing global footer disclaimer ('bai-global-legal-disclaimer')")
+
+    ed_path = SITE_DIR / "data" / "editions.json"
+    if ed_path.is_file():
+        try:
+            editions = json.loads(ed_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"Invalid JSON in data/editions.json: {exc}")
+            editions = None
+        if not isinstance(editions, list) or len(editions) == 0:
+            errors.append("data/editions.json must be a non-empty JSON array")
+        else:
+            try:
+                proc = subprocess.run(
+                    ["git", "show", "HEAD:data/editions.json"],
+                    cwd=str(SITE_DIR),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if proc.returncode == 0 and proc.stdout.strip():
+                    head_editions = json.loads(proc.stdout)
+                    if isinstance(head_editions, list) and head_editions:
+                        same_issue_update = editions[1:] == head_editions[1:]
+                        new_issue_prepend = editions[1:] == head_editions
+                        if len(editions) < len(head_editions) or not (same_issue_update or new_issue_prepend):
+                            errors.append(
+                                "Archived editions (index 1+) in data/editions.json were modified or dropped vs HEAD."
+                            )
+            except Exception:
+                pass
+
+    if errors:
+        raise RuntimeError("PRE-DEPLOY GATE BLOCKED:\n  - " + "\n  - ".join(errors))
+
+
 def deploy() -> dict:
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
     if not token:
         raise RuntimeError("CLOUDFLARE_API_TOKEN is not set.")
 
     worker_js = _build_worker_js()
+    _pre_deploy_safety_gate(worker_js)
 
     # 1. Mint short-lived asset upload JWT
     tok_res = _api_json(f"{API_BASE}/accounts/{ACCOUNT_ID}/pages/projects/{PROJECT_NAME}/upload-token", token)
@@ -370,7 +484,17 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Deploy Baler Twine to Cloudflare Pages and back up to Google Drive.")
     parser.add_argument("--skip-backup", action="store_true", help="Skip post-deploy Google Drive backup")
+    parser.add_argument("--check-only", action="store_true", help="Run _worker.js syntax check and V4.0 pre-deploy safety gate without deploying")
     args = parser.parse_args()
+
+    if args.check_only:
+        worker_js = _build_worker_js()
+        _pre_deploy_safety_gate(worker_js)
+        print(
+            f"PRE-DEPLOY GATE PASSED: {len(REQUIRED_DEPLOY_FILES)} required files, "
+            f"{len(REQUIRED_API_ROUTES)} API routes, bindings, V4.0 guards, and immutable editions archive verified."
+        )
+        return 0
 
     deploy()
 

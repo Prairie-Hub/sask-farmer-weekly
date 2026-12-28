@@ -63,6 +63,7 @@ NEW_BALER_AI_TABLES = [
     "data_refresh_logs",
     "subscriptions",
     "audit_logs",
+    "customer_agro_climate",
 ]
 
 PRESERVED_LEGACY_TABLES = [
@@ -326,12 +327,14 @@ class TestWorkerCompilation(unittest.TestCase):
         self.assertIn("_mod_middleware", worker_code)
         expected_routes = [
             "/api/admin",
+            "/api/agro-climate",
             "/api/ai-chat",
             "/api/directory",
             "/api/farms",
             "/api/google-auth",
             "/api/inputs",
             "/api/login",
+            "/api/pests",
             "/api/subscribe",
             "/api/subscriptions",
             "/api/track",
@@ -1180,6 +1183,40 @@ class TestDirectiveSecurityAndAiEngine(unittest.TestCase):
         self.assertEqual(out["results"][2]["status"], 200)
         self.assertTrue(out["results"][2]["body"].get("deletedAll"))
         self.assertEqual(out["results"][3]["body"]["farms"], [])
+
+
+class TestV4RetentionAndAutomationGuards(unittest.TestCase):
+    """Verify automation safety gates protect V4.0 features and immutable archives."""
+
+    def test_pre_deploy_safety_gate_passes_on_clean_repo(self) -> None:
+        worker_code = deploy_cloudflare._build_worker_js()
+        deploy_cloudflare._pre_deploy_safety_gate(worker_code)
+        broken_worker = worker_code.replace('"/api/agro-climate"', '"/api/removed"')
+        with self.assertRaises(RuntimeError) as ctx:
+            deploy_cloudflare._pre_deploy_safety_gate(broken_worker)
+        self.assertIn("/api/agro-climate", str(ctx.exception))
+
+    def test_publish_edition_blocks_overwriting_archived_issue(self) -> None:
+        import publish_edition
+
+        editions_src = SITE_DIR / "data" / "editions.json"
+        editions = json.loads(editions_src.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(editions), 3)
+        archived_copy = json.loads(json.dumps(editions[2]))  # e.g. 2026-12-14
+        archived_id = archived_copy["meta"]["id"]
+        archived_copy["meta"]["headline"] = "Attempted overwrite of archived issue"
+
+        with tempfile.TemporaryDirectory(prefix="bt_arch_guard_") as tmp:
+            tmp_dir = Path(tmp)
+            tmp_target = tmp_dir / "editions.json"
+            cand_path = tmp_dir / "candidate.json"
+            orig_text = editions_src.read_text(encoding="utf-8")
+            tmp_target.write_text(orig_text, encoding="utf-8")
+            cand_path.write_text(json.dumps(archived_copy), encoding="utf-8")
+
+            rc = publish_edition.publish(cand_path, tmp_target, offline=True)
+            self.assertEqual(rc, 1, f"Expected publish() to block overwriting archived issue {archived_id}")
+            self.assertEqual(tmp_target.read_text(encoding="utf-8"), orig_text)
 
 
 if __name__ == "__main__":

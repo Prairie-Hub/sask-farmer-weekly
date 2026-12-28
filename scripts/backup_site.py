@@ -37,6 +37,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -104,12 +105,43 @@ def _gdrive_bin() -> str:
     raise RuntimeError("gdrive CLI not found on PATH or /opt/antigravity/plugins/gdrive.")
 
 
-def _run_gdrive(args: list[str], *, check: bool = True) -> str:
+_TRANSIENT_DRIVE_MARKERS = (
+    "RATE_LIMIT_EXCEEDED",
+    "userRateLimitExceeded",
+    "429",
+    "503",
+    "backendError",
+    "internalError",
+)
+_RETRY_BACKOFFS = (2, 5, 12)
+
+
+def _run_gdrive(args: list[str], *, check: bool = True, max_retries: int = 4) -> str:
     cmd = [_gdrive_bin(), *args]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if check and proc.returncode != 0:
-        raise RuntimeError(f"gdrive {' '.join(args)} failed ({proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}")
-    return proc.stdout
+    last_proc: subprocess.CompletedProcess[str] | None = None
+    for attempt in range(max(1, max_retries)):
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        last_proc = proc
+        if proc.returncode == 0:
+            return proc.stdout
+        combined = f"{proc.stderr}\n{proc.stdout}"
+        is_transient = any(marker in combined for marker in _TRANSIENT_DRIVE_MARKERS)
+        if not is_transient or attempt >= max_retries - 1:
+            break
+        wait_s = _RETRY_BACKOFFS[min(attempt, len(_RETRY_BACKOFFS) - 1)]
+        print(
+            f"Transient Google Drive error on `gdrive {' '.join(args[:2])}` — retrying in {wait_s}s "
+            f"(attempt {attempt + 2}/{max_retries})...",
+            file=sys.stderr,
+        )
+        time.sleep(wait_s)
+    assert last_proc is not None
+    if check and last_proc.returncode != 0:
+        raise RuntimeError(
+            f"gdrive {' '.join(args)} failed ({last_proc.returncode}): "
+            f"{last_proc.stderr.strip() or last_proc.stdout.strip()}"
+        )
+    return last_proc.stdout
 
 
 def _list_drive_children(folder_id: str) -> dict[str, dict]:
@@ -365,8 +397,8 @@ def run_backup(
             "git": _git_meta(),
             "latestEdition": {
                 "id": latest_meta.get("id"),
-                "issue": latest_meta.get("issue"),
-                "week": latest_meta.get("week"),
+                "issue": latest_meta.get("issueNumber") or latest_meta.get("issue"),
+                "week": latest_meta.get("weekLabel") or latest_meta.get("week"),
                 "editionsCount": len(editions_data),
             },
             "cloudflareHealth": cf_health,

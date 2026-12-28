@@ -863,15 +863,20 @@ def publish(new_edition_path: Path, target: Path, allow_large_move: bool = False
     )
 
     if existing_idx is not None:
+        if existing_idx != 0:
+            print(
+                f"ERROR: Refusing to overwrite archived edition '{new_id}' at index {existing_idx}. "
+                "Archived editions (index 1+) are immutable.",
+                file=sys.stderr,
+            )
+            return 1
         existing_num = archive[existing_idx].get("meta", {}).get("issueNumber")
         if isinstance(existing_num, int) and "issueNumber" not in new_edition["meta"]:
             new_edition["meta"]["issueNumber"] = existing_num
         elif not isinstance(new_edition["meta"].get("issueNumber"), int):
             max_num = max((e.get("meta", {}).get("issueNumber", 0) for e in archive), default=0)
             new_edition["meta"]["issueNumber"] = max_num
-        archive[existing_idx] = new_edition
-        if existing_idx != 0:
-            archive.insert(0, archive.pop(existing_idx))
+        archive[0] = new_edition
         action = "Updated"
     else:
         max_num = max((e.get("meta", {}).get("issueNumber", 0) for e in archive if isinstance(e, dict)), default=0)
