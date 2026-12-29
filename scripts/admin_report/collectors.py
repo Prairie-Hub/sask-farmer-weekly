@@ -616,6 +616,29 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
             captured.append({"slug": "equipment-npv-light", "label": "Equipment NPV Accounting vs Economic (Daylight)", "viewport": "desktop", "path": str(eq_l_p), "sizeBytes": eq_l_p.stat().st_size})
             dpage.evaluate("document.documentElement.setAttribute('data-theme', 'dark')")
 
+            # V5.1 Livestock & Herd (Tab G) + Whole-Portfolio Cash Flow (Tab E)
+            dpage.evaluate("""() => {
+                const tabG = document.querySelector('#economics [data-eco-tab="livestock"]');
+                if (tabG) tabG.click();
+                const el = document.querySelector('#economics [data-eco-pane="livestock"]');
+                if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 145));
+            }""")
+            dpage.wait_for_timeout(350)
+            live_d_p = shots_dir / "desktop_livestock_herd_dark.png"
+            dpage.screenshot(path=str(live_d_p), full_page=False)
+            captured.append({"slug": "livestock-herd", "label": "Livestock & Herd Cash Flow (Tab G)", "viewport": "desktop", "path": str(live_d_p), "sizeBytes": live_d_p.stat().st_size})
+
+            dpage.evaluate("""() => {
+                const tabE = document.querySelector('#economics [data-eco-tab="cashflow"]');
+                if (tabE) tabE.click();
+                const el = document.querySelector('#economics [data-eco-pane="cashflow"]');
+                if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 145));
+            }""")
+            dpage.wait_for_timeout(350)
+            cf_d_p = shots_dir / "desktop_cashflow_portfolio.png"
+            dpage.screenshot(path=str(cf_d_p), full_page=False)
+            captured.append({"slug": "cashflow-portfolio", "label": "Whole-Portfolio 12-Month Cash Flow (Tab E)", "viewport": "desktop", "path": str(cf_d_p), "sizeBytes": cf_d_p.stat().st_size})
+
             # Daylight mode sample on Summary
             dpage.goto(base_url + "#summary", wait_until="domcontentloaded", timeout=35000)
             dpage.wait_for_timeout(500)
@@ -638,7 +661,7 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
                 mpage.screenshot(path=str(out_p), full_page=False)
                 captured.append({"slug": slug, "label": f"{label} (Mobile)", "viewport": "mobile", "path": str(out_p), "sizeBytes": out_p.stat().st_size})
 
-            # Mobile Equipment NPV Studio
+            # Mobile Equipment NPV Studio & Livestock Herd Tab G
             mpage.goto(base_url + "#economics", wait_until="domcontentloaded", timeout=35000)
             mpage.wait_for_timeout(550)
             mpage.evaluate("""() => {
@@ -654,6 +677,18 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
             eq_m_p = shots_dir / "mobile_equipment_npv_dark.png"
             mpage.screenshot(path=str(eq_m_p), full_page=False)
             captured.append({"slug": "equipment-npv", "label": "Equipment NPV Studio (Mobile)", "viewport": "mobile", "path": str(eq_m_p), "sizeBytes": eq_m_p.stat().st_size})
+
+            mpage.evaluate("""() => {
+                const tabG = document.querySelector('#economics [data-eco-tab="livestock"]');
+                if (tabG) tabG.click();
+                const el = document.querySelector('#economics [data-eco-pane="livestock"]');
+                if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 95));
+            }""")
+            mpage.wait_for_timeout(350)
+            mobile_overflows["livestock-herd"] = bool(mpage.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"))
+            live_m_p = shots_dir / "mobile_livestock_herd_dark.png"
+            mpage.screenshot(path=str(live_m_p), full_page=False)
+            captured.append({"slug": "livestock-herd", "label": "Livestock & Herd Cash Flow (Mobile)", "viewport": "mobile", "path": str(live_m_p), "sizeBytes": live_m_p.stat().st_size})
             mctx.close()
             browser.close()
     finally:
@@ -750,6 +785,77 @@ def collect_equipment_and_units_benchmark() -> dict[str, Any]:
         return {"error": str(exc)[:200], "presetResults": [], "referenceTable": [], "ccaClasses": [], "guideRows": []}
 
 
+def collect_livestock_portfolio_benchmark() -> dict[str, Any]:
+    """Run Node deterministically against lib/economics.js V5.1 Livestock & Off-Farm engines."""
+    probe = r"""
+    const E = require('./lib/economics.js');
+    const ed0 = require('./data/editions.json')[0];
+    const bm = E.deriveLiveCattleBenchmarks(ed0);
+    const cc = E.createLivestockEnterprise('cow_calf', { headCount: 80 }, bm);
+    const bg = E.createLivestockEnterprise('backgrounding', { headCount: 100 }, bm);
+    const fl = E.createLivestockEnterprise('feedlot', { headCount: 120 }, bm);
+    const enterprises = [cc, bg, fl].map((ent) => {
+      const r = E.calculateLivestockEnterprise(ent, { pastureAcres: 320, hayAcres: 160, homeGrownFeedPct: 70, winterFeedDays: 190 }, bm);
+      return {
+        type: ent.type,
+        label: r.name || ent.name || ent.type,
+        headCount: r.headCount,
+        grossReceipts: r.grossReceipts,
+        totalCashOutflows: r.totalCashOutflows,
+        netCashMargin: r.netCashMargin,
+        netPerHead: r.netCashMarginPerHead,
+        breakEvenPricePerLb: r.cashBreakEvenPerLb,
+      };
+    });
+    const samplePort = E.calculateLivestockPortfolio({ enabled: true, pastureAcres: 320, hayAcres: 160, homeGrownFeedPct: 70, winterFeedDays: 190, enterprises: [cc] }, bm);
+    const offPort = E.calculateOffFarmIncomePortfolio([
+      E.createOffFarmIncome('surface_lease', { name: 'Oil/Gas Surface Lease', annualAmount: 9500, frequency: 'annual', primaryMonth: 'feb' }),
+      E.createOffFarmIncome('custom_work', { name: 'Custom Grain Hauling', annualAmount: 18000, frequency: 'seasonal_custom' }),
+    ]);
+    const cfArgs = {
+      openingCash: 40000,
+      annualGrainSales: 920000,
+      annualGovReceipts: 15000,
+      annualLivestockSales: samplePort.totalGrossReceipts,
+      annualLivestockOutflows: samplePort.totalCashOutflows,
+      annualOffFarmIncome: offPort.totalAnnualIncome,
+      livestockMonthlyInflows: samplePort.monthlyInflows,
+      livestockMonthlyOutflows: samplePort.monthlyTotalOut,
+      offFarmMonthlyInflows: offPort.monthlyInflows,
+      annualInputCosts: 540000,
+      annualOperatingExpenses: 115000,
+      annualPayroll: 42000,
+      annualLoanPayments: 95000,
+      landRent: 129600,
+      machineryCosts: 48000,
+      taxObligations: 24000,
+      operatingLineRatePct: 5.45,
+      includeOffFarm: true,
+    };
+    const cfWhole = E.calculateMonthlyCashFlow({ ...cfArgs, enterpriseScope: 'whole' });
+    const cfGrain = E.calculateMonthlyCashFlow({ ...cfArgs, enterpriseScope: 'grain' });
+    console.log(JSON.stringify({
+      benchmarks: { feedBarleyPerBu: bm.feedBarleyBu, tameHayPerTonne: bm.tameHayTonne, operatingLocPct: bm.locRatePct, abFedLiveCwt: bm.fedLiveCwt },
+      enterprises,
+      sampleMixed: {
+        herdReceipts: samplePort.totalGrossReceipts,
+        herdOutflows: samplePort.totalCashOutflows,
+        herdNet: samplePort.totalNetCashMargin,
+        offFarmIncome: offPort.totalAnnualIncome,
+        wholePeakLoc: cfWhole.peakOperatingLineNeeded,
+        grainOnlyPeakLoc: cfGrain.peakOperatingLineNeeded,
+        locDeltaFromLivestock: cfWhole.locDeltaFromLivestock,
+        locDeltaFromOffFarm: cfWhole.locDeltaFromOffFarm,
+      },
+    }));
+    """
+    try:
+        out = subprocess.check_output(["node", "-e", probe], cwd=str(SITE_DIR), text=True)
+        return json.loads(out)
+    except Exception as exc:
+        return {"error": str(exc)[:200], "enterprises": [], "sampleMixed": {}, "benchmarks": {}}
+
+
 def collect_all(
     shots_dir: Path,
     *,
@@ -769,6 +875,7 @@ def collect_all(
         "cloudflareAndGsc": collect_cloudflare_and_gsc_pillar(),
         "editions": collect_editions_inventory(),
         "equipmentAndUnits": collect_equipment_and_units_benchmark(),
+        "livestockPortfolio": collect_livestock_portfolio_benchmark(),
         "financials": financials,
         "ledger": ledger,
     }

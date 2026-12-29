@@ -77,6 +77,20 @@ for target_file in ("lib/baler-ai.js", "functions/api/ai-chat.js", "index.html",
         if pat in tcontent:
             errors.append(f"Contradictory hardcoded default ({label}) found in {target_file}: '{pat}'")
 
+# Verify V5.1 Livestock Enterprise module & canonical 5.45% Operating LOC rate
+live_js = Path("src/economics/livestock/index.js")
+if not live_js.is_file():
+    errors.append("Missing required V5.1 livestock engine: src/economics/livestock/index.js")
+else:
+    chk = subprocess.run(["node", "--check", str(live_js)], capture_output=True, text=True)
+    if chk.returncode != 0:
+        errors.append(f"Syntax error in {live_js}: {chk.stderr.strip()[:200]}")
+econ_bundle = Path("lib/economics.js").read_text(encoding="utf-8") if Path("lib/economics.js").is_file() else ""
+if "calculateLivestockPortfolio" not in econ_bundle or "calculateOffFarmIncomePortfolio" not in econ_bundle:
+    errors.append("lib/economics.js is missing bundled V5.1 livestock/off-farm engines (run scripts/bundle_economics.py)")
+if 'id="eco-cf-loc-rate"' in index_html and not re.search(r'id="eco-cf-loc-rate"[^>]*value="5\.45"', index_html):
+    errors.append("index.html #eco-cf-loc-rate must use canonical 5.45% Operating LOC rate (distinct from 6.45% Equipment APR)")
+
 # Verify editions.json index 0 still exists and carries canonical PDQ/budget data
 eds_path = Path("data/editions.json")
 if eds_path.is_file():
@@ -88,3 +102,4 @@ if eds_path.is_file():
 if errors:
     sys.exit("AUDIT FAILED:\n- " + "\n- ".join(errors))
 print("AUDIT PASSED")
+

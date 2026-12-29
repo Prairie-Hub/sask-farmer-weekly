@@ -9,6 +9,7 @@
       require('./fertilizer/index.js'),
       require('./crop-rotation/index.js'),
       require('./machinery/index.js'),
+      require('./livestock/index.js'),
       require('./cashflow/index.js'),
       require('./sensitivity/index.js')
     );
@@ -19,11 +20,12 @@
       root.BalerEconomicsFertilizer,
       root.BalerEconomicsCropRotation,
       root.BalerEconomicsMachinery,
+      root.BalerEconomicsLivestock,
       root.BalerEconomicsCashFlow,
       root.BalerEconomicsSensitivity
     );
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (V, Crop, Fert, Rot, Mach, Cf, Sens) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (V, Crop, Fert, Rot, Mach, Live, Cf, Sens) {
   'use strict';
 
   function calculateGddSeries(dailyTemps = [], baseC = 5) {
@@ -45,6 +47,7 @@
     ...Fert,
     ...Rot,
     ...Mach,
+    ...Live,
     ...Cf,
     ...Sens,
     calculateGddSeries,

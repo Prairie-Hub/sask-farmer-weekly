@@ -544,7 +544,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         eco_check = page.evaluate(
                             """() => {
                                 const syncBar = document.getElementById('bai-eco-profile-sync-bar');
-                                const syncOk = Boolean(syncBar && syncBar.textContent.includes('Pulled Automatically from Your Farm Profile'));
+                                const syncOk = Boolean(syncBar && syncBar.textContent.includes('Pulled Automatically from Your Farm Portfolio'));
                                 const dupVisible = ['eco-be-acres', 'eco-be-yield', 'eco-be-price', 'eco-be-fert', 'eco-be-rent', 'eco-be-other']
                                     .filter((id) => {
                                         const el = document.getElementById(id);
@@ -558,6 +558,9 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                                 const wholeBtn = document.querySelector('#economics [data-eco-scope="farm"]');
                                 if (wholeBtn) wholeBtn.click();
                                 const wholeLbl = document.querySelector('#bai-eco-kpi-strip .bai-m3-kpi .bai-m3-lbl')?.textContent || '';
+                                const liveScopeBtn = document.querySelector('#economics [data-eco-scope="livestock"]');
+                                if (liveScopeBtn) liveScopeBtn.click();
+                                const liveScopeLbl = document.querySelector('#bai-eco-kpi-strip .bai-m3-kpi .bai-m3-lbl')?.textContent || '';
                                 const cropBtn = document.querySelector('#economics [data-eco-scope="crop"]');
                                 if (cropBtn) cropBtn.click();
                                 if (barGroups.length >= 1) barGroups[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -581,6 +584,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                                     dupVisible,
                                     interactiveBarSwitch: beforeCrop !== afterCrop,
                                     wholeFarmToggle: wholeLbl.includes('WHOLE-FARM'),
+                                    livestockScopeToggle: Boolean(liveScopeBtn) && liveScopeLbl.toUpperCase().includes('HERD'),
                                     beforeKpi0Len: beforeKpi0.length,
                                     discReadable: discColor !== 'rgb(215, 226, 218)' && discColor !== 'rgb(255, 255, 255)',
                                     compactHidden,
@@ -591,17 +595,18 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             eco_check["kpis"] != 6
                             or not eco_check["barSvg"]
                             or not eco_check["donutSvg"]
-                            or eco_check["tabs"] != 6
+                            or eco_check["tabs"] != 7
                             or eco_check["tornadoRows"] != 8
                             or eco_check["riskOverflow"]
                             or not eco_check["syncOk"]
                             or eco_check["dupVisible"]
                             or not eco_check["interactiveBarSwitch"]
                             or not eco_check["wholeFarmToggle"]
+                            or not eco_check["livestockScopeToggle"]
                             or not eco_check["discReadable"]
                             or not eco_check["compactHidden"]
                         ):
-                            errors.append(f"[{label}] #economics profile-linkage/interactivity/layout check failed: {eco_check}")
+                            errors.append(f"[{label}] #economics portfolio-linkage/interactivity/layout check failed: {eco_check}")
 
                     if bpg == "plans":
                         plans_check = page.evaluate(
@@ -850,6 +855,104 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         page.evaluate("() => { document.documentElement.setAttribute('data-theme', 'dark'); }")
                         page.wait_for_timeout(100)
 
+                # Verify V5.1 Tab G (Livestock & Herd) & Tab E (Whole-Portfolio 12-Month Cash Flow @ 5.45% LOC)
+                v51_eco_chk = page.evaluate(
+                    """() => {
+                        const tabG = document.querySelector('#economics [data-eco-tab="livestock"]');
+                        if (tabG) tabG.click();
+                        const paneG = document.querySelector('#economics [data-eco-pane="livestock"]');
+                        const txtG = paneG ? (paneG.textContent || '') : '';
+                        const badG = /\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(txtG);
+                        const hasLiveSvg = Boolean(paneG && paneG.querySelector('svg'));
+                        const ovfG = document.documentElement.scrollWidth > window.innerWidth + 1;
+
+                        const tabE = document.querySelector('#economics [data-eco-tab="cashflow"]');
+                        if (tabE) tabE.click();
+                        const paneE = document.querySelector('#economics [data-eco-pane="cashflow"]');
+                        const locRate = document.getElementById('eco-cf-loc-rate')?.value || '';
+                        const scopeOk = {};
+                        for (const sc of ['whole', 'grain', 'livestock', 'off_farm', 'whole']) {
+                            const b = paneE ? paneE.querySelector(`[data-cf-scope="${sc}"]`) : null;
+                            if (b) b.click();
+                            const t = paneE ? (paneE.textContent || '') : '';
+                            scopeOk[sc] = Boolean(b) && !/\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(t);
+                        }
+                        const hasCfSvg = Boolean(paneE && paneE.querySelector('svg'));
+                        const hasDivCallout = Boolean(paneE && paneE.querySelector('.bai-cf-div-callout'));
+                        const ovfE = document.documentElement.scrollWidth > window.innerWidth + 1;
+                        return {
+                            hasTabG: Boolean(tabG),
+                            badG,
+                            hasLiveSvg,
+                            ovfG,
+                            locRate,
+                            scopeOk,
+                            hasCfSvg,
+                            hasDivCallout,
+                            ovfE,
+                        };
+                    }"""
+                )
+                if (
+                    not v51_eco_chk["hasTabG"]
+                    or v51_eco_chk["badG"]
+                    or not v51_eco_chk["hasLiveSvg"]
+                    or v51_eco_chk["ovfG"]
+                    or v51_eco_chk["locRate"] != "5.45"
+                    or not all(v51_eco_chk["scopeOk"].values())
+                    or not v51_eco_chk["hasCfSvg"]
+                    or not v51_eco_chk["hasDivCallout"]
+                    or v51_eco_chk["ovfE"]
+                ):
+                    errors.append(f"[{label}] V5.1 Tab G Livestock / Tab E Whole-Portfolio Cash Flow check failed: {v51_eco_chk}")
+
+                if screenshots_dir:
+                    page.evaluate("() => { const el = document.querySelector('#economics [data-eco-pane=\"cashflow\"]'); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
+                    page.wait_for_timeout(150)
+                    if label == "desktop":
+                        page.screenshot(path=str(screenshots_dir / "desktop_cashflow_portfolio.png"))
+                    page.evaluate("() => { const t = document.querySelector('#economics [data-eco-tab=\"livestock\"]'); if (t) t.click(); const el = document.querySelector('#economics [data-eco-pane=\"livestock\"]'); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(screenshots_dir / f"{label}_livestock_herd_dark.png"))
+                    if label == "desktop":
+                        page.evaluate("() => { document.documentElement.setAttribute('data-theme', 'light'); }")
+                        page.wait_for_timeout(160)
+                        page.screenshot(path=str(screenshots_dir / "desktop_livestock_herd_light.png"))
+                        page.evaluate("() => { document.documentElement.setAttribute('data-theme', 'dark'); }")
+                        page.wait_for_timeout(100)
+
+                # Verify V5.1 Multi-Portfolio Manager Duplicate & Switch on #farm-profiles
+                page.evaluate("window.location.hash = '#farm-profiles'; window.scrollTo(0, 0);")
+                page.wait_for_timeout(220)
+                mp_chk = page.evaluate(
+                    """() => {
+                        const before = document.querySelectorAll('#bai-farm-list .bai-saved-row').length;
+                        const dupBtn = document.querySelector('#bai-farm-list [data-dup-farm]');
+                        if (dupBtn) dupBtn.click();
+                        const after = document.querySelectorAll('#bai-farm-list .bai-saved-row').length;
+                        const hasCopy = (document.getElementById('bai-farm-list')?.textContent || '').includes('(Copy)');
+                        const hasOwnRent = Boolean(document.getElementById('bai-fp-owned-acres') && document.getElementById('bai-fp-rented-acres'));
+                        const ovf = document.documentElement.scrollWidth > window.innerWidth + 1;
+                        return { before, after, hasCopy, hasOwnRent, ovf };
+                    }"""
+                )
+                if mp_chk["after"] != mp_chk["before"] + 1 or not mp_chk["hasCopy"] or not mp_chk["hasOwnRent"] or mp_chk["ovf"]:
+                    errors.append(f"[{label}] V5.1 Multi-Portfolio Manager duplicate/owned-rented check failed: {mp_chk}")
+
+                page.evaluate("window.location.hash = '#summary'; window.scrollTo(0, 0);")
+                page.wait_for_timeout(200)
+                spot_multi_chk = page.evaluate(
+                    """() => {
+                        const pills = document.querySelectorAll('#bai-farm-builder-spotlight [data-spot-switch]').length;
+                        localStorage.removeItem('baler_ai_farms_v1');
+                        localStorage.removeItem('baler_ai_active_farm_v1');
+                        return { pills };
+                    }"""
+                )
+                if spot_multi_chk["pills"] < 2:
+                    errors.append(f"[{label}] Spotlight multi-portfolio quick-switcher pills missing after duplicate: {spot_multi_chk}")
+                page.reload(wait_until="domcontentloaded")
+                page.wait_for_timeout(350)
                 page.evaluate("window.location.hash = '#summary'; window.scrollTo(0, 0);")
                 page.wait_for_timeout(200)
                 if screenshots_dir and label == "desktop":
@@ -886,22 +989,43 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 if not all(drawer_chk.values()):
                     errors.append(f"[{label}] Slide-over left sidebar drawer check failed: {drawer_chk}")
 
-                # Verify main-page "Build My Farm Profile" spotlight & 4-Step Visual Farm Studio (incl. Step 2 Per-Plot & Fertilizer Blend Builder)
+                # Verify main-page "Build My Farm Portfolio" spotlight & 4-Step Visual Farm Portfolio Studio (incl. Step 1 Owned/Rented Acres sync & Step 4 Sleeves)
                 wiz_open = page.evaluate(
                     """() => {
                         const spot = document.getElementById('bai-farm-builder-spotlight');
                         const btn = spot ? spot.querySelector('[data-open-farm-wizard]') : null;
                         if (btn) btn.click();
                         const modal = document.getElementById('bai-farm-wizard-modal');
+                        const ownEl = document.getElementById('bai-wiz-owned-acres');
+                        const rentEl = document.getElementById('bai-wiz-rented-acres');
+                        const totEl = document.getElementById('bai-wiz-acres');
+                        const pctEl = document.getElementById('bai-wiz-owned-pct');
+                        if (ownEl && rentEl) {
+                            ownEl.value = '2000';
+                            ownEl.dispatchEvent(new Event('input', { bubbles: true }));
+                            rentEl.value = '1000';
+                            rentEl.dispatchEvent(new Event('input', { bubbles: true }));
+                        }
                         return {
-                            hasSpot: Boolean(spot && (spot.textContent.includes('Build My Farm Profile') || spot.textContent.includes('Edit My Farm Profile'))),
+                            hasSpot: Boolean(spot && (spot.textContent.includes('Build My Farm Portfolio') || spot.textContent.includes('Edit My Farm Portfolio'))),
                             modalOpen: Boolean(modal && !modal.classList.contains('hidden')),
+                            syncedTotal: totEl ? Number(totEl.value) : 0,
+                            syncedPct: pctEl ? Number(pctEl.value) : 0,
                             overflow: document.documentElement.scrollWidth > window.innerWidth,
                         };
                     }"""
                 )
-                if not wiz_open["hasSpot"] or not wiz_open["modalOpen"] or wiz_open["overflow"]:
-                    errors.append(f"[{label}] Build My Farm Profile spotlight/studio check failed: {wiz_open}")
+                if (
+                    not wiz_open["hasSpot"]
+                    or not wiz_open["modalOpen"]
+                    or wiz_open["syncedTotal"] != 3000
+                    or wiz_open["syncedPct"] != 67
+                    or wiz_open["overflow"]
+                ):
+                    errors.append(f"[{label}] Build My Farm Portfolio spotlight/Step 1 Owned-Rented sync check failed: {wiz_open}")
+                if screenshots_dir and label == "desktop":
+                    page.wait_for_timeout(100)
+                    page.screenshot(path=str(screenshots_dir / "desktop_farm_wizard_s1_owned_rented.png"))
                 wiz_step2 = page.evaluate(
                     """() => {
                         const nameEl = document.getElementById('bai-wiz-name');
@@ -961,22 +1085,36 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 if screenshots_dir:
                     page.wait_for_timeout(120)
                     page.screenshot(path=str(screenshots_dir / f"{label}_farm_wizard_s3.png"))
-                wiz_save = page.evaluate(
+                wiz_step4 = page.evaluate(
                     """() => {
                         const next = document.getElementById('bai-wiz-next');
                         if (next) next.click();
                         const step4Visible = !document.querySelector('[data-wiz-pane="4"]')?.classList.contains('hidden');
+                        const hasLiveBuilder = Boolean(document.querySelector('#bai-wiz-live-builder [data-wiz-live-enabled]'));
+                        const hasOffBuilder = Boolean(document.querySelector('#bai-wiz-offfarm-builder [data-wiz-off-add]'));
+                        const wizBody = document.querySelector('#bai-farm-wizard-modal .bai-wiz-body');
+                        if (wizBody) wizBody.scrollTop = 0;
+                        return { step4Visible, hasLiveBuilder, hasOffBuilder, overflow: document.documentElement.scrollWidth > window.innerWidth };
+                    }"""
+                )
+                if not wiz_step4["step4Visible"] or not wiz_step4["hasLiveBuilder"] or not wiz_step4["hasOffBuilder"] or wiz_step4["overflow"]:
+                    errors.append(f"[{label}] Step 4 Livestock & Off-Farm Sleeve Builder failed: {wiz_step4}")
+                if screenshots_dir and label == "desktop":
+                    page.wait_for_timeout(120)
+                    page.screenshot(path=str(screenshots_dir / "desktop_farm_wizard_s4_portfolio.png"))
+                wiz_save = page.evaluate(
+                    """() => {
                         const saveBtn = document.getElementById('bai-wiz-save');
                         if (saveBtn) saveBtn.click();
                         const modalClosed = document.getElementById('bai-farm-wizard-modal')?.classList.contains('hidden');
                         const spotUpdated = (document.getElementById('bai-farm-builder-spotlight')?.textContent || '').includes('QA Prairie Acres');
                         localStorage.removeItem('baler_ai_farms_v1');
                         localStorage.removeItem('baler_ai_active_farm_v1');
-                        return { step4Visible, modalClosed, spotUpdated };
+                        return { modalClosed, spotUpdated };
                     }"""
                 )
-                if not wiz_save["step4Visible"] or not wiz_save["modalClosed"] or not wiz_save["spotUpdated"]:
-                    errors.append(f"[{label}] 4-Step Farm Profile Studio save workflow failed: {wiz_save}")
+                if not wiz_save["modalClosed"] or not wiz_save["spotUpdated"]:
+                    errors.append(f"[{label}] 4-Step Farm Portfolio Studio save workflow failed: {wiz_save}")
 
                 real_console_errs = [e for e in console_errs if "ERR_FAILED" not in e]
                 if real_console_errs:

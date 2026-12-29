@@ -77,7 +77,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
   <link rel="stylesheet" href="./styles.css?v=2026-12-28-75ff3ca1" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-0ebc3cc0" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-d2e45e79" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -131,7 +131,7 @@
 
     <div class="bai-nav-group-label">General</div>
     <nav class="bai-sidebar-nav" id="bai-sidebar-general-nav" aria-label="Account and platform settings">
-      <a href="#farm-profiles"><span class="bai-nav-left">Build My Farm Profile</span></a>
+      <a href="#farm-profiles"><span class="bai-nav-left">My Farm Portfolios</span></a>
       <a href="#subscribe"><span class="bai-nav-left">Account &amp; Alerts</span></a>
     </nav>
   </aside>
@@ -191,7 +191,7 @@
         <a href="#equipment">Equipment</a>
         <a href="#grants">Grants</a>
         <a href="#weekly-intelligence">Weekly Report</a>
-        <a href="#farm-profiles">Farm Profiles</a>
+        <a href="#farm-profiles">Farm Portfolios</a>
         <a href="#subscribe">Account</a>
       </div>
       <div class="mobile-drawer-actions">
@@ -395,8 +395,8 @@
     <!-- Page 1: BALER AI Dashboard & Soil Zone Executive Summary -->
     <section id="summary" class="section-block page-view is-active-page" data-page="summary">
       <div class="container" style="display:flex;flex-direction:column;gap:20px;">
-        <!-- High-End Main-Page "Build My Farm Profile" Spotlight Card -->
-        <div id="bai-farm-builder-spotlight" class="bai-fp-spotlight" aria-label="Build My Farm Profile"></div>
+        <!-- High-End Main-Page "Build My Farm Portfolio" Spotlight Card -->
+        <div id="bai-farm-builder-spotlight" class="bai-fp-spotlight" aria-label="Build My Farm Portfolio"></div>
 
         <!-- BALER AI Executive Command Header (Mockup 1 + Phase 17) -->
         <div class="bai-dash-hero">
@@ -2128,7 +2128,7 @@
             <div class="equip-launcher-head">
               <div>
                 <h3 style="margin:0;">Farm Equipment Capital Budgeting (NPV / IRR / CRA CCA)</h3>
-                <p class="section-sub" style="margin:2px 0 0;">Launch a 1-click Saskatchewan machinery preset inside the unified <strong>Farm Economics &rarr; Equipment NPV &amp; Cost</strong> studio (synced to your Farm Profile, 6.45% APR &amp; SK 2026–27 Guide rates).</p>
+                <p class="section-sub" style="margin:2px 0 0;">Launch a 1-click Saskatchewan machinery preset inside the unified <strong>Farm Economics &rarr; Equipment NPV &amp; Cost</strong> studio (synced to your Farm Portfolio, 6.45% APR &amp; SK 2026–27 Guide rates).</p>
               </div>
               <button type="button" class="btn btn-sm bai-btn-teal" data-launch-equip-preset="combine">Open Full Studio &rarr;</button>
             </div>
@@ -4582,7 +4582,7 @@
                   <div id="sub-feedback" class="sub-feedback hidden" role="status" aria-live="polite"></div>
 
                   <button id="sub-submit-btn" type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px 16px;">
-                    Subscribe &amp; Save My Farm Profile
+                    Subscribe &amp; Save My Farm Portfolio
                   </button>
                 </form>
               </div>
@@ -4718,7 +4718,8 @@
               <label>KPI Scope</label>
               <div class="bai-eco-scope-pills" role="group" aria-label="KPI metric scope">
                 <button type="button" class="bai-scope-btn is-active" data-eco-scope="crop">Selected Crop</button>
-                <button type="button" class="bai-scope-btn" data-eco-scope="farm">Whole Farm</button>
+                <button type="button" class="bai-scope-btn" data-eco-scope="farm">Whole Portfolio</button>
+                <button type="button" class="bai-scope-btn" data-eco-scope="livestock">Livestock Herd</button>
               </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -4735,8 +4736,8 @@
           <div class="bai-eco-charts-grid">
             <article class="panel">
               <div class="bai-bento-head" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">
-                <h3 id="bai-eco-bar-title" style="margin:0;">Revenue &amp; Expenses by Crop Type</h3>
-                <span style="font-size:11.5px;color:#5D6B62;">Click any crop bar to focus</span>
+                <h3 id="bai-eco-bar-title" style="margin:0;">Revenue &amp; Expenses by Portfolio Sleeve</h3>
+                <span style="font-size:11.5px;color:#5D6B62;">Click any crop, herd, or off-farm bar to focus</span>
               </div>
               <div id="bai-eco-bar-chart"></div>
             </article>
@@ -4746,21 +4747,22 @@
             </article>
           </div>
 
-          <!-- 6 Deterministic Calculator Tabs -->
+          <!-- 7 Accessible Deterministic Calculator Tabs (Modern Web Guidance) -->
           <div class="bai-eco-tabs" role="tablist" aria-label="Farm Economics Calculators">
-            <button type="button" class="bai-eco-tab is-active" data-eco-tab="breakeven">A. Crop Break-Even</button>
-            <button type="button" class="bai-eco-tab" data-eco-tab="fertilizer">B. Fertilizer &amp; ROI</button>
-            <button type="button" class="bai-eco-tab" data-eco-tab="rotation">C. Rotation (5/10-Yr)</button>
-            <button type="button" class="bai-eco-tab" data-eco-tab="machinery">D. Equipment NPV &amp; Cost</button>
-            <button type="button" class="bai-eco-tab" data-eco-tab="cashflow">E. 12-Month Cash Flow</button>
-            <button type="button" class="bai-eco-tab" data-eco-tab="risk">F. Risk Simulator</button>
+            <button type="button" class="bai-eco-tab is-active" data-eco-tab="breakeven" role="tab" aria-selected="true">A. Crop Break-Even</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="fertilizer" role="tab" aria-selected="false">B. Fertilizer &amp; ROI</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="rotation" role="tab" aria-selected="false">C. Rotation (5/10-Yr)</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="machinery" role="tab" aria-selected="false">D. Equipment NPV &amp; Cost</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="cashflow" role="tab" aria-selected="false">E. 12-Month Cash Flow</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="risk" role="tab" aria-selected="false">F. Risk Simulator</button>
+            <button type="button" class="bai-eco-tab" data-eco-tab="livestock" role="tab" aria-selected="false">G. Livestock &amp; Herd</button>
           </div>
 
           <!-- Tool A: Crop Break-Even -->
-          <div class="panel bai-eco-pane" data-eco-pane="breakeven">
+          <div class="panel bai-eco-pane" data-eco-pane="breakeven" role="tabpanel">
             <h3 style="margin:0 0 10px;">A. Crop Profitability &amp; Break-Even Calculator</h3>
             <div id="bai-eco-profile-sync-bar" class="bai-eco-profile-sync" aria-live="polite"></div>
-            <!-- Profile-owned fields kept synced automatically from the active Farm Profile (not asked twice) -->
+            <!-- Portfolio-owned fields kept synced automatically from the active Farm Portfolio (not asked twice) -->
             <input id="eco-be-acres" type="hidden" value="1100" />
             <input id="eco-be-yield" type="hidden" value="42" />
             <input id="eco-be-price" type="hidden" value="16.36" />
@@ -4769,8 +4771,8 @@
             <input id="eco-be-other" type="hidden" value="18" />
 
             <div class="bai-eco-extra-head">
-              <strong>Additional Per-Acre Costs (Not Collected in Farm Profile)</strong>
-              <span>Edit these operating &amp; ownership assumptions to refine break-even — your acres, yield, target price, fertilizer blend &amp; land rent stay synced to your profile above.</span>
+              <strong>Additional Per-Acre Costs (Not Collected in Farm Portfolio)</strong>
+              <span>Edit these operating &amp; ownership assumptions to refine break-even — your acres, yield, target price, fertilizer blend &amp; land rent stay synced to your portfolio above.</span>
             </div>
             <div class="bai-form-grid">
               <div class="bai-field"><label for="eco-be-seed">Seed ($/ac)</label><input id="eco-be-seed" type="number" value="85" /></div>
@@ -4970,28 +4972,43 @@
             </div>
           </div>
 
-          <!-- Tool E: 12-Month Farm Cash Flow Planner -->
-          <div class="panel bai-eco-pane hidden" data-eco-pane="cashflow">
-            <h3 style="margin:0 0 12px;">E. 12-Month Farm Cash Flow &amp; Operating LOC Forecast</h3>
+          <!-- Tool E: 12-Month Farm Portfolio Cash Flow Planner -->
+          <div class="panel bai-eco-pane hidden" data-eco-pane="cashflow" role="tabpanel">
+            <div class="bai-cf-scope-row">
+              <h3 style="margin:0;">E. 12-Month Portfolio Cash Flow &amp; Operating LOC Forecast</h3>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div id="eco-cf-scope-pills" class="bai-eco-scope-pills" role="group" aria-label="Cash flow enterprise scope">
+                  <button type="button" class="bai-scope-btn is-active" data-cf-scope="whole">Whole Portfolio</button>
+                  <button type="button" class="bai-scope-btn" data-cf-scope="grain">Grain Only</button>
+                  <button type="button" class="bai-scope-btn" data-cf-scope="livestock">Livestock Only</button>
+                  <button type="button" class="bai-scope-btn" data-cf-scope="off_farm">Off-Farm</button>
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer;">
+                  <input id="eco-cf-include-offfarm" type="checkbox" checked /> Include Off-Farm Income
+                </label>
+              </div>
+            </div>
             <div class="bai-form-grid">
               <div class="bai-field"><label for="eco-cf-open">Opening Cash ($)</label><input id="eco-cf-open" type="number" value="120000" /></div>
               <div class="bai-field"><label for="eco-cf-sales">Expected Grain Sales ($)</label><input id="eco-cf-sales" type="number" value="1480000" /></div>
-              <div class="bai-field"><label for="eco-cf-live">Livestock &amp; Gov Receipts ($)</label><input id="eco-cf-live" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-cf-live">Livestock Receipts ($)</label><input id="eco-cf-live" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-cf-live-out">Livestock Feed &amp; Herd Outflows ($)</label><input id="eco-cf-live-out" type="number" value="0" /></div>
+              <div class="bai-field"><label for="eco-cf-offfarm">Off-Farm Income ($/yr)</label><input id="eco-cf-offfarm" type="number" value="0" /></div>
               <div class="bai-field"><label for="eco-cf-prepay">Input Prepayments ($)</label><input id="eco-cf-prepay" type="number" value="320000" /></div>
               <div class="bai-field"><label for="eco-cf-opex">Operating &amp; Payroll ($)</label><input id="eco-cf-opex" type="number" value="460000" /></div>
               <div class="bai-field"><label for="eco-cf-loan">Loan Payments ($)</label><input id="eco-cf-loan" type="number" value="165000" /></div>
               <div class="bai-field"><label for="eco-cf-rent">Land Rent ($)</label><input id="eco-cf-rent" type="number" value="294400" /></div>
               <div class="bai-field"><label for="eco-cf-mach">Machinery &amp; Taxes ($)</label><input id="eco-cf-mach" type="number" value="115000" /></div>
-              <div class="bai-field"><label for="eco-cf-loc-rate">LOC Interest Rate (%)</label><input id="eco-cf-loc-rate" type="number" step="0.25" value="6.45" /></div>
+              <div class="bai-field"><label for="eco-cf-loc-rate">LOC Interest Rate (%)</label><input id="eco-cf-loc-rate" type="number" step="0.05" value="5.45" /></div>
               <div class="bai-field"><label for="eco-cf-delay">Grain Delivery Delay (mo)</label><input id="eco-cf-delay" type="number" min="0" max="6" value="0" /></div>
             </div>
             <div id="eco-cf-output"></div>
           </div>
 
           <!-- Tool F: Farm Financial Risk & Stress Simulator -->
-          <div class="panel bai-eco-pane hidden" data-eco-pane="risk">
-            <h3 style="margin:0 0 8px;">F. Farm Financial Risk &amp; Stress Simulator</h3>
-            <p class="section-sub" style="margin:0 0 12px;">Stress-test your Break-Even farm assumptions across Base, Optimistic, Adverse, and custom shocks with Tornado sensitivity ranking.</p>
+          <div class="panel bai-eco-pane hidden" data-eco-pane="risk" role="tabpanel">
+            <h3 style="margin:0 0 8px;">F. Portfolio Financial Risk &amp; Stress Simulator</h3>
+            <p class="section-sub" style="margin:0 0 12px;">Stress-test your Break-Even crop, cattle herd, and off-farm buffer across Base, Optimistic, Adverse, and custom shocks with Tornado sensitivity ranking.</p>
             <div class="bai-form-grid">
               <div class="bai-field"><label for="eco-risk-price-delta">Grain Price Shock ($/bu)</label><input id="eco-risk-price-delta" type="number" step="0.25" value="-1.00" /></div>
               <div class="bai-field"><label for="eco-risk-yield-pct">Crop Yield Shock (%)</label><input id="eco-risk-yield-pct" type="number" step="1" value="0" /></div>
@@ -5001,8 +5018,29 @@
               <div class="bai-field"><label for="eco-risk-rent-pct">Land Rent Shock (%)</label><input id="eco-risk-rent-pct" type="number" step="1" value="0" /></div>
               <div class="bai-field"><label for="eco-risk-chem-pct">Crop Protection Shock (%)</label><input id="eco-risk-chem-pct" type="number" step="1" value="0" /></div>
               <div class="bai-field"><label for="eco-risk-mach-pct">Machinery Cost Shock (%)</label><input id="eco-risk-mach-pct" type="number" step="1" value="0" /></div>
+              <div class="bai-field"><label for="eco-risk-cattle-pct">Cattle Price Shock (%)</label><input id="eco-risk-cattle-pct" type="number" step="1" value="-12" /></div>
+              <div class="bai-field"><label for="eco-risk-hay-pct">Winter Feed / Hay Shock (%)</label><input id="eco-risk-hay-pct" type="number" step="1" value="20" /></div>
             </div>
             <div id="eco-risk-output"></div>
+          </div>
+
+          <!-- Tool G: Livestock & Herd Enterprise Cash Flow -->
+          <div class="panel bai-eco-pane hidden" data-eco-pane="livestock" role="tabpanel">
+            <h3 style="margin:0 0 10px;">G. Livestock &amp; Herd Cash Flow Studio</h3>
+            <div id="bai-eco-live-sync-bar" class="bai-eco-profile-sync" aria-live="polite"></div>
+            <div class="bai-live-toolbar">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" data-eco-live-add="cow_calf">+ Cow-Calf</button>
+                <button type="button" class="btn btn-sm" data-eco-live-add="backgrounding">+ Backgrounding</button>
+                <button type="button" class="btn btn-sm" data-eco-live-add="feedlot">+ Feedlot</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="eco-live-sync-prices" class="btn btn-sm">Sync Live SLS / Canfax Prices</button>
+                <button type="button" id="eco-live-save-btn" class="bai-btn-teal" style="padding:7px 13px;font-size:12.5px;">Save Herd to Portfolio</button>
+              </div>
+            </div>
+            <div id="eco-live-cards" class="bai-live-cards"></div>
+            <div id="eco-live-output" aria-live="polite"></div>
           </div>
 
           <!-- Saved Scenarios List -->
@@ -5063,17 +5101,18 @@
         </div>
       </section>
 
-      <!-- Page: Farm Profiles & AI Data Privacy (Phase 4) -->
+      <!-- Page: Farm Portfolios & AI Data Privacy (V5.1 Multi-Portfolio) -->
       <section id="farm-profiles" class="section-block page-view" data-page="farm-profiles">
         <div class="container" style="display:flex;flex-direction:column;gap:18px;">
           <div class="panel">
             <div class="bai-bento-head" style="margin-bottom:10px;gap:10px;flex-wrap:wrap;">
               <div>
-                <h2 style="margin:0;">Farm Profiles &amp; AI Privacy Controls</h2>
-                <p class="section-sub" style="margin:2px 0 0;">Build detailed Saskatchewan farm profiles (crops, target yields, soil-test nitrate, moisture, land rent &amp; machinery) and control exactly what Baler AI can access.</p>
+                <h2 style="margin:0;">My Farm Portfolios &amp; AI Privacy Controls</h2>
+                <p class="section-sub" style="margin:2px 0 0;">Create multiple Saskatchewan farm portfolios — each combining crop plots, cattle herds (cow-calf, backgrounding, feedlot), and off-farm income streams — and control exactly what Baler AI can access.</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="bai-btn-teal" data-open-farm-wizard>Launch Visual Farm Builder</button>
+                <button type="button" class="bai-btn-teal" data-open-farm-wizard data-wizard-mode="new">+ Create New Portfolio</button>
+                <button type="button" class="btn btn-sm" data-open-farm-wizard>Edit Active Studio</button>
                 <button type="button" id="bai-fp-new-btn" class="btn btn-sm">+ Quick Blank Form</button>
               </div>
             </div>
@@ -5083,11 +5122,13 @@
 
           <form id="bai-farm-profile-form" class="panel">
             <input id="bai-fp-id" type="hidden" />
-            <h3 style="margin:0 0 12px;">Edit Active Farm Profile</h3>
+            <h3 style="margin:0 0 12px;">Quick-Edit Active Farm Portfolio</h3>
             <div class="bai-form-grid">
-              <div class="bai-field"><label for="bai-fp-name">Farm Name</label><input id="bai-fp-name" type="text" required /></div>
+              <div class="bai-field"><label for="bai-fp-name">Portfolio / Farm Name</label><input id="bai-fp-name" type="text" required /></div>
               <div class="bai-field"><label for="bai-fp-loc">General Operating Location (SK Town/RM)</label><input id="bai-fp-loc" type="text" required /></div>
               <div class="bai-field"><label for="bai-fp-zone">Saskatchewan Soil Zone</label><select id="bai-fp-zone"><option value="brown">Brown (SW SK)</option><option value="dark_brown">Dark Brown (Central SK)</option><option value="black">Black (East / NE SK)</option><option value="gray">Gray Wooded (North SK)</option></select></div>
+              <div class="bai-field"><label for="bai-fp-owned-acres">Owned Acres</label><input id="bai-fp-owned-acres" type="number" min="0" /></div>
+              <div class="bai-field"><label for="bai-fp-rented-acres">Rented Acres</label><input id="bai-fp-rented-acres" type="number" min="0" /></div>
               <div class="bai-field"><label for="bai-fp-acres">Total Cultivated Acres</label><input id="bai-fp-acres" type="number" min="0" /></div>
               <div class="bai-field"><label for="bai-fp-rent">Est. Land Rental ($/ac)</label><input id="bai-fp-rent" type="number" min="0" /></div>
               <div class="bai-field"><label for="bai-fp-other">Other Production Expenses ($/ac)</label><input id="bai-fp-other" type="number" min="0" /></div>
@@ -5103,24 +5144,25 @@
                 </div>
               </div>
               <div class="bai-field bai-field-span2"><label for="bai-fp-fert">Fertilizer Program</label><input id="bai-fp-fert" type="text" /></div>
-              <div class="bai-field"><label for="bai-fp-livestock">Livestock (Optional)</label><input id="bai-fp-livestock" type="text" /></div>
+              <div class="bai-field"><label for="bai-fp-livestock">Livestock Summary (Edit full herd in Studio or Tab G)</label><input id="bai-fp-livestock" type="text" /></div>
               <div class="bai-field"><label for="bai-fp-machinery">Machinery (Optional)</label><input id="bai-fp-machinery" type="text" /></div>
             </div>
             <div class="bai-note-box" style="margin-bottom:12px;">
               <strong>AI Assistant Sharing Permissions:</strong>
               <div class="bai-perm-grid">
-                <label><input type="checkbox" id="bai-fp-sh-name" checked /> Farm Name</label>
+                <label><input type="checkbox" id="bai-fp-sh-name" checked /> Portfolio Name</label>
                 <label><input type="checkbox" id="bai-fp-sh-loc" checked /> Location &amp; Soil Zone</label>
                 <label><input type="checkbox" id="bai-fp-sh-acres" checked /> Cultivated Acres</label>
                 <label><input type="checkbox" id="bai-fp-sh-crops" checked /> Crops &amp; Yields</label>
                 <label><input type="checkbox" id="bai-fp-sh-soil" checked /> Soil Test &amp; Moisture</label>
                 <label><input type="checkbox" id="bai-fp-sh-fert" checked /> Fertilizer Program</label>
                 <label><input type="checkbox" id="bai-fp-sh-exp" checked /> Land Rent &amp; Expenses</label>
-                <label><input type="checkbox" id="bai-fp-sh-live" /> Livestock</label>
+                <label><input type="checkbox" id="bai-fp-sh-live" checked /> Livestock / Cattle</label>
+                <label><input type="checkbox" id="bai-fp-sh-offfarm" checked /> Off-Farm Income</label>
                 <label><input type="checkbox" id="bai-fp-sh-mach" /> Machinery</label>
               </div>
             </div>
-            <button type="submit" class="bai-btn-teal">Save Farm Profile</button>
+            <button type="submit" class="bai-btn-teal">Save Farm Portfolio</button>
           </form>
         </div>
       </section>
@@ -5319,23 +5361,23 @@
     </div>
   </div>
 
-  <!-- High-End 4-Step Visual Farm Profile Studio Modal -->
+  <!-- High-End 4-Step Visual Farm Portfolio Studio Modal -->
   <div id="bai-farm-wizard-modal" class="bai-wiz-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bai-wiz-title">
     <div class="bai-wiz-backdrop" data-close-farm-wizard></div>
     <div class="bai-wiz-dialog">
       <div class="bai-wiz-head">
         <div class="bai-wiz-head-row">
           <div>
-            <h3 id="bai-wiz-title">Build My Farm Profile</h3>
-            <p id="bai-wiz-subtitle">Personalize Baler AI, crop break-even math, nitrogen ROI &amp; weekly SK farm reports in 4 quick steps.</p>
+            <h3 id="bai-wiz-title">Build My Farm Portfolio</h3>
+            <p id="bai-wiz-subtitle">Combine multiple crops, cattle herds &amp; off-farm income streams in 4 steps — powering Baler AI, Cash Flow &amp; Break-Evens.</p>
           </div>
-          <button type="button" class="bai-wiz-close" data-close-farm-wizard aria-label="Close Farm Profile Builder">&times;</button>
+          <button type="button" class="bai-wiz-close" data-close-farm-wizard aria-label="Close Farm Portfolio Studio">&times;</button>
         </div>
-        <div class="bai-wiz-stepper" role="tablist" aria-label="Farm profile builder steps">
-          <button type="button" class="bai-wiz-step-btn is-active" data-wiz-step="1" role="tab" aria-selected="true"><span class="bai-wiz-num">1</span><span>Farm &amp; Soil</span></button>
+        <div class="bai-wiz-stepper" role="tablist" aria-label="Farm portfolio builder steps">
+          <button type="button" class="bai-wiz-step-btn is-active" data-wiz-step="1" role="tab" aria-selected="true"><span class="bai-wiz-num">1</span><span>Portfolio &amp; Soil</span></button>
           <button type="button" class="bai-wiz-step-btn" data-wiz-step="2" role="tab" aria-selected="false"><span class="bai-wiz-num">2</span><span>Plots &amp; Crops</span></button>
           <button type="button" class="bai-wiz-step-btn" data-wiz-step="3" role="tab" aria-selected="false"><span class="bai-wiz-num">3</span><span>Per-Plot Fert &amp; Soil</span></button>
-          <button type="button" class="bai-wiz-step-btn" data-wiz-step="4" role="tab" aria-selected="false"><span class="bai-wiz-num">4</span><span>Costs &amp; AI Privacy</span></button>
+          <button type="button" class="bai-wiz-step-btn" data-wiz-step="4" role="tab" aria-selected="false"><span class="bai-wiz-num">4</span><span>Herd, Off-Farm &amp; AI</span></button>
         </div>
       </div>
 
@@ -5347,19 +5389,27 @@
         <input type="hidden" id="bai-wiz-s-level" value="medium" />
         <input type="hidden" id="bai-wiz-n-source" value="urea" />
 
-        <!-- STEP 1: Farm Identity & SK Soil Zone -->
+        <!-- STEP 1: Portfolio Identity, Owned/Rented Acres & SK Soil Zone -->
         <div class="bai-wiz-pane" data-wiz-pane="1">
           <div class="bai-form-grid">
             <div class="bai-field">
-              <label for="bai-wiz-name">Farm Name</label>
-              <input id="bai-wiz-name" type="text" maxlength="90" required placeholder="e.g. Prairie View Acres / Smith Family Farms" />
+              <label for="bai-wiz-name">Portfolio / Farm Name</label>
+              <input id="bai-wiz-name" type="text" maxlength="90" required placeholder="e.g. Home Quarter Mixed / South Ranch Portfolio" />
             </div>
             <div class="bai-field">
               <label for="bai-wiz-loc">Nearest SK Town / RM</label>
               <input id="bai-wiz-loc" type="text" maxlength="90" required placeholder="e.g. Rosetown / RM 287, SK" />
             </div>
             <div class="bai-field">
-              <label for="bai-wiz-acres">Total Cultivated Acres</label>
+              <label for="bai-wiz-owned-acres">Owned Cultivated Acres</label>
+              <input id="bai-wiz-owned-acres" type="number" min="0" max="250000" step="10" value="1760" />
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-rented-acres">Rented / Leased Acres</label>
+              <input id="bai-wiz-rented-acres" type="number" min="0" max="250000" step="10" value="1440" />
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-acres">Total Cultivated Acres (Owned + Rented)</label>
               <input id="bai-wiz-acres" type="number" min="10" max="250000" step="10" value="3200" />
               <div class="bai-quick-chips" aria-label="Quick acreage presets">
                 <button type="button" class="bai-quick-chip" data-wiz-acres="1200">1,200 ac</button>
@@ -5369,9 +5419,9 @@
               </div>
             </div>
             <div class="bai-field">
-              <label for="bai-wiz-owned-pct">Owned vs. Rented Land (<strong id="bai-wiz-owned-lbl">55% Owned / 45% Rented</strong>)</label>
-              <input id="bai-wiz-owned-pct" type="range" min="0" max="100" step="5" value="55" style="margin-top:8px;accent-color:#18794E;" />
-              <span style="font-size:11.5px;color:#5E6D64;">Used to personalize land rent &amp; cash flow calculations.</span>
+              <label for="bai-wiz-owned-pct">Owned vs. Rented Split (<strong id="bai-wiz-owned-lbl">1,760 ac Owned (55%) / 1,440 ac Rented (45%)</strong>)</label>
+              <input id="bai-wiz-owned-pct" type="range" min="0" max="100" step="1" value="55" style="margin-top:8px;accent-color:#18794E;" />
+              <span style="font-size:11.5px;color:#5E6D64;">Enter exact Owned &amp; Rented acres or drag the slider — cash rent applies only to rented acres.</span>
             </div>
           </div>
 
@@ -5486,7 +5536,7 @@
           <div id="bai-wiz-n-meter" class="bai-s3-rollup" style="margin-top:10px;"></div>
         </div>
 
-        <!-- STEP 4: Land Rent, Operating Costs, Equipment & AI Privacy -->
+        <!-- STEP 4: Cattle Herd, Off-Farm Income, Costs & AI Privacy -->
         <div class="bai-wiz-pane hidden" data-wiz-pane="4">
           <div class="bai-form-grid">
             <div class="bai-field">
@@ -5497,30 +5547,38 @@
               <label for="bai-wiz-other">Other Operating Expenses ($/ac)</label>
               <input id="bai-wiz-other" type="number" min="0" max="500" step="1" value="18" />
             </div>
-            <div class="bai-field">
-              <label for="bai-wiz-livestock">Livestock / Forage (Optional)</label>
-              <input id="bai-wiz-livestock" type="text" maxlength="160" placeholder="e.g. 80 cow-calf pairs, 300 ac tame hay" />
-            </div>
-            <div class="bai-field">
+            <div class="bai-field bai-field-span2">
               <label for="bai-wiz-machinery">Key Machinery Fleet (Optional)</label>
               <input id="bai-wiz-machinery" type="text" maxlength="180" placeholder="e.g. 60 ft Air Drill, Class 8 Combine, 120 ft Sprayer" />
             </div>
           </div>
 
+          <!-- Livestock & Herd Portfolio Sleeve -->
+          <div id="bai-wiz-live-builder" class="bai-wiz-sleeve-box"></div>
+
+          <!-- Off-Farm Income Streams Sleeve -->
+          <div id="bai-wiz-offfarm-builder" class="bai-wiz-sleeve-box"></div>
+
+          <div class="bai-field" style="margin-top:10px;">
+            <label for="bai-wiz-livestock">Livestock Summary Note (auto-synced from herd builder above)</label>
+            <input id="bai-wiz-livestock" type="text" maxlength="200" placeholder="e.g. 80 Cow-Calf Pairs (Oct/Nov) · 320 ac pasture · 160 ac hay" />
+          </div>
+
           <div style="margin-top:14px;">
             <label style="display:block;font-size:12px;font-weight:700;color:#28392F;margin-bottom:8px;">Baler AI Privacy Controls &mdash; Choose What You Share With Baler AI</label>
             <div class="bai-privacy-grid">
-              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-name" checked /> Farm Name</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-name" checked /> Portfolio Name</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-loc" checked /> Town &amp; Soil Zone</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-acres" checked /> Cultivated Acres</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-crops" checked /> Crops &amp; Target Yields</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-soil" checked /> Soil Test &amp; Moisture</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-fert" checked /> Fertilizer &amp; N Plan</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-exp" checked /> Land Rent &amp; Costs</label>
-              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-live" /> Livestock Details</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-live" checked /> Livestock / Cattle Herd</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-offfarm" checked /> Off-Farm Income</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-mach" /> Machinery Fleet</label>
             </div>
-            <p style="margin:8px 0 0;font-size:11.5px;color:#5D6C63;">Your farm profile is saved privately to your device (and synced privately to your account when signed in). Baler AI uses only checked fields to personalize break-even, nitrogen ROI &amp; grant analysis.</p>
+            <p style="margin:8px 0 0;font-size:11.5px;color:#5D6C63;">Your farm portfolios are saved privately to your device (and synced privately to your account when signed in). Baler AI uses only checked sleeves to personalize cash flow, break-even, nitrogen ROI &amp; herd analysis.</p>
           </div>
         </div>
       </form>
@@ -5528,24 +5586,24 @@
       <div class="bai-wiz-foot">
         <div style="display:flex;align-items:center;gap:8px;">
           <button type="button" id="bai-wiz-prev" class="btn btn-sm hidden">&larr; Back</button>
-          <span id="bai-wiz-step-hint" style="font-size:12px;color:#5D6C63;font-weight:600;">Step 1 of 4 &middot; Farm Identity &amp; Soil Zone</span>
+          <span id="bai-wiz-step-hint" style="font-size:12px;color:#5D6C63;font-weight:600;">Step 1 of 4 &middot; Portfolio Identity &amp; Soil Zone</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <button type="button" class="btn btn-sm" data-close-farm-wizard>Cancel</button>
           <button type="button" id="bai-wiz-next" class="bai-btn-teal">Next: Crops &amp; Yields &rarr;</button>
-          <button type="button" id="bai-wiz-save" class="bai-btn-mint-hero hidden" style="padding:9px 16px;font-size:13.5px;">Save My Farm Profile &#10003;</button>
+          <button type="button" id="bai-wiz-save" class="bai-btn-mint-hero hidden" style="padding:9px 16px;font-size:13.5px;">Save My Farm Portfolio &#10003;</button>
         </div>
       </div>
     </div>
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-28-5eb5f29f"></script>
+  <script src="./lib/economics.js?v=2026-12-28-649c209c"></script>
   <script src="./lib/market-adapters.js?v=2026-12-28-b5eaf174"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-7cb15263"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-ea1dadda"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-449b6282"></script>
   <script src="./modern-prairie.js?v=2026-12-28-7a642bc0" defer></script>
 </body>
 </html>

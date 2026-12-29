@@ -14,6 +14,7 @@ MODULE_ORDER = [
     "src/economics/fertilizer/index.js",
     "src/economics/crop-rotation/index.js",
     "src/economics/machinery/index.js",
+    "src/economics/livestock/index.js",
     "src/economics/cashflow/index.js",
     "src/economics/sensitivity/index.js",
     "src/economics/index.js",

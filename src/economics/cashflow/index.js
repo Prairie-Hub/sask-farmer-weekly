@@ -28,6 +28,163 @@
     { key: 'Dec', label: 'Dec (Year-End Marketing)', q: 'Q4', sales: 0.12, live: 0.10, gov: 0.25, prepay: 0.00, inputs: 0.00, op: 0.03, pay: 0.05, rent: 0.00, loan: 0.0834, mach: 0.05, tax: 0.30, other: 0.08 },
   ];
 
+  const SK_LIVESTOCK_EXPENSE_WEIGHTS = [0.13, 0.12, 0.12, 0.10, 0.08, 0.04, 0.05, 0.04, 0.04, 0.10, 0.09, 0.09];
+  const MONTH_KEYS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const OFF_FARM_TEMPLATES = {
+    employment: {
+      id: 'off_employment_1',
+      category: 'employment',
+      name: 'Off-Farm Employment / Salary',
+      annualAmount: 54000,
+      frequency: 'monthly',
+      primaryMonth: 1,
+      secondaryMonth: 7,
+      taxable: true,
+      notes: '',
+    },
+    custom_work: {
+      id: 'off_custom_work_1',
+      category: 'custom_work',
+      name: 'Custom Work / Grain Hauling',
+      annualAmount: 18000,
+      frequency: 'seasonal_custom',
+      primaryMonth: 5,
+      secondaryMonth: 10,
+      taxable: true,
+      notes: '',
+    },
+    surface_lease: {
+      id: 'off_surface_lease_1',
+      category: 'surface_lease',
+      name: 'Oil / Gas / Wind Surface Lease',
+      annualAmount: 9500,
+      frequency: 'annual',
+      primaryMonth: 3,
+      secondaryMonth: 3,
+      taxable: true,
+      notes: '',
+    },
+    land_rent_in: {
+      id: 'off_land_rent_in_1',
+      category: 'land_rent_in',
+      name: 'Cash Land / Pasture Rent Received',
+      annualAmount: 12000,
+      frequency: 'semi_annual',
+      primaryMonth: 4,
+      secondaryMonth: 11,
+      taxable: true,
+      notes: '',
+    },
+    other_off_farm: {
+      id: 'off_other_1',
+      category: 'other_off_farm',
+      name: 'Investments / Pension / Other',
+      annualAmount: 6000,
+      frequency: 'quarterly',
+      primaryMonth: 3,
+      secondaryMonth: 9,
+      taxable: true,
+      notes: '',
+    },
+  };
+
+  function createOffFarmIncome(category = 'employment', overrides = {}) {
+    const validCat = OFF_FARM_TEMPLATES[category] ? category : 'other_off_farm';
+    const tpl = { ...OFF_FARM_TEMPLATES[validCat] };
+    tpl.id = overrides.id || `off_${validCat}_${Date.now().toString(36)}_${Math.floor(Math.random() * 1000)}`;
+    const merged = { ...tpl, ...overrides, category: validCat };
+    merged.annualAmount = nonNeg(merged.annualAmount, tpl.annualAmount);
+    merged.primaryMonth = Math.max(1, Math.min(12, Math.round(num(merged.primaryMonth, tpl.primaryMonth))));
+    merged.secondaryMonth = Math.max(1, Math.min(12, Math.round(num(merged.secondaryMonth, tpl.secondaryMonth))));
+    const validFreq = new Set(['monthly', 'quarterly', 'semi_annual', 'annual', 'seasonal_custom']);
+    if (!validFreq.has(merged.frequency)) merged.frequency = tpl.frequency;
+    merged.taxable = merged.taxable !== false;
+    return merged;
+  }
+
+  function distributeOffFarmStream(stream) {
+    const amt = nonNeg(stream.annualAmount, 0);
+    const arr = new Array(12).fill(0);
+    if (amt <= 0) return arr;
+    const freq = stream.frequency || 'monthly';
+    if (freq === 'monthly') {
+      const mVal = round2(amt / 12);
+      for (let i = 0; i < 12; i++) arr[i] = i === 11 ? round2(amt - mVal * 11) : mVal;
+    } else if (freq === 'quarterly') {
+      const qVal = round2(amt / 4);
+      [2, 5, 8, 11].forEach((mIdx, k) => { arr[mIdx] = k === 3 ? round2(amt - qVal * 3) : qVal; });
+    } else if (freq === 'semi_annual') {
+      const pIdx = Math.max(0, Math.min(11, Math.round(num(stream.primaryMonth, 4)) - 1));
+      const sIdx = Math.max(0, Math.min(11, Math.round(num(stream.secondaryMonth, 11)) - 1));
+      const half = round2(amt / 2);
+      arr[pIdx] = round2(arr[pIdx] + half);
+      arr[sIdx] = round2(arr[sIdx] + (amt - half));
+    } else if (freq === 'seasonal_custom') {
+      const may = round2(amt * 0.25);
+      const sep = round2(amt * 0.35);
+      arr[4] = may;
+      arr[8] = sep;
+      arr[9] = round2(amt - may - sep);
+    } else {
+      // annual
+      const pIdx = Math.max(0, Math.min(11, Math.round(num(stream.primaryMonth, 3)) - 1));
+      arr[pIdx] = round2(amt);
+    }
+    return arr;
+  }
+
+  function calculateOffFarmIncomePortfolio(offFarmIncomes) {
+    const list = Array.isArray(offFarmIncomes) ? offFarmIncomes.slice(0, 12) : [];
+    const monthlyInflows = new Array(12).fill(0);
+    const byCategory = {};
+    const streams = [];
+    let totalAnnualIncome = 0;
+
+    for (const raw of list) {
+      if (!raw || typeof raw !== 'object') continue;
+      const s = createOffFarmIncome(raw.category, raw);
+      const mArr = distributeOffFarmStream(s);
+      for (let i = 0; i < 12; i++) monthlyInflows[i] = round2(monthlyInflows[i] + mArr[i]);
+      totalAnnualIncome = round2(totalAnnualIncome + s.annualAmount);
+      byCategory[s.category] = round2((byCategory[s.category] || 0) + s.annualAmount);
+      streams.push({ ...s, monthlyInflows: mArr });
+    }
+
+    // Strict rounding reconciliation
+    const sumM = round2(monthlyInflows.reduce((s, x) => s + x, 0));
+    const diff = round2(totalAnnualIncome - sumM);
+    if (Math.abs(diff) > 0 && Math.abs(diff) < 5) {
+      let maxIdx = 0;
+      for (let i = 1; i < 12; i++) if (monthlyInflows[i] > monthlyInflows[maxIdx]) maxIdx = i;
+      monthlyInflows[maxIdx] = round2(monthlyInflows[maxIdx] + diff);
+    }
+
+    return {
+      enabled: streams.length > 0 && totalAnnualIncome > 0,
+      streamCount: streams.length,
+      totalAnnualIncome,
+      monthlyAvg: round2(totalAnnualIncome / 12),
+      monthlyInflows,
+      byCategory,
+      streams,
+    };
+  }
+
+  function formatOffFarmSummary(offFarmIncomes) {
+    const port = calculateOffFarmIncomePortfolio(offFarmIncomes);
+    if (!port.streamCount || port.totalAnnualIncome <= 0) return '';
+    const catLabels = {
+      employment: 'Employment',
+      custom_work: 'Custom Work',
+      surface_lease: 'Surface Lease',
+      land_rent_in: 'Land Rent In',
+      other_off_farm: 'Other',
+    };
+    const labels = Array.from(new Set(port.streams.map((s) => catLabels[s.category] || s.name))).slice(0, 3).join(', ');
+    return `${port.streamCount} stream${port.streamCount === 1 ? '' : 's'} · $${Math.round(port.totalAnnualIncome).toLocaleString()}/yr (${labels})`;
+  }
+
   function shiftSalesWeights(weights, delayMonths = 0) {
     const d = Math.max(0, Math.min(6, Math.round(nonNeg(delayMonths, 0))));
     if (d === 0) return weights.map((w) => w.sales);
@@ -39,26 +196,47 @@
     return out;
   }
 
+  function isArr12(v) {
+    return Array.isArray(v) && v.length === 12;
+  }
+
+  function scaleArr12(arr, mult) {
+    return isArr12(arr) ? arr.map((x) => round2(nonNeg(x, 0) * mult)) : undefined;
+  }
+
   /**
-   * 12-Month Farm Cash-Flow Forecast (Directive §4.6).
+   * 12-Month Farm Cash-Flow Forecast (Directive §4.6 + V5.1 Multi-Portfolio: Crops + Cattle + Off-Farm).
    * Backward-compatible with legacy calculateFarmCashFlow() calls:
    * returns BOTH 12 `months` AND 4 rolled-up quarterly `periods`.
    */
   function calculateMonthlyCashFlow(raw = {}) {
-    const openingCash = num(raw.openingCash, 50000);
-    const expectedGrainSales = nonNeg(raw.expectedGrainSales, 840000);
-    const livestockReceipts = nonNeg(raw.livestockReceipts, 0);
-    const governmentPayments = nonNeg(raw.governmentPayments, 0);
+    const validScopes = new Set(['whole', 'grain', 'livestock', 'off_farm']);
+    const enterpriseScope = validScopes.has(raw.enterpriseScope) ? raw.enterpriseScope : 'whole';
+    const includeGrain = enterpriseScope === 'whole' || enterpriseScope === 'grain';
+    const includeLivestock = enterpriseScope === 'whole' || enterpriseScope === 'livestock';
+    const includeOffFarm = enterpriseScope === 'off_farm' || (enterpriseScope === 'whole' && raw.includeOffFarm !== false);
 
-    const inputPrepayments = nonNeg(raw.inputPrepayments, 180000);
-    const inputPurchases = nonNeg(raw.inputPurchases, 0);
-    const operatingExpenses = nonNeg(raw.operatingExpenses, 240000);
-    const payroll = nonNeg(raw.payroll, 0);
-    const landRent = nonNeg(raw.landRent, 120000);
-    const loanPayments = nonNeg(raw.loanPayments, 96000);
-    const machineryCosts = nonNeg(raw.machineryCosts, 72000);
-    const taxObligations = nonNeg(raw.taxObligations, 0);
-    const otherExpenses = nonNeg(raw.otherExpenses, 0);
+    const openingCash = num(raw.openingCash, 50000);
+    const expectedGrainSales = includeGrain ? nonNeg(raw.expectedGrainSales, 840000) : 0;
+    const livestockReceipts = includeLivestock ? nonNeg(raw.livestockReceipts, 0) : 0;
+    const livestockExpensesScalar = includeLivestock ? nonNeg(raw.livestockExpenses, 0) : 0;
+    const offFarmScalar = includeOffFarm ? nonNeg(raw.offFarmIncome, 0) : 0;
+    const governmentPayments = includeGrain ? nonNeg(raw.governmentPayments, 0) : 0;
+
+    const inputPrepayments = includeGrain ? nonNeg(raw.inputPrepayments, 180000) : 0;
+    const inputPurchases = includeGrain ? nonNeg(raw.inputPurchases, 0) : 0;
+    const operatingExpenses = includeGrain ? nonNeg(raw.operatingExpenses, 240000) : 0;
+    const payroll = includeGrain ? nonNeg(raw.payroll, 0) : 0;
+    const landRent = includeGrain ? nonNeg(raw.landRent, 120000) : 0;
+    const loanPayments = includeGrain ? nonNeg(raw.loanPayments, 96000) : 0;
+    const machineryCosts = includeGrain ? nonNeg(raw.machineryCosts, 72000) : 0;
+    const taxObligations = includeGrain ? nonNeg(raw.taxObligations, 0) : 0;
+    const otherExpenses = includeGrain ? nonNeg(raw.otherExpenses, 0) : 0;
+
+    const hasLiveInArr = includeLivestock && isArr12(raw.livestockMonthlyInflows);
+    const hasLiveOutSplit = includeLivestock && isArr12(raw.livestockMonthlyFeedOut) && isArr12(raw.livestockMonthlyOpOut) && isArr12(raw.livestockMonthlyCapexOut);
+    const hasLiveOutArr = includeLivestock && isArr12(raw.livestockMonthlyOutflows);
+    const hasOffFarmArr = includeOffFarm && isArr12(raw.offFarmMonthlyInflows);
 
     // Operating Line of Credit (LOC) settings
     const locInterestRatePct = nonNeg(raw.locInterestRatePct, 0); // default 0 preserves exact legacy totalOutflows when omitted
@@ -74,9 +252,14 @@
 
     const months = SK_MONTH_WEIGHTS.map((m, idx) => {
       const grainSales = round2(expectedGrainSales * salesWeights[idx]);
-      const livestock = round2(livestockReceipts * m.live);
+      const livestock = !includeLivestock
+        ? 0
+        : (hasLiveInArr ? round2(nonNeg(raw.livestockMonthlyInflows[idx], 0)) : round2(livestockReceipts * m.live));
+      const offFarm = !includeOffFarm
+        ? 0
+        : (hasOffFarmArr ? round2(nonNeg(raw.offFarmMonthlyInflows[idx], 0)) : (offFarmScalar > 0 ? (idx === 11 ? round2(offFarmScalar - round2(offFarmScalar / 12) * 11) : round2(offFarmScalar / 12)) : 0));
       const govPay = round2(governmentPayments * m.gov);
-      const totalInflow = round2(grainSales + livestock + govPay);
+      const totalInflow = round2(grainSales + livestock + govPay + offFarm);
 
       const prepay = round2(inputPrepayments * m.prepay);
       const inpPurch = round2(inputPurchases * m.inputs);
@@ -88,6 +271,25 @@
       const tax = round2(taxObligations * m.tax);
       const other = round2(otherExpenses * m.other);
 
+      let livestockFeedOut = 0;
+      let livestockOpOut = 0;
+      let livestockCapexOut = 0;
+      let liveExp = 0;
+      if (includeLivestock) {
+        if (hasLiveOutSplit) {
+          livestockFeedOut = round2(nonNeg(raw.livestockMonthlyFeedOut[idx], 0));
+          livestockOpOut = round2(nonNeg(raw.livestockMonthlyOpOut[idx], 0));
+          livestockCapexOut = round2(nonNeg(raw.livestockMonthlyCapexOut[idx], 0));
+          liveExp = round2(livestockFeedOut + livestockOpOut + livestockCapexOut);
+        } else if (hasLiveOutArr) {
+          liveExp = round2(nonNeg(raw.livestockMonthlyOutflows[idx], 0));
+          livestockOpOut = liveExp;
+        } else if (livestockExpensesScalar > 0) {
+          liveExp = round2(livestockExpensesScalar * SK_LIVESTOCK_EXPENSE_WEIGHTS[idx]);
+          livestockOpOut = liveExp;
+        }
+      }
+
       // Monthly LOC interest accrues if prior closing balance was negative
       const priorLoc = runningCash < 0 ? Math.abs(runningCash) : 0;
       const locInterest = priorLoc > 0 && locInterestRatePct > 0
@@ -95,7 +297,7 @@
         : 0;
       totalLocInterest = round2(totalLocInterest + locInterest);
 
-      const totalOutflow = round2(prepay + inpPurch + op + pay + rent + loan + mach + tax + other + locInterest);
+      const totalOutflow = round2(prepay + inpPurch + op + pay + rent + loan + mach + tax + other + liveExp + locInterest);
       const netCashFlow = round2(totalInflow - totalOutflow);
       runningCash = round2(runningCash + netCashFlow);
 
@@ -111,6 +313,7 @@
         label: m.label,
         grainSales,
         livestockReceipts: livestock,
+        offFarmIncome: offFarm,
         governmentPayments: govPay,
         totalInflow,
         inputPrepayments: prepay,
@@ -122,6 +325,10 @@
         machineryCosts: mach,
         taxObligations: tax,
         otherExpenses: other,
+        livestockExpenses: liveExp,
+        livestockFeedOut,
+        livestockOpOut,
+        livestockCapexOut,
         locInterest,
         totalOutflow,
         netCashFlow,
@@ -146,6 +353,7 @@
         label: qLabels[qk],
         grainSales: sum('grainSales'),
         livestockReceipts: sum('livestockReceipts'),
+        offFarmIncome: sum('offFarmIncome'),
         governmentPayments: sum('governmentPayments'),
         inputPrepayments: sum('inputPrepayments'),
         inputPurchases: sum('inputPurchases'),
@@ -155,6 +363,7 @@
         landRent: sum('landRent'),
         machineryCosts: sum('machineryCosts'),
         taxObligations: sum('taxObligations'),
+        livestockExpenses: sum('livestockExpenses'),
         locInterest: sum('locInterest'),
         totalOutflow: sum('totalOutflow'),
         netCashFlow: sum('netCashFlow'),
@@ -162,14 +371,55 @@
       };
     });
 
+    const totalGrainInflows = round2(months.reduce((s, x) => s + x.grainSales, 0));
+    const totalLivestockInflows = round2(months.reduce((s, x) => s + x.livestockReceipts, 0));
+    const totalOffFarmInflows = round2(months.reduce((s, x) => s + x.offFarmIncome, 0));
+    const totalLivestockOutflows = round2(months.reduce((s, x) => s + x.livestockExpenses, 0));
+    const livestockNetCashFlow = round2(totalLivestockInflows - totalLivestockOutflows);
     const totalInflows = round2(months.reduce((s, x) => s + x.totalInflow, 0));
     const totalOutflows = round2(months.reduce((s, x) => s + x.totalOutflow, 0));
     const annualNetCashFlow = round2(totalInflows - totalOutflows);
     const peakOperatingLineNeeded = round2(peakLocUsed);
     const endingWorkingCapitalProxy = round2(runningCash);
 
+    let grainOnlyPeakLoc = null;
+    let locDeltaFromLivestock = null;
+    let farmOnlyPeakLoc = null;
+    let locDeltaFromOffFarm = null;
+    if (enterpriseScope === 'whole' && !raw._skipGrainCompare && (totalLivestockInflows > 0 || totalLivestockOutflows > 0)) {
+      const grainOnly = calculateMonthlyCashFlow({
+        ...raw,
+        enterpriseScope: 'grain',
+        includeOffFarm: false,
+        _skipGrainCompare: true,
+        _skipFarmCompare: true,
+      });
+      const farmNoOff = totalOffFarmInflows > 0
+        ? calculateMonthlyCashFlow({ ...raw, enterpriseScope: 'whole', includeOffFarm: false, _skipGrainCompare: true, _skipFarmCompare: true })
+        : null;
+      grainOnlyPeakLoc = grainOnly.peakOperatingLineNeeded;
+      locDeltaFromLivestock = round2((farmNoOff ? farmNoOff.peakOperatingLineNeeded : peakOperatingLineNeeded) - grainOnlyPeakLoc);
+    }
+    if (enterpriseScope === 'whole' && !raw._skipFarmCompare && totalOffFarmInflows > 0) {
+      const farmOnly = calculateMonthlyCashFlow({
+        ...raw,
+        enterpriseScope: 'whole',
+        includeOffFarm: false,
+        _skipGrainCompare: true,
+        _skipFarmCompare: true,
+      });
+      farmOnlyPeakLoc = farmOnly.peakOperatingLineNeeded;
+      locDeltaFromOffFarm = round2(peakOperatingLineNeeded - farmOnlyPeakLoc);
+    }
+
     return {
+      enterpriseScope,
       openingCash: round2(openingCash),
+      totalGrainInflows,
+      totalLivestockInflows,
+      totalOffFarmInflows,
+      totalLivestockOutflows,
+      livestockNetCashFlow,
       totalInflows,
       totalOutflows,
       totalLocInterest,
@@ -178,6 +428,10 @@
       endingWorkingCapitalProxy,
       lowestBalance: round2(lowestBalance),
       peakOperatingLineNeeded,
+      grainOnlyPeakLoc,
+      locDeltaFromLivestock,
+      farmOnlyPeakLoc,
+      locDeltaFromOffFarm,
       locLimit: round2(locLimit),
       locInterestRatePct: round2(locInterestRatePct),
       locHeadroomAtPeak: round2(locLimit - peakOperatingLineNeeded),
@@ -187,7 +441,7 @@
       months,
       periods,
       disclosure:
-        'Cash-flow projections track liquidity timing, operating credit-line utilization, and debt service — NOT accrual economic profitability (non-cash depreciation and owned-land opportunity costs are excluded from cash flow).',
+        'Cash-flow projections track liquidity timing, operating credit-line utilization, and debt service — NOT accrual economic profitability (non-cash depreciation, home-grown feed opportunity cost, and owned-land opportunity costs are excluded from cash flow).',
     };
   }
 
@@ -196,14 +450,32 @@
     const optimistic = calculateMonthlyCashFlow({
       ...raw,
       expectedGrainSales: round2(nonNeg(raw.expectedGrainSales, 840000) * 1.12),
+      livestockReceipts: round2(nonNeg(raw.livestockReceipts, 0) * 1.08),
+      livestockExpenses: round2(nonNeg(raw.livestockExpenses, 0) * 0.92),
+      livestockMonthlyInflows: scaleArr12(raw.livestockMonthlyInflows, 1.08),
+      livestockMonthlyOutflows: scaleArr12(raw.livestockMonthlyOutflows, 0.92),
+      livestockMonthlyFeedOut: scaleArr12(raw.livestockMonthlyFeedOut, 0.90),
+      livestockMonthlyOpOut: scaleArr12(raw.livestockMonthlyOpOut, 0.95),
+      livestockMonthlyCapexOut: scaleArr12(raw.livestockMonthlyCapexOut, 0.98),
+      offFarmIncome: round2(nonNeg(raw.offFarmIncome, 0) * 1.00),
+      offFarmMonthlyInflows: scaleArr12(raw.offFarmMonthlyInflows, 1.00),
       operatingExpenses: round2(nonNeg(raw.operatingExpenses, 240000) * 0.95),
       grainDeliveryDelayMonths: 0,
     });
     const adverse = calculateMonthlyCashFlow({
       ...raw,
       expectedGrainSales: round2(nonNeg(raw.expectedGrainSales, 840000) * 0.85),
+      livestockReceipts: round2(nonNeg(raw.livestockReceipts, 0) * 0.88),
+      livestockExpenses: round2(nonNeg(raw.livestockExpenses, 0) * 1.20),
+      livestockMonthlyInflows: scaleArr12(raw.livestockMonthlyInflows, 0.88),
+      livestockMonthlyOutflows: scaleArr12(raw.livestockMonthlyOutflows, 1.20),
+      livestockMonthlyFeedOut: scaleArr12(raw.livestockMonthlyFeedOut, 1.25),
+      livestockMonthlyOpOut: scaleArr12(raw.livestockMonthlyOpOut, 1.08),
+      livestockMonthlyCapexOut: scaleArr12(raw.livestockMonthlyCapexOut, 1.02),
+      offFarmIncome: round2(nonNeg(raw.offFarmIncome, 0) * 0.95),
+      offFarmMonthlyInflows: scaleArr12(raw.offFarmMonthlyInflows, 0.95),
       operatingExpenses: round2(nonNeg(raw.operatingExpenses, 240000) * 1.10),
-      locInterestRatePct: round2(nonNeg(raw.locInterestRatePct, 6.2) + 1.5),
+      locInterestRatePct: round2(nonNeg(raw.locInterestRatePct, 5.45) + 1.5),
       grainDeliveryDelayMonths: Math.max(1, nonNeg(raw.grainDeliveryDelayMonths, 0) + 1),
     });
     return { base, optimistic, adverse };
@@ -214,10 +486,10 @@
     const isMonthly = Array.isArray(cf.months) && cf.months.length > 0;
     const header = isMonthly
       ? [
-          'Month', 'Grain Sales ($)', 'Livestock ($)', 'Gov Payments ($)', 'Total Inflows ($)',
+          'Month', 'Grain Sales ($)', 'Livestock ($)', 'Off-Farm Income ($)', 'Gov Payments ($)', 'Total Inflows ($)',
           'Input Prepayments ($)', 'Input Purchases ($)', 'Operating ($)', 'Payroll ($)',
-          'Land Rent ($)', 'Loan Payments ($)', 'Machinery ($)', 'Taxes ($)', 'LOC Interest ($)',
-          'Total Outflows ($)', 'Net Cash Flow ($)', 'Closing Balance ($)', 'LOC Drawn ($)',
+          'Land Rent ($)', 'Loan Payments ($)', 'Machinery ($)', 'Taxes ($)', 'Livestock Outflows ($)',
+          'LOC Interest ($)', 'Total Outflows ($)', 'Net Cash Flow ($)', 'Closing Balance ($)', 'LOC Drawn ($)',
         ]
       : [
           'Quarter', 'Grain Sales ($)', 'Input Prepayments ($)', 'Operating Expenses ($)',
@@ -228,10 +500,10 @@
     for (const p of rows) {
       if (isMonthly) {
         lines.push([
-          `"${p.label}"`, p.grainSales, p.livestockReceipts, p.governmentPayments, p.totalInflow,
+          `"${p.label}"`, p.grainSales, p.livestockReceipts, p.offFarmIncome || 0, p.governmentPayments, p.totalInflow,
           p.inputPrepayments, p.inputPurchases, p.operatingExpenses, p.payroll,
-          p.landRent, p.loanPayments, p.machineryCosts, p.taxObligations, p.locInterest,
-          p.totalOutflow, p.netCashFlow, p.closingBalance, p.locBalance,
+          p.landRent, p.loanPayments, p.machineryCosts, p.taxObligations, p.livestockExpenses || 0,
+          p.locInterest, p.totalOutflow, p.netCashFlow, p.closingBalance, p.locBalance,
         ].join(','));
       } else {
         lines.push([
@@ -241,13 +513,19 @@
       }
     }
     lines.push(isMonthly
-      ? ['"ANNUAL TOTAL"', '', '', '', cf.totalInflows, '', '', '', '', '', '', '', '', cf.totalLocInterest || 0, cf.totalOutflows, cf.annualNetCashFlow, cf.endingCash, cf.peakOperatingLineNeeded].join(',')
+      ? ['"ANNUAL TOTAL"', cf.totalGrainInflows || '', cf.totalLivestockInflows || '', cf.totalOffFarmInflows || 0, '', cf.totalInflows, '', '', '', '', '', '', '', '', cf.totalLivestockOutflows || 0, cf.totalLocInterest || 0, cf.totalOutflows, cf.annualNetCashFlow, cf.endingCash, cf.peakOperatingLineNeeded].join(',')
       : ['"ANNUAL TOTAL"', cf.totalInflows, '', '', '', '', '', cf.totalOutflows, cf.annualNetCashFlow, cf.endingCash].join(','));
     return lines.join('\n');
   }
 
   return {
+    MONTH_KEYS,
     SK_MONTH_WEIGHTS,
+    SK_LIVESTOCK_EXPENSE_WEIGHTS,
+    OFF_FARM_TEMPLATES,
+    createOffFarmIncome,
+    calculateOffFarmIncomePortfolio,
+    formatOffFarmSummary,
     calculateMonthlyCashFlow,
     calculateFarmCashFlow: calculateMonthlyCashFlow,
     calculateCashFlowScenarios,

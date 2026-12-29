@@ -508,4 +508,114 @@ const editionsData = require('../data/editions.json');
   assert.ok(Math.abs(equipNpv.npv(ncCfs, ncIrr)) < 1, `IRR root residual too large: ${equipNpv.npv(ncCfs, ncIrr)}`);
 }
 
-console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS & EQUIPMENT NPV TESTS PASSED (14/14 suites).');
+// ---------------------------------------------------------------------------
+// 15. Livestock Enterprise, Off-Farm Income & Whole-Portfolio Cash Flows (V5.1)
+// ---------------------------------------------------------------------------
+{
+  const ed0 = editionsData[0];
+  const bm = econ.deriveLiveCattleBenchmarks(ed0);
+  assert.ok(bm && Array.isArray(bm.slsPoints) && bm.slsPoints.length >= 4, 'Missing SLS cattle benchmarks');
+  assert.ok(bm.feedBarleyBu > 3 && bm.feedBarleyBu < 12, `Unexpected feed barley price: ${bm.feedBarleyBu}`);
+  assert.ok(bm.locRatePct === 5.45, `Expected canonical operating LOC 5.45%, got ${bm.locRatePct}`);
+
+  // SLS weight interpolation (exact & intermediate)
+  const p550 = econ.lookupSlsPricePerLb(550, 'steer', bm);
+  const p700 = econ.lookupSlsPricePerLb(700, 'steer', bm);
+  assert.ok(Number.isFinite(p550) && p550 > 3 && p550 < 10, `Unexpected 550lb steer price: ${p550}`);
+  assert.ok(Number.isFinite(p700) && p700 < p550, `Expected heavier feeder $/lb (${p700}) < lighter calf $/lb (${p550})`);
+
+  // Cow-Calf, Backgrounding, Feedlot enterprises + Home-Grown Feed non-double-counting
+  const cc = econ.createLivestockEnterprise('cow_calf', { headCount: 80 }, bm);
+  const bg = econ.createLivestockEnterprise('backgrounding', { headCount: 100 }, bm);
+  const fl = econ.createLivestockEnterprise('feedlot', { headCount: 120 }, bm);
+
+  const portHome70 = econ.calculateLivestockPortfolio({ enabled: true, pastureAcres: 320, hayAcres: 160, homeGrownFeedPct: 70, winterFeedDays: 190, enterprises: [cc, bg, fl] }, bm);
+  const portHome0 = econ.calculateLivestockPortfolio({
+    enabled: true,
+    pastureAcres: 320,
+    hayAcres: 160,
+    homeGrownFeedPct: 0,
+    winterFeedDays: 190,
+    enterprises: [cc, bg, fl].map((e) => ({ ...e, homeGrownFeedPct: 0 })),
+  }, bm);
+
+  assert.equal(portHome70.enabled, true);
+  assert.equal(portHome70.totalHead, 300);
+  assert.equal(portHome70.enterprises.length, 3);
+  assert.ok(portHome70.totalGrossReceipts > 500000, `Expected substantial gross receipts, got ${portHome70.totalGrossReceipts}`);
+  assert.ok(portHome70.totalCashOutflows < portHome0.totalCashOutflows, 'Home-grown feed 70% must lower cash feed outflows vs 0% purchased to avoid double-counting');
+  assert.ok(portHome70.totalHomeGrownFeedOppCost > 0, 'Expected positive home-grown feed opportunity cost tracked separately from cash outflows');
+
+  // Monthly arrays sum cleanly to annual totals
+  const sumArr = (a) => a.reduce((s, v) => s + (Number(v) || 0), 0);
+  assert.ok(Math.abs(sumArr(portHome70.monthlyInflows) - portHome70.totalGrossReceipts) < 20, 'Livestock monthly inflows mismatch annual receipts');
+  assert.ok(Math.abs(sumArr(portHome70.monthlyTotalOut) - portHome70.totalCashOutflows) < 20, 'Livestock monthly outflows mismatch annual outflows');
+
+  // Off-Farm Income Portfolio frequencies
+  const offStreams = [
+    econ.createOffFarmIncome('employment', { name: 'Spouse Salary', annualAmount: 48000, frequency: 'monthly' }),
+    econ.createOffFarmIncome('surface_lease', { name: 'Oil/Gas Lease', annualAmount: 9500, frequency: 'annual', primaryMonth: 'feb' }),
+    econ.createOffFarmIncome('custom_work', { name: 'Custom Hauling', annualAmount: 18000, frequency: 'seasonal_custom' }),
+    econ.createOffFarmIncome('land_rent_in', { name: 'Pasture Rent In', annualAmount: 6000, frequency: 'semi_annual', primaryMonth: 'apr' }),
+    econ.createOffFarmIncome('investments_other', { name: 'Dividends', annualAmount: 4000, frequency: 'quarterly', primaryMonth: 'mar' }),
+  ];
+  const offPort = econ.calculateOffFarmIncomePortfolio(offStreams);
+  assert.equal(offPort.enabled, true);
+  assert.equal(offPort.totalAnnualIncome, 85500);
+  assert.ok(Math.abs(sumArr(offPort.monthlyInflows) - 85500) < 10, 'Off-farm monthly inflows mismatch annual sum');
+
+  // Whole-Portfolio vs Grain-Only vs Livestock-Only vs Off-Farm Cash Flow scopes + LOC deltas
+  const cfBaseArgs = {
+    openingCash: 40000,
+    annualGrainSales: 920000,
+    annualGovReceipts: 15000,
+    annualLivestockSales: portHome70.totalGrossReceipts,
+    annualLivestockOutflows: portHome70.totalCashOutflows,
+    annualOffFarmIncome: offPort.totalAnnualIncome,
+    livestockMonthlyInflows: portHome70.monthlyInflows,
+    livestockMonthlyOutflows: portHome70.monthlyTotalOut,
+    offFarmMonthlyInflows: offPort.monthlyInflows,
+    annualInputCosts: 540000,
+    annualOperatingExpenses: 115000,
+    annualPayroll: 42000,
+    annualLoanPayments: 95000,
+    landRent: 129600,
+    machineryCosts: 48000,
+    taxObligations: 24000,
+    operatingLineRatePct: 5.45,
+    includeOffFarm: true,
+  };
+  const cfWhole = econ.calculateMonthlyCashFlow({ ...cfBaseArgs, enterpriseScope: 'whole' });
+  const cfGrain = econ.calculateMonthlyCashFlow({ ...cfBaseArgs, enterpriseScope: 'grain' });
+  const cfLive = econ.calculateMonthlyCashFlow({ ...cfBaseArgs, enterpriseScope: 'livestock' });
+  const cfOff = econ.calculateMonthlyCashFlow({ ...cfBaseArgs, enterpriseScope: 'off_farm' });
+
+  assert.equal(cfWhole.enterpriseScope, 'whole');
+  assert.equal(cfGrain.totalLivestockInflows, 0);
+  assert.equal(cfGrain.totalOffFarmInflows, 0);
+  assert.equal(cfLive.totalGrainInflows, 0);
+  assert.ok(cfLive.totalLivestockInflows > 0);
+  assert.equal(cfOff.totalGrainInflows, 0);
+  assert.equal(cfOff.totalOffFarmInflows, 85500);
+  assert.ok(Number.isFinite(cfWhole.locDeltaFromLivestock), 'Expected finite locDeltaFromLivestock');
+  assert.ok(Number.isFinite(cfWhole.locDeltaFromOffFarm), 'Expected finite locDeltaFromOffFarm');
+  assert.ok(cfWhole.locDeltaFromOffFarm <= 0, `Off-farm income should not increase peak LOC (got ${cfWhole.locDeltaFromOffFarm})`);
+
+  // CSV export includes Off-Farm Income and Livestock Outflows columns
+  const csv = econ.cashFlowToCsv(cfWhole);
+  assert.ok(csv.includes('Off-Farm Income ($)'), 'CSV missing Off-Farm Income column');
+  assert.ok(csv.includes('Livestock Outflows ($)'), 'CSV missing Livestock Outflows column');
+
+  // Livestock Stress Test with SCIC LPI Floor
+  const ccLpi = econ.createLivestockEnterprise('cow_calf', { headCount: 80, lpiEnabled: true }, bm);
+  const liveRisk = econ.simulateLivestockRisk(
+    { enabled: true, pastureAcres: 320, hayAcres: 160, homeGrownFeedPct: 70, winterFeedDays: 190, enterprises: [ccLpi] },
+    bm,
+    { cattlePricePct: -15, feedCostPct: 20, applyLpiFloor: true }
+  );
+  assert.ok(liveRisk.stressed.totalNetCashMargin < liveRisk.base.totalNetCashMargin, 'Adverse cattle/feed shock must lower net cash margin');
+  assert.ok(liveRisk.lpiIndemnityPayout >= 0, 'Expected non-negative SCIC LPI indemnity payout under -15% cattle price shock');
+}
+
+console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (15/15 suites).');
+

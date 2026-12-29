@@ -1483,8 +1483,158 @@ class TestEquipmentNpvAndUnitsHarmonization(unittest.TestCase):
                 self.assertEqual(len(entry.get("lagBridge") or []), int(entry["stats"]["statcanLagMonths"]))
 
 
+class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
+    """14. Verify V5.1 Multi-Portfolio API, Owned/Rented Acres, Livestock & Off-Farm AI tools & consent patches."""
+
+    def test_farms_api_persists_multiple_portfolios_owned_rented_livestock_offfarm(self) -> None:
+        p1 = {
+            "id": "port_mixed_1",
+            "farmName": "Home Quarter Mixed Portfolio",
+            "location": "Rosetown, SK",
+            "soilZone": "dark_brown",
+            "ownedAcres": 1800,
+            "rentedAcres": 1400,
+            "landRentPerAcre": 90,
+            "livestockProfile": {
+                "enabled": True,
+                "pastureAcres": 320,
+                "hayAcres": 160,
+                "homeGrownFeedPct": 70,
+                "winterFeedDays": 190,
+                "enterprises": [
+                    {"id": "cc_1", "type": "cow_calf", "name": "Commercial Cow-Calf", "headCount": 85, "steerSalePricePerLb": 5.05}
+                ],
+            },
+            "offFarmIncomes": [
+                {"id": "off_1", "name": "Oil/Gas Surface Lease", "category": "surface_lease", "annualAmount": 9500, "frequency": "annual", "primaryMonth": "feb"},
+                {"id": "off_2", "name": "Custom Grain Hauling", "category": "custom_work", "annualAmount": 18000, "frequency": "seasonal_custom"},
+            ],
+            "aiSharing": {"farmName": True, "acres": True, "livestock": True, "offFarm": True},
+        }
+        p2 = {
+            "id": "port_grain_2",
+            "farmName": "North Block Grain Only",
+            "location": "Melfort, SK",
+            "soilZone": "black",
+            "ownedAcres": 2400,
+            "rentedAcres": 0,
+            "landRentPerAcre": 0,
+            "livestockProfile": {"enabled": False, "enterprises": []},
+            "offFarmIncomes": [],
+        }
+        out = run_api_steps(
+            [
+                {
+                    "handler": "farms",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "portfolio@saskfarm.ca"},
+                    "body": {"action": "save_farm", "email": "portfolio@saskfarm.ca", "farm": p1},
+                },
+                {
+                    "handler": "farms",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "portfolio@saskfarm.ca"},
+                    "body": {"action": "save_farm", "email": "portfolio@saskfarm.ca", "farm": p2},
+                },
+                {
+                    "handler": "farms",
+                    "method": "GET",
+                    "headers": {"X-Baler-User": "portfolio@saskfarm.ca"},
+                    "query": "?email=portfolio@saskfarm.ca",
+                },
+            ]
+        )
+        get_res = out["results"][2]
+        self.assertEqual(get_res["status"], 200)
+        farms = get_res["body"].get("farms") or []
+        self.assertEqual(len(farms), 2)
+        by_id = {f["id"]: f for f in farms}
+        f1 = by_id["port_mixed_1"]
+        self.assertEqual(f1["ownedAcres"], 1800)
+        self.assertEqual(f1["rentedAcres"], 1400)
+        self.assertEqual(f1["totalAcres"], 3200)
+        self.assertEqual(f1["ownedPct"], 56)
+        self.assertTrue(f1["livestockProfile"]["enabled"])
+        self.assertEqual(f1["livestockProfile"]["enterprises"][0]["headCount"], 85)
+        self.assertEqual(len(f1["offFarmIncomes"]), 2)
+        self.assertTrue(f1["aiSharing"]["offFarm"])
+
+        f2 = by_id["port_grain_2"]
+        self.assertEqual(f2["ownedAcres"], 2400)
+        self.assertEqual(f2["rentedAcres"], 0)
+        self.assertEqual(f2["ownedPct"], 100)
+
+    def test_ai_chat_tool5_tool6_and_livestock_offfarm_consent_patches(self) -> None:
+        ai_probe = r"""
+        const fs = require('fs');
+        globalThis.BalerUnits = require('./assets/js/crop_units.js');
+        globalThis.BalerEquipmentNPV = require('./assets/js/equipment_npv.js');
+        globalThis.BalerEconomics = require('./lib/economics.js');
+        let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
+        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        const fn = new Function(src + '\nreturn { extractProfileUpdateProposal, runDeterministicTools };');
+        const mod = fn();
+        const ed0 = require('./data/editions.json')[0];
+        const ctx = {
+          name: 'Mixed SK Portfolio',
+          soilZone: 'dark_brown',
+          totalAcres: 3200,
+          ownedAcres: 1800,
+          rentedAcres: 1400,
+          ownedPct: 56,
+          landRentPerAcre: 90,
+          livestockProfile: {
+            enabled: true,
+            pastureAcres: 320,
+            hayAcres: 160,
+            homeGrownFeedPct: 70,
+            enterprises: [{ type: 'cow_calf', name: 'Cow-Calf Herd', headCount: 80 }],
+          },
+          offFarmIncomes: [
+            { name: 'Oil/Gas Surface Lease', category: 'surface_lease', annualAmount: 9500, frequency: 'annual', primaryMonth: 'feb' },
+          ],
+        };
+        const prop = mod.extractProfileUpdateProposal(
+          'Add 120 cow-calf pairs, $42,000 off-farm employment salary, and set 2000 acres owned and 1200 acres rented',
+          ctx,
+          null
+        );
+        const tools = mod.runDeterministicTools(
+          'Show my cow-calf cattle herd cash flow, off-farm income, and 12-month operating LOC liquidity',
+          ctx,
+          [],
+          null,
+          ed0
+        );
+        console.log(JSON.stringify({
+          prop,
+          toolNames: (tools.toolResults || []).map(t => t.tool),
+          summaries: (tools.toolResults || []).map(t => t.summary),
+        }));
+        """
+        res = subprocess.run(["node", "-e", ai_probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        data = json.loads(res.stdout)
+        prop = data["prop"]
+        self.assertIsNotNone(prop, "Expected consent-gated proposal for livestock/off-farm/acres")
+        patch = prop.get("patch") or {}
+        self.assertEqual(patch.get("ownedAcres"), 2000)
+        self.assertEqual(patch.get("rentedAcres"), 1200)
+        self.assertIsNotNone(prop.get("livestockPatch"), "Expected livestockPatch")
+        self.assertIsNotNone(prop.get("offFarmPatch"), "Expected offFarmPatch")
+        self.assertIn("monthly_cash_flow_simulator", data["toolNames"])
+        self.assertTrue(
+            any("livestock" in t or "off_farm" in t for t in data["toolNames"]),
+            f"Expected Tool 6 livestock/off-farm tool in {data['toolNames']}",
+        )
+        self.assertTrue(
+            any("5.45%" in s for s in data["summaries"]),
+            f"Expected canonical 5.45% LOC rate in Tool 5 summary: {data['summaries']}",
+        )
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
     runner = unittest.TextTestRunner(verbosity=2)
     result = runner.run(suite)
     raise SystemExit(0 if result.wasSuccessful() else 1)
+

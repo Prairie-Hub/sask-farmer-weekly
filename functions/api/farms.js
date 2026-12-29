@@ -92,6 +92,132 @@ function sanitizePlot(p, idx) {
   };
 }
 
+const VALID_LIVE_TYPES = new Set(['cow_calf', 'backgrounding', 'feedlot']);
+const VALID_OFF_CATS = new Set(['employment', 'custom_work', 'surface_lease', 'land_rent_in', 'other_off_farm']);
+const VALID_OFF_FREQS = new Set(['monthly', 'quarterly', 'semi_annual', 'annual', 'seasonal_custom']);
+const LIVE_MONTH_KEYS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function clampNum(v, min, max, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function sanitizeLivestockProfile(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const rawEnts = Array.isArray(src.enterprises) ? src.enterprises : [];
+  const enterprises = rawEnts.slice(0, 8).map((e, idx) => {
+    const type = VALID_LIVE_TYPES.has(e && e.type) ? e.type : 'cow_calf';
+    const base = {
+      id: cleanStr((e && e.id) || `live_${type}_${idx + 1}`, 64),
+      type,
+      name: cleanStr((e && e.name) || (type === 'cow_calf' ? 'Cow-Calf Herd' : (type === 'backgrounding' ? 'Backgrounding Steers' : 'Feedlot Finishing')), 80),
+      headCount: Math.round(clampNum(e && e.headCount, 0, 50000, type === 'cow_calf' ? 80 : 100)),
+      saleMonth: Math.round(clampNum(e && e.saleMonth, 1, 12, type === 'cow_calf' ? 10 : (type === 'backgrounding' ? 4 : 5))),
+      homeGrownFeedPct: clampNum(e && e.homeGrownFeedPct, 0, 100, type === 'cow_calf' ? 70 : 60),
+      hayPriceTonne: clampNum(e && e.hayPriceTonne, 20, 600, 140),
+      barleyPriceBu: clampNum(e && e.barleyPriceBu, 1.5, 18, 5.0),
+      lpiEnabled: e ? Boolean(e.lpiEnabled !== false) : true,
+      interestRatePct: clampNum(e && e.interestRatePct, 0, 25, 5.45),
+    };
+    if (type === 'cow_calf') {
+      return {
+        ...base,
+        calfCropPct: clampNum(e.calfCropPct, 40, 105, 90),
+        steerWeanLb: clampNum(e.steerWeanLb, 250, 900, 575),
+        heiferWeanLb: clampNum(e.heiferWeanLb, 250, 850, 535),
+        replaceRetainPct: clampNum(e.replaceRetainPct, 0, 40, 14),
+        cullRatePct: clampNum(e.cullRatePct, 0, 40, 14),
+        cullWeightLb: clampNum(e.cullWeightLb, 800, 2000, 1350),
+        splitSaleNextMonth: e.splitSaleNextMonth !== false,
+        steerPriceLb: e.steerPriceLb != null && Number(e.steerPriceLb) > 0 ? clampNum(e.steerPriceLb, 0.5, 20, null) : null,
+        heiferPriceLb: e.heiferPriceLb != null && Number(e.heiferPriceLb) > 0 ? clampNum(e.heiferPriceLb, 0.5, 20, null) : null,
+        cullPriceLb: e.cullPriceLb != null && Number(e.cullPriceLb) > 0 ? clampNum(e.cullPriceLb, 0.5, 10, null) : null,
+        winterFeedDays: clampNum(e.winterFeedDays, 60, 280, 190),
+        hayLbPerDay: clampNum(e.hayLbPerDay, 10, 65, 32),
+        rentedPasturePct: clampNum(e.rentedPasturePct, 0, 100, 45),
+        pastureAumRate: clampNum(e.pastureAumRate, 0, 150, 38),
+        grazingMonths: clampNum(e.grazingMonths, 1, 9, 5),
+        vetPerHead: clampNum(e.vetPerHead, 0, 400, 48),
+        mineralPerHead: clampNum(e.mineralPerHead, 0, 300, 52),
+        bullCostPerHead: clampNum(e.bullCostPerHead, 0, 500, 75),
+        truckingCommPerSold: clampNum(e.truckingCommPerSold, 0, 300, 42),
+        yardageLabourPerHead: clampNum(e.yardageLabourPerHead, 0, 600, 95),
+        lpiPremiumPerHead: clampNum(e.lpiPremiumPerHead, 0, 250, 28),
+        lpiFloorCwt: clampNum(e.lpiFloorCwt, 100, 1200, 560),
+        financingPct: clampNum(e.financingPct, 0, 100, 0),
+        herdDepPerHead: clampNum(e.herdDepPerHead, 0, 500, 85),
+      };
+    }
+    const isFeedlot = type === 'feedlot';
+    return {
+      ...base,
+      purchaseWeightLb: clampNum(e.purchaseWeightLb, 250, 1300, isFeedlot ? 850 : 560),
+      targetSaleWeightLb: clampNum(e.targetSaleWeightLb, 450, 1800, isFeedlot ? 1395 : 865),
+      adgLbDay: clampNum(e.adgLbDay, 0.8, 5.5, isFeedlot ? 3.2 : 2.1),
+      deathLossPct: clampNum(e.deathLossPct, 0, 15, isFeedlot ? 1.2 : 1.5),
+      placementMonth: Math.round(clampNum(e.placementMonth, 1, 12, 11)),
+      purchasePriceLb: e.purchasePriceLb != null && Number(e.purchasePriceLb) > 0 ? clampNum(e.purchasePriceLb, 0.5, 20, null) : null,
+      salePriceLb: e.salePriceLb != null && Number(e.salePriceLb) > 0 ? clampNum(e.salePriceLb, 0.5, 20, null) : null,
+      salePriceCwt: e.salePriceCwt != null && Number(e.salePriceCwt) > 0 ? clampNum(e.salePriceCwt, 80, 900, null) : null,
+      dressPct: clampNum(e.dressPct, 45, 70, 60),
+      priceBasis: e.priceBasis === 'rail' ? 'rail' : 'live',
+      barleyLbPerDay: clampNum(e.barleyLbPerDay, 0, 35, isFeedlot ? 20 : 7.5),
+      hayLbPerDay: clampNum(e.hayLbPerDay, 0, 45, isFeedlot ? 7 : 14),
+      yardagePerDay: clampNum(e.yardagePerDay, 0, 5, isFeedlot ? 0.75 : 0.65),
+      vetPerHead: clampNum(e.vetPerHead, 0, 300, isFeedlot ? 32 : 28),
+      truckingCommPerSold: clampNum(e.truckingCommPerSold, 0, 300, isFeedlot ? 55 : 48),
+      lpiPremiumPerHead: clampNum(e.lpiPremiumPerHead, 0, 250, isFeedlot ? 32 : 26),
+      lpiFloorCwt: clampNum(e.lpiFloorCwt, 100, 1200, isFeedlot ? 302 : 438),
+      feederAssocFinanced: e.feederAssocFinanced !== false,
+      depositPct: clampNum(e.depositPct, 5, 100, 5),
+    };
+  });
+  return {
+    enabled: Boolean(src.enabled && enterprises.length),
+    pastureAcres: clampNum(src.pastureAcres, 0, 500000, 0),
+    hayAcres: clampNum(src.hayAcres, 0, 500000, 0),
+    homeGrownFeedPct: clampNum(src.homeGrownFeedPct, 0, 100, 70),
+    winterFeedDays: clampNum(src.winterFeedDays, 0, 365, 190),
+    notes: cleanStr(src.notes || '', 240),
+    enterprises,
+  };
+}
+
+function summarizeLivestockText(lp) {
+  if (!lp || !lp.enabled || !lp.enterprises.length) return '';
+  const parts = lp.enterprises.slice(0, 4).map((e) => {
+    const mIdx = Math.max(0, Math.min(11, (e.saleMonth || 10) - 1));
+    const mLbl = e.type === 'cow_calf' && e.splitSaleNextMonth
+      ? `${LIVE_MONTH_KEYS[mIdx]}/${LIVE_MONTH_KEYS[(mIdx + 1) % 12]}`
+      : LIVE_MONTH_KEYS[mIdx];
+    const lbl = e.type === 'cow_calf' ? 'Cow-Calf Pairs' : (e.type === 'backgrounding' ? 'Backgrounding Hd' : 'Feedlot Hd');
+    return `${e.headCount.toLocaleString()} ${lbl} (${mLbl})`;
+  });
+  if (lp.pastureAcres > 0) parts.push(`${lp.pastureAcres.toLocaleString()} ac pasture`);
+  if (lp.hayAcres > 0) parts.push(`${lp.hayAcres.toLocaleString()} ac hay`);
+  return cleanStr(parts.join(' · '), 200);
+}
+
+function sanitizeOffFarmIncomes(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 12).map((s, idx) => {
+    const cat = VALID_OFF_CATS.has(s && s.category) ? s.category : 'other_off_farm';
+    const freq = VALID_OFF_FREQS.has(s && s.frequency) ? s.frequency : 'monthly';
+    return {
+      id: cleanStr((s && s.id) || `off_${cat}_${idx + 1}`, 64),
+      category: cat,
+      name: cleanStr((s && s.name) || 'Off-Farm Income', 100),
+      annualAmount: clampNum(s && s.annualAmount, 0, 5000000, 0),
+      frequency: freq,
+      primaryMonth: Math.round(clampNum(s && s.primaryMonth, 1, 12, 3)),
+      secondaryMonth: Math.round(clampNum(s && s.secondaryMonth, 1, 12, 10)),
+      taxable: s ? s.taxable !== false : true,
+      notes: cleanStr((s && s.notes) || '', 180),
+    };
+  });
+}
+
 function sanitizeFarm(input) {
   const validZones = new Set(['brown', 'dark_brown', 'black', 'gray']);
   const zone = validZones.has(input.soilZone) ? input.soilZone : 'dark_brown';
@@ -118,13 +244,39 @@ function sanitizeFarm(input) {
   const validLevel = new Set(['low', 'medium', 'high']);
   const validNSource = new Set(['urea', 'nh3', 'uan', 'split_esn']);
   const perms = input.aiSharing && typeof input.aiSharing === 'object' ? input.aiSharing : {};
+  const livestockProfile = sanitizeLivestockProfile(input.livestockProfile);
+  const offFarmIncomes = sanitizeOffFarmIncomes(input.offFarmIncomes);
+  const autoLiveSummary = summarizeLivestockText(livestockProfile);
+  const rawTotalAc = Math.max(0, Number(input.totalAcres) || 0);
+  const hasExplicitSplit = (input.ownedAcres != null && input.ownedAcres !== '') || (input.rentedAcres != null && input.rentedAcres !== '');
+  let ownedAcres = 0;
+  let rentedAcres = 0;
+  let totalAcres = rawTotalAc;
+  let ownedPct = Math.min(100, Math.max(0, Number(input.ownedPct != null ? input.ownedPct : 50) || 0));
+  if (hasExplicitSplit) {
+    ownedAcres = Math.max(0, Math.round(Number(input.ownedAcres) || 0));
+    rentedAcres = Math.max(0, Math.round(Number(input.rentedAcres) || 0));
+    const sumSplit = ownedAcres + rentedAcres;
+    if (sumSplit > 0) {
+      totalAcres = sumSplit;
+      ownedPct = Math.round((ownedAcres / sumSplit) * 100);
+    } else {
+      totalAcres = rawTotalAc;
+      ownedPct = 50;
+    }
+  } else {
+    ownedAcres = Math.round(totalAcres * (ownedPct / 100));
+    rentedAcres = Math.max(0, Math.round(totalAcres - ownedAcres));
+  }
   return {
     id: cleanStr(input.id || `farm_${Date.now()}`, 64),
-    farmName: cleanStr(input.farmName || 'My Saskatchewan Farm', 120),
+    farmName: cleanStr(input.farmName || 'My Saskatchewan Farm Portfolio', 120),
     location: cleanStr(input.location || 'Central Saskatchewan', 120),
     soilZone: zone,
-    totalAcres: Math.max(0, Number(input.totalAcres) || 0),
-    ownedPct: Math.min(100, Math.max(0, Number(input.ownedPct != null ? input.ownedPct : 50) || 0)),
+    totalAcres,
+    ownedAcres,
+    rentedAcres,
+    ownedPct,
     isCustom: Boolean(input.isCustom),
     plots,
     crops,
@@ -137,7 +289,9 @@ function sanitizeFarm(input) {
       plannedNSource: validNSource.has(st.plannedNSource) ? st.plannedNSource : 'urea',
       plannedNRateLbAc: Math.max(0, Number(st.plannedNRateLbAc) || 0),
     },
-    livestock: cleanStr(input.livestock || '', 200),
+    livestockProfile,
+    offFarmIncomes,
+    livestock: cleanStr(input.livestock || autoLiveSummary || '', 200),
     machinery: cleanStr(input.machinery || '', 240),
     fertilizerProgram: cleanStr(input.fertilizerProgram || '', 240),
     landRentPerAcre: Math.max(0, Number(input.landRentPerAcre) || 0),
@@ -149,7 +303,8 @@ function sanitizeFarm(input) {
       acres: perms.acres !== false,
       crops: perms.crops !== false,
       soilTest: perms.soilTest !== false,
-      livestock: Boolean(perms.livestock),
+      livestock: perms.livestock !== undefined ? Boolean(perms.livestock) : livestockProfile.enabled,
+      offFarm: perms.offFarm !== undefined ? Boolean(perms.offFarm) : offFarmIncomes.length > 0,
       machinery: Boolean(perms.machinery),
       fertilizerProgram: perms.fertilizerProgram !== false,
       expenses: perms.expenses !== false,
@@ -248,8 +403,8 @@ export async function onRequestPost(context) {
   if (idx >= 0) farms[idx] = farm;
   else farms.unshift(farm);
 
-  await env.SUBSCRIBERS_KV.put(`farms:${auth.email}`, JSON.stringify(farms.slice(0, 10)));
-  return jsonResponse({ ok: true, farm, farms: farms.slice(0, 10) });
+  await env.SUBSCRIBERS_KV.put(`farms:${auth.email}`, JSON.stringify(farms.slice(0, 12)));
+  return jsonResponse({ ok: true, farm, farms: farms.slice(0, 12) });
 }
 
 export async function onRequestDelete(context) {

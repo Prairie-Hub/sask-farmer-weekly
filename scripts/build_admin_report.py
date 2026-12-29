@@ -288,7 +288,7 @@ def build_report_html(
               <li>100% static No-JS + JS parity across 53 rendered containers and 18 functional views.</li>
               <li>Strict consumer-only public experience isolated from HMAC-protected <code>/api/admin</code>.</li>
               <li>Automated dual-email engine separating customer-only weekly brief from technical admin report.</li>
-              <li>Clean 4-folder Google Drive vault with immutable V2.0–V5.0 + Live_Rolling backups.</li>
+              <li>Clean 4-folder Google Drive vault with immutable V2.0–V5.1 + Live_Rolling backups.</li>
             </ul>
           </div>
           <div class="card">
@@ -420,13 +420,14 @@ def build_report_html(
         <div class="two-col">
           <div class="card">
             <h4>Modular Deterministic Economics Engine</h4>
-            <p>All calculators execute pure JavaScript modules bundled via <code>scripts/bundle_economics.py</code> or standalone UMD modules (<code>assets/js/crop_units.js</code>, <code>assets/js/equipment_npv.js</code>), verified by <code>tests/test_economics.mjs</code> (14/14 suites):</p>
+            <p>All calculators execute pure JavaScript modules bundled via <code>scripts/bundle_economics.py</code> or standalone UMD modules (<code>assets/js/crop_units.js</code>, <code>assets/js/equipment_npv.js</code>), verified by <code>tests/test_economics.mjs</code> (15/15 suites):</p>
             <ul>
               <li><code>crop-profitability/</code>: Gross revenue, variable/fixed costs, break-even $/bu &amp; $/ac.</li>
               <li><code>fertilizer/</code>: 3-mode blend math (Exact lb/ac, Blend %, Old-School N-P-K-S) across 10 SK products.</li>
+              <li><code>livestock/</code> &amp; <code>cashflow/</code> (V5.1): Cow-Calf, Backgrounding, Feedlot, Off-Farm income &amp; Whole-Portfolio 12-month LOC cash flows (@ 5.45%).</li>
               <li><code>equipment_npv.js</code>: CRA CCA (10/8/16, Half-Year &amp; Bill C-15 RII), IFRS IAS 16 / ASPE vs. SK Guide Table 1, dual NPV/IRR/MIRR, break-even &amp; 5×5 sensitivity.</li>
               <li><code>crop_units.js</code>: Official SCIC / CGC weights (incl. Canadian Oats 34 lb/bu) &amp; canonical edition resolver.</li>
-              <li>Live Farm Profile ↔ Economics linkage derived from <code>farm.plots[]</code> &amp; exact <code>farm.totalAcres</code>.</li>
+              <li>Live Multi-Portfolio ↔ Economics linkage derived from <code>farm.plots[]</code>, explicit <code>ownedAcres</code>/<code>rentedAcres</code>, <code>livestockProfile</code> &amp; <code>offFarmIncomes[]</code>.</li>
             </ul>
           </div>
           <div class="card">
@@ -730,6 +731,51 @@ def build_report_html(
         page_hint="v1.2 · Harmonization & AI",
     ))
 
+    # V5.1 Multi-Portfolio, Livestock & Off-Farm Cash Flow Architecture
+    lp_data = data.get("livestockPortfolio") or {}
+    lp_ents = lp_data.get("enterprises") or []
+    lp_mix = lp_data.get("sampleMixed") or {}
+    lp_rows = "".join(
+        f"<tr><td><strong>{esc(e.get('label', e.get('type', '')))}</strong></td>"
+        f"<td class='num'>{int(e.get('headCount') or 0):,} hd</td>"
+        f"<td class='num'>${float(e.get('grossReceipts') or 0):,.0f}</td>"
+        f"<td class='num'>${float(e.get('totalCashOutflows') or 0):,.0f}</td>"
+        f"<td class='num'><strong>${float(e.get('netCashMargin') or 0):,.0f}</strong></td>"
+        f"<td class='num'>${float(e.get('netPerHead') or 0):,.0f}/hd</td></tr>"
+        for e in lp_ents
+    ) or "<tr><td colspan='6'>Livestock benchmark pending</td></tr>"
+    live_shot = next((s for s in ui["screenshots"] if s["slug"] == "livestock-herd" and s["viewport"] == "desktop"), None)
+    cf_shot = next((s for s in ui["screenshots"] if s["slug"] == "cashflow-portfolio" and s["viewport"] == "desktop"), None)
+    v51_shots_html = ""
+    if live_shot or cf_shot:
+        v51_shots_html = "<div class='two-col' style='margin-top:10px;'>"
+        if live_shot:
+            v51_shots_html += f"<div class='card'><h4>Tab G · Livestock &amp; Herd (Night Cab)</h4><img src='file://{live_shot['path']}' style='width:100%;border-radius:6px;border:1px solid #cbd5e1;' /></div>"
+        if cf_shot:
+            v51_shots_html += f"<div class='card'><h4>Tab E · Whole-Portfolio Cash Flow</h4><img src='file://{cf_shot['path']}' style='width:100%;border-radius:6px;border:1px solid #cbd5e1;' /></div>"
+        v51_shots_html += "</div>"
+
+    pages.append(_page_shell(
+        "PART III · V5.1 MULTI-PORTFOLIO ARCHITECTURE",
+        "Multi-Portfolio Farm Portfolios: Crops, Cattle Herd, Off-Farm Income & Owned/Rented Acres",
+        f"""
+        <p class="lead">BALER AI V5.1 upgrades the single farm profile into a <strong>Multi-Portfolio Architecture</strong> (up to 12 portfolios per user in KV) uniting <strong>field plots</strong>, explicit <strong>Owned &amp; Rented Acres</strong> (cash rent billed strictly on rented acres), live-priced <strong>Saskatchewan Cattle Enterprises</strong> (<code>src/economics/livestock/index.js</code>, Tab G), and <strong>Off-Farm Income</strong> streams inside 12-month operating LOC cash flow (Tab E @ canonical <strong>5.45%</strong>) and Baler AI Tools 5 &amp; 6.</p>
+        <div class="kpi-row">
+          <div class="kpi-box"><small>Sample Mixed Herd Net</small><strong>${float(lp_mix.get('herdNet') or 0):,.0f}</strong><span>80 cow-calf pairs · 70% home-grown feed</span></div>
+          <div class="kpi-box"><small>Sample Off-Farm Sleeve</small><strong>${float(lp_mix.get('offFarmIncome') or 0):,.0f}</strong><span>Surface lease + custom hauling</span></div>
+          <div class="kpi-box"><small>Whole-Portfolio Peak LOC</small><strong>${float(lp_mix.get('wholePeakLoc') or 0):,.0f}</strong><span>vs. Grain-Only: ${float(lp_mix.get('grainOnlyPeakLoc') or 0):,.0f}</span></div>
+          <div class="kpi-box"><small>Off-Farm LOC Impact</small><strong>${float(lp_mix.get('locDeltaFromOffFarm') or 0):+,.0f}</strong><span>Direct operating line reduction</span></div>
+        </div>
+        <table class="data-tbl compact" style="margin-top:8px;">
+          <thead><tr><th>Saskatchewan Cattle Enterprise Benchmark</th><th class="num">Scale</th><th class="num">Gross Receipts</th><th class="num">Cash Outflows</th><th class="num">Net Cash Margin</th><th class="num">Net / Head</th></tr></thead>
+          <tbody>{lp_rows}</tbody>
+        </table>
+        {v51_shots_html}
+        <div class="callout-green"><strong>Non-Double-Counting Home-Grown Feed &amp; Consent Governance:</strong> Home-grown barley/hay percentages prevent double-counting crop production costs as cash cattle feed outflows. Baler AI parses natural-language herd, off-farm, and owned/rented acre updates into consent-gated <code>livestockPatch</code> / <code>offFarmPatch</code> cards before modifying any portfolio.</div>
+        """,
+        page_hint="V5.1 · Multi-Portfolio",
+    ))
+
     # ============================================================
     # PART III: MONTHLY UPDATES & INCIDENT POST-MORTEMS
     # ============================================================
@@ -743,6 +789,7 @@ def build_report_html(
           <div class="card">
             <h4>Major Deliverables Completed</h4>
             <ul>
+              <li><strong>V5.1 Multi-Portfolio &amp; Livestock Cash Flows:</strong> Replaced single profile with multi-portfolio architecture (Crops + Cow-Calf/Backgrounding/Feedlot Tab G + Off-Farm Income + explicit Owned/Rented Acres + Whole-Portfolio Tab E cash flow @ 5.45% LOC + AI Tools 5/6 &amp; consent patches).</li>
               <li><strong>v1.2 Equipment NPV Studio:</strong> Consolidated CRA CCA (10/8/16, Half-Year &amp; Bill C-15 RII) + IFRS IAS 16/ASPE vs. SK Guide Table 1 calculator + AI <code>equipmentPatch</code> consent flow.</li>
               <li><strong>v1.2 SCIC / CGC Global Unit Switcher:</strong> Single <code>bu | t | lb</code> control converting all <code>#markets</code> surfaces (incl. Canadian Oats 34 lb/bu).</li>
               <li><strong>v1.2 Harmonization &amp; Visual Fixes:</strong> Resolved all 7 cross-page contradictions, fixed <code>#bai-term-svg</code> X-axis date overlap &amp; <code>.bai-agro-badge</code> clipping.</li>
