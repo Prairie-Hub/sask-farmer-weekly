@@ -3,7 +3,7 @@
     "site": "balertwine.ca",
     "tab": "Inputs (2027 Seeding & Agronomy)",
     "engine": "scripts/inputs_normalizer.py (Python port of Master Spec v2.0 R engine)",
-    "generated_at": "2026-12-29T03:20:17Z",
+    "generated_at": "2026-12-29T20:07:04Z",
     "ref_date": "2026-12-29",
     "valid_quotes": 22,
     "outliers_pruned": 0,

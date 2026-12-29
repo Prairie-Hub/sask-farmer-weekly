@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-29T18:34:17Z",
+  "generatedAtUtc": "2026-12-29T20:11:30Z",
   "iceFutures": [
     {
       "as_of_date": "2026-12-10",
@@ -952,6 +952,14 @@
       "value": 1.4339,
       "cad_usd": 0.6974,
       "source_url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
+    },
+    {
+      "obs_date": "2026-12-28",
+      "series_id": "V39079",
+      "label": "Target for the overnight rate (business daily)",
+      "value": 2.75,
+      "cad_usd": null,
+      "source_url": "https://www.bankofcanada.ca/valet/observations/V39079/json?recent=3"
     }
   ],
   "cropCashBids": [
@@ -1236,7 +1244,7 @@
       "crop": "Canola (#1 Canada)",
       "bid": "PDQ SK Spot $16.25–$16.48/bu ($716–$727/t) · May $16.69–$17.00 · Jul $16.81–$17.16",
       "signal": "Scale Targets / Carry",
-      "official_ref": "AAFC Dec 18 cut exports -1.4 MMT to 6.300 MMT; ending stocks tighten -10% YoY to 1.707 MMT.",
+      "official_ref": "StatCan Nov record 1.188 MMT crush (4.79 MMT YTD); AAFC Dec 18 ending stocks 1.707 MMT (-10% YoY); CGC wk ended Dec 20 exports 135.5 kt.",
       "source_tier": "Producer Commission Index",
       "source_label": "PDQ / WP Dec 23",
       "source_url": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-23/"
@@ -1552,6 +1560,15 @@
     },
     {
       "as_of_date": "2026-12-21",
+      "as_of_label": "Wk of Dec 21, 2026",
+      "label": "Western Feeder Tone",
+      "value": "Feeder steers +$1/cwt · 500–700 lb steers +$7–$10/cwt · heifers -$11/cwt WoW",
+      "source_tier": "Industry Benchmark",
+      "source_label": "Canfax / ABP Daily",
+      "source_url": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/"
+    },
+    {
+      "as_of_date": "2026-12-21",
       "as_of_label": "Dec 21, 2026",
       "label": "AB Direct Fed Cattle — Dressed & Live Trend",
       "value": "$485.00/cwt rail del (early Jan–early Feb pickup) · AB/NE basis -$10.50",
@@ -1578,19 +1595,10 @@
       "source_url": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/"
     },
     {
-      "as_of_date": "2026-12-21",
-      "as_of_label": "Wk of Dec 21, 2026",
-      "label": "Western Feeder Tone",
-      "value": "Feeder steers +$1/cwt · 500–700 lb steers +$7–$10/cwt · heifers -$11/cwt WoW",
-      "source_tier": "Industry Benchmark",
-      "source_label": "Canfax / ABP Daily",
-      "source_url": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/"
-    },
-    {
       "as_of_date": "2026-12-23",
       "as_of_label": "Dec 23, 2026",
       "label": "SCIC / Western LPI Coverage Index",
-      "value": "Mar 22: Fed $288 / Feeder $436 SKMan · May 17: Fed $302 / Feeder $438 SKMan · Jun 14: Fed $306 / Sep 6: Feeder $444",
+      "value": "Mar 22: Fed $288 / Feeder $436 SKMan · May 17: Fed $302 / Feeder $438 SKMan · Jun 14: Fed $306 · Sep 6: Feeder $444 SKMan",
       "source_tier": "Government / Crown",
       "source_label": "LPI Index (ABP / SCIC)",
       "source_url": "https://abpdaily.com/cattle-report/"
@@ -1599,10 +1607,19 @@
       "as_of_date": "2026-12-24",
       "as_of_label": "Dec 24, 2026",
       "label": "U.S. Trade & Cutout Trend",
-      "value": "US Live $210–$212 North / $216 South · Rail $330–$335 · CME Dec 221.45 / Feb 227.05 / Apr 230.15",
+      "value": "US Live $210–$212 North (+$2–3) / $216 South · Rail $330–$335 (+$5–7) · CME Feb 227.05 / Apr 230.15 · Boner 232.93",
       "source_tier": "Industry Benchmark",
       "source_label": "ABP Cattle Report",
       "source_url": "https://abpdaily.com/cattle-report/"
+    },
+    {
+      "as_of_date": "2026-12-29",
+      "as_of_label": "Dec 29, 2026 (WP)",
+      "label": "Western Feeder Tone",
+      "value": "Holiday recess · Dec 18 TEAM 1,000 lb Apr del $439/cwt FOB · Dec 16 Vermilion 622 lb $597 / 548 lb $655 / 484 lb $705",
+      "source_tier": "Industry Benchmark",
+      "source_label": "WP / Jerry Klassen",
+      "source_url": "https://www.producer.com/daily/year-end-canadian-cattle-market-sends-signals-for-2027/"
     }
   ],
   "fertilizerBaselines": [

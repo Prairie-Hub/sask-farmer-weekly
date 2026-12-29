@@ -723,6 +723,30 @@ td.num {
   fill: #e7e5e4 !important;
   color: #c2bcb2 !important;
 }
+:root[data-theme="dark"] .bai-chart-svg line {
+  stroke: rgba(245, 245, 244, 0.12) !important;
+}
+:root[data-theme="dark"] .bai-chart-svg text {
+  fill: #a8a29e !important;
+}
+:root[data-theme="dark"] .bai-bar-group text:first-of-type {
+  fill: #e7e5e4 !important;
+}
+:root[data-theme="dark"] .bai-bar-group text:last-of-type {
+  fill: #a8a29e !important;
+}
+:root[data-theme="dark"] .bai-bar-group.is-focused text:first-of-type,
+:root[data-theme="dark"] .bai-bar-group.is-selected text:first-of-type {
+  fill: #86efac !important;
+}
+:root[data-theme="dark"] .bai-bar-group.is-focused text:last-of-type,
+:root[data-theme="dark"] .bai-bar-group.is-selected text:last-of-type {
+  fill: #4ade80 !important;
+}
+:root[data-theme="dark"] .bai-bar-group.is-focused rect:first-of-type {
+  fill: rgba(74, 222, 128, 0.12) !important;
+  stroke: rgba(74, 222, 128, 0.45) !important;
+}
 :root[data-theme="dark"] .bai-bar-group.is-selected {
   background: rgba(74, 222, 128, 0.12) !important;
   border-color: #4ade80 !important;
@@ -731,6 +755,8 @@ td.num {
 :root[data-theme="dark"] .bai-bar-group.is-selected .bai-bar-sub,
 :root[data-theme="dark"] .bai-bar-legend,
 :root[data-theme="dark"] .bai-bar-legend span,
+:root[data-theme="dark"] .bai-chart-legend,
+:root[data-theme="dark"] .bai-chart-legend span,
 :root[data-theme="dark"] .bai-bar-hint {
   color: #e7e5e4 !important;
 }
