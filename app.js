@@ -19,12 +19,12 @@
       "publishedAt": "2026-12-28T05:12:16Z",
       "weekLabel": "Week of December 28, 2026",
       "seasonLabel": "2026/27 Crop Year · CGC Week 22 · Final Year-End Countdown",
-      "headline": "AAFC Cuts Canola Exports -1.4 MMT, ICE Mar Firms to $789.10/t, and 3 Days to Dec 31",
-      "deck": "AAFC trimmed 2026/27 canola exports to 6.300 MMT while tightening ending stocks to 1.707 MMT, ICE Mar canola closed $789.10/t Dec 23 (+$4.50/t WoW), post-blizzard Saskatchewan clears into 0 active ECCC warnings with mild SW highs to +4°C, U.S. Farm Bill signed year-round E15 into law Dec 23, and SCIC's Dec 31 cutoff is 3 days away.",
-      "heroCaption": "Saskatchewan Mixed-Farm Desk · AAFC Dec 18 S&D tightened canola stocks to 1.707 MMT; ICE Mar '27 canola settled $789.10/t Dec 23; Canfax Dec 21 AB Direct fed cattle firm at $485/cwt rail; 0 active ECCC SK alerts.",
+      "headline": "AAFC Cuts Canola Exports -1.4 MMT, ICE Mar Firms to $790.40/t, and 3 Days to Dec 31",
+      "deck": "AAFC trimmed 2026/27 canola exports to 6.300 MMT while tightening ending stocks to 1.707 MMT, ICE Mar canola settled $790.40/t Dec 24 (+$1.30/t pre-holiday), post-blizzard Saskatchewan clears into 0 active ECCC warnings with mild SW highs to +4°C, U.S. Farm Bill signed year-round E15 into law Dec 23, and SCIC's Dec 31 cutoff is 3 days away.",
+      "heroCaption": "Saskatchewan Mixed-Farm Desk · AAFC Dec 18 S&D tightened canola stocks to 1.707 MMT; ICE Mar '27 canola settled $790.40/t Dec 24; Canfax Dec 21 AB Direct fed cattle firm at $485/cwt rail; 0 active ECCC SK alerts.",
       "images": {
-        "version": "2026-12-21",
-        "season": "Winter Solstice · Holiday Cutoff Week",
+        "version": "2026-12-28",
+        "season": "Late December · Year-End Cutoff Week",
         "summary": {
           "path": "./assets/summary-prairie-sk.jpg?v=2026-12-21",
           "theme": "Winter Solstice twilight Saskatchewan farmstead snowdrifts & warm glowing shop lights",
@@ -111,15 +111,15 @@
     },
     "ice_canola_par": {
       "contract": "Mar '27 (RSH27)",
-      "futuresCadTonne": 789.1,
-      "futuresCadBu": 17.9,
-      "changePct": "+0.92%",
+      "futuresCadTonne": 790.4,
+      "futuresCadBu": 17.93,
+      "changePct": "+0.16%",
       "skSpotLowBu": 16.25,
       "skSpotHighBu": 16.48,
       "skSpotMidBu": 16.36,
-      "asOf": "2026-12-23",
+      "asOf": "2026-12-24",
       "sourceLabel": "ICE Futures / Western Producer",
-      "sourceUrl": "https://www.producer.com/daily/ice-canola-weekly-canola-pulled-in-both-directions/"
+      "sourceUrl": "https://www.producer.com/markets-futures-prices/grains/canola"
     },
     "sk_diesel": {
       "retailCadLitre": 1.98,
@@ -160,12 +160,12 @@
         "liveKey": "cad_usd"
       },
       {
-        "label": "ICE Canola / PDQ SK (Dec 23)",
-        "value": "$789.10/t · $16.25–$16.48/bu",
-        "note": "Mar '27 +$7.20/t Dec 23 (+$4.50/t WoW vs Dec 18)",
+        "label": "ICE Canola (Dec 24) / PDQ SK (Dec 23)",
+        "value": "$790.40/t · $16.25–$16.48/bu",
+        "note": "Mar '27 +$1.30/t Dec 24 (+$5.80/t vs Dec 18)",
         "tone": "success",
         "sourceLabel": "Western Producer",
-        "sourceUrl": "https://www.producer.com/market-update/ice-canola-cash-close-dec-23/",
+        "sourceUrl": "https://www.producer.com/markets-futures-prices/grains/canola",
         "liveKey": null
       },
       {
@@ -216,8 +216,8 @@
       {
         "num": 3,
         "tag": "Grain & Pulses",
-        "title": "ICE Mar Canola Closes $789.10/t & New-Crop Yellow Peas Hit $10.50–$11.00 AOG",
-        "summary": "Mar '27 ICE canola rose $7.20/t Dec 23 to $789.10/t ($17.90/bu), lifting SK PDQ spot bids to $16.25–$16.48/bu (Jul $16.81–$17.16/bu). Rayglen reports yellow pea new-crop AOG contracts at $10.50–$11.00/bu FOB in EC/SE SK alongside spot $10.50/bu and #2 LGL at $0.30/lb del.",
+        "title": "ICE Mar Canola Closes $790.40/t & New-Crop Yellow Peas Hit $10.50–$11.00 AOG",
+        "summary": "Mar '27 ICE canola rose +$1.30/t Dec 24 to $790.40/t ($17.93/bu) ahead of the Christmas/Boxing Day break, while Dec 23 SK PDQ spot bids held $16.25–$16.48/bu (Jul $16.81–$17.16/bu). Rayglen reports yellow pea new-crop AOG contracts at $10.50–$11.00/bu FOB in EC/SE SK alongside spot $10.50/bu and #2 LGL at $0.30/lb del.",
         "sourceLabel": "Rayglen / WP",
         "sourceUrl": "https://www.rayglen.com/grain-news/"
       },
@@ -256,10 +256,10 @@
         "badge": "Scale Targets",
         "action": "Layer $16.90–$17.15 Jul Targets",
         "tone": "success",
-        "trigger": "ICE Mar $789.10/t · AAFC Stocks 1.707 MMT · Jul PDQ $16.81–$17.16",
+        "trigger": "ICE Mar $790.40/t (Dec 24) · AAFC Stocks 1.707 MMT · Jul PDQ $16.81–$17.16",
         "why": "Mar '27 stays boxed between $750–$800/t against Australian competition, yet tight AAFC carryout supports spring/summer carry of +$0.56–$0.71/bu over Jan spot—beating ~5.45% LOC carry.",
-        "sourceLabel": "WP Canola Weekly",
-        "sourceUrl": "https://www.producer.com/daily/ice-canola-weekly-canola-pulled-in-both-directions/"
+        "sourceLabel": "WP Canola Futures",
+        "sourceUrl": "https://www.producer.com/markets-futures-prices/grains/canola"
       },
       {
         "topic": "Pulses & Specialty",
@@ -1254,7 +1254,7 @@
           "asOf": "Dec 23, 2026",
           "sourceTier": "Producer Commission Index",
           "sourceTierTone": "success",
-          "basisNote": "ICE Mar '27 settled $789.10/t (+$7.20/t Dec 23, +$4.50/t WoW); Par -$29.20 Jan, Vancouver +$35.00 Mar. Sep/Oct new-crop $15.49–$16.04/bu.",
+          "basisNote": "ICE Mar '27 settled $790.40/t (+$1.30/t Dec 24, +$5.80/t vs Dec 18); Par -$29.20 Jan, Vancouver +$35.00 Mar (Dec 23 cash). Sep/Oct new-crop $15.49–$16.04/bu.",
           "officialRef": "AAFC Dec 18 cut exports -1.4 MMT to 6.300 MMT; ending stocks tighten -10% YoY to 1.707 MMT.",
           "advice": "Mar '27 stays rangebound $750–$800/t vs. Australian competition; scale sales into $16.90–$17.15/bu Jul targets.",
           "signal": "Scale Targets / Carry",
@@ -1390,44 +1390,44 @@
       "pdqDailyUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-119/",
       "pdqCanolaUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-23/",
       "iceFutures": {
-        "asOf": "Dec 23, 2026 (Mar '27 Close) · Dec 22 Deferred Table",
+        "asOf": "Dec 24, 2026 (Holiday Close)",
         "sourceLabel": "ICE Futures / Western Producer",
         "sourceTier": "Official Exchange",
-        "sourceUrl": "https://www.producer.com/market-update/ice-canola-cash-close-dec-23/",
+        "sourceUrl": "https://www.producer.com/markets-futures-prices/grains/canola",
         "contracts": [
           {
             "contract": "Mar '27 (RSH27)",
-            "cadTonne": 789.1,
-            "cadBu": 17.9,
-            "changePct": "+0.92% (+$7.20/t Dec 23)",
+            "cadTonne": 790.4,
+            "cadBu": 17.93,
+            "changePct": "+0.16% (+$1.30/t Dec 24)",
             "volume": "Active front"
           },
           {
-            "contract": "Jan '27 (Dec 22 close)",
-            "cadTonne": 771.1,
-            "cadBu": 17.49,
-            "changePct": "-0.94% (Expiring)",
-            "volume": "Par -$29.20"
+            "contract": "Jan '27 (RSF27)",
+            "cadTonne": 778.8,
+            "cadBu": 17.66,
+            "changePct": "+0.17% (+$1.30/t Dec 24)",
+            "volume": "Expiring"
           },
           {
-            "contract": "May '27 (Dec 22 close)",
-            "cadTonne": 790.2,
-            "cadBu": 17.92,
-            "changePct": "-0.69%",
+            "contract": "May '27 (RSK27)",
+            "cadTonne": 799.0,
+            "cadBu": 18.12,
+            "changePct": "+0.25% (+$2.00/t Dec 24)",
             "volume": "Spring carry"
           },
           {
-            "contract": "Jul '27 (Dec 22 close)",
-            "cadTonne": 793.0,
-            "cadBu": 17.98,
-            "changePct": "-0.61%",
+            "contract": "Jul '27 (RSN27)",
+            "cadTonne": 803.2,
+            "cadBu": 18.22,
+            "changePct": "+0.30% (+$2.40/t Dec 24)",
             "volume": "Summer peak"
           },
           {
-            "contract": "Nov '27 (Dec 22 close)",
-            "cadTonne": 771.5,
-            "cadBu": 17.5,
-            "changePct": "-0.25% (New Crop)",
+            "contract": "Nov '27 (RSX27)",
+            "cadTonne": 780.0,
+            "cadBu": 17.69,
+            "changePct": "+0.40% (+$3.10/t Dec 24)",
             "volume": "Fall '27"
           }
         ]

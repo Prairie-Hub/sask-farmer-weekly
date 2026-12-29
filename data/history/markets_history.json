@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-29T03:52:48Z",
+  "generatedAtUtc": "2026-12-29T18:34:17Z",
   "iceFutures": [
     {
       "as_of_date": "2026-12-10",
@@ -253,6 +253,61 @@
       "volume": "Fall '27",
       "source_tier": "Official Exchange",
       "source_url": "https://www.producer.com/market-update/ice-canola-cash-close-dec-23/"
+    },
+    {
+      "as_of_date": "2026-12-24",
+      "as_of_label": "Dec 24, 2026 (Holiday Close)",
+      "contract": "Mar '27 (RSH27)",
+      "cad_tonne": 790.4,
+      "cad_bu": 17.93,
+      "change_pct": "+0.16% (+$1.30/t Dec 24)",
+      "volume": "Active front",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.producer.com/markets-futures-prices/grains/canola"
+    },
+    {
+      "as_of_date": "2026-12-24",
+      "as_of_label": "Dec 24, 2026 (Holiday Close)",
+      "contract": "Jan '27 (RSF27)",
+      "cad_tonne": 778.8,
+      "cad_bu": 17.66,
+      "change_pct": "+0.17% (+$1.30/t Dec 24)",
+      "volume": "Expiring",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.producer.com/markets-futures-prices/grains/canola"
+    },
+    {
+      "as_of_date": "2026-12-24",
+      "as_of_label": "Dec 24, 2026 (Holiday Close)",
+      "contract": "May '27 (RSK27)",
+      "cad_tonne": 799.0,
+      "cad_bu": 18.12,
+      "change_pct": "+0.25% (+$2.00/t Dec 24)",
+      "volume": "Spring carry",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.producer.com/markets-futures-prices/grains/canola"
+    },
+    {
+      "as_of_date": "2026-12-24",
+      "as_of_label": "Dec 24, 2026 (Holiday Close)",
+      "contract": "Jul '27 (RSN27)",
+      "cad_tonne": 803.2,
+      "cad_bu": 18.22,
+      "change_pct": "+0.30% (+$2.40/t Dec 24)",
+      "volume": "Summer peak",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.producer.com/markets-futures-prices/grains/canola"
+    },
+    {
+      "as_of_date": "2026-12-24",
+      "as_of_label": "Dec 24, 2026 (Holiday Close)",
+      "contract": "Nov '27 (RSX27)",
+      "cad_tonne": 780.0,
+      "cad_bu": 17.69,
+      "change_pct": "+0.40% (+$3.10/t Dec 24)",
+      "volume": "Fall '27",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.producer.com/markets-futures-prices/grains/canola"
     }
   ],
   "pdqRegional": [
@@ -896,7 +951,7 @@
       "label": "USD/CAD",
       "value": 1.4339,
       "cad_usd": 0.6974,
-      "source_url": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=3"
+      "source_url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
     }
   ],
   "cropCashBids": [

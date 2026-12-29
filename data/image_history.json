@@ -2,6 +2,123 @@
   "schemaVersion": 1,
   "issues": [
     {
+      "issueId": "2026-12-28",
+      "season": "Late December · Year-End Cutoff Week",
+      "generatedAtUtc": "2026-12-29T18:11:00Z",
+      "slots": {
+        "summary": {
+          "filename": "summary-prairie-sk.jpg",
+          "theme": "Saskatchewan farmyard in late December golden morning snow",
+          "promptSummary": "Saskatchewan farmyard with frosted grain bins, red barn, spruce shelterbelt, and fresh snow in late December golden morning light",
+          "alt": "Saskatchewan farmyard at late December sunrise with frosted galvanized grain bins, red barn, spruce shelterbelt, and sunlit snow drifts along a quiet fence line",
+          "width": 1280,
+          "height": 720,
+          "bytes": 150079,
+          "sha256": "10f40475a6e4dde53b4a8e2f6dce58214c0b518f078dc31ce294a54e2c09c700"
+        },
+        "hero": {
+          "filename": "hero-prairie.jpg",
+          "theme": "Sweeping Saskatchewan prairie sunrise over winter stubble",
+          "promptSummary": "Panoramic Saskatchewan winter prairie at late December sunrise with pastel horizon, snow-covered stubble, and distant farmstead along a gravel grid road",
+          "alt": "Sweeping Saskatchewan prairie at late December sunrise with pastel gold and rose skies over snow-dusted stubble fields and a distant farmstead along a gravel grid road",
+          "width": 1344,
+          "height": 756,
+          "bytes": 157709,
+          "sha256": "c824ace8e419f105c64b232ac1bfb47fa5b42d53e427b38fdbbc66fc0c9e9f70"
+        },
+        "checklist": {
+          "filename": "checklist-farm-desk.jpg",
+          "theme": "Farm office year-end ledger and grain probe by frosted window",
+          "promptSummary": "Cozy Saskatchewan farm office desk with leather notebook, brass pen, steaming coffee mug, reading glasses, and brass grain probe beside a frosted window",
+          "alt": "Saskatchewan farm office desk on a late December morning with a leather notebook, brass pen, steaming coffee mug, reading glasses, and brass grain probe beside a frost-framed window overlooking snow-covered grain bins",
+          "width": 1280,
+          "height": 720,
+          "bytes": 152073,
+          "sha256": "72832e2378d5d7ce31761b38f572db57a438a47dea8a4b18be111a757588dcf6"
+        },
+        "weather": {
+          "filename": "weather-sk-outlook.jpg",
+          "theme": "Post-storm clearing sky over rural Saskatchewan grid road",
+          "promptSummary": "Vast Saskatchewan rural grid road in late December clearing after a storm with high cirrus clouds parting to reveal pale winter blue sky",
+          "alt": "Saskatchewan rural gravel grid road in late December clearing after a winter storm with high cirrus clouds parting to reveal pale blue sky over snow-banked wooden fence posts",
+          "width": 1280,
+          "height": 720,
+          "bytes": 145558,
+          "sha256": "93111625b1e7009d22e2c29f2582131b4ed0c9142b129d0db38b2342bfe0b716"
+        },
+        "weather_news": {
+          "filename": "weather-weekly-news.jpg",
+          "theme": "Inland grain terminal and covered hopper railcars in winter sun",
+          "promptSummary": "Saskatchewan inland grain terminal and covered hopper railcars resting on snowy tracks under bright late December afternoon sunlight",
+          "alt": "Saskatchewan inland grain terminal and covered hopper railcars lined along snowy tracks in crisp late December afternoon sunlight under a clear winter sky",
+          "width": 1280,
+          "height": 720,
+          "bytes": 165057,
+          "sha256": "0b9aa6f2722f506bd25786b4e127362c7c41b099a65c5797d03050057c78df49"
+        },
+        "markets": {
+          "filename": "markets-grain-cattle.jpg",
+          "theme": "Black Angus cattle at round hay bales with distant elevator",
+          "promptSummary": "Black Angus cattle beside round hay bales in snow-dusted Saskatchewan winter pasture with steel hopper bins and wooden elevator on the horizon",
+          "alt": "Black Angus cattle gathered calmly around golden round hay bales in a snow-dusted Saskatchewan winter pasture with hopper bins and a vintage wooden elevator on the sunlit horizon",
+          "width": 1280,
+          "height": 720,
+          "bytes": 199366,
+          "sha256": "6e8d6ee5cf47d540b23846734274da0466f07f6abd40973d0496e6d3acef4c6b"
+        },
+        "inputs": {
+          "filename": "inputs-seeding-sk.jpg",
+          "theme": "Heated Saskatchewan farm shop with seed totes and stainless tanks",
+          "promptSummary": "Modern heated Saskatchewan farm shop interior with white bulk seed totes, stacked blue mineral pails, and stainless steel tanks in winter daylight",
+          "alt": "Clean interior of a modern heated Saskatchewan farm shop in late December with white bulk seed totes, blue mineral pails on pallets, and stainless steel tanks lit by soft winter daylight",
+          "width": 1280,
+          "height": 720,
+          "bytes": 167861,
+          "sha256": "a72126b69668825dbbc1fc0de430e929c8ba09192e6e58ac41f6d82be482fd4c"
+        },
+        "equipment": {
+          "filename": "equipment-iron-sk.jpg",
+          "theme": "Combine harvester and 4WD tractor parked by machine shed",
+          "promptSummary": "Modern combine harvester and four-wheel-drive tractor parked on packed snow outside a steel Saskatchewan machine shed in late December sun",
+          "alt": "Modern combine harvester and four-wheel-drive tractor parked neatly on packed snow outside a corrugated steel Saskatchewan machine shed in late December afternoon sunlight",
+          "width": 1280,
+          "height": 720,
+          "bytes": 209397,
+          "sha256": "17f004900205aa5c1e192ecbbf66f6b2d41ec6ae1bd6ae75a3e09ec4e842991d"
+        },
+        "grants": {
+          "filename": "grants-policy-sk.jpg",
+          "theme": "Frozen farm dugout with solar livestock watering panel",
+          "promptSummary": "Frozen Saskatchewan farm dugout beside frosted spruce shelterbelt, pasture fencing, and a solar livestock watering panel in bright winter sun",
+          "alt": "Snow-dusted frozen Saskatchewan farm dugout beside a frosted evergreen shelterbelt, wooden pasture fencing, and a solar livestock watering panel catching bright low winter sunlight",
+          "width": 1280,
+          "height": 720,
+          "bytes": 193107,
+          "sha256": "9b4b33c36bae6a3b8bd23f32f4f9cb9bbca1112bda970011f2b760fcf931f5d9"
+        },
+        "events": {
+          "filename": "events-agshow-sk.jpg",
+          "theme": "Winter agricultural exhibition hall with farmers and machinery",
+          "promptSummary": "Bright modern Canadian agricultural exhibition hall in winter with display farm machinery and farmers talking across the wide aisle under skylights",
+          "alt": "Bright modern Canadian agricultural exhibition hall in winter with rows of display farm machinery and farmers talking across the wide sunlit aisle beneath overhead skylights",
+          "width": 1280,
+          "height": 720,
+          "bytes": 211107,
+          "sha256": "44f0fde022349b8169f29269b1024e592558a7b707831e41b10f949e665c8153"
+        },
+        "websites": {
+          "filename": "websites-portals-sk.jpg",
+          "theme": "Farm shop desk laptop overlooking winter grain bins",
+          "promptSummary": "Tidy Saskatchewan farm shop office counter with laptop displaying abstract dashboard shapes, leather notebook, and work gloves by a window overlooking bins",
+          "alt": "Tidy Saskatchewan farm shop office counter with an open laptop, leather notebook, ceramic mug, and work gloves beside a bright window overlooking snow-dusted grain bins",
+          "width": 1280,
+          "height": 720,
+          "bytes": 124057,
+          "sha256": "fe4dad45619956d2c7c3637318f0b4de5b66c99281d8ccf57e7e3576b41d6744"
+        }
+      }
+    },
+    {
       "issueId": "2026-12-21",
       "season": "Winter Solstice · Holiday Cutoff Week",
       "generatedAtUtc": "2026-12-21T13:03:57Z",

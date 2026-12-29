@@ -1257,6 +1257,34 @@ def _gmail_dispatch(
         body_path.unlink(missing_ok=True)
 
 
+def _gmail_already_sent(subject: str) -> bool:
+    """Return True if an email with this exact subject already exists in Gmail Sent."""
+    gmail_bin = shutil.which("gmail") or "/opt/antigravity/plugins/gmail/skills/gmail/scripts/gmail"
+    if not Path(gmail_bin).is_file() and not shutil.which("gmail"):
+        return False
+    safe_subj = subject.replace('"', "").strip()
+    if not safe_subj:
+        return False
+    try:
+        proc = subprocess.run(
+            [gmail_bin, "readonly", "search", f'in:sent subject:"{safe_subj}"', "--max", "1", "--json"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=20,
+        )
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return False
+        data = json.loads(proc.stdout)
+        if isinstance(data, list):
+            return len(data) > 0
+        if isinstance(data, dict):
+            return bool(data.get("messages") or data.get("threads"))
+    except Exception:
+        return False
+    return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build & send Baler Twine dual weekly emails (Customer + Admin)")
     parser.add_argument("--build-charts", action="store_true", help="Generate assets/email/*.png charts")
@@ -1268,6 +1296,7 @@ def main() -> int:
     parser.add_argument("--send-all", action="store_true", help="Send both emails (admins get both; customers get customer only)")
     parser.add_argument("--admin-only", action="store_true", help="Restrict customer brief send to admins only (preview)")
     parser.add_argument("--draft", action="store_true", help="Save Gmail drafts instead of sending immediately")
+    parser.add_argument("--force-send", action="store_true", help="Send customer brief even if an email with the same subject is already in Gmail Sent")
     parser.add_argument("--admin-emails", default=",".join(DEFAULT_ADMIN_EMAILS), help="Comma-separated admin emails")
     parser.add_argument("--deploy-id", default="", help="Optional Cloudflare deploy ID for admin report")
     parser.add_argument("--qa-summary", default="", help="Optional QA summary line for admin report")
@@ -1300,32 +1329,36 @@ def main() -> int:
     send_adm = args.send_admin or args.send_all
     delivery_status = "Rendered / Preview Only"
     if send_cust and not args.render_only:
-        ok_adm, msg_adm = _gmail_dispatch(
-            to_list=admin_list,
-            bcc_list=None,
-            subject=cust_subj,
-            html_body=cust_html,
-            as_draft=args.draft,
-        )
-        print(f"Customer brief -> admins ({admin_list}): ok={ok_adm} ({msg_adm})")
-        if not ok_adm:
-            return 1
-        if not args.admin_only and customer_bcc:
-            ok_cust, msg_cust = _gmail_dispatch(
-                to_list=[SENDER_ADDRESS],
-                bcc_list=customer_bcc,
+        if not args.draft and not args.admin_only and not args.force_send and _gmail_already_sent(cust_subj):
+            print(f"Skipped duplicate customer brief (already sent): {cust_subj}")
+            delivery_status = "Skipped duplicate customer brief (already sent; pass --force-send to override)"
+        else:
+            ok_adm, msg_adm = _gmail_dispatch(
+                to_list=admin_list,
+                bcc_list=None,
                 subject=cust_subj,
                 html_body=cust_html,
                 as_draft=args.draft,
             )
-            print(f"Customer brief -> {len(customer_bcc)} customer(s) BCC: ok={ok_cust} ({msg_cust})")
-            if not ok_cust:
+            print(f"Customer brief -> admins ({admin_list}): ok={ok_adm} ({msg_adm})")
+            if not ok_adm:
                 return 1
-            delivery_status = f"Sent (draft={args.draft}) to {len(customer_bcc)} customers + {len(admin_list)} admins"
-        elif args.admin_only:
-            delivery_status = f"Admin preview only (draft={args.draft}) -> {', '.join(admin_list)}"
-        else:
-            delivery_status = f"No non-admin customer subscribers; sent copy to {len(admin_list)} admin(s)"
+            if not args.admin_only and customer_bcc:
+                ok_cust, msg_cust = _gmail_dispatch(
+                    to_list=[SENDER_ADDRESS],
+                    bcc_list=customer_bcc,
+                    subject=cust_subj,
+                    html_body=cust_html,
+                    as_draft=args.draft,
+                )
+                print(f"Customer brief -> {len(customer_bcc)} customer(s) BCC: ok={ok_cust} ({msg_cust})")
+                if not ok_cust:
+                    return 1
+                delivery_status = f"Sent (draft={args.draft}) to {len(customer_bcc)} customers + {len(admin_list)} admins"
+            elif args.admin_only:
+                delivery_status = f"Admin preview only (draft={args.draft}) -> {', '.join(admin_list)}"
+            else:
+                delivery_status = f"No non-admin customer subscribers; sent copy to {len(admin_list)} admin(s)"
 
     git_sha, git_branch = _gather_git_meta()
     rag_chunks = len((rag_data.get("documents") or rag_data.get("chunks") or [])) if isinstance(rag_data, dict) else 0
