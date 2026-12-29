@@ -758,6 +758,73 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     page.evaluate("() => { const b = document.querySelector('#global-unit-switcher [data-global-unit=\"bu\"]'); if (b) b.click(); }")
                     page.wait_for_timeout(100)
 
+                # Verify page-local #markets commodity dropdown hooks Futures/Cash tables, Crop vs Livestock calculators, and final Advice table
+                mkt_react = page.evaluate(
+                    """() => {
+                        const setComm = (val) => {
+                            const sel = document.getElementById('bai-mkt-commodity');
+                            if (!sel) return false;
+                            sel.value = val;
+                            sel.dispatchEvent(new Event('change', { bubbles: true }));
+                            return true;
+                        };
+                        const snap = () => {
+                            const bench = (document.getElementById('markets-benchmarks-strip')?.textContent || '');
+                            const cropVis = !document.getElementById('markets-crop-tools')?.classList.contains('hidden');
+                            const liveVis = !document.getElementById('markets-livestock-tools')?.classList.contains('hidden');
+                            const adviceRows = document.querySelectorAll('#crops-tbody tr').length;
+                            const adviceTxt = (document.getElementById('crops-tbody')?.textContent || '');
+                            const adviceTitle = (document.getElementById('markets-advice-title')?.textContent || '');
+                            const cattleOut = (document.getElementById('cattle-mkt-output')?.textContent || '');
+                            const hasBad = /\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(bench + adviceTxt + cattleOut);
+                            return { bench, cropVis, liveVis, adviceRows, adviceTxt, adviceTitle, cattleOut, hasBad };
+                        };
+                        const canola = snap();
+                        setComm('wheat');
+                        const wheat = snap();
+                        setComm('fed_steers');
+                        const fed = snap();
+                        // Verify last table on #markets is #markets-advice-panel (right above #market-sources-panel)
+                        const tables = Array.from(document.querySelectorAll('#markets table.data-table'));
+                        const lastTableInAdvice = tables.length > 0 && Boolean(tables[tables.length - 1].closest('#markets-advice-panel'));
+                        // Verify localStorage does not persist #markets commodity globally
+                        const lsDump = Object.keys(localStorage).map(k => `${k}=${localStorage.getItem(k)}`).join('|');
+                        const leakedToLs = /fed_steers/.test(lsDump);
+                        return { canola, wheat, fed, lastTableInAdvice, leakedToLs };
+                    }"""
+                )
+                c_s = mkt_react.get("canola") or {}
+                w_s = mkt_react.get("wheat") or {}
+                f_s = mkt_react.get("fed") or {}
+                if not c_s.get("cropVis") or c_s.get("liveVis") or c_s.get("adviceRows") != 1 or "Canola" not in c_s.get("adviceTxt", ""):
+                    errors.append(f"[{label}] Markets default Canola product-scoping failed: {c_s}")
+                if not w_s.get("cropVis") or w_s.get("liveVis") or "ICE Canola Futures" in w_s.get("bench", "") or "CWRS" not in w_s.get("bench", "") or w_s.get("adviceRows") != 1 or "Wheat" not in w_s.get("adviceTxt", ""):
+                    errors.append(f"[{label}] Markets Wheat dropdown hook failed: {w_s}")
+                if f_s.get("cropVis") or not f_s.get("liveVis") or "SCIC LPI" not in f_s.get("bench", "") or "Estimated Net Cash Margin" not in f_s.get("cattleOut", "") or f_s.get("adviceRows") != 1 or "Fed Slaughter Steers" not in f_s.get("adviceTxt", ""):
+                    errors.append(f"[{label}] Markets Fed Steers livestock separation failed: {f_s}")
+                if c_s.get("hasBad") or w_s.get("hasBad") or f_s.get("hasBad"):
+                    errors.append(f"[{label}] Markets product-scoped reactivity rendered NaN/Infinity/undefined")
+                if not mkt_react.get("lastTableInAdvice"):
+                    errors.append(f"[{label}] Last table on #markets is NOT #markets-advice-panel")
+                if mkt_react.get("leakedToLs"):
+                    errors.append(f"[{label}] Markets commodity selection leaked into localStorage (must stay page-local)")
+
+                if screenshots_dir:
+                    page.evaluate("() => { const t = document.getElementById('markets-benchmarks-strip'); if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
+                    page.wait_for_timeout(140)
+                    page.screenshot(path=str(screenshots_dir / f"{label}_markets_fed_steers.png"))
+                    if label == "desktop":
+                        page.evaluate("() => { const t = document.getElementById('markets-advice-panel'); if (t) t.scrollIntoView({ behavior: 'instant', block: 'end' }); }")
+                        page.wait_for_timeout(120)
+                        page.screenshot(path=str(screenshots_dir / "desktop_markets_fed_steers_advice.png"))
+                        page.evaluate("() => { const sel = document.getElementById('bai-mkt-commodity'); if (sel) { sel.value = 'wheat'; sel.dispatchEvent(new Event('change', { bubbles: true })); } const t = document.getElementById('markets-benchmarks-strip'); if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
+                        page.wait_for_timeout(160)
+                        page.screenshot(path=str(screenshots_dir / "desktop_markets_wheat.png"))
+
+                # Restore #markets dropdown to canola and verify #economics remains unaffected (page-local)
+                page.evaluate("() => { const sel = document.getElementById('bai-mkt-commodity'); if (sel) { sel.value = 'canola'; sel.dispatchEvent(new Event('change', { bubbles: true })); } }")
+                page.wait_for_timeout(100)
+
                 # Verify .bai-agro-badge multi-line pills do NOT clip/overflow inside #crop-intelligence tiles
                 page.evaluate("window.location.hash = '#crop-intelligence'; window.scrollTo(0, 0);")
                 page.wait_for_timeout(200)

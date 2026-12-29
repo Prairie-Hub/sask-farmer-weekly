@@ -3508,30 +3508,291 @@
     }
   }
 
+  let marketsAdviceShowAll = false;
+  let activeCattleCalcUnit = 'cwt';
+  const LIVESTOCK_MARKET_IDS = new Set(['feeder_steers', 'feeder_calves', 'fed_steers']);
+
+  function getSelectedMarketCommodity() {
+    return window.__balerMarketsCommodity || 'canola';
+  }
+
+  function isLivestockMarketCommodity(id) {
+    return LIVESTOCK_MARKET_IDS.has(id || getSelectedMarketCommodity());
+  }
+
+  function getMarketProductMeta(selId) {
+    const map = {
+      canola: { id: 'canola', cropKey: 'canola', name: 'Canola (#1 Canada)', shortName: 'Canola', match: /canola/i, defaultMonths: 5 },
+      wheat: { id: 'wheat', cropKey: 'cwrs', name: 'Spring Wheat (1 CWRS 13.5%)', shortName: 'CWRS Wheat', match: /wheat|cwrs/i, defaultMonths: 4 },
+      durum: { id: 'durum', cropKey: 'durum', name: 'Durum (1 CWAD 13.0%)', shortName: 'CWAD Durum', match: /durum/i, defaultMonths: 5 },
+      barley: { id: 'barley', cropKey: 'barley', name: 'Feed & Malt Barley', shortName: 'Barley', match: /barley/i, defaultMonths: 4 },
+      oats: { id: 'oats', cropKey: 'oats', name: 'Milling Oats (#2 · 34 lb/bu)', shortName: 'Milling Oats', match: /oat/i, defaultMonths: 4 },
+      peas: { id: 'peas', cropKey: 'peas', name: 'Yellow & Green Peas (#2)', shortName: 'Peas', match: /pea/i, defaultMonths: 5 },
+      lentils: { id: 'lentils', cropKey: 'lentils', name: 'Red & Green Lentils', shortName: 'Lentils', match: /lentil/i, defaultMonths: 4 },
+      flax: { id: 'flax', cropKey: 'flax', name: 'Brown Flax (#1 CW)', shortName: 'Brown Flax', match: /flax/i, defaultMonths: 2 },
+      feeder_calves: { id: 'feeder_calves', cropKey: 'feeder_calves', name: 'Feeder Calves (SK · 500–600 lb)', shortName: 'Feeder Calves', isCattle: true },
+      feeder_steers: { id: 'feeder_steers', cropKey: 'feeder_steers', name: 'Feeder Steers (SK · 700–900 lb)', shortName: 'Feeder Steers', isCattle: true },
+      fed_steers: { id: 'fed_steers', cropKey: 'fed_steers', name: 'Fed Slaughter Steers (SK / AB Direct)', shortName: 'Fed Steers', isCattle: true },
+    };
+    return map[selId] || map.canola;
+  }
+
+  function getLiveCattleBenchmarksSafe(ed) {
+    const E = window.BalerEconomics;
+    if (E && typeof E.deriveLiveCattleBenchmarks === 'function') {
+      return E.deriveLiveCattleBenchmarks(ed);
+    }
+    return {
+      fedLiveCwt: 285,
+      fedRailCwt: 485,
+      lpiFedCwt: 302,
+      lpiFeederCwt: 438,
+      lpiCalfCwt: 561,
+      cullCowLb: 2.05,
+    };
+  }
+
+  function lookupSlsPriceSafe(wt, sex, cBm) {
+    const E = window.BalerEconomics;
+    if (E && typeof E.lookupSlsPricePerLb === 'function') {
+      return E.lookupSlsPricePerLb(wt, sex, cBm);
+    }
+    return wt <= 600 ? 5.65 : 4.45;
+  }
+
+  function formatSlsRangeInUnit(rawRangeStr, liveU) {
+    const s = String(rawRangeStr || '');
+    const nums = s.match(/\d+(?:\.\d+)?/g);
+    if (!nums || !nums.length) return s;
+    const fmt = (n) => (liveU === 'lb' ? `$${n.toFixed(2)}` : `$${(n * 100).toFixed(0)}`);
+    if (nums.length >= 2) return `${fmt(Number(nums[0]))} – ${fmt(Number(nums[1]))}`;
+    return fmt(Number(nums[0]));
+  }
+
   function renderMarketsBenchmarks(ed) {
     const stripEl = document.getElementById('markets-benchmarks-strip');
     const sourcesEl = document.getElementById('market-sources-grid');
     const crops = (ed && ed.crops) || {};
+    const liv = (ed && ed.livestock) || {};
     const ice = crops.iceFutures || null;
     const pdq = crops.pdqRegional || null;
     const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
     const activeQuadKey = reg.pdqQuadrant || 'nw';
+    const selId = getSelectedMarketCommodity();
+    const meta = getMarketProductMeta(selId);
+    const isCattle = Boolean(meta.isCattle);
 
     if (stripEl) {
       const U = window.BalerUnits;
       const u = U ? U.getUnit() : 'bu';
       const secU = u === 't' ? 'bu' : (u === 'lb' ? 'bu' : 't');
-      const fmtIceVal = (cadTonne, cadBu) => {
-        if (!U) return `$${Number(cadTonne).toFixed(2)}`;
-        const baseVal = u === 't' ? Number(cadTonne) : U.convertPrice(Number(cadBu), 'bu', u, 'canola');
-        return U.formatPrice(baseVal, u, 'canola');
+      const liveU = u === 'lb' ? 'lb' : 'cwt';
+      const issueDate = (pdq && pdq.asOf) || getCoreMetrics(ed).issueDate;
+
+      const fmtCropVal = (val, fromUnit, cropKey, targetUnit, opts = {}) => {
+        if (val == null || !Number.isFinite(Number(val))) return '<span class="muted">N/A</span>';
+        if (!U) return `$${Number(val).toFixed(2)}`;
+        const conv = U.convertPrice(Number(val), fromUnit, targetUnit, cropKey);
+        return U.formatPrice(conv, targetUnit, cropKey, opts);
       };
-      const iceCard = ice && Array.isArray(ice.contracts)
-        ? `
+
+      const fmtCropRange = (lo, hi, fromUnit, cropKey, targetUnit) => {
+        if (!U) return `$${Number(lo).toFixed(2)}–$${Number(hi).toFixed(2)}`;
+        const cLo = U.convertPrice(Number(lo), fromUnit, targetUnit, cropKey);
+        const cHi = U.convertPrice(Number(hi), fromUnit, targetUnit, cropKey);
+        return `${U.formatPrice(cLo, targetUnit, cropKey)}–${U.formatPrice(cHi, targetUnit, cropKey)}`;
+      };
+
+      const fmtLivePerLb = (perLb) => (liveU === 'lb' ? `$${Number(perLb).toFixed(2)}/lb` : `$${(Number(perLb) * 100).toFixed(2)}/cwt`);
+      const fmtLiveCwt = (perCwt) => (liveU === 'lb' ? `$${(Number(perCwt) / 100).toFixed(2)}/lb` : `$${Number(perCwt).toFixed(2)}/cwt`);
+
+      let leftCard = '';
+      let rightCard = '';
+
+      if (isCattle) {
+        const cBm = getLiveCattleBenchmarksSafe(ed);
+        const lpiUrl = liv.lpiUrl || 'https://www.scic.ca/livestock-price-insurance';
+        const abpUrl = 'https://abpdaily.com/cattle-report/';
+        const canfaxUrl = liv.canfaxUrl || 'https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/';
+        const slsUrl = liv.slsUrl || 'https://www.saskatoonlivestocksales.com/';
+
+        const cattleRows = selId === 'feeder_calves'
+          ? [
+              { label: 'SCIC LPI Calf Coverage Floor', primary: fmtLiveCwt(cBm.lpiCalfCwt), sub: 'Feb–Jun Window', note: 'SK CAD put-option floor' },
+              { label: 'SCIC LPI Feeder (Mar 22)', primary: fmtLiveCwt(436), sub: 'SK/MB Index', note: 'Backgrounded calf bridge' },
+              { label: 'SCIC LPI Feeder (Sep 6)', primary: fmtLiveCwt(444), sub: 'SK/MB Index', note: 'Fall yearling floor' },
+              { label: 'CME Live Cattle (Feb / Apr)', primary: '$227.05 / $230.15', sub: 'USD/cwt', note: 'U.S. feeder demand anchor' },
+            ]
+          : selId === 'feeder_steers'
+            ? [
+                { label: 'SCIC LPI Feeder (Mar 22)', primary: fmtLiveCwt(436), sub: 'SK/MB Index', note: 'Near-term winter floor' },
+                { label: 'SCIC LPI Feeder (May 17)', primary: fmtLiveCwt(438), sub: 'SK/MB Index', note: 'Spring grass/feedlot floor' },
+                { label: 'SCIC LPI Feeder (Sep 6)', primary: fmtLiveCwt(444), sub: 'SK/MB Index', note: 'Fall feeder protection' },
+                { label: 'CME Live Cattle (Feb / Apr)', primary: '$227.05 / $230.15', sub: 'USD/cwt', note: 'N.A. futures benchmark' },
+              ]
+            : [
+                { label: 'CME Live Cattle (Dec / Feb)', primary: '$221.45 / $227.05', sub: 'USD/cwt', note: 'U.S. futures ref' },
+                { label: 'CME Live Cattle (Apr)', primary: '$230.15', sub: 'USD/cwt', note: 'Spring fed contract' },
+                { label: 'SCIC LPI Fed (Mar 22)', primary: fmtLiveCwt(288), sub: 'SK/MB Index', note: 'CAD put floor' },
+                { label: 'SCIC LPI Fed (May / Jun)', primary: liveU === 'lb' ? '$3.02–$3.06/lb' : '$302–$306/cwt', sub: 'SK/MB Index', note: 'Peak spring floor' },
+              ];
+
+        leftCard = `
           <article class="panel benchmark-card">
             <div class="section-header" style="margin-bottom:8px;">
               <div>
-                <h3>ICE Canola Futures (#1 RS &middot; CAD/${u})</h3>
+                <h3>CME Futures &amp; SCIC LPI Options &mdash; ${escHtml(meta.shortName)}</h3>
+                <div class="cred-meta">
+                  <span class="cred-tier tier-official">Government &amp; Exchange</span>
+                  <span class="cred-date">As of ${escHtml(issueDate)}</span>
+                  ${renderSourceLink(lpiUrl, 'SCIC LPI Connect')}
+                  ${renderSourceLink(abpUrl, 'ABP / CME Feed')}
+                </div>
+              </div>
+              <span class="badge badge-success">CAD/${liveU} + CME USD</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact-market-table">
+                <thead>
+                  <tr>
+                    <th>Contract / LPI Floor</th>
+                    <th class="num-col">Level</th>
+                    <th>Hedging Role</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${cattleRows
+                    .map(
+                      (r) => `
+                    <tr>
+                      <td><strong>${escHtml(r.label)}</strong></td>
+                      <td class="mono num-col"><strong>${escHtml(r.primary)}</strong><div class="pdq-sub">${escHtml(r.sub)}</div></td>
+                      <td>${escHtml(r.note)}</td>
+                    </tr>
+                  `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+            <p class="section-sub" style="margin-top:8px;font-size:12px;">SCIC Western LPI functions as a Saskatchewan CAD put-option floor (no margin calls; protects both futures &amp; CAD/USD basis). Purchase Tue–Thu 3:00 PM–12:00 AM SK CST (winter).</p>
+          </article>
+        `;
+
+        if (selId === 'fed_steers') {
+          const fedCashRows = [
+            { market: 'AB Direct Fed Steers (Live Avg)', val: fmtLiveCwt(cBm.fedLiveCwt), note: 'Mid-to-upper $280s/cwt Canfax live avg', highlight: true },
+            { market: 'AB Direct Dressed Rail Delivered', val: fmtLiveCwt(cBm.fedRailCwt), note: 'Early Jan–early Feb packer pickup', highlight: false },
+            { market: 'Alberta vs. Nebraska Cash Basis', val: '-$10.50/cwt', note: 'Weekly packer basis spread (Canfax)', highlight: false },
+            { market: 'SK D1 / D2 Cull Cows (SLS Ring)', val: fmtLivePerLb(cBm.cullCowLb), note: 'SLS $1.90–$2.20/lb · Boner $234.36/cwt', highlight: false },
+            { market: 'U.S. Cash Live / Rail Reference', val: '$210–$216 / $330–$335', note: 'USD/cwt North & South packers', highlight: false },
+          ];
+          rightCard = `
+            <article class="panel benchmark-card">
+              <div class="section-header" style="margin-bottom:8px;">
+                <div>
+                  <h3>Western Canadian Fed &amp; Cull Cash Prices (CAD/${liveU})</h3>
+                  <div class="cred-meta">
+                    <span class="cred-tier tier-official">Industry Benchmark</span>
+                    <span class="cred-date">${escHtml(liv.summaryDate || issueDate)}</span>
+                    ${renderSourceLink(canfaxUrl, 'Canfax / ABP Daily')}
+                    ${renderSourceLink(slsUrl, 'SLS Saskatoon')}
+                  </div>
+                </div>
+                <span class="badge badge-primary">Fed Cattle Focus</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table compact-market-table">
+                  <thead>
+                    <tr>
+                      <th>Western Cash Benchmark</th>
+                      <th class="num-col">Verified Price</th>
+                      <th>Delivery / Grade Context</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${fedCashRows
+                      .map(
+                        (r) => `
+                      <tr class="${r.highlight ? 'your-zone-row' : ''}">
+                        <td><strong>${escHtml(r.market)}</strong>${r.highlight ? ' <span class="badge badge-primary" style="margin-left:4px;font-size:10px;padding:1px 6px;">Primary Ref</span>' : ''}</td>
+                        <td class="mono num-col"><strong>${escHtml(r.val)}</strong></td>
+                        <td>${escHtml(r.note)}</td>
+                      </tr>
+                    `
+                      )
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          `;
+        } else {
+          const allSls = Array.isArray(liv.slsWeights) ? liv.slsWeights : [];
+          const isCalf = selId === 'feeder_calves';
+          const filteredSls = allSls.filter((w) => {
+            const wt = parseInt(String(w.weight || ''), 10);
+            return isCalf ? wt <= 600 : wt >= 700;
+          });
+          const highlightWt = isCalf ? 500 : 800;
+          rightCard = `
+            <article class="panel benchmark-card">
+              <div class="section-header" style="margin-bottom:8px;">
+                <div>
+                  <h3>SK Auction Ring Cash &mdash; ${isCalf ? 'Feeder Calves (300–600 lb)' : 'Feeder Steers &amp; Yearlings (700–1000 lb)'} (CAD/${liveU})</h3>
+                  <div class="cred-meta">
+                    <span class="cred-tier tier-commission">SK Auction Ring</span>
+                    <span class="cred-date">${escHtml(liv.summaryDate || issueDate)}</span>
+                    ${renderSourceLink(slsUrl, 'SLS Saskatoon')}
+                    ${renderSourceLink(canfaxUrl, 'Canfax Weekly')}
+                  </div>
+                </div>
+                <span class="badge badge-primary">Active Unit: ${liveU.toUpperCase()}</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table compact-market-table">
+                  <thead>
+                    <tr>
+                      <th>Weight Class</th>
+                      <th class="num-col">Steers (CAD/${liveU})</th>
+                      <th class="num-col">Heifers (CAD/${liveU})</th>
+                      <th class="num-col">Est. Steer $/hd</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filteredSls
+                      .map((w) => {
+                        const wtNum = parseInt(String(w.weight || ''), 10) || 550;
+                        const isMatch = wtNum === highlightWt;
+                        const midLb = lookupSlsPriceSafe(wtNum, 'steer', cBm);
+                        const estHead = Math.round(wtNum * midLb);
+                        return `
+                        <tr class="${isMatch ? 'your-zone-row' : ''}">
+                          <td><strong>${escHtml(w.weight)}</strong>${isMatch ? ' <span class="badge badge-primary" style="margin-left:4px;font-size:10px;padding:1px 6px;">Benchmark</span>' : ''}</td>
+                          <td class="mono num-col"><strong>${escHtml(formatSlsRangeInUnit(w.steers, liveU))}</strong></td>
+                          <td class="mono num-col">${escHtml(formatSlsRangeInUnit(w.heifers, liveU))}</td>
+                          <td class="mono num-col">$${estHead.toLocaleString()}/hd</td>
+                        </tr>
+                      `;
+                      })
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          `;
+        }
+      } else if (selId === 'canola' && ice && Array.isArray(ice.contracts)) {
+        const fmtIceVal = (cadTonne, cadBu) => {
+          if (!U) return `$${Number(cadTonne).toFixed(2)}`;
+          const baseVal = u === 't' ? Number(cadTonne) : U.convertPrice(Number(cadBu), 'bu', u, 'canola');
+          return U.formatPrice(baseVal, u, 'canola');
+        };
+        leftCard = `
+          <article class="panel benchmark-card">
+            <div class="section-header" style="margin-bottom:8px;">
+              <div>
+                <h3>ICE Canola Futures &amp; Options (#1 RS &middot; CAD/${u})</h3>
                 ${renderCredibilityMeta(ice)}
               </div>
               <span class="badge badge-success">Active Unit: ${u.toUpperCase()}</span>
@@ -3549,12 +3810,11 @@
                 </thead>
                 <tbody>
                   ${ice.contracts
-                    .map(
-                      (c) => {
-                        const secVal = secU === 't'
-                          ? U ? U.formatPrice(c.cadTonne, 't', 'canola') : `$${Number(c.cadTonne).toFixed(2)}`
-                          : U ? U.formatPrice(c.cadBu, 'bu', 'canola') : `$${Number(c.cadBu).toFixed(2)}`;
-                        return `
+                    .map((c) => {
+                      const secVal = secU === 't'
+                        ? U ? U.formatPrice(c.cadTonne, 't', 'canola') : `$${Number(c.cadTonne).toFixed(2)}`
+                        : U ? U.formatPrice(c.cadBu, 'bu', 'canola') : `$${Number(c.cadBu).toFixed(2)}`;
+                      return `
                       <tr>
                         <td><strong>${escHtml(c.contract)}</strong></td>
                         <td class="mono num-col"><strong>${fmtIceVal(c.cadTonne, c.cadBu)}</strong></td>
@@ -3563,113 +3823,313 @@
                         <td class="mono num-col">${escHtml(c.volume)}</td>
                       </tr>
                     `;
-                      }
-                    )
+                    })
                     .join('')}
                 </tbody>
               </table>
             </div>
-            <p class="section-sub" style="margin-top:8px;font-size:12px;">World canola futures benchmark converted using SCIC/CGC standard weight (50 lb/bu · 44.09 bu/t). Subtract your local elevator's basis to verify cash bids.</p>
+            <p class="section-sub" style="margin-top:8px;font-size:12px;">World canola futures &amp; ICE options benchmark (SCIC/CGC 50 lb/bu · 44.09 bu/t). Subtract your local elevator's basis to verify SK cash bids.</p>
           </article>
-        `
-        : '';
-
-      let pdqCard = '';
-      if (pdq && pdq.quadrants) {
-        const quadKeys = ['nw', 'sw', 'ne', 'se'];
-        const activeQuad = pdq.quadrants[activeQuadKey] || pdq.quadrants.nw;
-        const fmtPdqCell = (bu, tonne, cropKey) => {
-          if (bu == null || tonne == null) return '<span class="muted">N/A</span>';
-          if (!U) return `<div><strong>$${Number(bu).toFixed(2)}</strong><span class="pdq-sub">($${Number(tonne).toFixed(0)}/t)</span></div>`;
-          const primary = u === 't' ? Number(tonne) : U.convertPrice(Number(bu), 'bu', u, cropKey);
-          const secondary = secU === 't' ? Number(tonne) : U.convertPrice(Number(bu), 'bu', secU, cropKey);
-          return `<div><strong>${U.formatPrice(primary, u, cropKey)}</strong><span class="pdq-sub">(${U.formatPrice(secondary, secU, cropKey, { decimals: secU === 't' ? 0 : 2, withUnit: true })})</span></div>`;
+        `;
+      } else {
+        const activeQuad = (pdq && pdq.quadrants && (pdq.quadrants[activeQuadKey] || pdq.quadrants.nw)) || {};
+        const forwardSpecs = {
+          wheat: {
+            title: `MGEX HRS Futures &amp; SK Wheat Forward Options (CAD/${u})`,
+            tier: 'Commission &amp; Broker Desk',
+            url: 'https://www.pdqinfo.ca/',
+            urlLabel: 'PDQ / Rayglen',
+            note: 'MGEX HRS futures &amp; options drive CWRS price discovery (60 lb/bu · 36.74 bu/t). Watch BoC CAD/USD and elevator protein spreads (13.5% vs 14.5%).',
+            rows: [
+              { label: 'Spot 1 CWRS 13.5% (Your Region)', p1: fmtCropVal(activeQuad.cwrsBu ?? 8.45, 'bu', 'cwrs', u), p2: fmtCropVal(activeQuad.cwrsBu ?? 8.45, 'bu', 'cwrs', secU), note: 'PDQ SK elevator avg' },
+              { label: 'Apr–May Deferred CWRS', p1: fmtCropRange(8.00, 8.25, 'bu', 'cwrs', u), p2: fmtCropRange(8.00, 8.25, 'bu', 'cwrs', secU), note: 'Central SK deferred target' },
+              { label: 'Spot 1 CPSR 11.5% (Your Region)', p1: fmtCropVal(activeQuad.cpsrBu ?? 7.45, 'bu', 'cpsr', u), p2: fmtCropVal(activeQuad.cpsrBu ?? 7.45, 'bu', 'cpsr', secU), note: 'Feed/milling spread' },
+              { label: 'Futures &amp; Options Strategy', p1: 'MGEX HRS Puts/Calls', p2: 'GTC Basis + Protein', note: 'Lock carry into spring' },
+            ],
+          },
+          durum: {
+            title: `CWAD Durum Forward Contracts &amp; Target Options (CAD/${u})`,
+            tier: 'Cash-Led Market (No Exchange)',
+            url: 'https://www.rayglen.com/grain-news/',
+            urlLabel: 'Rayglen / PDQ',
+            note: 'Durum has no liquid North American futures or options exchange (60 lb/bu · 36.74 bu/t). Manage price risk via staggered GTC deferred FOB targets and grade testing.',
+            rows: [
+              { label: 'Spot #1 CWAD 13.0% (SK PDQ)', p1: fmtCropVal(activeQuad.cwadBu ?? 7.83, 'bu', 'durum', u), p2: fmtCropVal(activeQuad.cwadBu ?? 7.83, 'bu', 'durum', secU), note: 'Nearby elevator cash' },
+              { label: 'Spring / Summer #1 FOB Target', p1: fmtCropVal(9.00, 'bu', 'durum', u), p2: fmtCropVal(9.00, 'bu', 'durum', secU), note: 'Deferred firm GTC target' },
+              { label: 'Off-Spec / Feed Durum', p1: fmtCropRange(6.00, 6.25, 'bu', 'durum', u), p2: fmtCropRange(6.00, 6.25, 'bu', 'durum', secU), note: 'Check vomitoxin/DON' },
+              { label: 'Hedging Mechanism', p1: 'Staggered GTC FOB', p2: 'Deferred Delivery', note: 'No futures exchange' },
+            ],
+          },
+          peas: {
+            title: `Yellow &amp; Green Peas Forward / AOG Contracts (CAD/${u})`,
+            tier: 'Broker &amp; Commission Desk',
+            url: 'https://www.rayglen.com/grain-news/',
+            urlLabel: 'Rayglen Pulses',
+            note: 'Pulses trade via cash and Act-of-God (AOG) forward production contracts (60 lb/bu · 36.74 bu/t). Watch India/China import duty updates closely.',
+            rows: [
+              { label: 'Spot #2 Yellow Peas (Your Region)', p1: fmtCropVal(activeQuad.peasBu ?? 10.42, 'bu', 'peas', u), p2: fmtCropVal(activeQuad.peasBu ?? 10.42, 'bu', 'peas', secU), note: 'PDQ SK cash avg' },
+              { label: '2027 New-Crop Yellow AOG', p1: fmtCropRange(10.50, 11.00, 'bu', 'peas', u), p2: fmtCropRange(10.50, 11.00, 'bu', 'peas', secU), note: '10–15 bu/ac AOG slice' },
+              { label: 'Green Peas Spot / AOG', p1: fmtCropRange(9.50, 10.50, 'bu', 'peas', u), p2: fmtCropRange(9.50, 10.50, 'bu', 'peas', secU), note: 'Watch bleach % specs' },
+              { label: 'Contract Options', p1: 'AOG Production', p2: 'Firm FOB Targets', note: 'Avoid bare short sales' },
+            ],
+          },
+          barley: {
+            title: `Barley Feedlot Benchmarks &amp; Malt Contract Options (CAD/${u})`,
+            tier: 'SK Broker &amp; Feedlot Desk',
+            url: 'https://www.rayglen.com/grain-news/',
+            urlLabel: 'Rayglen / Canfax',
+            note: 'Barley is cash-led by Lethbridge feedlot alley and Prairie maltsters (48 lb/bu · 45.93 bu/t). Always lab-test germination and chitting before locking feed.',
+            rows: [
+              { label: 'SK FOB Farm Feed Barley', p1: fmtCropRange(5.00, 5.25, 'bu', 'barley', u), p2: fmtCropRange(5.00, 5.25, 'bu', 'barley', secU), note: '48 lb+ test weight' },
+              { label: 'Lethbridge Feedlot Delivered Ref', p1: fmtCropVal(5.55, 'bu', 'barley', u), p2: fmtCropVal(5.55, 'bu', 'barley', secU), note: 'Freight-adjusted anchor' },
+              { label: 'Selected 2-Row Malt Barley', p1: fmtCropVal(6.25, 'bu', 'barley', u), p2: fmtCropVal(6.25, 'bu', 'barley', secU), note: 'Maltster spec premium' },
+              { label: 'Contract Options', p1: 'Deferred Bunk Del.', p2: 'Malt Sample Offer', note: 'Check corn import ceiling' },
+            ],
+          },
+          oats: {
+            title: `CBOT Oats Futures &amp; SK Milling Contracts (CAD/${u})`,
+            tier: 'Exchange &amp; Mill Desk',
+            url: 'https://www.rayglen.com/grain-news/',
+            urlLabel: 'Rayglen / CBOT',
+            note: 'Converted using official Canadian Imperial weight: 34 lb/bu (64.84 bu/t) — NOT US 32 lb/bu. Milling buyers demand heavy test weight and low glyphosate residue.',
+            rows: [
+              { label: 'East SK Mill Spot #2 Milling', p1: fmtCropRange(4.50, 5.00, 'bu', 'oats', u), p2: fmtCropRange(4.50, 5.00, 'bu', 'oats', secU), note: 'Delivered mill basis' },
+              { label: '2027 New-Crop Milling Del.', p1: fmtCropVal(4.00, 'bu', 'oats', u), p2: fmtCropVal(4.00, 'bu', 'oats', secU), note: 'Forward fall delivery' },
+              { label: 'Off-Spec / Feed Oats', p1: fmtCropRange(3.25, 3.60, 'bu', 'oats', u), p2: fmtCropRange(3.25, 3.60, 'bu', 'oats', secU), note: 'Light test weight discount' },
+              { label: 'Futures &amp; Options', p1: 'CBOT Oats Options', p2: 'Deferred Mill GTC', note: 'Lock Q1/Q2 mill slots' },
+            ],
+          },
+          lentils: {
+            title: `Lentils Spot &amp; New-Crop AOG Contracts (CAD/${u})`,
+            tier: 'SK Pulse Broker Desk',
+            url: 'https://www.rayglen.com/grain-news/',
+            urlLabel: 'Rayglen Pulses',
+            note: 'Lentils trade primarily on CAD/lb FOB farm (60 lb/bu · 36.74 bu/t) via broker desks with zero futures exchange; manage risk through staged cash &amp; AOG slices.',
+            rows: [
+              { label: 'Red Lentils Spot (#2)', p1: fmtCropRange(0.22, 0.24, 'lb', 'lentils', u), p2: fmtCropRange(0.22, 0.24, 'lb', 'lentils', secU), note: 'FOB farm · freight-sensitive' },
+              { label: 'Small Green Lentils (#1)', p1: fmtCropVal(0.25, 'lb', 'lentils', u), p2: fmtCropVal(0.25, 'lb', 'lentils', secU), note: 'Steady export demand' },
+              { label: 'Large Green Lentils (#2 / #1)', p1: fmtCropRange(0.30, 0.32, 'lb', 'lentils', u), p2: fmtCropRange(0.30, 0.32, 'lb', 'lentils', secU), note: 'Top grade premium' },
+              { label: 'Contract Options', p1: 'AOG New-Crop', p2: 'Firm FOB GTC', note: 'Australian supply watch' },
+            ],
+          },
+          flax: {
+            title: `Brown &amp; Yellow Flax Forward Contracts (CAD/${u})`,
+            tier: 'SK Specialty Broker Desk',
+            url: 'https://www.rayglen.com/grain-news/',
+            urlLabel: 'Rayglen Flax',
+            note: 'Flax is a cash-led specialty market (56 lb/bu · 39.37 bu/t) with strong carry rewards on deferred winter/spring FOB contracts.',
+            rows: [
+              { label: 'Spot #1 Brown Flax (SK FOB)', p1: fmtCropRange(16.00, 17.00, 'bu', 'flax', u), p2: fmtCropRange(16.00, 17.00, 'bu', 'flax', secU), note: 'Nearby farm pickup' },
+              { label: 'Moose Jaw Deferred (Feb Del.)', p1: fmtCropVal(16.78, 'bu', 'flax', u), p2: fmtCropVal(16.78, 'bu', 'flax', secU), note: 'Verified winter carry' },
+              { label: 'Spring GTC Target (#1 Brown)', p1: fmtCropVal(17.25, 'bu', 'flax', u), p2: fmtCropVal(17.25, 'bu', 'flax', secU), note: 'Tight Prairie supply' },
+              { label: 'Yellow Flax (#1 Milling)', p1: fmtCropVal(19.00, 'bu', 'flax', u), p2: fmtCropVal(19.00, 'bu', 'flax', secU), note: 'Limited buyer slots' },
+            ],
+          },
         };
-        const curve = (activeQuad && activeQuad.canolaCurve) || {};
-        const curvePairs = [
-          ['Spot', curve.spot],
-          ['Jan', curve.jan],
-          ['Feb', curve.feb],
-          ['Mar', curve.mar],
-          ['May', curve.may],
-          ['Jul', curve.jul],
-          ['Sep', curve.sep]
-        ].filter((pair) => Number.isFinite(Number(pair[1])));
-
-        pdqCard = `
+        const spec = forwardSpecs[selId] || forwardSpecs.wheat;
+        leftCard = `
           <article class="panel benchmark-card">
             <div class="section-header" style="margin-bottom:8px;">
               <div>
-                <h3>PDQ Saskatchewan Regional Cash Index (CAD/${u})</h3>
+                <h3>${spec.title}</h3>
                 <div class="cred-meta">
-                  <span class="cred-tier tier-commission">${escHtml(pdq.sourceTier || 'Producer Commission Index')}</span>
-                  <span class="cred-date">As of ${escHtml(pdq.asOf || getCoreMetrics(ed).issueDate)}</span>
-                  ${renderSourceLink(pdq.sourceUrl, 'PDQinfo.ca')}
-                  ${renderSourceLink(pdq.dailyReportUrl, 'PDQ Grain Table')}
-                  ${renderSourceLink(pdq.canolaCurveUrl, 'PDQ Canola Curve')}
+                  <span class="cred-tier tier-broker">${spec.tier}</span>
+                  <span class="cred-date">As of ${escHtml(issueDate)}</span>
+                  ${renderSourceLink(spec.url, spec.urlLabel)}
                 </div>
               </div>
-              <span class="badge badge-primary">${escHtml(activeQuad?.label || reg.label)} Focus</span>
+              <span class="badge badge-success">Active Unit: ${u.toUpperCase()}</span>
             </div>
             <div class="table-scroll">
               <table class="data-table compact-market-table">
                 <thead>
                   <tr>
-                    <th>SK Quadrant</th>
-                    <th class="num-col">1 CWRS 13.5</th>
-                    <th class="num-col">1 CWAD 13.0</th>
-                    <th class="num-col">1 CPSR 11.5</th>
-                    <th class="num-col">#1 Canola</th>
-                    <th class="num-col">#2 Y. Peas</th>
+                    <th>Contract / Option</th>
+                    <th class="num-col">CAD / ${u}</th>
+                    <th>Market Context</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${quadKeys
-                    .map((qk) => {
-                      const q = pdq.quadrants[qk];
-                      if (!q) return '';
-                      const isMatch = qk === activeQuadKey;
-                      return `
-                        <tr class="${isMatch ? 'your-zone-row' : ''}">
-                          <td>
-                            <div>${escHtml(q.label)}${isMatch ? ' <span class="badge badge-primary" style="margin-left:4px;font-size:10px;padding:1px 6px;">Your Region</span>' : ''}</div>
-                            <div class="pdq-sub">${escHtml(q.areas || '')}</div>
-                          </td>
-                          <td class="mono num-col">${fmtPdqCell(q.cwrsBu, q.cwrsTonne, 'cwrs')}</td>
-                          <td class="mono num-col">${fmtPdqCell(q.cwadBu, q.cwadTonne, 'durum')}</td>
-                          <td class="mono num-col">${fmtPdqCell(q.cpsrBu, q.cpsrTonne, 'cpsr')}</td>
-                          <td class="mono num-col">${fmtPdqCell(q.canolaBu, q.canolaTonne, 'canola')}</td>
-                          <td class="mono num-col">${fmtPdqCell(q.peasBu, q.peasTonne, 'peas')}</td>
-                        </tr>
-                      `;
-                    })
+                  ${spec.rows
+                    .map(
+                      (r) => `
+                    <tr>
+                      <td><strong>${r.label}</strong></td>
+                      <td class="mono num-col"><strong>${r.p1}</strong><div class="pdq-sub">(${r.p2}${String(r.p2).startsWith('$') ? `/${secU}` : ''})</div></td>
+                      <td>${escHtml(r.note)}</td>
+                    </tr>
+                  `
+                    )
                     .join('')}
                 </tbody>
               </table>
             </div>
-            ${
-              curvePairs.length
-                ? `
-              <div class="canola-curve-bar">
-                <span class="canola-curve-title">${escHtml(activeQuad.label)} PDQ Canola Deferred Curve (CAD/${u}):</span>
-                <div class="canola-curve-chips">
-                  ${curvePairs
-                    .map(([mo, val]) => {
-                      const cv = U ? U.formatPrice(U.convertPrice(Number(val), 'bu', u, 'canola'), u, 'canola') : `$${Number(val).toFixed(2)}`;
-                      return `<span class="curve-chip"><span>${escHtml(mo)}</span> <strong class="mono">${cv}</strong></span>`;
-                    })
-                    .join('')}
-                </div>
-              </div>
-            `
-                : ''
-            }
+            <p class="section-sub" style="margin-top:8px;font-size:12px;">${spec.note}</p>
           </article>
         `;
       }
 
-      stripEl.innerHTML = `${iceCard}${pdqCard}`;
-      stripEl.style.display = iceCard || pdqCard ? '' : 'none';
+      if (!isCattle) {
+        const quadKeys = ['nw', 'sw', 'ne', 'se'];
+        const activeQuad = (pdq && pdq.quadrants && (pdq.quadrants[activeQuadKey] || pdq.quadrants.nw)) || {};
+        const fmtPdqCell = (bu, tonne, cropKey) => {
+          if (bu == null && tonne == null) return '<span class="muted">N/A</span>';
+          if (!U) return `<div><strong>$${Number(bu).toFixed(2)}</strong><span class="pdq-sub">($${Number(tonne || 0).toFixed(0)}/t)</span></div>`;
+          const primary = u === 't' && tonne != null ? Number(tonne) : U.convertPrice(Number(bu), 'bu', u, cropKey);
+          const secondary = secU === 't' && tonne != null ? Number(tonne) : U.convertPrice(Number(bu), 'bu', secU, cropKey);
+          return `<div><strong>${U.formatPrice(primary, u, cropKey)}</strong><span class="pdq-sub">(${U.formatPrice(secondary, secU, cropKey, { decimals: secU === 't' ? 0 : 2, withUnit: true })})</span></div>`;
+        };
+
+        const pdqMapped = {
+          canola: { cols: [{ head: '#1 Canola', buF: 'canolaBu', tF: 'canolaTonne', cKey: 'canola' }], showCurve: true },
+          wheat: { cols: [{ head: '1 CWRS 13.5%', buF: 'cwrsBu', tF: 'cwrsTonne', cKey: 'cwrs' }, { head: '1 CPSR 11.5%', buF: 'cpsrBu', tF: 'cpsrTonne', cKey: 'cpsr' }], showCurve: false },
+          durum: { cols: [{ head: '1 CWAD 13.0%', buF: 'cwadBu', tF: 'cwadTonne', cKey: 'durum' }], showCurve: false },
+          peas: { cols: [{ head: '#2 Yellow Peas', buF: 'peasBu', tF: 'peasTonne', cKey: 'peas' }], showCurve: false },
+        };
+
+        if (pdq && pdq.quadrants && pdqMapped[selId]) {
+          const cfg = pdqMapped[selId];
+          const curve = (cfg.showCurve && activeQuad && activeQuad.canolaCurve) || {};
+          const curvePairs = cfg.showCurve
+            ? [
+                ['Spot', curve.spot],
+                ['Jan', curve.jan],
+                ['Feb', curve.feb],
+                ['Mar', curve.mar],
+                ['May', curve.may],
+                ['Jul', curve.jul],
+                ['Sep', curve.sep],
+              ].filter((pair) => Number.isFinite(Number(pair[1])))
+            : [];
+
+          rightCard = `
+            <article class="panel benchmark-card">
+              <div class="section-header" style="margin-bottom:8px;">
+                <div>
+                  <h3>PDQ SK Regional Cash &mdash; ${escHtml(meta.shortName)} (CAD/${u})</h3>
+                  <div class="cred-meta">
+                    <span class="cred-tier tier-commission">${escHtml(pdq.sourceTier || 'Producer Commission Index')}</span>
+                    <span class="cred-date">As of ${escHtml(pdq.asOf || issueDate)}</span>
+                    ${renderSourceLink(pdq.sourceUrl, 'PDQinfo.ca')}
+                    ${renderSourceLink(pdq.dailyReportUrl, 'PDQ Grain Table')}
+                    ${cfg.showCurve ? renderSourceLink(pdq.canolaCurveUrl, 'PDQ Canola Curve') : ''}
+                  </div>
+                </div>
+                <span class="badge badge-primary">${escHtml(activeQuad?.label || reg.label)} Focus</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table compact-market-table">
+                  <thead>
+                    <tr>
+                      <th>SK Quadrant</th>
+                      ${cfg.cols.map((c) => `<th class="num-col">${escHtml(c.head)}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${quadKeys
+                      .map((qk) => {
+                        const q = pdq.quadrants[qk];
+                        if (!q) return '';
+                        const isMatch = qk === activeQuadKey;
+                        return `
+                          <tr class="${isMatch ? 'your-zone-row' : ''}">
+                            <td>
+                              <div>${escHtml(q.label)}${isMatch ? ' <span class="badge badge-primary" style="margin-left:4px;font-size:10px;padding:1px 6px;">Your Region</span>' : ''}</div>
+                              <div class="pdq-sub">${escHtml(q.areas || '')}</div>
+                            </td>
+                            ${cfg.cols.map((c) => `<td class="mono num-col">${fmtPdqCell(q[c.buF], q[c.tF], c.cKey)}</td>`).join('')}
+                          </tr>
+                        `;
+                      })
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+              ${
+                curvePairs.length
+                  ? `
+                <div class="canola-curve-bar">
+                  <span class="canola-curve-title">${escHtml(activeQuad.label)} PDQ Canola Deferred Curve (CAD/${u}):</span>
+                  <div class="canola-curve-chips">
+                    ${curvePairs
+                      .map(([mo, val]) => {
+                        const cv = U ? U.formatPrice(U.convertPrice(Number(val), 'bu', u, 'canola'), u, 'canola') : `$${Number(val).toFixed(2)}`;
+                        return `<span class="curve-chip"><span>${escHtml(mo)}</span> <strong class="mono">${cv}</strong></span>`;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+              `
+                  : ''
+              }
+            </article>
+          `;
+        } else {
+          const nonPdqMap = {
+            barley: { unit: 'bu', cropKey: 'barley', vals: { nw: 5.00, sw: 5.25, ne: 5.00, se: 5.10 }, notes: { nw: 'Feedlot / FOB North', sw: 'Closest to Lethbridge pull', ne: 'Local cattle & malt pull', se: 'SE SK feed / rail' } },
+            oats: { unit: 'bu', cropKey: 'oats', vals: { nw: 4.50, sw: null, ne: 4.75, se: 5.00 }, notes: { nw: 'West-Central mill bid', sw: 'Thin SW oat acreage', ne: 'Yorkton / East SK mills', se: 'SE mill & US rail premium' } },
+            lentils: { unit: 'lb', cropKey: 'lentils', vals: { nw: 0.22, sw: 0.24, ne: 0.22, se: 0.23 }, notes: { nw: 'Red #2 FOB North-West', sw: 'Strongest SW pulse corridor', ne: 'East-Central FOB', se: 'SE SK pulse processors' } },
+            flax: { unit: 'bu', cropKey: 'flax', vals: { nw: 16.00, sw: 17.00, ne: 16.50, se: 16.50 }, notes: { nw: 'FOB farm pickup', sw: 'Moose Jaw / SW corridor', ne: 'East-Central SK FOB', se: 'SE SK delivered/FOB' } },
+          };
+          const np = nonPdqMap[selId] || nonPdqMap.barley;
+          const quadLabels = {
+            nw: { label: 'NW Sask', areas: 'Saskatoon · North Battleford · Rosetown' },
+            sw: { label: 'SW Sask', areas: 'Swift Current · Kindersley · Moose Jaw' },
+            ne: { label: 'NE Sask', areas: 'Melfort · Tisdale · Yorkton' },
+            se: { label: 'SE Sask', areas: 'Regina · Weyburn · Estevan' },
+          };
+          rightCard = `
+            <article class="panel benchmark-card">
+              <div class="section-header" style="margin-bottom:8px;">
+                <div>
+                  <h3>SK Regional Cash Bids &mdash; ${escHtml(meta.shortName)} (CAD/${u})</h3>
+                  <div class="cred-meta">
+                    <span class="cred-tier tier-broker">SK Regional Desk</span>
+                    <span class="cred-date">As of ${escHtml(issueDate)}</span>
+                    ${renderSourceLink('https://www.rayglen.com/grain-news/', 'Rayglen SK Desk')}
+                  </div>
+                </div>
+                <span class="badge badge-primary">${escHtml(quadLabels[activeQuadKey]?.label || reg.label)} Focus</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table compact-market-table">
+                  <thead>
+                    <tr>
+                      <th>SK Quadrant</th>
+                      <th class="num-col">CAD / ${u}</th>
+                      <th class="num-col">CAD / ${secU}</th>
+                      <th>Regional Basis Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${quadKeys
+                      .map((qk) => {
+                        const ql = (pdq && pdq.quadrants && pdq.quadrants[qk]) || quadLabels[qk];
+                        const rawVal = np.vals[qk];
+                        const isMatch = qk === activeQuadKey;
+                        return `
+                          <tr class="${isMatch ? 'your-zone-row' : ''}">
+                            <td>
+                              <div>${escHtml(ql.label)}${isMatch ? ' <span class="badge badge-primary" style="margin-left:4px;font-size:10px;padding:1px 6px;">Your Region</span>' : ''}</div>
+                              <div class="pdq-sub">${escHtml(ql.areas || '')}</div>
+                            </td>
+                            <td class="mono num-col"><strong>${rawVal != null ? fmtCropVal(rawVal, np.unit, np.cropKey, u) : '<span class="muted">N/A</span>'}</strong></td>
+                            <td class="mono num-col">${rawVal != null ? fmtCropVal(rawVal, np.unit, np.cropKey, secU) : '<span class="muted">N/A</span>'}</td>
+                            <td>${escHtml(np.notes[qk] || '')}</td>
+                          </tr>
+                        `;
+                      })
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          `;
+        }
+      }
+
+      stripEl.innerHTML = `${leftCard}${rightCard}`;
+      stripEl.style.display = leftCard || rightCard ? '' : 'none';
     }
 
     if (sourcesEl) {
@@ -3689,6 +4149,220 @@
         `
         )
         .join('');
+    }
+  }
+
+  function updateCattleMarketCalc() {
+    const outEl = document.getElementById('cattle-mkt-output');
+    const headEl = document.getElementById('cattle-mkt-head');
+    const wtEl = document.getElementById('cattle-mkt-weight');
+    const priceEl = document.getElementById('cattle-mkt-price');
+    const lpiEl = document.getElementById('cattle-mkt-lpi');
+    const costEl = document.getElementById('cattle-mkt-cost');
+    const premEl = document.getElementById('cattle-mkt-prem');
+    if (!outEl || !headEl || !wtEl || !priceEl || !lpiEl || !costEl || !premEl) return;
+
+    const U = window.BalerUnits;
+    const gUnit = U ? U.getUnit() : 'bu';
+    const liveU = gUnit === 'lb' ? 'lb' : 'cwt';
+
+    if (liveU !== activeCattleCalcUnit) {
+      const mult = liveU === 'lb' ? 0.01 : 100;
+      const dec = liveU === 'lb' ? 2 : 0;
+      priceEl.value = (Number(priceEl.value || 0) * mult).toFixed(dec);
+      lpiEl.value = (Number(lpiEl.value || 0) * mult).toFixed(dec);
+      priceEl.step = liveU === 'lb' ? '0.05' : '1';
+      lpiEl.step = liveU === 'lb' ? '0.05' : '1';
+      activeCattleCalcUnit = liveU;
+    }
+
+    const pLbl = document.getElementById('cattle-mkt-price-label');
+    const lLbl = document.getElementById('cattle-mkt-lpi-label');
+    if (pLbl) pLbl.textContent = `Market Price ($/${liveU})`;
+    if (lLbl) lLbl.textContent = `SCIC LPI Floor ($/${liveU})`;
+
+    const head = Math.max(1, parseFloat(headEl.value) || 0);
+    const weight = Math.max(100, parseFloat(wtEl.value) || 0);
+    const priceRaw = Math.max(0, parseFloat(priceEl.value) || 0);
+    const lpiRaw = Math.max(0, parseFloat(lpiEl.value) || 0);
+    const costPerHd = Math.max(0, parseFloat(costEl.value) || 0);
+    const premPerHd = Math.max(0, parseFloat(premEl.value) || 0);
+
+    const pricePerLb = liveU === 'lb' ? priceRaw : priceRaw / 100;
+    const lpiPerLb = liveU === 'lb' ? lpiRaw : lpiRaw / 100;
+
+    const grossPerHd = weight * pricePerLb;
+    const grossTotal = grossPerHd * head;
+    const lpiGrossPerHd = weight * lpiPerLb;
+    const totalCostPerHd = costPerHd + premPerHd;
+    const totalCostLot = totalCostPerHd * head;
+    const netPerHd = grossPerHd - totalCostPerHd;
+    const netLot = netPerHd * head;
+    const lpiNetPerHd = lpiGrossPerHd - totalCostPerHd;
+    const bePerLb = weight > 0 ? totalCostPerHd / weight : 0;
+    const bePerCwt = bePerLb * 100;
+
+    const ok = netPerHd >= 0;
+    const floorCovers = lpiNetPerHd >= 0;
+    const badgeCls = ok ? (floorCovers ? 'badge-success' : 'badge-warning') : 'badge-error';
+    const badgeTxt = ok
+      ? (floorCovers ? 'PROFITABLE · SCIC LPI FLOOR COVERS CASH COST' : 'PROFITABLE AT SPOT · MONITOR LPI DOWNSIDE FLOOR')
+      : 'BELOW CASH BREAK-EVEN · AUDIT FEED OR PURCHASE COST';
+
+    outEl.innerHTML = `
+      <div class="calc-row"><span>Gross Proceeds (${head.toLocaleString()} hd &times; ${weight.toLocaleString()} lb)</span><span class="mono">$${Math.round(grossTotal).toLocaleString()} ($${Math.round(grossPerHd).toLocaleString()}/hd)</span></div>
+      <div class="calc-row"><span>SCIC LPI Floor Guarantee (Net of $${premPerHd.toFixed(0)}/hd prem)</span><span class="mono">${lpiNetPerHd >= 0 ? '+' : '-'}$${Math.abs(Math.round(lpiNetPerHd)).toLocaleString()}/hd (Floor $${Math.round(lpiGrossPerHd).toLocaleString()}/hd)</span></div>
+      <div class="calc-row"><span>Total Cash Cost + LPI Premium</span><span class="mono" style="color:var(--error);">-$${Math.round(totalCostLot).toLocaleString()} ($${Math.round(totalCostPerHd).toLocaleString()}/hd)</span></div>
+      <div class="calc-row"><span>Cash Break-Even Price</span><span class="mono">$${bePerCwt.toFixed(2)}/cwt ($${bePerLb.toFixed(2)}/lb)</span></div>
+      <div class="calc-row calc-total">
+        <span>Estimated Net Cash Margin</span>
+        <span class="mono" style="color:${ok ? 'var(--success)' : 'var(--error)'};">
+          ${ok ? '+' : '-'}$${Math.abs(Math.round(netPerHd)).toLocaleString()}/hd (${ok ? '+' : '-'}$${Math.abs(Math.round(netLot)).toLocaleString()} total)
+        </span>
+      </div>
+      <div><span class="badge ${badgeCls}">${badgeTxt}</span></div>
+    `;
+  }
+
+  function renderCarryPresetsForCommodity(ed, selId) {
+    if (!els.carryPresets) return;
+    const crops = (ed && ed.crops) || {};
+    const U = window.BalerUnits;
+    const meta = getMarketProductMeta(selId);
+    const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+    const quad = crops.pdqRegional?.quadrants?.[reg.pdqQuadrant || 'nw'] || {};
+
+    const presetMap = {
+      canola: (crops.carryPresets || []).filter((p) => !/flax/i.test(p.label || '')).map((p) => ({ ...p, cropKey: 'canola', unit: 'bu' })),
+      wheat: [
+        { label: `${quad.label || 'SK'} CWRS (Spot→May)`, spot: quad.cwrsBu ?? 8.45, deferred: Number(((quad.cwrsBu ?? 8.45) + 0.35).toFixed(2)), months: 4, cropKey: 'cwrs', unit: 'bu' },
+        { label: 'Central SK CWRS (Spot→Jul)', spot: 8.15, deferred: 8.60, months: 6, cropKey: 'cwrs', unit: 'bu' },
+      ],
+      durum: [
+        { label: 'SK #1 CWAD (Spot→Summer $9)', spot: quad.cwadBu ?? 7.83, deferred: 9.00, months: 6, cropKey: 'durum', unit: 'bu' },
+        { label: 'SW SK CWAD (Spot→Apr)', spot: 7.82, deferred: 8.35, months: 4, cropKey: 'durum', unit: 'bu' },
+      ],
+      peas: [
+        { label: 'SK Yellow Peas (Spot→AOG)', spot: quad.peasBu ?? 10.42, deferred: 10.85, months: 5, cropKey: 'peas', unit: 'bu' },
+        { label: 'Green Peas (Spot→Spring)', spot: 9.50, deferred: 10.35, months: 4, cropKey: 'peas', unit: 'bu' },
+      ],
+      barley: [
+        { label: 'SK Feed Barley (Spot→Spring)', spot: 5.10, deferred: 5.45, months: 4, cropKey: 'barley', unit: 'bu' },
+        { label: 'Lethbridge Pull (Spot→May)', spot: 5.25, deferred: 5.65, months: 5, cropKey: 'barley', unit: 'bu' },
+      ],
+      oats: [
+        { label: 'East SK Milling Oats (Spot→Spring)', spot: 4.75, deferred: 5.10, months: 4, cropKey: 'oats', unit: 'bu' },
+        { label: 'SE SK #2 Oats (Spot→May)', spot: 5.00, deferred: 5.30, months: 5, cropKey: 'oats', unit: 'bu' },
+      ],
+      lentils: [
+        { label: 'Red Lentils #2 (Spot→Spring)', spot: 0.23, deferred: 0.25, months: 4, cropKey: 'lentils', unit: 'lb' },
+        { label: 'Large Green #1 (Spot→Spring)', spot: 0.31, deferred: 0.34, months: 4, cropKey: 'lentils', unit: 'lb' },
+      ],
+      flax: [
+        { label: 'Moose Jaw Flax (Dec→Feb)', spot: 15.51, deferred: 16.78, months: 2, cropKey: 'flax', unit: 'bu' },
+        { label: 'SK #1 Brown Flax (Spot→Spring)', spot: 16.50, deferred: 17.40, months: 4, cropKey: 'flax', unit: 'bu' },
+      ],
+    };
+
+    const list = presetMap[selId] || presetMap.canola;
+    els.carryPresets.innerHTML = '';
+    list.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill';
+      btn.textContent = p.label;
+      btn.addEventListener('click', () => {
+        const cKey = p.cropKey || meta.cropKey || 'canola';
+        const fromU = p.unit || 'bu';
+        activeCarryCropKey = cKey;
+        const u = U ? U.getUnit() : 'bu';
+        activeCarryUnit = u;
+        const dec = u === 'lb' ? 3 : 2;
+        const sp = U ? U.convertPrice(Number(p.spot), fromU, u, cKey) : Number(p.spot);
+        const df = U ? U.convertPrice(Number(p.deferred), fromU, u, cKey) : Number(p.deferred);
+        const st = U ? U.convertPrice(0.04, 'bu', u, cKey) : 0.04;
+        if (els.carrySpot) { els.carrySpot.value = sp.toFixed(dec); els.carrySpot.dataset.userEdited = 'true'; }
+        if (els.carryDef) { els.carryDef.value = df.toFixed(dec); els.carryDef.dataset.userEdited = 'true'; }
+        if (els.carryStorage) els.carryStorage.value = st.toFixed(u === 'lb' ? 4 : 2);
+        if (els.carryMonths) { els.carryMonths.value = String(p.months); els.carryMonths.dataset.userEdited = 'true'; }
+        updateCarryCalc();
+      });
+      els.carryPresets.appendChild(btn);
+    });
+    return list[0] || null;
+  }
+
+  function syncMarketsCalculators(ed, selId, forcePreset = false) {
+    const id = selId || getSelectedMarketCommodity();
+    const meta = getMarketProductMeta(id);
+    const isCattle = Boolean(meta.isCattle);
+
+    const cropTools = document.getElementById('markets-crop-tools');
+    const liveTools = document.getElementById('markets-livestock-tools');
+    if (cropTools) cropTools.classList.toggle('hidden', isCattle);
+    if (liveTools) liveTools.classList.toggle('hidden', !isCattle);
+
+    const U = window.BalerUnits;
+    const u = U ? U.getUnit() : 'bu';
+
+    if (isCattle) {
+      const cTitle = document.getElementById('cattle-calc-title');
+      const cBadge = document.getElementById('cattle-calc-badge');
+      if (cTitle) cTitle.textContent = `${meta.shortName} Margin & SCIC LPI Floor Calculator`;
+      if (cBadge) cBadge.textContent = `${meta.shortName} Tool`;
+
+      const headEl = document.getElementById('cattle-mkt-head');
+      const wtEl = document.getElementById('cattle-mkt-weight');
+      const priceEl = document.getElementById('cattle-mkt-price');
+      const lpiEl = document.getElementById('cattle-mkt-lpi');
+      const costEl = document.getElementById('cattle-mkt-cost');
+      const premEl = document.getElementById('cattle-mkt-prem');
+
+      if (forcePreset && headEl && wtEl && priceEl && lpiEl && costEl && premEl) {
+        const cBm = getLiveCattleBenchmarksSafe(ed);
+        const liveU = u === 'lb' ? 'lb' : 'cwt';
+        activeCattleCalcUnit = liveU;
+        const mult = liveU === 'lb' ? 0.01 : 1;
+        const dec = liveU === 'lb' ? 2 : 0;
+
+        const presets = {
+          feeder_calves: { head: 60, weight: 560, priceCwt: lookupSlsPriceSafe(560, 'steer', cBm) * 100, lpiCwt: cBm.lpiCalfCwt, cost: 1450, prem: 28 },
+          feeder_steers: { head: 80, weight: 850, priceCwt: lookupSlsPriceSafe(850, 'steer', cBm) * 100, lpiCwt: cBm.lpiFeederCwt, cost: 3350, prem: 32 },
+          fed_steers: { head: 100, weight: 1400, priceCwt: cBm.fedLiveCwt, lpiCwt: cBm.lpiFedCwt, cost: 3700, prem: 35 },
+        };
+        const p = presets[id] || presets.feeder_calves;
+        headEl.value = String(p.head);
+        wtEl.value = String(p.weight);
+        priceEl.value = (p.priceCwt * mult).toFixed(dec);
+        lpiEl.value = (p.lpiCwt * mult).toFixed(dec);
+        priceEl.step = liveU === 'lb' ? '0.05' : '1';
+        lpiEl.step = liveU === 'lb' ? '0.05' : '1';
+        costEl.value = String(p.cost);
+        premEl.value = String(p.prem);
+      }
+      updateCattleMarketCalc();
+    } else {
+      const titleEl = document.getElementById('carry-calc-title');
+      const badgeEl = document.getElementById('carry-calc-badge');
+      if (titleEl) titleEl.textContent = `Grain Carry vs. Interest Calculator — ${meta.shortName}`;
+      if (badgeEl) badgeEl.textContent = `${meta.shortName} Tool`;
+
+      const firstPreset = renderCarryPresetsForCommodity(ed, id);
+      if (forcePreset && firstPreset) {
+        const cKey = firstPreset.cropKey || meta.cropKey || 'canola';
+        const fromU = firstPreset.unit || 'bu';
+        activeCarryCropKey = cKey;
+        activeCarryUnit = u;
+        const dec = u === 'lb' ? 3 : 2;
+        const sp = U ? U.convertPrice(Number(firstPreset.spot), fromU, u, cKey) : Number(firstPreset.spot);
+        const df = U ? U.convertPrice(Number(firstPreset.deferred), fromU, u, cKey) : Number(firstPreset.deferred);
+        const st = U ? U.convertPrice(0.04, 'bu', u, cKey) : 0.04;
+        if (els.carrySpot) { els.carrySpot.value = sp.toFixed(dec); delete els.carrySpot.dataset.userEdited; }
+        if (els.carryDef) { els.carryDef.value = df.toFixed(dec); delete els.carryDef.dataset.userEdited; }
+        if (els.carryStorage) { els.carryStorage.value = st.toFixed(u === 'lb' ? 4 : 2); delete els.carryStorage.dataset.userEdited; }
+        if (els.carryMonths) { els.carryMonths.value = String(firstPreset.months || meta.defaultMonths || 4); delete els.carryMonths.dataset.userEdited; }
+      }
+      updateCarryCalc();
     }
   }
 
@@ -5652,33 +6326,39 @@
       els.carryRate.value = primeVal.toFixed(2);
     }
 
-    const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
-    const quad = ed?.crops?.pdqRegional?.quadrants?.[reg.pdqQuadrant || 'nw'] || null;
-    const firstPreset = (ed?.crops?.carryPresets || [])[0] || {};
-    const defaultSpot = quad?.canolaCurve?.spot ?? firstPreset.spot ?? core.canola.skSpotMidBu;
-    const defaultDef = quad?.canolaCurve?.may ?? firstPreset.deferred ?? Number((defaultSpot + 0.50).toFixed(2));
-    const defaultMonths = firstPreset.months ?? 5;
+    const selMktId = getSelectedMarketCommodity();
+    if (selMktId === 'canola') {
+      const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
+      const quad = ed?.crops?.pdqRegional?.quadrants?.[reg.pdqQuadrant || 'nw'] || null;
+      const firstPreset = (ed?.crops?.carryPresets || [])[0] || {};
+      const defaultSpot = quad?.canolaCurve?.spot ?? firstPreset.spot ?? core.canola.skSpotMidBu;
+      const defaultDef = quad?.canolaCurve?.may ?? firstPreset.deferred ?? Number((defaultSpot + 0.50).toFixed(2));
+      const defaultMonths = firstPreset.months ?? 5;
 
-    const U = window.BalerUnits;
-    const u = U ? U.getUnit() : 'bu';
-    activeCarryCropKey = 'canola';
-    activeCarryUnit = u;
-    const dec = u === 'lb' ? 3 : 2;
-    const convSpot = U ? U.convertPrice(Number(defaultSpot), 'bu', u, 'canola') : Number(defaultSpot);
-    const convDef = U ? U.convertPrice(Number(defaultDef), 'bu', u, 'canola') : Number(defaultDef);
-    const convStore = U ? U.convertPrice(0.04, 'bu', u, 'canola') : 0.04;
+      const U = window.BalerUnits;
+      const u = U ? U.getUnit() : 'bu';
+      activeCarryCropKey = 'canola';
+      activeCarryUnit = u;
+      const dec = u === 'lb' ? 3 : 2;
+      const convSpot = U ? U.convertPrice(Number(defaultSpot), 'bu', u, 'canola') : Number(defaultSpot);
+      const convDef = U ? U.convertPrice(Number(defaultDef), 'bu', u, 'canola') : Number(defaultDef);
+      const convStore = U ? U.convertPrice(0.04, 'bu', u, 'canola') : 0.04;
 
-    if (els.carrySpot && (forceReset || els.carrySpot.dataset.userEdited !== 'true')) {
-      els.carrySpot.value = convSpot.toFixed(dec);
-    }
-    if (els.carryDef && (forceReset || els.carryDef.dataset.userEdited !== 'true')) {
-      els.carryDef.value = convDef.toFixed(dec);
-    }
-    if (els.carryStorage && (forceReset || els.carryStorage.dataset.userEdited !== 'true')) {
-      els.carryStorage.value = convStore.toFixed(u === 'lb' ? 4 : 2);
-    }
-    if (els.carryMonths && (forceReset || els.carryMonths.dataset.userEdited !== 'true')) {
-      els.carryMonths.value = String(defaultMonths);
+      if (els.carrySpot && (forceReset || els.carrySpot.dataset.userEdited !== 'true')) {
+        els.carrySpot.value = convSpot.toFixed(dec);
+      }
+      if (els.carryDef && (forceReset || els.carryDef.dataset.userEdited !== 'true')) {
+        els.carryDef.value = convDef.toFixed(dec);
+      }
+      if (els.carryStorage && (forceReset || els.carryStorage.dataset.userEdited !== 'true')) {
+        els.carryStorage.value = convStore.toFixed(u === 'lb' ? 4 : 2);
+      }
+      if (els.carryMonths && (forceReset || els.carryMonths.dataset.userEdited !== 'true')) {
+        els.carryMonths.value = String(defaultMonths);
+      }
+      syncMarketsCalculators(ed, 'canola', false);
+    } else {
+      syncMarketsCalculators(ed, selMktId, forceReset);
     }
 
     const prepLabelEl = document.getElementById('prep-rate-label');
@@ -5694,30 +6374,165 @@
       els.prepRate.value = locVal.toFixed(2);
     }
 
-    updateCarryCalc();
     updatePrepayCalc();
   }
 
   function renderCropsTable(ed) {
     if (!els.cropsTbody) return;
     const crops = (ed && ed.crops) || {};
+    const liv = (ed && ed.livestock) || {};
     const rows = Array.isArray(crops.rows) ? crops.rows : [];
     const focus = profile.focus || 'mixed';
     const U = window.BalerUnits;
     const u = U ? U.getUnit() : 'bu';
+    const liveU = u === 'lb' ? 'lb' : 'cwt';
     const bench = U ? U.getCanonicalBenchmarks(ed) : null;
+    const selId = getSelectedMarketCommodity();
+    const meta = getMarketProductMeta(selId);
+    const isCattle = Boolean(meta.isCattle);
+    const core = getCoreMetrics(ed);
+
+    const titleEl = document.getElementById('markets-advice-title');
+    const subEl = document.getElementById('markets-advice-sub');
+    const badgeEl = document.getElementById('markets-advice-badge');
+    const toggleBtn = document.getElementById('markets-advice-toggle-all');
+
+    if (titleEl) {
+      titleEl.textContent = (!isCattle && marketsAdviceShowAll)
+        ? 'All Saskatchewan Crops — Price Advice & Marketing Playbook'
+        : `${meta.name} — Price Advice & Marketing Playbook`;
+    }
+    if (subEl) {
+      subEl.textContent = isCattle
+        ? 'Live Saskatchewan cattle marketing & SCIC LPI advice tailored strictly to the cattle class selected above (Markets page only).'
+        : (marketsAdviceShowAll
+          ? 'Comparing all Saskatchewan crops in the active unit of measure.'
+          : 'Tailored strictly to the crop selected in the Markets chart above (page-local selection).');
+    }
+    if (badgeEl) {
+      badgeEl.textContent = isCattle
+        ? `${meta.shortName} Only`
+        : (marketsAdviceShowAll ? 'All Crops' : 'Selected Product Only');
+    }
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('hidden', isCattle);
+      toggleBtn.textContent = marketsAdviceShowAll ? `Show ${meta.shortName} Only` : 'Compare All Crops';
+    }
+
+    if (isCattle) {
+      const cBm = getLiveCattleBenchmarksSafe(ed);
+      const fmtCwt = (cwt) => (liveU === 'lb' ? `$${(Number(cwt) / 100).toFixed(2)}/lb` : `$${Number(cwt).toFixed(2)}/cwt`);
+      const fmtLb = (lb) => (liveU === 'lb' ? `$${Number(lb).toFixed(2)}/lb` : `$${(Number(lb) * 100).toFixed(2)}/cwt`);
+      const sls500 = lookupSlsPriceSafe(500, 'steer', cBm);
+      const sls600 = lookupSlsPriceSafe(600, 'steer', cBm);
+      const sls800 = lookupSlsPriceSafe(800, 'steer', cBm);
+      const sls900 = lookupSlsPriceSafe(900, 'steer', cBm);
+
+      const cattleAdviceMap = {
+        feeder_calves: {
+          product: 'Feeder Calves (SK · 500–600 lb)',
+          pill: `${fmtLb(sls600)}–${fmtLb(sls500)}/${liveU} · SCIC LPI Calf Floor ${fmtCwt(cBm.lpiCalfCwt)}`,
+          bid: `SLS 500 lb steers $5.90–$7.04/lb · 600 lb steers $5.20–$6.07/lb`,
+          sourceTier: 'SK Auction & Crown',
+          asOf: liv.summaryDate || core.issueDate,
+          sourceUrl: liv.slsUrl || 'https://www.saskatoonlivestocksales.com/',
+          sourceLabel: 'SLS / SCIC LPI',
+          basisNote: '500–700 lb steers gained +$7–$10/cwt WoW as tight Western herd supply keeps backgrounding demand firm.',
+          officialRef: 'SCIC LPI Calf seasonal purchase window opens Feb–mid-June 2027 (covers Sept–Feb marketings).',
+          tone: 'success',
+          signal: 'Lock LPI Floor / Background',
+          advice: 'Compare winter feed cost per lb of gain against spring grass demand. Set an LPI Calf coverage watch list ahead of the February opening window.',
+          playbook: [
+            'Verify CCIA RFID tags and Saskatchewan Premises ID (PID) before January presort ring drop-offs at SLS, Heartland, or Northern Livestock.',
+            'Model calf backgrounding vs. direct sale in the Cattle Margin Calculator above — cheap SK feed barley ($5.00–$5.25/bu) supports economical winter gain.',
+            'Prepare your SCIC LPI Connect login ahead of the February–June LPI Calf window to lock CAD price floors without margin calls.',
+          ],
+        },
+        feeder_steers: {
+          product: 'Feeder Steers & Yearlings (SK · 700–900 lb)',
+          pill: `${fmtLb(sls900)}–${fmtLb(sls800)}/${liveU} · SCIC LPI Feeder Floor ${fmtCwt(cBm.lpiFeederCwt)}`,
+          bid: `SLS 800 lb steers $4.30–$4.61/lb · 900 lb steers $4.00–$4.25/lb`,
+          sourceTier: 'SK Auction & Crown',
+          asOf: liv.summaryDate || core.issueDate,
+          sourceUrl: liv.canfaxUrl || 'https://abpdaily.com/cattle-report/',
+          sourceLabel: 'Canfax / SCIC LPI',
+          basisNote: 'Feeder steers +$1/cwt WoW; SCIC/Western LPI Feeder coverage runs $436/cwt (Mar 22), $438/cwt (May 17), and $444/cwt (Sep 6).',
+          officialRef: 'SCIC LPI Feeder policies are available year-round Tue–Thu 3:00 PM–12:00 AM SK CST (12–36 wk terms).',
+          tone: 'success',
+          signal: 'Layer SCIC LPI Floor',
+          advice: 'Feeder prices sit near multi-year highs; layering a May 17 ($438/cwt) or Sep 6 ($444/cwt) SCIC LPI policy protects equity while keeping upside open.',
+          playbook: [
+            'Check Tue–Thu SK CST LPI Feeder premium tables weekly — LPI settles automatically on Monday claim windows during the final 4 weeks of the policy.',
+            'Benchmark your cost of gain against $5.00–$5.25/bu FOB SK feed barley before extending backgrounding past 850 lb.',
+            'Compare presort video/ring bids against direct feedlot pickup to save commission and shrink on uniform 800–900 lb steer lots.',
+          ],
+        },
+        fed_steers: {
+          product: 'Fed Slaughter Steers (SK / AB Direct)',
+          pill: `Live ${fmtCwt(cBm.fedLiveCwt)} · Rail ${fmtCwt(cBm.fedRailCwt)} · LPI Fed ${fmtCwt(cBm.lpiFedCwt)}`,
+          bid: `AB Direct $485.00/cwt rail del · Mid-to-upper $280s/cwt live avg`,
+          sourceTier: 'Industry & Exchange',
+          asOf: liv.summaryDate || core.issueDate,
+          sourceUrl: liv.canfaxUrl || 'https://abpdaily.com/cattle-report/',
+          sourceLabel: 'Canfax / ABP Daily',
+          basisNote: 'AB/NE basis sits at -$10.50/cwt with early Jan–early Feb packer lift; CME Live Cattle holds Dec 221.45 / Feb 227.05 / Apr 230.15 USD/cwt.',
+          officialRef: 'SCIC LPI Fed Index: Mar 22 $288 · May 17 $302 · Jun 14 $306/cwt.',
+          tone: 'success',
+          signal: 'Price Into Spring Carry',
+          advice: 'Spring LPI Fed floors ($302–$306/cwt May–Jun) carry a $14–$18/cwt premium over March; price current showlists steadily and protect spring placements with LPI.',
+          playbook: [
+            'Watch Alberta vs. Nebraska basis (-$10.50/cwt) alongside BoC CAD/USD (0.6974) when choosing live vs. dressed rail packer grids.',
+            'Lock SCIC LPI Fed coverage on Tue–Thu SK CST windows for May–June finish pens where floors top $302–$306/cwt.',
+            'Market D1/D2 cull cows ($1.90–$2.20/lb SLS) cleanly ahead of late-winter seasonal volume surges to capture firm boner demand ($234.36/cwt).',
+          ],
+        },
+      };
+
+      const ca = cattleAdviceMap[selId] || cattleAdviceMap.fed_steers;
+      els.cropsTbody.innerHTML = `
+        <tr>
+          <td><strong>${escHtml(ca.product)}</strong></td>
+          <td class="mono">
+            <div class="active-unit-bench">${escHtml(ca.pill)}</div>
+            <div>${escHtml(ca.bid)}</div>
+            ${renderCredibilityMeta(ca)}
+          </td>
+          <td>
+            <div>${escHtml(ca.basisNote)}</div>
+            <div class="official-ref-line"><strong>Official ref:</strong> ${escHtml(ca.officialRef)}</div>
+          </td>
+          <td>
+            <span class="badge ${toneBadgeClass(ca.tone)}" style="margin-bottom:4px;">${escHtml(ca.signal)}</span>
+            <div>${escHtml(ca.advice)}</div>
+          </td>
+        </tr>
+      `;
+      if (els.grainPlaybook) {
+        els.grainPlaybook.innerHTML = ca.playbook.map((p) => `<li>${escHtml(p)}</li>`).join('');
+      }
+      return;
+    }
+
     const isCattleCrop = (r) => /barley|feed|oats/i.test(r.crop || '');
-    const ordered =
-      focus === 'cattle'
-        ? [...rows.filter(isCattleCrop), ...rows.filter((r) => !isCattleCrop(r))]
-        : rows;
+    let ordered = focus === 'cattle'
+      ? [...rows.filter(isCattleCrop), ...rows.filter((r) => !isCattleCrop(r))]
+      : rows;
+
+    if (!marketsAdviceShowAll) {
+      const matched = rows.filter((r) => meta.match && meta.match.test(r.crop || ''));
+      if (matched.length) ordered = matched;
+    }
 
     els.cropsTbody.innerHTML = ordered
       .map((r) => {
-        const matched = focus === 'cattle' && isCattleCrop(r);
+        const matchedFeed = focus === 'cattle' && isCattleCrop(r);
         let unitPillHtml = '';
+        let displayCropName = r.crop;
+        if (!marketsAdviceShowAll && (selId === 'oats' || selId === 'lentils')) {
+          displayCropName = meta.name;
+        }
         if (U && bench) {
-          const cKey = U.resolveCropKey(r.crop || '');
+          const cKey = (!marketsAdviceShowAll && meta.cropKey) ? meta.cropKey : U.resolveCropKey(r.crop || '');
           const bRow = bench.cropById[cKey] || bench.cropById[cKey.replace('_peas', '').replace('red_', '')] || null;
           if (bRow && bRow.low != null && bRow.high != null) {
             const cLow = U.convertPrice(bRow.low, bRow.unit, u, cKey);
@@ -5729,8 +6544,8 @@
           }
         }
         return `
-        <tr class="${matched ? 'focus-match-row' : ''}">
-          <td><strong>${escHtml(r.crop)}</strong>${matched ? ' <span class="badge badge-warning" style="font-size:10px;padding:1px 6px;">Feed Match</span>' : ''}</td>
+        <tr class="${matchedFeed ? 'focus-match-row' : ''}">
+          <td><strong>${escHtml(displayCropName)}</strong>${matchedFeed ? ' <span class="badge badge-warning" style="font-size:10px;padding:1px 6px;">Feed Match</span>' : ''}</td>
           <td class="mono">
             ${unitPillHtml}
             <div>${escHtml(r.bid)}</div>
@@ -5748,6 +6563,55 @@
       `;
       })
       .join('');
+
+    if (els.grainPlaybook) {
+      const primeTxt = `${Number(core.prime?.rate || 4.95).toFixed(2)}%`;
+      const fxTxt = `${Number(core.fx?.usdPerCad || 0.6974).toFixed(4)} / ${Number(core.fx?.cadPerUsd || 1.4339).toFixed(4)}`;
+      const cropPlaybooks = {
+        canola: crops.playbook && crops.playbook.length ? crops.playbook : [
+          `Set GTC targets into May–Jul PDQ Canola carry ($16.69–$17.16/bu) while ICE Mar '27 trades rangebound near $790/t.`,
+          `At ~${primeTxt} prime, test bin carry vs. interest (~$0.11/bu/mo) using the Grain Carry Calculator above or offset interest with 0% APP.`,
+          `Track the BoC CAD/USD rate (${fxTxt}) alongside Vancouver export basis when evaluating local SK crusher specials.`,
+        ],
+        wheat: [
+          `Pull elevator protein spreads (13.5% vs. 14.5% CWRS) before pricing — blending high-protein bins can add $0.20–$0.40/bu.`,
+          `Use the Grain Carry Calculator above at ~${primeTxt} prime to confirm Apr–May deferred CWRS bids beat winter storage and interest costs.`,
+          `Watch MGEX HRS futures alongside the BoC CAD/USD rate (${fxTxt}) for basis narrowing opportunities in late winter.`,
+        ],
+        durum: [
+          `Because Durum has no liquid futures exchange, layer staggered GTC FOB farm targets ($8.50–$9.00+/bu) for #1/#2 CWAD 13.0%+ lots.`,
+          `Confirm CGC grade, HVK %, and DON/vomitoxin lab specs on every bin before signing firm deferred delivery contracts.`,
+          `Compare off-spec feed durum bids ($6.00–$6.25/bu) against local feed barley pricing before discounting borderline milling lots.`,
+        ],
+        peas: [
+          `Consider locking 10–15 bu/ac of 2027 new-crop yellow peas on Act-of-God (AOG) contracts ($10.50–$11.00/bu) to de-risk tariff swings.`,
+          `Keep green pea samples graded for bleach % and split tolerance — top #2 green lots carry a reliable spread over off-spec feed peas.`,
+          `Avoid bare short forward contracts on pulses; insist on AOG clauses given Saskatchewan drought and import duty volatility.`,
+        ],
+        barley: [
+          `Lab-test germination, chitting, and protein before selling as feed — selected malt barley (~$6.25/bu) pays a ~$1.00+/bu premium over feed.`,
+          `Compare FOB farm feed barley ($5.00–$5.25/bu) against Lethbridge delivered values minus your local Super-B freight rate.`,
+          `Verify test weight (48 lb/bu minimum) on 2026 bins early, as buyers discount light-bushel-weight barley sharply.`,
+        ],
+        oats: [
+          `Always verify quotes on the official Canadian Imperial 34 lb/bu standard (64.84 bu/t) — never confuse with the US 32 lb/bu standard.`,
+          `Confirm mill glyphosate-free declarations and heavy test weights early to capture East SK $4.50–$5.00/bu milling premiums.`,
+          `Compare spot milling slots against 2027 new-crop bids ($4.00/bu) in the Carry Calculator before holding bins past spring road bans.`,
+        ],
+        lentils: [
+          `Price red lentils ($0.22–$0.24/lb) and large greens ($0.30–$0.32/lb) in staged FOB farm slices rather than single-day sales.`,
+          `Watch Australian lentil harvest competition and Indian pulse import policy headlines for sharp short-term FOB rallies.`,
+          `Test 2027 seed germination and Ascochyta disease levels early on bin-run pulse seed lots before committing inventory.`,
+        ],
+        flax: [
+          `Flax carries strong seasonal winter premiums — test Moose Jaw/SK Feb–Apr deferred bids ($16.78–$17.25/bu) in the Carry Calculator above.`,
+          `Clean and grade #1 brown flax samples cleanly; dockage and frost-damaged lots face steeper broker discounts than tight #1 milling specs.`,
+          `Place firm GTC FOB farm targets above $17.00/bu rather than chasing thin daily spot bids.`,
+        ],
+      };
+      const pbList = (!marketsAdviceShowAll && cropPlaybooks[selId]) ? cropPlaybooks[selId] : (crops.playbook || cropPlaybooks.canola);
+      els.grainPlaybook.innerHTML = pbList.map((p) => `<li>${escHtml(p)}</li>`).join('');
+    }
   }
 
   function renderDeadlinesAndGrants(ed) {
@@ -5867,35 +6731,7 @@
     }
 
     renderCropsTable(ed);
-    els.grainPlaybook.innerHTML = (crops.playbook || []).map((p) => `<li>${escHtml(p)}</li>`).join('');
-
-    els.carryPresets.innerHTML = '';
-    (crops.carryPresets || []).forEach((p) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'pill';
-      btn.textContent = p.label;
-      btn.addEventListener('click', () => {
-        const U = window.BalerUnits;
-        const cKey = /flax/i.test(p.label || '') ? 'flax' : (/wheat|cwrs/i.test(p.label || '') ? 'cwrs' : 'canola');
-        activeCarryCropKey = cKey;
-        const u = U ? U.getUnit() : 'bu';
-        activeCarryUnit = u;
-        const dec = u === 'lb' ? 3 : 2;
-        const sp = U ? U.convertPrice(Number(p.spot), 'bu', u, cKey) : Number(p.spot);
-        const df = U ? U.convertPrice(Number(p.deferred), 'bu', u, cKey) : Number(p.deferred);
-        const st = U ? U.convertPrice(0.04, 'bu', u, cKey) : 0.04;
-        els.carrySpot.value = sp.toFixed(dec);
-        els.carryDef.value = df.toFixed(dec);
-        if (els.carryStorage) els.carryStorage.value = st.toFixed(u === 'lb' ? 4 : 2);
-        els.carryMonths.value = p.months;
-        els.carrySpot.dataset.userEdited = 'true';
-        els.carryDef.dataset.userEdited = 'true';
-        els.carryMonths.dataset.userEdited = 'true';
-        updateCarryCalc();
-      });
-      els.carryPresets.appendChild(btn);
-    });
+    syncMarketsCalculators(ed, getSelectedMarketCommodity(), true);
 
     // Livestock
     const liv = ed.livestock || {};
@@ -7987,22 +8823,72 @@
       if (ed) {
         renderMarketsBenchmarks(ed);
         renderCropsTable(ed);
+        syncMarketsCalculators(ed, getSelectedMarketCommodity(), false);
+      } else {
+        updateCarryCalc();
+        updateCattleMarketCalc();
       }
-      updateCarryCalc();
     });
 
     syncButtons(U ? U.getUnit() : 'bu');
+  }
+
+  function initMarketsReactivity() {
+    // 1. Strictly page-local Markets dropdown listener (in-memory only, never leaks to other tabs)
+    window.addEventListener('baler:markets-commodity-change', (ev) => {
+      const nextId = (ev && ev.detail && ev.detail.commodity) || getSelectedMarketCommodity();
+      const userChanged = Boolean(ev && ev.detail && ev.detail.userChanged);
+      if (userChanged) marketsAdviceShowAll = false;
+      const ed = getActiveEdition();
+      if (!ed) return;
+      renderMarketsBenchmarks(ed);
+      syncMarketsCalculators(ed, nextId, userChanged || isLivestockMarketCommodity(nextId));
+      renderCropsTable(ed);
+    });
+
+    // 2. Compare All Crops / Selected Product Only toggle on the final advice table
+    const toggleBtn = document.getElementById('markets-advice-toggle-all');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        marketsAdviceShowAll = !marketsAdviceShowAll;
+        const ed = getActiveEdition();
+        if (ed) renderCropsTable(ed);
+      });
+    }
+
+    // 3. Live inputs on the Markets Cattle Margin & SCIC LPI Floor Calculator
+    ['cattle-mkt-head', 'cattle-mkt-weight', 'cattle-mkt-price', 'cattle-mkt-lpi', 'cattle-mkt-cost', 'cattle-mkt-prem'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', updateCattleMarketCalc);
+        el.addEventListener('change', updateCattleMarketCalc);
+      }
+    });
+
+    // 4. Jump straight from Markets Cattle Calculator into Economics Tab A -> Cattle Herd Studio
+    const studioLink = document.getElementById('cattle-calc-open-studio');
+    if (studioLink) {
+      studioLink.addEventListener('click', () => {
+        setTimeout(() => {
+          if (typeof window.BalerOpenCattleStudio === 'function') {
+            window.BalerOpenCattleStudio();
+          }
+        }, 60);
+      });
+    }
   }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       init();
       initGlobalUnitSwitcher();
+      initMarketsReactivity();
       initSkLiveRadar();
     }, { once: true });
   } else {
     init();
     initGlobalUnitSwitcher();
+    initMarketsReactivity();
     initSkLiveRadar();
   }
 })();
