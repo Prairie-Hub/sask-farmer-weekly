@@ -1012,7 +1012,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         const after = document.querySelectorAll('#bai-farm-list .bai-saved-row').length;
                         const holisticAfter = document.querySelector('#bai-portfolio-holistic-card')?.textContent || '';
                         const hasCopy = (document.getElementById('bai-farm-list')?.textContent || '').includes('(Copy)');
-                        const hasLandSummary = Boolean(document.getElementById('bai-fp-land-summary')?.textContent?.includes('Owned'));
+                        const hasLandSummary = Boolean(holisticAfter.includes('Owned') && !document.getElementById('bai-farm-profile-form'));
                         const ovf = document.documentElement.scrollWidth > window.innerWidth + 1;
                         return { before, after, hasCopy, hasHolisticPie, holisticUpdated: holisticBefore !== holisticAfter, hasLandSummary, ovf };
                     }"""
