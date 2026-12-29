@@ -384,15 +384,18 @@ td.num {
 .bt-cab-theme-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 0.3rem 0.7rem;
-  min-height: 32px;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  flex-shrink: 0;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;

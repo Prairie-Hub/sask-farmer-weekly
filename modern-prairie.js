@@ -147,18 +147,20 @@ function initSingleTabView() {
 }
 
 function initStickyProfileBadge() {
-  if (document.getElementById("bt-active-profile")) return;
-
-  const badge = document.createElement("div");
-  badge.className = "bt-profile-pill";
-  badge.id = "bt-active-profile";
-  badge.setAttribute("aria-live", "polite");
+  if (document.getElementById("bt-cab-theme-btn")) return;
 
   const themeBtn = document.createElement("button");
   themeBtn.type = "button";
   themeBtn.id = "bt-cab-theme-btn";
   themeBtn.className = "bt-cab-theme-btn";
-  themeBtn.setAttribute("aria-label", "Toggle Night Cab Dark Mode");
+
+  function applyThemeIcon(theme) {
+    const isDark = theme === "dark";
+    themeBtn.textContent = isDark ? "\u2600\uFE0F" : "\uD83C\uDF19";
+    const lbl = isDark ? "Switch to Daylight Mode" : "Switch to Night Cab Dark Mode";
+    themeBtn.title = lbl;
+    themeBtn.setAttribute("aria-label", lbl);
+  }
 
   let savedTheme = null;
   try {
@@ -168,7 +170,7 @@ function initStickyProfileBadge() {
   document.documentElement.setAttribute("data-theme", activeTheme);
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", activeTheme === "dark" ? "#0c0a09" : "#FAF8F3");
-  themeBtn.textContent = activeTheme === "dark" ? "\u2600\uFE0F Daylight" : "\uD83C\uDF19 Cab Mode";
+  applyThemeIcon(activeTheme);
 
   themeBtn.addEventListener("click", () => {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -179,63 +181,16 @@ function initStickyProfileBadge() {
     try {
       localStorage.setItem("bt-theme", next);
     } catch { /* ignore */ }
-    themeBtn.textContent = next === "dark" ? "\u2600\uFE0F Daylight" : "\uD83C\uDF19 Cab Mode";
+    applyThemeIcon(next);
   });
 
-  // Mount cleanly inside the consolidated #sticky-filter-bar (avoiding duplicate sticky bars)
-  const stickyMeta = document.querySelector("#sticky-filter-bar .sticky-filter-meta");
-  if (stickyMeta) {
-    stickyMeta.insertBefore(themeBtn, stickyMeta.firstChild);
-    stickyMeta.insertBefore(badge, stickyMeta.firstChild);
+  const userPill = document.getElementById("bai-user-pill");
+  if (userPill && userPill.parentNode) {
+    userPill.parentNode.insertBefore(themeBtn, userPill.nextSibling);
   } else {
-    const existingNav = document.querySelector("header nav, nav");
-    if (!existingNav) return;
-    const bar = document.createElement("div");
-    bar.className = "bt-sticky-bar";
-    existingNav.parentNode.insertBefore(bar, existingNav);
-    bar.appendChild(badge);
-    bar.appendChild(themeBtn);
-    bar.appendChild(existingNav);
+    const fallbackMeta = document.querySelector("#sticky-filter-bar .sticky-filter-meta");
+    if (fallbackMeta) fallbackMeta.insertBefore(themeBtn, fallbackMeta.firstChild);
   }
-
-  function refreshBadge() {
-    const zoneSel = document.getElementById("sticky-zone-select");
-    const opSel = document.getElementById("sticky-focus-select");
-
-    const activeZoneBtn = document.querySelector(
-      "[data-zone].active, [data-zone][aria-pressed='true']"
-    );
-    const activeOpBtn = document.querySelector(
-      "[data-operation].active, [data-operation][aria-pressed='true']"
-    );
-
-    const activeZone =
-      (zoneSel && zoneSel.options[zoneSel.selectedIndex]?.textContent.trim()) ||
-      activeZoneBtn?.dataset.zone ||
-      activeZoneBtn?.textContent.trim() ||
-      "Dark Brown (Central)";
-
-    const activeOp =
-      (opSel && opSel.options[opSel.selectedIndex]?.textContent.trim()) ||
-      activeOpBtn?.dataset.operation ||
-      activeOpBtn?.textContent.trim() ||
-      "Mixed Farm";
-
-    badge.textContent = `\uD83C\uDF3E ${activeZone} \u00B7 ${activeOp}`;
-  }
-
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("button, [data-zone], [data-operation]")) {
-      setTimeout(refreshBadge, 50);
-    }
-  });
-  document.addEventListener("change", (e) => {
-    if (e.target.matches("#sticky-zone-select, #sticky-focus-select")) {
-      setTimeout(refreshBadge, 30);
-    }
-  });
-
-  refreshBadge();
 }
 
 /**
