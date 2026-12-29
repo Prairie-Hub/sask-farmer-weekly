@@ -91,6 +91,8 @@ function sanitizeFarmContext(farmProfile, permissions) {
         plotName: cleanText(p.plotName || `Plot ${idx + 1}`, 80),
         crop: cleanText(p.crop || 'Canola', 60),
         landType: ['crop', 'hay', 'pasture'].includes(p.landType) ? p.landType : 'crop',
+        isCustomCrop: Boolean(p.isCustomCrop),
+        yieldUnit: ['bu', 't', 'cwt', 'lb'].includes(p.yieldUnit) ? p.yieldUnit : (p.landType === 'hay' ? 't' : 'bu'),
         acres: Number(p.acres) || 0,
         ownershipType: ['owned', 'rented', 'split'].includes(p.ownershipType) ? p.ownershipType : 'owned',
         ownedAcres: p.ownedAcres != null ? Number(p.ownedAcres) || 0 : undefined,
@@ -148,6 +150,7 @@ function sanitizeFarmContext(farmProfile, permissions) {
         herdGroups: Array.isArray(lp.herdGroups) ? lp.herdGroups.slice(0, 16).map((g) => ({
           id: cleanText(g.id || '', 64),
           animalClass: cleanText(g.animalClass || 'cow', 32),
+          species: cleanText(g.species || (g.animalClass === 'custom' ? 'Custom' : 'Cattle'), 40),
           name: cleanText(g.name || '', 80),
           headCount: Number(g.headCount) || 0,
           sex: cleanText(g.sex || 'mixed', 16),

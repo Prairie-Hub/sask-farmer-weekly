@@ -1722,8 +1722,17 @@ class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
           inventory: [
             { crop: 'Canola', bushelsInBin: 20000, contractedPct: 35, avgContractedPrice: 16.5, storageCapacityBu: 30000 },
           ],
+          plots: [
+            { plotName: 'Irrigated South', crop: 'Potatoes', isCustomCrop: true, yieldUnit: 'cwt', acres: 160, ownershipType: 'owned', expectedYield: 350, targetPrice: 14.5 },
+          ],
+          livestockProfile: {
+            enabled: true,
+            herdGroups: [
+              { animalClass: 'custom', species: 'Sheep', name: 'Market Lambs', headCount: 40, sex: 'other', ageMonths: 6, weightLb: 110, role: 'market', saleMonth: 10, pricePerLb: 3.10 },
+            ],
+          },
           balanceSheet: { ownedLandValuePerAc: 2800, machineryValue: 650000, operatingLocLimit: 400000, termDebtTotal: 900000, annualDebtService: 85000 },
-          aiSharing: { inventory: true },
+          aiSharing: { inventory: true, crops: true, livestock: true },
         });
         let aSrc = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
         aSrc = aSrc.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
@@ -1742,6 +1751,9 @@ class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
         self.assertTrue(s["aiSharing"]["inventory"])
         self.assertEqual(out["ctx"]["cropYear"], 2027)
         self.assertEqual(out["ctx"]["inventory"][0]["unpricedBushels"], 13000)
+        self.assertTrue(out["ctx"]["plots"][0]["isCustomCrop"])
+        self.assertEqual(out["ctx"]["plots"][0]["yieldUnit"], "cwt")
+        self.assertEqual(out["ctx"]["livestockProfile"]["herdGroups"][0]["species"], "Sheep")
         self.assertNotIn("inventory", out["hiddenCtx"])
 
 

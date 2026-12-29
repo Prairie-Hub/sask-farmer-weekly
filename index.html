@@ -3795,6 +3795,7 @@
                   <button type="button" class="btn btn-sm" data-eco-live-class="backgrounder">+ Backgrounder</button>
                   <button type="button" class="btn btn-sm" data-eco-live-class="fed_cattle">+ Fed Cattle</button>
                   <button type="button" class="btn btn-sm" data-eco-live-class="cull_cow">+ Cull Cow</button>
+                  <button type="button" class="btn btn-sm" data-eco-live-class="custom">+ Custom Species</button>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button type="button" id="eco-live-sync-prices" class="btn btn-sm">Sync Live SLS / Canfax Prices</button>
@@ -4423,17 +4424,6 @@
               </div>
             </div>
             <div id="bai-wiz-crop-rows" class="bai-crop-rows"></div>
-
-            <div class="bai-field" style="margin-top:12px;">
-              <label for="bai-wiz-rot-1">Crop Rotation (Select Crops)</label>
-              <input id="bai-wiz-rotation" type="hidden" />
-              <div id="bai-wiz-rotation-picker" class="bai-rot-picker" data-rot-target="bai-wiz-rotation">
-                <div class="bai-rot-slot"><span>Year 1</span><select id="bai-wiz-rot-1" data-rot-idx="0" aria-label="Wizard Rotation Year 1 crop"></select></div>
-                <div class="bai-rot-slot"><span>Year 2</span><select id="bai-wiz-rot-2" data-rot-idx="1" aria-label="Wizard Rotation Year 2 crop"></select></div>
-                <div class="bai-rot-slot"><span>Year 3</span><select id="bai-wiz-rot-3" data-rot-idx="2" aria-label="Wizard Rotation Year 3 crop"></select></div>
-                <div class="bai-rot-slot"><span>Year 4</span><select id="bai-wiz-rot-4" data-rot-idx="3" aria-label="Wizard Rotation Year 4 crop"></select></div>
-              </div>
-            </div>
           </div>
 
           <!-- Step 2B: Cattle Herd Inventory (Classes, Head, Age, Weight & Optional CCIA/Breed Registration #) -->
@@ -4507,6 +4497,33 @@
             </div>
           </div>
 
+          <details id="bai-wiz-bs-box" class="bai-wiz-sleeve-box" style="margin-top:12px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:700;list-style-position:inside;">Optional Balance Sheet &amp; Debt Service (Lender Ratios)</summary>
+            <div class="bai-form-grid" style="margin-top:10px;">
+              <div class="bai-field">
+                <label for="bai-wiz-bs-land-val">Owned Land Value ($/ac)</label>
+                <input id="bai-wiz-bs-land-val" type="number" min="0" max="25000" step="50" value="0" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-bs-mach-val">Machinery &amp; Equipment Value ($)</label>
+                <input id="bai-wiz-bs-mach-val" type="number" min="0" max="25000000" step="5000" value="0" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-bs-loc-limit">Operating Line Limit ($)</label>
+                <input id="bai-wiz-bs-loc-limit" type="number" min="0" max="10000000" step="5000" value="0" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-bs-term-debt">Total Term Debt ($)</label>
+                <input id="bai-wiz-bs-term-debt" type="number" min="0" max="50000000" step="5000" value="0" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-bs-debt-svc">Annual Debt Service ($/yr)</label>
+                <input id="bai-wiz-bs-debt-svc" type="number" min="0" max="5000000" step="1000" value="0" />
+              </div>
+            </div>
+            <div id="bai-wiz-bs-summary" class="bai-wiz-sleeve-summary" style="margin-top:8px;"></div>
+          </details>
+
           <div style="margin-top:14px;">
             <label style="display:block;font-size:12px;font-weight:700;color:#28392F;margin-bottom:8px;">Baler AI Privacy Controls &mdash; Choose What You Share With Baler AI</label>
             <div class="bai-privacy-grid">
@@ -4547,7 +4564,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-edc8ee28"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-8c3e24d8"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-01f692cd"></script>
   <script src="./modern-prairie.js?v=2026-12-28-7a642bc0" defer></script>
 </body>
 </html>
