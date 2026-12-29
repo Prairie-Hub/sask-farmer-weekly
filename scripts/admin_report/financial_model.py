@@ -403,7 +403,7 @@ def run_full_model(ledger: dict[str, Any], source_label: str = "baseline_templat
     }
 
     # Sensitivity Matrix 1: WACC vs. Revenue Adoption Multiplier (Project NPV on Base Case)
-    wacc_axis = [round(max(0.05, base_wacc + d), 4) for d in (-0.04, -0.02, 0.0, 0.02, 0.04)]
+    wacc_axis = [base_wacc if d == 0.0 else round(max(0.05, base_wacc + d), 4) for d in (-0.04, -0.02, 0.0, 0.02, 0.04)]
     mult_axis = [0.6, 0.8, 1.0, 1.2, 1.4]
     sens_proj: list[list[float]] = []
     for w in wacc_axis:

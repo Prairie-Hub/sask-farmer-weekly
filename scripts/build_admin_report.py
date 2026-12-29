@@ -954,7 +954,7 @@ def build_report_html(
         f"""
         <p class="lead">{esc(base['description'])} Working capital released in Year 5 only (no aggressive terminal perpetuity multiple assumed).</p>
         {_pro_forma_table(base)}
-        <div class="note-card">All cells verified finite (<code>math.isfinite</code>; zero <code>NaN</code>/<code>Infinity</code>). Computed deterministically inside <code>scripts/admin_report/financial_model.py</code>.</div>
+        <div class="note-card">All financial cells verified finite (<code>math.isfinite</code>; zero invalid or non-finite numeric outputs). Computed deterministically inside <code>scripts/admin_report/financial_model.py</code>.</div>
         """,
         page_hint="Page 41",
     ))

@@ -411,7 +411,8 @@ def collect_cloudflare_and_gsc_pillar() -> dict[str, Any]:
         for k, v in beh_items:
             day_str = k.replace("beh:day:", "")
             ev = int(v.get("totalEvents") or 0)
-            uv = int(v.get("uniqueVisitors") or 0)
+            raw_uv = v.get("uniqueVisitors")
+            uv = len(raw_uv) if isinstance(raw_uv, list) else int(raw_uv or 0)
             pr = int(v.get("prints") or 0)
             daily.append({"date": day_str, "events": ev, "uniques": uv, "prints": pr})
             for tk, tv in (v.get("tabs") or {}).items():

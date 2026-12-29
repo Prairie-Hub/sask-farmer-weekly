@@ -167,7 +167,7 @@ def chart_pending_feed_status(title: str, subtitle: str, bullets: list[tuple[str
     for i, (lbl, val) in enumerate(bullets[:4]):
         yy = 240 + i * 56
         d.text((112, yy), f"•  {lbl}:", font=_font(22, bold=True), fill=INK)
-        d.text((520, yy), val, font=_font(22), fill=SLATE)
+        d.text((650, yy), val, font=_font(22), fill=SLATE)
     return _save_canvas(img, out_path, w, h)
 
 
@@ -310,14 +310,13 @@ def chart_irr_mirr(fin: dict[str, Any], out_path: Path) -> str:
     d.line([(130, z_y), (w * 2 - 90, z_y)], fill=SLATE, width=3)
 
     # WACC & ke hurdle dashed lines
-    for rate_pct, col, lbl in [
-        (fin["baseWacc"] * 100.0, EMERALD, f"WACC {fin['baseWacc']*100:.1f}%"),
-        (fin["baseCostOfEquity"] * 100.0, SKY, f"ke {fin['baseCostOfEquity']*100:.1f}%"),
+    for rate_pct, col in [
+        (fin["baseWacc"] * 100.0, EMERALD),
+        (fin["baseCostOfEquity"] * 100.0, SKY),
     ]:
         hy = y_of(rate_pct)
         for xx in range(130, w * 2 - 90, 28):
             d.line([(xx, hy), (min(xx + 14, w * 2 - 90), hy)], fill=col, width=4)
-        d.text((w * 2 - 96, hy - 28), lbl, font=_font(19, bold=True), fill=col, anchor="rt")
 
     xs = [410, 940, 1470]
     bw = 74
@@ -343,7 +342,14 @@ def chart_irr_mirr(fin: dict[str, Any], out_path: Path) -> str:
     for _, lbl, col in series_defs:
         d.rectangle([lx, 140, lx + 24, 160], fill=col)
         d.text((lx + 32, 136), lbl, font=_font(19), fill=INK)
-        lx += 200
+        lx += 195
+    for rate_pct, col, lbl in [
+        (fin["baseWacc"] * 100.0, EMERALD, f"WACC {fin['baseWacc']*100:.1f}% (dashed)"),
+        (fin["baseCostOfEquity"] * 100.0, SKY, f"ke {fin['baseCostOfEquity']*100:.1f}% (dashed)"),
+    ]:
+        d.line([(lx, 150), (lx + 30, 150)], fill=col, width=4)
+        d.text((lx + 38, 136), lbl, font=_font(19, bold=True), fill=col)
+        lx += 280
 
     return _save_canvas(img, out_path, w, h)
 
@@ -359,10 +365,10 @@ def chart_cumulative_cashflow(fin: dict[str, Any], out_path: Path) -> str:
     all_v = u_cum + d_cum + [0.0]
     lo_v, hi_v = min(all_v), max(all_v)
     span = max(hi_v - lo_v, 1000.0)
-    lo_v -= span * 0.12
+    lo_v -= span * 0.16
     hi_v += span * 0.16
     span = hi_v - lo_v
-    x0, x1, y0, y1 = 165, w * 2 - 90, 175, 600
+    x0, x1, y0, y1 = 165, w * 2 - 90, 175, 598
     x_of = lambda i: int(x0 + (i / 5.0) * (x1 - x0))
     y_of = lambda v: int(y1 - ((v - lo_v) / span) * (y1 - y0))
 
@@ -389,8 +395,9 @@ def chart_cumulative_cashflow(fin: dict[str, Any], out_path: Path) -> str:
 
     for i, (px, py) in enumerate(pts_u):
         d.ellipse([px - 9, py - 9, px + 9, py + 9], fill=EMERALD, outline=BG, width=3)
-        d.text((px, py - 32), f"${u_cum[i]:,.0f}", font=_font(18, bold=True), fill=EMERALD, anchor="mt")
-        d.text((px, y1 + 14), f"Year {i}", font=_font(22, bold=True), fill=INK, anchor="mt")
+        lbl_y = py + 18 if u_cum[i] < 0 else py - 32
+        d.text((px, lbl_y), f"${u_cum[i]:,.0f}", font=_font(18, bold=True), fill=EMERALD, anchor="mt")
+        d.text((px, y1 + 16), f"Year {i}", font=_font(22, bold=True), fill=INK, anchor="mt")
     for i, (px, py) in enumerate(pts_d):
         d.ellipse([px - 8, py - 8, px + 8, py + 8], fill=SKY, outline=BG, width=3)
 
