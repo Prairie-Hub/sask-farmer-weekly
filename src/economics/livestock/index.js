@@ -434,9 +434,11 @@
     const species = validClass === 'custom'
       ? String((overrides && overrides.species) || tpl.species || 'Custom').trim().slice(0, 40)
       : 'Cattle';
+    const FIXED_SEX = { cow: 'cow', cull_cow: 'cow', replacement_heifer: 'heifer', bull: 'bull' };
     return {
       ...tpl,
       ...overrides,
+      sex: FIXED_SEX[validClass] || (overrides && overrides.sex) || tpl.sex,
       species,
       id: (overrides && overrides.id) || `grp_${validClass}_${Date.now().toString(36)}_${Math.floor(Math.random() * 1000)}`,
       animalClass: validClass,

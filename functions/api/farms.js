@@ -159,7 +159,8 @@ function sanitizeHerdGroups(rawGroups) {
   return rawGroups.slice(0, 16).map((g, idx) => {
     const cls = VALID_CATTLE_CLASSES.has(g && g.animalClass) ? g.animalClass : 'cow';
     const role = (g && (g.role === 'breeding' || g.role === 'market')) ? g.role : defaultRole[cls];
-    const sex = VALID_CATTLE_SEX.has(g && g.sex) ? g.sex : (cls === 'bull' ? 'bull' : (cls === 'cow' || cls === 'cull_cow' ? 'cow' : (cls === 'replacement_heifer' ? 'heifer' : 'mixed')));
+    const FIXED_SEX = { cow: 'cow', cull_cow: 'cow', replacement_heifer: 'heifer', bull: 'bull' };
+    const sex = FIXED_SEX[cls] || (VALID_CATTLE_SEX.has(g && g.sex) ? g.sex : 'mixed');
     const species = cls === 'custom'
       ? cleanStr((g && g.species) || 'Custom', 40)
       : 'Cattle';

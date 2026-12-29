@@ -479,11 +479,32 @@ td.num {
   color: #f5f5f4 !important;
   border-color: rgba(245, 245, 244, 0.16) !important;
 }
+:root[data-theme="dark"] .bai-sidebar a:hover,
 :root[data-theme="dark"] .bai-sidebar-link:hover,
+:root[data-theme="dark"] .bai-sidebar a.active,
 :root[data-theme="dark"] .bai-sidebar-link.active,
+:root[data-theme="dark"] .bai-sidebar a[aria-current="page"],
 :root[data-theme="dark"] .bai-sidebar-link[aria-current="page"] {
   background: rgba(74, 222, 128, 0.18) !important;
   color: #86efac !important;
+}
+:root[data-theme="dark"] a.wire-item:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f5f5f4 !important;
+}
+:root[data-theme="dark"] a.wire-item:hover .wire-label {
+  color: #86efac !important;
+}
+:root[data-theme="dark"] .bai-sidebar-search-btn:hover,
+:root[data-theme="dark"] .bai-sidebar-mobile-btn:hover,
+:root[data-theme="dark"] .bai-search-hit:hover,
+:root[data-theme="dark"] .bai-followup-btn:hover,
+:root[data-theme="dark"] .bai-notif-action-btn:hover,
+:root[data-theme="dark"] .bai-notif-close-btn:hover,
+:root[data-theme="dark"] .bai-notif-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #f5f5f4 !important;
+  border-color: rgba(74, 222, 128, 0.38) !important;
 }
 :root[data-theme="dark"] .bai-sidebar-section-label,
 :root[data-theme="dark"] .sticky-label {
