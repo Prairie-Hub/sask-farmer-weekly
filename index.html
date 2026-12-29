@@ -77,7 +77,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
   <link rel="stylesheet" href="./styles.css?v=2026-12-29-75ff3ca1" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-29-dd1eb495" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-29-ae0de009" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -1970,6 +1970,8 @@
               <span>DTN CAD/t Fertilizer · Grower Rebates · Prepay Math</span>
             </figcaption>
           </figure>
+
+          <div id="bai-inputs-portfolio-bar" class="bai-context-bar hidden" aria-live="polite"></div>
 
           <div class="section-header" style="margin-bottom:0;">
             <div class="section-title-row">
@@ -5065,6 +5067,7 @@
             </div>
             <div id="bai-portfolio-holistic-card" class="bai-holistic-card" aria-live="polite"></div>
             <div id="bai-farm-list" class="bai-compact-list"></div>
+            <div id="bai-portfolio-compare" class="bai-compare-card hidden" aria-live="polite"></div>
             <div id="bai-fp-agro-climate" class="bai-fp-agro-climate" aria-live="polite"></div>
           </div>
 
@@ -5350,7 +5353,14 @@
 
         <!-- STEP 1: Portfolio Identity & SK Soil Zone -->
         <div class="bai-wiz-pane" data-wiz-pane="1">
-          <div class="bai-form-grid">
+          <div id="bai-wiz-templates" class="bai-wiz-templates" role="group" aria-label="60-second Saskatchewan farm starter templates">
+            <span class="bai-wiz-tpl-label">Quick-Start Template:</span>
+            <button type="button" class="bai-wiz-tpl-btn" data-wiz-template="db_grain">3,200 ac Dark Brown Grain</button>
+            <button type="button" class="bai-wiz-tpl-btn" data-wiz-template="mixed_cowcalf">Mixed Grain + 100 Cow-Calf</button>
+            <button type="button" class="bai-wiz-tpl-btn" data-wiz-template="black_canola">5,000 ac Black Soil Canola/Wheat</button>
+            <button type="button" class="bai-wiz-tpl-btn" data-wiz-template="sw_ranch">SW SK Cattle Ranch</button>
+          </div>
+          <div class="bai-wiz-id-grid" style="margin-top:10px;">
             <div class="bai-field">
               <label for="bai-wiz-name">Portfolio / Farm Name</label>
               <input id="bai-wiz-name" type="text" maxlength="90" required placeholder="e.g. Home Quarter Mixed / South Ranch Portfolio" />
@@ -5358,6 +5368,14 @@
             <div class="bai-field">
               <label for="bai-wiz-loc">Nearest SK Town / RM</label>
               <input id="bai-wiz-loc" type="text" maxlength="90" required placeholder="e.g. Rosetown / RM 287, SK" />
+            </div>
+            <div class="bai-field">
+              <label for="bai-wiz-crop-year">Crop Year</label>
+              <select id="bai-wiz-crop-year" aria-label="Select portfolio crop year">
+                <option value="2026" selected>2026 Crop Year</option>
+                <option value="2027">2027 Plan</option>
+                <option value="2025">2025 Historical</option>
+              </select>
             </div>
           </div>
 
@@ -5403,6 +5421,7 @@
           <div id="bai-wiz-s2-switcher" class="bai-ent-switcher bai-wiz-ent-switcher" role="tablist" aria-label="Choose portfolio enterprise">
             <button type="button" class="bai-ent-btn is-active" data-wiz-s2-tab="crops" role="tab" aria-selected="true">1. Crops &amp; Land Plots (Owned / Rented)</button>
             <button type="button" class="bai-ent-btn" data-wiz-s2-tab="cattle" role="tab" aria-selected="false">2. Cattle Herd (Classes, Age, Weight &amp; Reg #)</button>
+            <button type="button" class="bai-ent-btn" data-wiz-s2-tab="inventory" role="tab" aria-selected="false">3. Grain Bins &amp; % Sold</button>
           </div>
 
           <!-- Step 2A: Crops & Land Plots -->
@@ -5447,6 +5466,11 @@
           <!-- Step 2B: Cattle Herd Inventory (Classes, Head, Age, Weight & Optional CCIA/Breed Registration #) -->
           <div id="bai-wiz-s2-cattle" class="hidden" role="tabpanel">
             <div id="bai-wiz-live-builder" class="bai-wiz-sleeve-box" style="margin-top:0;"></div>
+          </div>
+
+          <!-- Step 2C: Grain Bin Inventory & Forward-Contracted % Sold Position -->
+          <div id="bai-wiz-s2-inventory" class="hidden" role="tabpanel">
+            <div id="bai-wiz-inv-builder" class="bai-wiz-sleeve-box" style="margin-top:0;"></div>
           </div>
         </div>
 
@@ -5517,6 +5541,7 @@
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-loc" checked /> Town &amp; Soil Zone</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-acres" checked /> Owned &amp; Rented Acres</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-crops" checked /> Crops &amp; Target Yields</label>
+              <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-inv" checked /> Grain Bins &amp; % Sold</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-soil" checked /> Soil Test &amp; Moisture</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-fert" checked /> Fertilizer &amp; N Plan</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-exp" checked /> Land Rent &amp; Costs</label>
@@ -5548,8 +5573,8 @@
   <script src="./lib/market-adapters.js?v=2026-12-29-b5eaf174"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-29-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-29-0ebecf27"></script>
-  <script src="./app.js?v=2026-12-29-ad9aae7d"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-29-7a64b09f"></script>
+  <script src="./app.js?v=2026-12-29-42028edf"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-29-34d744a6"></script>
   <script src="./modern-prairie.js?v=2026-12-29-7a642bc0" defer></script>
 </body>
 </html>

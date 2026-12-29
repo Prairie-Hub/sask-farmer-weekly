@@ -298,6 +298,34 @@ function sanitizeOffFarmIncomes(raw) {
   });
 }
 
+function sanitizeInventory(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 16).map((b, idx) => {
+    const bu = Math.round(clampNum(b && b.bushelsInBin, 0, 2000000, 0));
+    const cap = Math.round(clampNum(b && b.storageCapacityBu, 0, 2000000, Math.max(bu, 0)));
+    return {
+      id: cleanStr((b && b.id) || `bin_${idx + 1}`, 64),
+      crop: cleanStr((b && b.crop) || 'Canola', 60),
+      bushelsInBin: bu,
+      contractedPct: clampNum(b && b.contractedPct, 0, 100, 0),
+      avgContractedPrice: clampNum(b && b.avgContractedPrice, 0, 100, 0),
+      storageCapacityBu: cap,
+      binLocation: cleanStr((b && b.binLocation) || '', 60),
+    };
+  });
+}
+
+function sanitizeBalanceSheet(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    ownedLandValuePerAc: clampNum(src.ownedLandValuePerAc, 0, 25000, 0),
+    machineryValue: clampNum(src.machineryValue, 0, 25000000, 0),
+    operatingLocLimit: clampNum(src.operatingLocLimit, 0, 10000000, 0),
+    termDebtTotal: clampNum(src.termDebtTotal, 0, 50000000, 0),
+    annualDebtService: clampNum(src.annualDebtService, 0, 5000000, 0),
+  };
+}
+
 function sanitizeFarm(input) {
   const validZones = new Set(['brown', 'dark_brown', 'black', 'gray']);
   const zone = validZones.has(input.soilZone) ? input.soilZone : 'dark_brown';
@@ -326,6 +354,9 @@ function sanitizeFarm(input) {
   const perms = input.aiSharing && typeof input.aiSharing === 'object' ? input.aiSharing : {};
   const livestockProfile = sanitizeLivestockProfile(input.livestockProfile);
   const offFarmIncomes = sanitizeOffFarmIncomes(input.offFarmIncomes);
+  const inventory = sanitizeInventory(input.inventory);
+  const balanceSheet = sanitizeBalanceSheet(input.balanceSheet);
+  const cropYear = Math.round(clampNum(input.cropYear, 2024, 2035, 2026));
   const autoLiveSummary = summarizeLivestockText(livestockProfile);
   const rawTotalAc = Math.max(0, Number(input.totalAcres) || 0);
   const plotsHaveOwnership = plots.length > 0 && plots.some((p) => p.hasExplicitOwnership);
@@ -358,6 +389,7 @@ function sanitizeFarm(input) {
   return {
     id: cleanStr(input.id || `farm_${Date.now()}`, 64),
     farmName: cleanStr(input.farmName || 'My Saskatchewan Farm Portfolio', 120),
+    cropYear,
     location: cleanStr(input.location || 'Central Saskatchewan', 120),
     soilZone: zone,
     totalAcres,
@@ -367,6 +399,8 @@ function sanitizeFarm(input) {
     isCustom: Boolean(input.isCustom),
     plots: cleanPlots,
     crops,
+    inventory,
+    balanceSheet,
     cropRotation: cleanStr(input.cropRotation || 'Canola -> CWRS Wheat -> Pulse/Barley', 180),
     soilTest: {
       residualNLbAc: Math.max(0, Number(st.residualNLbAc) || 0),
@@ -389,6 +423,7 @@ function sanitizeFarm(input) {
       soilZone: perms.soilZone !== false,
       acres: perms.acres !== false,
       crops: perms.crops !== false,
+      inventory: perms.inventory !== undefined ? Boolean(perms.inventory) : inventory.length > 0,
       soilTest: perms.soilTest !== false,
       livestock: perms.livestock !== undefined ? Boolean(perms.livestock) : livestockProfile.enabled,
       offFarm: perms.offFarm !== undefined ? Boolean(perms.offFarm) : offFarmIncomes.length > 0,

@@ -1261,6 +1261,10 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
         print("LAYOUT QA FAILED:\n  - " + "\n  - ".join(errors), file=sys.stderr)
         return 1
 
+    idx_txt = (SITE_DIR / "index.html").read_text(encoding="utf-8", errors="ignore")
+    for req_id in ("bai-wiz-templates", "bai-wiz-crop-year", "bai-wiz-s2-inventory", "bai-wiz-inv-builder", "bai-wiz-sh-inv", "bai-inputs-portfolio-bar", "bai-portfolio-compare"):
+        assert f'id="{req_id}"' in idx_txt, f"Missing V5.2 Portfolio Hub element #{req_id}"
+
     print(
         f"LAYOUT QA PASSED ({base_url}): Desktop 1280x900 + Mobile 390x844 + No-JS — "
         f"18/18 pages (11 legacy + 7 BALER AI), 11/11 banners (?v={expected_ver}, >=1280px, >=125px tall), "

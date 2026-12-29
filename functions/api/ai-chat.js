@@ -193,6 +193,25 @@ function sanitizeFarmContext(farmProfile, permissions) {
       }));
     }
   }
+  if (farmProfile.cropYear != null) out.cropYear = Math.round(Number(farmProfile.cropYear) || 2026);
+  if (share('inventory', Array.isArray(farmProfile.inventory) && farmProfile.inventory.length > 0)) {
+    if (Array.isArray(farmProfile.inventory) && farmProfile.inventory.length > 0) {
+      out.inventory = farmProfile.inventory.slice(0, 16).map((b) => {
+        const bu = Math.max(0, Math.round(Number(b.bushelsInBin) || 0));
+        const pct = Math.min(100, Math.max(0, Number(b.contractedPct) || 0));
+        const unpricedBu = Math.round(bu * (1 - pct / 100));
+        return {
+          crop: cleanText(b.crop || 'Canola', 60),
+          bushelsInBin: bu,
+          contractedPct: pct,
+          avgContractedPrice: Math.max(0, Number(b.avgContractedPrice) || 0),
+          unpricedBushels: unpricedBu,
+          storageCapacityBu: Math.max(0, Math.round(Number(b.storageCapacityBu) || 0)),
+          binLocation: cleanText(b.binLocation || '', 60),
+        };
+      });
+    }
+  }
   if (share('machinery', false) && farmProfile.machinery) out.machinery = cleanText(farmProfile.machinery, 240);
   if (share('fertilizerProgram', true) && farmProfile.fertilizerProgram) out.fertilizerProgram = cleanText(farmProfile.fertilizerProgram, 240);
   if (share('expenses', true) && farmProfile.landRentPerAcre != null) out.landRentPerAcre = Number(farmProfile.landRentPerAcre) || 0;

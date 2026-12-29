@@ -8878,17 +8878,97 @@
     }
   }
 
+  function initPortfolioSync() {
+    const zoneLabel = { brown: 'Brown', dark_brown: 'Dark Brown', black: 'Black', gray: 'Gray Wooded' };
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const fmtCad = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-CA');
+
+    const updateInputsPortfolioBar = (farm, portfolio, inv) => {
+      const bar = document.getElementById('bai-inputs-portfolio-bar');
+      if (!bar || !farm) return;
+      const crops = (portfolio && Array.isArray(portfolio.crops)) ? portfolio.crops : [];
+      const seededAc = crops.reduce((s, c) => s + Math.max(0, Number(c.acres) || 0), 0);
+      const estFert = crops.reduce((s, c) => s + (Math.max(0, Number(c.acres) || 0) * Math.max(0, Number(c.fertilizerPerAc) || 0)), 0);
+      const zoneName = zoneLabel[farm.soilZone] || 'Dark Brown';
+      const binPill = inv && inv.totalBushels > 0
+        ? `<span class="bai-context-pill">Bins: ${fmtCad(inv.totalBinValue)} (${inv.contractedPct}% Sold)</span>`
+        : '';
+      bar.innerHTML = `
+        <div class="bai-context-bar-info">
+          <strong>${esc(farm.farmName || 'Active Farm Portfolio')} &middot; ${Number(farm.cropYear || 2026)} Plan</strong>
+          <span>${esc(farm.location || 'Saskatchewan')} &middot; ${esc(zoneName)} Soil Zone &middot; Sized to your ${Math.round(seededAc).toLocaleString()} seeded acres</span>
+        </div>
+        <div class="bai-context-bar-stats">
+          <span class="bai-context-pill">Est. Fert Spend: ${fmtCad(estFert)}/yr</span>
+          ${binPill}
+          <button type="button" class="btn btn-sm" data-open-farm-wizard style="background:#7EE081;color:#0F2A1A;border:none;font-weight:800;">Edit Portfolio &rarr;</button>
+        </div>
+      `;
+      bar.classList.remove('hidden');
+    };
+
+    const updateGrantMatchBadges = (farm) => {
+      if (!farm) return;
+      const hasCattle = Boolean(farm.livestockProfile && farm.livestockProfile.enabled);
+      const hasCrops = Array.isArray(farm.crops) && farm.crops.length > 0;
+      const zoneWord = (zoneLabel[farm.soilZone] || '').toLowerCase();
+      document.querySelectorAll('#grants .grant-card, #grants [data-grant-card]').forEach((card) => {
+        const old = card.querySelector('.bai-grant-match-badge');
+        if (old) old.remove();
+        const txt = String(card.textContent || '').toLowerCase();
+        const isMatch = (hasCattle && /livestock|cattle|grazing|water|dugout|pasture|forage/.test(txt))
+          || (hasCrops && /soil|fertilizer|4r|nitrous|cover crop|drainage|equipment|grain/.test(txt))
+          || (zoneWord && txt.includes(zoneWord));
+        if (!isMatch) return;
+        const h = card.querySelector('h3, h4, .grant-title');
+        if (!h) return;
+        const badge = document.createElement('span');
+        badge.className = 'bai-grant-match-badge';
+        badge.textContent = 'Matches Your Farm';
+        h.appendChild(badge);
+      });
+    };
+
+    window.addEventListener('baler:portfolio-change', (ev) => {
+      const detail = (ev && ev.detail) || {};
+      const farm = detail.farm;
+      if (!farm) return;
+
+      // Sync sticky soil-zone & operation focus (strictly without modifying #markets page-local dropdown)
+      const z = farm.soilZone || 'dark_brown';
+      const targetReg = z === 'brown' ? 'sw' : (z === 'black' ? 'ne_east' : (z === 'gray' ? 'north' : 'central'));
+      if (typeof profile === 'object' && profile) {
+        if (typeof SK_REGIONS === 'object' && SK_REGIONS && SK_REGIONS[targetReg]) {
+          profile.region = targetReg;
+          profile.zone = SK_REGIONS[targetReg].zone;
+        }
+        const hasCattle = Boolean(farm.livestockProfile && farm.livestockProfile.enabled);
+        const hasCrops = Array.isArray(farm.crops) && farm.crops.length > 0;
+        const nextFocus = (hasCattle && hasCrops) ? 'mixed' : (hasCattle ? 'cattle' : 'grain');
+        if (profile.focus !== nextFocus) {
+          profile.focus = nextFocus;
+        }
+        try { localStorage.setItem('sfw_profile_v1', JSON.stringify(profile)); } catch { /* ignore */ }
+      }
+
+      updateInputsPortfolioBar(farm, detail.portfolio, detail.inventory);
+      updateGrantMatchBadges(farm);
+    });
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       init();
       initGlobalUnitSwitcher();
       initMarketsReactivity();
+      initPortfolioSync();
       initSkLiveRadar();
     }, { once: true });
   } else {
     init();
     initGlobalUnitSwitcher();
     initMarketsReactivity();
+    initPortfolioSync();
     initSkLiveRadar();
   }
 })();

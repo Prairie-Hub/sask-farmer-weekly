@@ -1707,6 +1707,43 @@ class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
         self.assertEqual(grp.get("weightLb"), 2050)
         self.assertEqual(grp.get("registrationNumber"), "CAA-991024")
 
+    def test_v52_inventory_balancesheet_cropyear_and_ai_context(self) -> None:
+        probe = r"""
+        const fs = require('fs');
+        let fSrc = fs.readFileSync('./functions/api/farms.js', 'utf8');
+        fSrc = fSrc.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        const farmsMod = new Function(fSrc + '\nreturn { sanitizeFarm };')();
+        const sanitized = farmsMod.sanitizeFarm({
+          farmName: 'Test Bin Farm',
+          cropYear: 2027,
+          totalAcres: 1600,
+          ownedAcres: 1600,
+          rentedAcres: 0,
+          inventory: [
+            { crop: 'Canola', bushelsInBin: 20000, contractedPct: 35, avgContractedPrice: 16.5, storageCapacityBu: 30000 },
+          ],
+          balanceSheet: { ownedLandValuePerAc: 2800, machineryValue: 650000, operatingLocLimit: 400000, termDebtTotal: 900000, annualDebtService: 85000 },
+          aiSharing: { inventory: true },
+        });
+        let aSrc = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
+        aSrc = aSrc.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        const aiMod = new Function(aSrc + '\nreturn { sanitizeFarmContext };')();
+        const ctx = aiMod.sanitizeFarmContext(sanitized, sanitized.aiSharing);
+        const hiddenCtx = aiMod.sanitizeFarmContext(sanitized, { ...sanitized.aiSharing, inventory: false });
+        console.log(JSON.stringify({ sanitized, ctx, hiddenCtx }));
+        """
+        res = subprocess.run(["node", "-e", probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout)
+        s = out["sanitized"]
+        self.assertEqual(s["cropYear"], 2027)
+        self.assertEqual(len(s["inventory"]), 1)
+        self.assertEqual(s["inventory"][0]["bushelsInBin"], 20000)
+        self.assertEqual(s["balanceSheet"]["ownedLandValuePerAc"], 2800)
+        self.assertTrue(s["aiSharing"]["inventory"])
+        self.assertEqual(out["ctx"]["cropYear"], 2027)
+        self.assertEqual(out["ctx"]["inventory"][0]["unpricedBushels"], 13000)
+        self.assertNotIn("inventory", out["hiddenCtx"])
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
