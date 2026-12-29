@@ -616,8 +616,11 @@ const editionsData = require('../data/editions.json');
   assert.ok(liveRisk.stressed.totalNetCashMargin < liveRisk.base.totalNetCashMargin, 'Adverse cattle/feed shock must lower net cash margin');
   assert.ok(liveRisk.lpiIndemnityPayout >= 0, 'Expected non-negative SCIC LPI indemnity payout under -15% cattle price shock');
 
-  // Detailed Cattle Classes (Cow, Calf, Bull, Repl. Heifer, Backgrounder, Fed Cattle, Cull Cow) + Optional SK PID & CCIA Registration #
-  assert.ok(econ.CATTLE_CLASS_TEMPLATES && Object.keys(econ.CATTLE_CLASS_TEMPLATES).length === 7, 'Expected 7 cattle class templates');
+  // Detailed Cattle Classes (Cow, Calf, Bull, Repl. Heifer, Backgrounder, Fed Cattle, Cull Cow) + Custom Species (e.g. Sheep, Goats)
+  assert.ok(econ.CATTLE_CLASS_TEMPLATES && Object.keys(econ.CATTLE_CLASS_TEMPLATES).length === 8, 'Expected 8 livestock class templates (7 cattle + custom)');
+  const sheepGrp = econ.createHerdGroup('custom', { species: 'Sheep', name: 'Market Lambs', headCount: 40, weightLb: 110, pricePerLb: 3.10 }, bm);
+  assert.equal(sheepGrp.animalClass, 'custom');
+  assert.equal(sheepGrp.species, 'Sheep');
   const starter = econ.createStarterHerdGroups('cow_calf_80', bm);
   assert.equal(starter.length, 5, 'Expected 5 starter herd groups');
   starter[3].registrationNumber = 'CAA-2459910';

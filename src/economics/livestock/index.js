@@ -405,15 +405,39 @@
       pastureCostPerHead: 0,
       assetValuePerHead: null,
     },
+    custom: {
+      animalClass: 'custom',
+      species: 'Custom',
+      name: 'Custom Livestock (e.g. Sheep, Goats)',
+      headCount: 25,
+      sex: 'mixed',
+      ageMonths: 12,
+      weightLb: 140,
+      role: 'market',
+      saleMonth: 10,
+      pricePerLb: 2.50,
+      registrationNumber: '',
+      lpiEnabled: false,
+      hayLbPerDay: 4,
+      barleyLbPerDay: 1,
+      vetMineralPerHead: 12,
+      yardagePerHead: 20,
+      pastureCostPerHead: 15,
+      assetValuePerHead: null,
+    },
   };
 
   function createHerdGroup(animalClass = 'cow', overrides = {}, benchmarks = null) {
     const validClass = CATTLE_CLASS_TEMPLATES[animalClass] ? animalClass : 'cow';
     const tpl = { ...CATTLE_CLASS_TEMPLATES[validClass] };
     void benchmarks;
+    const species = validClass === 'custom'
+      ? String((overrides && overrides.species) || tpl.species || 'Custom').trim().slice(0, 40)
+      : 'Cattle';
     return {
       ...tpl,
       ...overrides,
+      species,
       id: (overrides && overrides.id) || `grp_${validClass}_${Date.now().toString(36)}_${Math.floor(Math.random() * 1000)}`,
       animalClass: validClass,
       registrationNumber: String((overrides && overrides.registrationNumber) || tpl.registrationNumber || '').trim().slice(0, 64),
@@ -466,7 +490,7 @@
       groups.slice(0, 5).forEach((g) => {
         const hd = Math.round(nonNeg(g.headCount, 0));
         if (hd <= 0) return;
-        const lbl = g.name || (CATTLE_CLASS_TEMPLATES[g.animalClass] && CATTLE_CLASS_TEMPLATES[g.animalClass].name) || 'Cattle';
+        const lbl = g.name || (g.animalClass === 'custom' && g.species) || (CATTLE_CLASS_TEMPLATES[g.animalClass] && CATTLE_CLASS_TEMPLATES[g.animalClass].name) || 'Livestock';
         const reg = g.registrationNumber ? ` [${g.registrationNumber}]` : '';
         parts.push(`${hd.toLocaleString()} ${lbl} (${Math.round(nonNeg(g.weightLb, 0))} lb${reg})`);
       });

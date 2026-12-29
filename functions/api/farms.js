@@ -91,12 +91,17 @@ function sanitizePlot(p, idx) {
       ownershipType = rentedAcres === 0 ? 'owned' : (ownedAcres === 0 ? 'rented' : 'split');
     }
   }
+  const validYieldUnits = new Set(['bu', 't', 'cwt', 'lb']);
+  const yieldUnit = validYieldUnits.has(p.yieldUnit) ? p.yieldUnit : (landType === 'hay' ? 't' : 'bu');
+  const isCustomCrop = Boolean(p.isCustomCrop);
   const rentPerAcre = ownershipType === 'owned' ? 0 : Math.max(0, Math.min(500, Number(p.rentPerAcre) || 0));
   return {
     id: cleanStr(p.id || `plot_${idx + 1}`, 48),
     plotName: cleanStr(p.plotName || `Plot ${idx + 1}`, 80),
     crop: cropName,
     landType,
+    isCustomCrop,
+    yieldUnit,
     acres,
     ownershipType,
     ownedAcres,
@@ -124,8 +129,8 @@ function sanitizePlot(p, idx) {
 }
 
 const VALID_LIVE_TYPES = new Set(['cow_calf', 'backgrounding', 'feedlot']);
-const VALID_CATTLE_CLASSES = new Set(['cow', 'calf', 'bull', 'replacement_heifer', 'backgrounder', 'fed_cattle', 'cull_cow']);
-const VALID_CATTLE_SEX = new Set(['cow', 'steer', 'heifer', 'bull', 'mixed']);
+const VALID_CATTLE_CLASSES = new Set(['cow', 'calf', 'bull', 'replacement_heifer', 'backgrounder', 'fed_cattle', 'cull_cow', 'custom']);
+const VALID_CATTLE_SEX = new Set(['cow', 'steer', 'heifer', 'bull', 'mixed', 'other']);
 const VALID_OFF_CATS = new Set(['employment', 'custom_work', 'surface_lease', 'land_rent_in', 'other_off_farm', 'investments_other']);
 const VALID_OFF_FREQS = new Set(['monthly', 'quarterly', 'semi_annual', 'annual', 'seasonal_custom']);
 const LIVE_MONTH_KEYS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -146,27 +151,32 @@ function sanitizeHerdGroups(rawGroups) {
     backgrounder: 'Backgrounding / Yearlings',
     fed_cattle: 'Fed Cattle (Finish)',
     cull_cow: 'Cull Cows (D1/D2)',
+    custom: 'Custom Livestock',
   };
-  const defaultRole = { cow: 'breeding', bull: 'breeding', replacement_heifer: 'breeding', calf: 'market', backgrounder: 'market', fed_cattle: 'market', cull_cow: 'market' };
-  const defaultWt = { cow: 1350, calf: 560, bull: 2050, replacement_heifer: 925, backgrounder: 865, fed_cattle: 1395, cull_cow: 1350 };
-  const defaultAge = { cow: 48, calf: 7, bull: 36, replacement_heifer: 15, backgrounder: 11, fed_cattle: 16, cull_cow: 78 };
+  const defaultRole = { cow: 'breeding', bull: 'breeding', replacement_heifer: 'breeding', calf: 'market', backgrounder: 'market', fed_cattle: 'market', cull_cow: 'market', custom: 'market' };
+  const defaultWt = { cow: 1350, calf: 560, bull: 2050, replacement_heifer: 925, backgrounder: 865, fed_cattle: 1395, cull_cow: 1350, custom: 140 };
+  const defaultAge = { cow: 48, calf: 7, bull: 36, replacement_heifer: 15, backgrounder: 11, fed_cattle: 16, cull_cow: 78, custom: 12 };
   return rawGroups.slice(0, 16).map((g, idx) => {
     const cls = VALID_CATTLE_CLASSES.has(g && g.animalClass) ? g.animalClass : 'cow';
     const role = (g && (g.role === 'breeding' || g.role === 'market')) ? g.role : defaultRole[cls];
     const sex = VALID_CATTLE_SEX.has(g && g.sex) ? g.sex : (cls === 'bull' ? 'bull' : (cls === 'cow' || cls === 'cull_cow' ? 'cow' : (cls === 'replacement_heifer' ? 'heifer' : 'mixed')));
+    const species = cls === 'custom'
+      ? cleanStr((g && g.species) || 'Custom', 40)
+      : 'Cattle';
     return {
       id: cleanStr((g && g.id) || `grp_${cls}_${idx + 1}`, 64),
       animalClass: cls,
-      name: cleanStr((g && g.name) || defaultLabels[cls], 80),
+      species,
+      name: cleanStr((g && g.name) || (cls === 'custom' ? species : defaultLabels[cls]), 80),
       headCount: Math.round(clampNum(g && g.headCount, 0, 50000, 10)),
       sex,
       ageMonths: Math.round(clampNum(g && g.ageMonths, 0, 240, defaultAge[cls])),
-      weightLb: Math.round(clampNum(g && g.weightLb, 60, 3200, defaultWt[cls])),
+      weightLb: Math.round(clampNum(g && g.weightLb, cls === 'custom' ? 1 : 60, 3200, defaultWt[cls])),
       role,
       saleMonth: Math.round(clampNum(g && g.saleMonth, 1, 12, cls === 'backgrounder' ? 4 : (cls === 'fed_cattle' ? 5 : (cls === 'cull_cow' ? 11 : 10)))),
-      pricePerLb: g && g.pricePerLb != null && Number(g.pricePerLb) > 0 ? clampNum(g.pricePerLb, 0.3, 25, null) : null,
+      pricePerLb: g && g.pricePerLb != null && Number(g.pricePerLb) > 0 ? clampNum(g.pricePerLb, cls === 'custom' ? 0.05 : 0.3, 25, null) : null,
       registrationNumber: cleanStr((g && g.registrationNumber) || '', 64),
-      lpiEnabled: g ? Boolean(g.lpiEnabled) : (role === 'market' && cls !== 'cull_cow'),
+      lpiEnabled: g ? Boolean(g.lpiEnabled) : (role === 'market' && cls !== 'cull_cow' && cls !== 'custom'),
     };
   });
 }
