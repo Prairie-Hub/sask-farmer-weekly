@@ -652,16 +652,23 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 mkt_5yr_chk = page.evaluate(
                     """() => {
                         const term = document.getElementById('bai-market-terminal');
-                        const fcRows = term ? term.querySelectorAll('.bai-term-fc-table tbody tr').length : 0;
+                        const fcRows = term ? Array.from(term.querySelectorAll('.bai-term-fc-table tbody tr')) : [];
+                        const fcDates = fcRows.map(tr => {
+                            const m = (tr.textContent || '').match(/(\\d{4}-\\d{2})/);
+                            return m ? m[1] : '';
+                        });
                         const sdKpis = term ? term.querySelectorAll('.bai-term-sd-kpi').length : 0;
                         const hasFan = Boolean(term && term.querySelector('.bai-term-svg polygon'));
                         const activeRange = term ? (term.querySelector('.bai-term-range-btn.is-active')?.getAttribute('data-mkt-range') || '') : '';
                         const overflow = document.documentElement.scrollWidth > window.innerWidth;
-                        return { fcRows, sdKpis, hasFan, activeRange, overflow };
+                        return { fcRows: fcRows.length, fcDates, sdKpis, hasFan, activeRange, overflow };
                     }"""
                 )
-                if mkt_5yr_chk["fcRows"] != 2 or mkt_5yr_chk["sdKpis"] != 4 or not mkt_5yr_chk["hasFan"] or mkt_5yr_chk["activeRange"] != "1y" or mkt_5yr_chk["overflow"]:
-                    errors.append(f"[{label}] #markets 1Y default & 2-month precision SD forecast check failed: {mkt_5yr_chk}")
+                from datetime import datetime, timezone, timedelta
+                cur_sk_ym = datetime.now(timezone(timedelta(hours=-6))).strftime("%Y-%m")
+                stale_fc = [d for d in mkt_5yr_chk["fcDates"] if not d or d <= cur_sk_ym]
+                if mkt_5yr_chk["fcRows"] != 2 or stale_fc or mkt_5yr_chk["sdKpis"] != 4 or not mkt_5yr_chk["hasFan"] or mkt_5yr_chk["activeRange"] != "1y" or mkt_5yr_chk["overflow"]:
+                    errors.append(f"[{label}] #markets 1Y default & forward forecast (>{cur_sk_ym}) check failed: {mkt_5yr_chk}")
 
                 # Check X-axis date bounding-box non-overlap on #bai-term-svg across all ranges (1y, 3y, 5y, all)
                 xaxis_chk = page.evaluate(

@@ -1470,6 +1470,18 @@ class TestEquipmentNpvAndUnitsHarmonization(unittest.TestCase):
         res = subprocess.run([sys.executable, str(SITE_DIR / "audit_consistency.py")], cwd=str(SITE_DIR), capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
 
+    def test_statcan_forward_forecast_dates_strictly_future(self) -> None:
+        sc = json.loads((SITE_DIR / "data" / "history" / "statcan_5yr_prices.json").read_text(encoding="utf-8"))
+        as_of = str(sc.get("asOfMonth") or "")
+        self.assertRegex(as_of, r"^\d{4}-\d{2}$")
+        for cid, entry in (sc.get("commodities") or {}).items():
+            fc = entry.get("forecast2m") or []
+            self.assertEqual(len(fc), 2, f"{cid} expected 2 forward forecast months")
+            for row in fc:
+                self.assertGreater(row["date"], as_of, f"{cid} forecast {row['date']} is not strictly after asOfMonth {as_of}")
+            if int((entry.get("stats") or {}).get("statcanLagMonths") or 0) > 0:
+                self.assertEqual(len(entry.get("lagBridge") or []), int(entry["stats"]["statcanLagMonths"]))
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])

@@ -36,6 +36,7 @@
    - Any optional **Stage 0 SK flyer checks** (Co-op Agro, UFA, AgraCity, Flaman, etc.) are strictly **best-effort with preserve-on-failure**: never block scheduled deploys on flipbook/bot-gated flyers, never auto-promote flyer/user rows to `verified_supplier`, discard expired flyers (`valid_to < current_date`), and flag any `>15%` single-run input swings in the summary email to `ruwindafdo@gmail.com`.
    - After any data or economics update, run:
      ```bash
+     python3 scripts/fetch_statcan_history.py
      python3 scripts/fetch_inputs_benchmarks.py
      python3 scripts/inputs_normalizer.py
      python3 scripts/bundle_economics.py

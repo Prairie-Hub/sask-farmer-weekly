@@ -113,6 +113,19 @@ def _next_ym(ym: str, steps: int) -> str:
     return f"{total // 12:04d}-{(total % 12) + 1:02d}"
 
 
+def _months_between(ym_start: str, ym_end: str) -> int:
+    y1, m1 = map(int, ym_start.split("-"))
+    y2, m2 = map(int, ym_end.split("-"))
+    return (y2 - y1) * 12 + (m2 - m1)
+
+
+def _current_sk_ym() -> str:
+    """Return current Saskatchewan (America/Regina, UTC-6 year-round) YYYY-MM."""
+    from datetime import timedelta
+    sk_now = datetime.now(timezone(timedelta(hours=-6)))
+    return f"{sk_now.year:04d}-{sk_now.month:02d}"
+
+
 def _convert_farmer(val: float, factor: float) -> float:
     if factor <= 0:
         return round(val, 2)
@@ -187,8 +200,13 @@ def _predict_horizon(
     return preds
 
 
-def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_months: int = 2) -> tuple[dict, list[dict]]:
-    """Compute exact 5-year statistics and a high-precision 2-month cross-validated ensemble forecast with calibrated ±1 SD / ±2 SD."""
+def compute_stats_and_sd_forecast(
+    points: list[dict],
+    factor: float,
+    horizon_months: int = 2,
+    as_of_ym: str | None = None,
+) -> tuple[dict, list[dict], list[dict]]:
+    """Compute exact 5-year statistics, StatCan publication lag bridge, and a high-precision 2-month forward forecast strictly after as_of_ym."""
     pts = sorted(points, key=lambda x: x["date"])
     win5 = pts[-60:] if len(pts) >= 60 else pts
     vals5 = [p["value"] for p in win5]
@@ -199,6 +217,10 @@ def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_mon
     latest = pts[-1]
     latest_val = latest["value"]
     pct_rank = round(sum(1 for v in vals5 if v <= latest_val) / len(vals5) * 100.0, 1)
+
+    target_as_of = as_of_ym or _current_sk_ym()
+    lag_months = max(0, _months_between(latest["date"], target_as_of))
+    total_steps = lag_months + horizon_months
 
     # Monthly log returns over 5-year window + EWMA recent volatility (lambda=0.88)
     log_rets = []
@@ -216,23 +238,23 @@ def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_mon
         ewma_var = lam * ewma_var + (1.0 - lam) * (r ** 2)
     sigma_ewma = math.sqrt(max(1e-8, ewma_var))
 
-    # Walk-forward out-of-sample cross-validation on trailing 24 months to minimize 1m+2m RMSE
+    # Walk-forward out-of-sample cross-validation on trailing 24 months across total_steps
     best_params = (0.25, 0.06, 3.0)
     best_score = float("inf")
-    best_errs: dict[int, list[float]] = {h: [] for h in range(1, horizon_months + 1)}
-    best_apes: dict[int, list[float]] = {h: [] for h in range(1, horizon_months + 1)}
+    best_errs: dict[int, list[float]] = {h: [] for h in range(1, total_steps + 1)}
+    best_apes: dict[int, list[float]] = {h: [] for h in range(1, total_steps + 1)}
 
-    bt_start = max(24, len(pts) - 24 - horizon_months)
-    if len(pts) >= 30:
+    bt_start = max(24, len(pts) - 24 - total_steps)
+    if len(pts) >= 30 and bt_start < len(pts) - total_steps:
         for phi_mom in (0.0, 0.15, 0.30, 0.50):
             for theta_rev in (0.0, 0.04, 0.08, 0.14):
                 for shrink_k in (2.0, 5.0, 99.0):
-                    errs: dict[int, list[float]] = {h: [] for h in range(1, horizon_months + 1)}
-                    apes: dict[int, list[float]] = {h: [] for h in range(1, horizon_months + 1)}
-                    for idx in range(bt_start, len(pts) - horizon_months):
+                    errs: dict[int, list[float]] = {h: [] for h in range(1, total_steps + 1)}
+                    apes: dict[int, list[float]] = {h: [] for h in range(1, total_steps + 1)}
+                    for idx in range(bt_start, len(pts) - total_steps):
                         sub = pts[: idx + 1]
-                        preds = _predict_horizon(sub, horizon_months, phi_mom, theta_rev, shrink_k)
-                        for h in range(1, horizon_months + 1):
+                        preds = _predict_horizon(sub, total_steps, phi_mom, theta_rev, shrink_k)
+                        for h in range(1, total_steps + 1):
                             actual = pts[idx + h]["value"]
                             if actual > 0:
                                 err = actual - preds[h - 1]
@@ -250,65 +272,96 @@ def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_mon
                             best_apes = apes
 
     phi_opt, theta_opt, shrink_opt = best_params
-    final_preds = _predict_horizon(pts, horizon_months, phi_opt, theta_opt, shrink_opt)
+    final_preds = _predict_horizon(pts, total_steps, phi_opt, theta_opt, shrink_opt)
 
-    # Empirical out-of-sample RMSE & MAPE per horizon
+    # Empirical out-of-sample RMSE & MAPE per step from StatCan latest observed month
     emp_rmse: dict[int, float] = {}
     emp_mape_pct: dict[int, float] = {}
+    for step in range(1, total_steps + 1):
+        eh = best_errs.get(step, [])
+        ah = best_apes.get(step, [])
+        if eh:
+            emp_rmse[step] = math.sqrt(sum(e * e for e in eh) / len(eh))
+            emp_mape_pct[step] = round(statistics.mean(ah) * 100.0, 2)
+        else:
+            emp_rmse[step] = latest_val * sigma_ewma * math.sqrt(step)
+            emp_mape_pct[step] = round(sigma_ewma * math.sqrt(step) * 80.0, 2)
+
+    lag_bridge: list[dict] = []
+    forecast_rows: list[dict] = []
     cov_hits = 0
     cov_total = 0
-    for h in range(1, horizon_months + 1):
-        eh = best_errs.get(h, [])
-        ah = best_apes.get(h, [])
-        if eh:
-            emp_rmse[h] = math.sqrt(sum(e * e for e in eh) / len(eh))
-            emp_mape_pct[h] = round(statistics.mean(ah) * 100.0, 2)
-        else:
-            emp_rmse[h] = latest_val * sigma_ewma * math.sqrt(h)
-            emp_mape_pct[h] = round(sigma_ewma * math.sqrt(h) * 80.0, 2)
 
-    forecast_rows: list[dict] = []
-    for h in range(1, horizon_months + 1):
-        f_date = _next_ym(latest["date"], h)
-        point = final_preds[h - 1]
+    for step in range(1, total_steps + 1):
+        f_date = _next_ym(latest["date"], step)
+        point = final_preds[step - 1]
         # Calibrated precision SD: 55% EWMA recent vol + 45% empirical out-of-sample backtest RMSE
-        ewma_sd_h = point * sigma_ewma * math.sqrt(h)
-        sd_h = max(0.01, 0.55 * ewma_sd_h + 0.45 * emp_rmse[h])
-        # Compute empirical 1-SD coverage on backtest residuals
-        for e in best_errs.get(h, []):
-            cov_total += 1
-            if abs(e) <= sd_h:
-                cov_hits += 1
-        low1 = max(0.01, point - sd_h)
-        high1 = point + sd_h
-        low2 = max(0.01, point - 2.0 * sd_h)
-        high2 = point + 2.0 * sd_h
-        forecast_rows.append(
-            {
-                "horizonMonths": h,
-                "date": f_date,
-                "forecast": round(point, 2),
-                "sd": round(sd_h, 2),
-                "low1Sd": round(low1, 2),
-                "high1Sd": round(high1, 2),
-                "low2Sd": round(low2, 2),
-                "high2Sd": round(high2, 2),
-                "forecastFarmer": _convert_farmer(point, factor),
-                "sdFarmer": _convert_farmer(sd_h, factor),
-                "low1SdFarmer": _convert_farmer(low1, factor),
-                "high1SdFarmer": _convert_farmer(high1, factor),
-                "low2SdFarmer": _convert_farmer(low2, factor),
-                "high2SdFarmer": _convert_farmer(high2, factor),
-                "backtestMapePct": emp_mape_pct[h],
-            }
-        )
+        ewma_sd_s = point * sigma_ewma * math.sqrt(step)
+        sd_s = max(0.01, 0.55 * ewma_sd_s + 0.45 * emp_rmse[step])
+        low1 = max(0.01, point - sd_s)
+        high1 = point + sd_s
+        low2 = max(0.01, point - 2.0 * sd_s)
+        high2 = point + 2.0 * sd_s
+
+        if step <= lag_months:
+            lag_bridge.append(
+                {
+                    "stepsFromStatcan": step,
+                    "date": f_date,
+                    "value": round(point, 2),
+                    "farmerValue": _convert_farmer(point, factor),
+                    "sd": round(sd_s, 2),
+                    "low1Sd": round(low1, 2),
+                    "high1Sd": round(high1, 2),
+                    "low2Sd": round(low2, 2),
+                    "high2Sd": round(high2, 2),
+                    "sdFarmer": _convert_farmer(sd_s, factor),
+                    "low1SdFarmer": _convert_farmer(low1, factor),
+                    "high1SdFarmer": _convert_farmer(high1, factor),
+                    "low2SdFarmer": _convert_farmer(low2, factor),
+                    "high2SdFarmer": _convert_farmer(high2, factor),
+                    "kind": "statcan_lag_estimate",
+                }
+            )
+        else:
+            h_fwd = step - lag_months
+            for e in best_errs.get(step, []):
+                cov_total += 1
+                if abs(e) <= sd_s:
+                    cov_hits += 1
+            forecast_rows.append(
+                {
+                    "horizonMonths": h_fwd,
+                    "stepsFromStatcan": step,
+                    "date": f_date,
+                    "forecast": round(point, 2),
+                    "sd": round(sd_s, 2),
+                    "low1Sd": round(low1, 2),
+                    "high1Sd": round(high1, 2),
+                    "low2Sd": round(low2, 2),
+                    "high2Sd": round(high2, 2),
+                    "forecastFarmer": _convert_farmer(point, factor),
+                    "sdFarmer": _convert_farmer(sd_s, factor),
+                    "low1SdFarmer": _convert_farmer(low1, factor),
+                    "high1SdFarmer": _convert_farmer(high1, factor),
+                    "low2SdFarmer": _convert_farmer(low2, factor),
+                    "high2SdFarmer": _convert_farmer(high2, factor),
+                    "backtestMapePct": emp_mape_pct[step],
+                }
+            )
 
     cov_pct = round((cov_hits / cov_total) * 100.0, 1) if cov_total > 0 else 68.0
+    fwd_step_1 = min(total_steps, lag_months + 1)
+    fwd_step_2 = total_steps
     stats = {
         "observationCount": len(pts),
         "window5YrCount": len(win5),
         "firstDate": pts[0]["date"],
         "latestDate": latest["date"],
+        "asOfMonth": target_as_of,
+        "statcanLagMonths": lag_months,
+        "forecastStartMonth": forecast_rows[0]["date"] if forecast_rows else target_as_of,
+        "forecastEndMonth": forecast_rows[-1]["date"] if forecast_rows else target_as_of,
         "latestValue": round(latest_val, 2),
         "latestFarmerValue": _convert_farmer(latest_val, factor),
         "mean5Yr": round(mean5, 2),
@@ -325,12 +378,12 @@ def compute_stats_and_sd_forecast(points: list[dict], factor: float, horizon_mon
         "monthlyDriftPct": round(mu_m * 100.0, 2),
         "cvPct": round((sd5 / mean5 * 100.0) if mean5 > 0 else 0.0, 1),
         "forecastHorizonMonths": horizon_months,
-        "backtestMape1mPct": emp_mape_pct.get(1, 0.0),
-        "backtestMape2mPct": emp_mape_pct.get(min(2, horizon_months), 0.0),
+        "backtestMape1mPct": emp_mape_pct.get(fwd_step_1, 0.0),
+        "backtestMape2mPct": emp_mape_pct.get(fwd_step_2, 0.0),
         "backtestCoverage1SdPct": cov_pct,
         "modelParams": {"phiMomentum": phi_opt, "thetaReversion": theta_opt, "seasonalShrinkK": shrink_opt},
     }
-    return stats, forecast_rows
+    return stats, lag_bridge, forecast_rows
 
 
 def persist_to_sqlite(series_dict: dict, fetched_at: str) -> int:
@@ -414,6 +467,13 @@ def persist_to_sqlite(series_dict: dict, fetched_at: str) -> int:
 def main() -> int:
     import sys
     recompute_local = "--recompute-local" in sys.argv
+    as_of_ym: str | None = None
+    for i, arg in enumerate(sys.argv[1:], start=1):
+        if arg == "--as-of-month" and i + 1 < len(sys.argv):
+            as_of_ym = sys.argv[i + 1].strip()
+        elif arg.startswith("--as-of-month="):
+            as_of_ym = arg.split("=", 1)[1].strip()
+    target_as_of = as_of_ym or _current_sk_ym()
     fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     raw_by_id: dict[str, list[dict]] = {}
 
@@ -458,12 +518,19 @@ def main() -> int:
             raw_by_id[cid] = entry.get("history") or []
 
     series_out: dict[str, dict] = {}
+    max_lag = 0
+    fc_window: list[str] = []
     for statcan_label, meta in COMMODITY_MAP.items():
         cid = meta["id"]
         pts = sorted(raw_by_id.get(cid, []), key=lambda x: x["date"])
         if not pts:
             continue
-        stats, forecast = compute_stats_and_sd_forecast(pts, meta["buPerTonne"], horizon_months=2)
+        stats, lag_bridge, forecast = compute_stats_and_sd_forecast(
+            pts, meta["buPerTonne"], horizon_months=2, as_of_ym=target_as_of
+        )
+        max_lag = max(max_lag, int(stats.get("statcanLagMonths") or 0))
+        if not fc_window and forecast:
+            fc_window = [forecast[0]["date"], forecast[-1]["date"]]
         series_out[cid] = {
             "id": cid,
             "name": meta["name"],
@@ -473,26 +540,32 @@ def main() -> int:
             "farmerUnit": meta["farmerUnit"],
             "buPerTonne": meta["buPerTonne"],
             "stats": stats,
+            "lagBridge": lag_bridge,
             "forecast2m": forecast,
-            "forecast6m": forecast,  # backward-compatible alias holding the 2-month forecast
+            "forecast6m": forecast,  # backward-compatible alias holding the forward 2-month forecast
             "history": pts,
         }
 
     db_rows = persist_to_sqlite(series_out, fetched_at)
 
     payload = {
-        "schemaVersion": "2.0",
+        "schemaVersion": "2.1",
         "sourceName": "Statistics Canada — Table 32-10-0077-01 (Farm product prices, crops and livestock, monthly)",
         "sourceUrl": STATCAN_SOURCE_URL,
         "region": "Saskatchewan, Canada",
         "license": "Statistics Canada Open Licence",
         "retrievedAt": fetched_at,
+        "asOfMonth": target_as_of,
+        "statcanLagMonths": max_lag,
+        "forecastWindow": fc_window,
         "forecastHorizonMonths": 2,
         "forecastMethodology": (
-            "2-month high-precision deterministic forecast per commodity: walk-forward cross-validated "
-            "(trailing 24 months) damped AR(1) momentum + 24-month regime mean-reversion + Empirical-Bayes "
-            "Saskatchewan monthly seasonality. Precision ±1 SD (~68%) and ±2 SD (~95%) bands blend EWMA recent "
-            "volatility (lambda=0.88) with actual empirical out-of-sample backtest RMSE (NOT guaranteed future bids)."
+            "2-month forward deterministic forecast strictly ahead of the current Saskatchewan calendar month: "
+            "Statistics Canada Table 32-10-0077-01 publishes on an official ~2-month reporting lag, so intermediate "
+            "months up to asOfMonth are bridged as a release-lag estimate (lagBridge), and forward forecast2m projections "
+            "use walk-forward cross-validated damped AR(1) momentum + 24-month regime mean-reversion + Empirical-Bayes "
+            "SK monthly seasonality. Precision ±1 SD (~68%) and ±2 SD (~95%) bands blend EWMA recent volatility "
+            "(lambda=0.88) with empirical out-of-sample backtest RMSE (NOT guaranteed future bids)."
         ),
         "commodityCount": len(series_out),
         "commodities": series_out,
@@ -500,15 +573,17 @@ def main() -> int:
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(
-        f"STATCAN 5+ YR HISTORY & 2-MO PRECISION FORECAST READY: {len(series_out)} SK commodities, {db_rows} SQLite rows -> {OUT_JSON} ({OUT_JSON.stat().st_size:,} bytes)"
+        f"STATCAN 5+ YR HISTORY & FORWARD 2-MO FORECAST READY (asOf={target_as_of}, lag={max_lag}m, window={fc_window}): "
+        f"{len(series_out)} SK commodities, {db_rows} SQLite rows -> {OUT_JSON} ({OUT_JSON.stat().st_size:,} bytes)"
     )
     for cid, entry in series_out.items():
         st = entry["stats"]
         f2 = entry["forecast2m"][-1]
         print(
             f"  - {entry['name']:20s}: {st['observationCount']} mos ({st['firstDate']}..{st['latestDate']}) | "
+            f"lag={st['statcanLagMonths']}m -> {entry['forecast2m'][0]['date']}..{f2['date']} | "
             f"Latest={st['latestValue']} {entry['nativeUnit']} | +2m={f2['forecast']}±{f2['sd']} "
-            f"(1m MAPE={st['backtestMape1mPct']}%, 2m MAPE={st['backtestMape2mPct']}%, 1SD cov={st['backtestCoverage1SdPct']}%)"
+            f"(fwd MAPE={st['backtestMape1mPct']}%/{st['backtestMape2mPct']}%, 1SD cov={st['backtestCoverage1SdPct']}%)"
         )
     return 0
 

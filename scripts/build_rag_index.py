@@ -533,6 +533,14 @@ def build_rag_index() -> dict:
                 f"+{r['horizonMonths']}m ({r['date']}): ${r['forecast']} ± ${r['sd']} (±2 SD: ${r['low2Sd']}–${r['high2Sd']} {u_nat}; farmer equiv ${r['forecastFarmer']} ± ${r['sdFarmer']} {u_farm})"
                 for r in fc
             )
+            lag_mos = int(st.get("statcanLagMonths") or 0)
+            as_of_ym = str(st.get("asOfMonth") or "")
+            lag_note = (
+                f" Because Statistics Canada Table 32-10-0077-01 publishes on an official ~{lag_mos}-month lag (latest official: {st.get('latestDate')}), "
+                f"intermediate months up to {as_of_ym} are modeled as a release-lag estimate bridge, and the 2-month forward forecast starts strictly after {as_of_ym}."
+                if lag_mos > 0 and as_of_ym
+                else ""
+            )
             add_doc(
                 title=f"5-Year Official SK Price History & 2-Month Precision SD Forecast: {entry.get('name')}",
                 body=(
@@ -541,8 +549,9 @@ def build_rag_index() -> dict:
                     f"5-Year Mean ± SD: ${st.get('mean5Yr')} ± ${st.get('sd5Yr')} {u_nat} (${st.get('mean5YrFarmer')} ± ${st.get('sd5YrFarmer')} {u_farm}), "
                     f"5-Year Min–Max: ${st.get('min5Yr')}–${st.get('max5Yr')} {u_nat} (latest at {st.get('percentile5Yr')}th percentile), "
                     f"EWMA Monthly Volatility: {st.get('monthlyVolatilityPct')}%, Annualized Volatility: {st.get('annualizedVolatilityPct')}%, "
-                    f"Walk-Forward Backtest Accuracy: 1m MAPE {st.get('backtestMape1mPct')}%, 2m MAPE {st.get('backtestMape2mPct')}% (1-SD coverage {st.get('backtestCoverage1SdPct')}%). "
-                    f"2-Month High-Precision Statistical Forecast with calibrated ±1 SD / ±2 SD bands (NOT guaranteed future bids): {fc_str}."
+                    f"Walk-Forward Backtest Accuracy: 1m MAPE {st.get('backtestMape1mPct')}%, 2m MAPE {st.get('backtestMape2mPct')}% (1-SD coverage {st.get('backtestCoverage1SdPct')}%)."
+                    f"{lag_note} "
+                    f"2-Month High-Precision Forward Forecast with calibrated ±1 SD / ±2 SD bands (NOT guaranteed future bids): {fc_str}."
                 ),
                 source_name=sc_source,
                 url=sc_url,

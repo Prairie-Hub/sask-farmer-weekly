@@ -169,7 +169,8 @@ def generate_canola_chart(ed: dict, statcan_data: dict, out_path: Path) -> Path:
     canola = ((statcan_data.get("commodities") or {}).get("canola")) or {}
     stats = canola.get("stats") or {}
     full_hist = list(canola.get("history") or [])
-    hist = full_hist[-12:] if len(full_hist) >= 12 else full_hist
+    hist = full_hist[-10:] if len(full_hist) >= 10 else full_hist
+    bridge = list(canola.get("lagBridge") or [])
     fc = list(canola.get("forecast2m") or canola.get("forecast6m") or [])[:2]
     mean5 = float(stats.get("mean5Yr") or 747.0)
 
@@ -181,8 +182,9 @@ def generate_canola_chart(ed: dict, statcan_data: dict, out_path: Path) -> Path:
 
     # Header titles
     draw.text((64, 42), "Saskatchewan Canola — 1-Year Trend & 2-Month Outlook", fill=(255, 255, 255, 255), font=_font(44, bold=True))
-    sub = "Monthly SK farm-gate prices (CAD/tonne) with 5-year average and statistical forecast band"
-    draw.text((64, 100), sub, fill=(209, 232, 218, 255), font=_font(26))
+    fc_win = f" ({fc[0].get('date')}–{fc[-1].get('date')})" if fc else ""
+    sub = f"Monthly SK farm-gate prices (CAD/tonne) with 5-yr avg & forward outlook{fc_win}"
+    draw.text((64, 100), sub, fill=(209, 232, 218, 255), font=_font(25))
 
     # Top-right callout pill (auto-sized with generous padding)
     if ice_val:
@@ -206,7 +208,7 @@ def generate_canola_chart(ed: dict, statcan_data: dict, out_path: Path) -> Path:
     pw = W - pad_l - pad_r
     ph = H - pad_t - pad_b
 
-    all_vals = [float(p.get("value") or 0) for p in hist] + [mean5]
+    all_vals = [float(p.get("value") or 0) for p in hist] + [float(b.get("value") or 0) for b in bridge] + [mean5]
     for f in fc:
         all_vals.append(float(f.get("low1Sd") or f.get("forecast") or 0))
         all_vals.append(float(f.get("high1Sd") or f.get("forecast") or 0))
@@ -218,7 +220,7 @@ def generate_canola_chart(ed: dict, statcan_data: dict, out_path: Path) -> Path:
     if y_max <= y_min:
         y_max = y_min + 100.0
 
-    total_pts = max(len(hist) + len(fc), 2)
+    total_pts = max(len(hist) + len(bridge) + len(fc), 2)
 
     def x_for(idx: int) -> float:
         return pad_l + (idx / max(total_pts - 1, 1)) * pw
@@ -230,9 +232,10 @@ def generate_canola_chart(ed: dict, statcan_data: dict, out_path: Path) -> Path:
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
 
-    # Forecast zone backdrop
-    if hist and fc:
-        split_x = x_for(len(hist) - 1)
+    anchor_idx = max(0, len(hist) + len(bridge) - 1)
+    # Forecast zone backdrop starting from current calendar month (after lag bridge)
+    if (hist or bridge) and fc:
+        split_x = x_for(anchor_idx)
         od.rectangle([split_x, pad_t, pad_l + pw, pad_t + ph], fill=(224, 242, 254, 90))
 
     # Historical area fill (true translucent emerald)
@@ -241,17 +244,23 @@ def generate_canola_chart(ed: dict, statcan_data: dict, out_path: Path) -> Path:
         poly = pts + [(pts[-1][0], pad_t + ph), (pts[0][0], pad_t + ph)]
         od.polygon(poly, fill=(21, 107, 67, 46))
 
-    # Forecast +-1 SD band fill (true translucent sky blue)
+    # Release-lag bridge points (dotted amber line between StatCan latest and current month)
+    bridge_line = []
+    if pts and bridge:
+        bridge_line = [pts[-1]] + [
+            (x_for(len(hist) + k), y_for(float(b.get("value") or 0))) for k, b in enumerate(bridge)
+        ]
+
+    # Forecast +-1 SD band fill anchored at current month (end of bridge or hist)
     fc_line = []
-    if hist and fc:
-        base_idx = len(hist) - 1
-        last_x, last_y = pts[-1]
-        upper = [(last_x, last_y)]
-        lower = [(last_x, last_y)]
-        fc_line = [(last_x, last_y)]
+    if (pts or bridge_line) and fc:
+        anchor_xy = bridge_line[-1] if bridge_line else pts[-1]
+        upper = [anchor_xy]
+        lower = [anchor_xy]
+        fc_line = [anchor_xy]
         for k, f in enumerate(fc, start=1):
-            fx = x_for(base_idx + k)
-            fv = float(f.get("forecast") or hist[-1].get("value") or 0)
+            fx = x_for(anchor_idx + k)
+            fv = float(f.get("forecast") or (bridge[-1].get("value") if bridge else hist[-1].get("value")) or 0)
             fl = float(f.get("low1Sd") or fv)
             fh = float(f.get("high1Sd") or fv)
             upper.append((fx, y_for(fh)))
@@ -263,10 +272,10 @@ def generate_canola_chart(ed: dict, statcan_data: dict, out_path: Path) -> Path:
     draw = ImageDraw.Draw(img)
 
     # Forecast divider line & header label
-    if hist and fc:
-        split_x = x_for(len(hist) - 1)
+    if (hist or bridge) and fc:
+        split_x = x_for(anchor_idx)
         _draw_dashed_line(draw, split_x, pad_t, split_x, pad_t + ph, fill=(100, 116, 139, 175), width=3, dash=12, gap=10)
-        draw.text((split_x + 14, pad_t + 12), "2-Mo Outlook", fill=(3, 105, 161, 255), font=_font(22, bold=True))
+        draw.text((split_x + 12, pad_t + 12), "2-Mo Outlook", fill=(3, 105, 161, 255), font=_font(22, bold=True))
 
     # Horizontal gridlines & Y ticks
     steps = 5
@@ -294,7 +303,7 @@ def generate_canola_chart(ed: dict, statcan_data: dict, out_path: Path) -> Path:
             r = 10 if i == len(pts) - 1 else 6
             draw.ellipse([px - r, py - r, px + r, py + r], fill=(20, 107, 63, 255), outline=(255, 255, 255, 255), width=3)
 
-        # Latest historical value tag
+        # Latest official StatCan historical value tag
         last_val = float(hist[-1].get("value") or 0)
         lx, ly = pts[-1]
         l_lbl = f"${last_val:,.0f}/t"
@@ -305,31 +314,40 @@ def generate_canola_chart(ed: dict, statcan_data: dict, out_path: Path) -> Path:
         draw.rounded_rectangle([tx, ty, tx + lw, ty + 40], radius=10, fill=(20, 54, 36, 255))
         draw.text((tx + 12, ty + 7), l_lbl, fill=(255, 255, 255, 255), font=_font(23, bold=True))
 
-        # Forecast dashed line + dots + crisp value pill
-        if fc and len(fc_line) >= 2:
-            for k in range(len(fc_line) - 1):
-                _draw_dashed_line(draw, fc_line[k][0], fc_line[k][1], fc_line[k + 1][0], fc_line[k + 1][1], fill=(2, 132, 199, 255), width=7, dash=18, gap=10)
-            for fx, fy in fc_line[1:]:
-                draw.ellipse([fx - 9, fy - 9, fx + 9, fy + 9], fill=(2, 132, 199, 255), outline=(255, 255, 255, 255), width=3)
-            f_end = fc[-1]
-            end_x, end_y = fc_line[-1]
-            end_lbl = f"${float(f_end.get('forecast') or 0):,.0f}/t"
-            ebb = draw.textbbox((0, 0), end_lbl, font=_font(22, bold=True))
-            ew = ebb[2] - ebb[0] + 20
-            ex = min(end_x - ew / 2, pad_l + pw - ew - 4)
-            ey = end_y - 54
-            draw.rounded_rectangle([ex, ey, ex + ew, ey + 38], radius=9, fill=(255, 255, 255, 255), outline=(2, 132, 199, 255), width=2)
-            draw.text((ex + 10, ey + 6), end_lbl, fill=(3, 105, 161, 255), font=_font(22, bold=True))
+    # Dotted amber release-lag bridge
+    if len(bridge_line) >= 2:
+        for k in range(len(bridge_line) - 1):
+            _draw_dashed_line(draw, bridge_line[k][0], bridge_line[k][1], bridge_line[k + 1][0], bridge_line[k + 1][1], fill=(217, 119, 6, 255), width=6, dash=10, gap=10)
+        for bx, by in bridge_line[1:]:
+            draw.ellipse([bx - 7, by - 7, bx + 7, by + 7], fill=(255, 255, 255, 255), outline=(217, 119, 6, 255), width=3)
 
-    # X axis labels
-    all_dates = [p.get("date", "") for p in hist] + [f.get("date", "") for f in fc]
+    # Forecast dashed line + dots + crisp value pill
+    if fc and len(fc_line) >= 2:
+        for k in range(len(fc_line) - 1):
+            _draw_dashed_line(draw, fc_line[k][0], fc_line[k][1], fc_line[k + 1][0], fc_line[k + 1][1], fill=(2, 132, 199, 255), width=7, dash=18, gap=10)
+        for fx, fy in fc_line[1:]:
+            draw.ellipse([fx - 9, fy - 9, fx + 9, fy + 9], fill=(2, 132, 199, 255), outline=(255, 255, 255, 255), width=3)
+        f_end = fc[-1]
+        end_x, end_y = fc_line[-1]
+        end_lbl = f"${float(f_end.get('forecast') or 0):,.0f}/t"
+        ebb = draw.textbbox((0, 0), end_lbl, font=_font(22, bold=True))
+        ew = ebb[2] - ebb[0] + 20
+        ex = min(end_x - ew / 2, pad_l + pw - ew - 4)
+        ey = max(pad_t + 46, end_y - 54)
+        draw.rounded_rectangle([ex, ey, ex + ew, ey + 38], radius=9, fill=(255, 255, 255, 255), outline=(2, 132, 199, 255), width=2)
+        draw.text((ex + 10, ey + 6), end_lbl, fill=(3, 105, 161, 255), font=_font(22, bold=True))
+
+    # X axis labels (collision-safe spacing, always show first & last)
+    all_dates = [p.get("date", "") for p in hist] + [b.get("date", "") for b in bridge] + [f.get("date", "") for f in fc]
     tick_step = 2 if len(all_dates) > 9 else 1
     for i, ym in enumerate(all_dates):
         if i % tick_step == 0 or i == len(all_dates) - 1:
+            if i != len(all_dates) - 1 and (len(all_dates) - 1 - i) == 1 and len(all_dates) > 9:
+                continue
             xx = x_for(i)
             lbl = _short_month_label(ym)
             bb = draw.textbbox((0, 0), lbl, font=_font(22))
-            draw.text((xx - (bb[2] - bb[0]) / 2, pad_t + ph + 20), lbl, fill=(75, 91, 81, 255), font=_font(22))
+            draw.text((xx - (bb[2] - bb[0]) / 2, pad_t + ph + 20), lbl, fill=(3, 105, 161, 255) if i > anchor_idx else (75, 91, 81, 255), font=_font(22))
 
     # Bottom Legend + Attribution
     leg_y = H - 82
