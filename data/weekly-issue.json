@@ -1,77 +1,77 @@
 {
   "meta": {
-    "id": "2026-12-29",
-    "issueNumber": 5,
+    "id": "2026-12-28",
+    "issueNumber": 4,
     "type": "structured",
     "publishedAt": "2026-12-29T20:06:54Z",
-    "weekLabel": "Week of December 29, 2026",
+    "weekLabel": "Week of December 28, 2026",
     "seasonLabel": "2026/27 Crop Year · CGC Week 20 Verified · Year-End Wrap",
     "headline": "Record 1.19 MMT Nov Canola Crush, SK Diesel Drops to $1.82–$2.05/L, and 2 Days to Dec 31",
     "deck": "StatCan confirmed a record 1,187,823 t November canola crush (+12.7% YoY; 4.79 MMT YTD), Kalibrate Dec 29 clear pump diesel dropped -1.8¢ to -3.8¢ across Regina ($1.823/L), Saskatoon ($1.940/L) and Moose Jaw ($1.989/L), Petro-Canada SK rack hit $1.436–$1.452/L ex-tax, live ECCC shows 0 active SK warnings with mild SW highs to +3°C (+5°C Thu), and SCIC's Dec 31 deadline is 2 days away.",
     "heroCaption": "Saskatchewan Mixed-Farm Desk · StatCan Nov canola crush hit record 1.188 MMT (+12.7% YoY); ICE Mar '27 settled $790.40/t Dec 24 (holiday-mode midday $789.10 Dec 29); Kalibrate Dec 29 Regina diesel $1.823/L / Saskatoon $1.940/L; 0 active ECCC SK alerts.",
     "images": {
-      "version": "2026-12-29",
+      "version": "2026-12-28",
       "season": "Year-End 2026 · Mild Chinook Ridge & 2027 Outlook",
       "summary": {
-        "path": "./assets/summary-prairie-sk.jpg?v=2026-12-29",
+        "path": "./assets/summary-prairie-sk.jpg?v=2026-12-28",
         "theme": "Late-December dawn aerial horizon over frost-rimmed SK quarters, grid road & grain bins",
         "alt": "Aerial-horizon photograph of frost-rimmed Saskatchewan prairie farmland quarters at late-December winter dawn with wind-carved snowdrifts curving along a gravel grid road beside spruce shelterbelts and silver grain bins"
       },
       "hero": {
-        "path": "./assets/hero-prairie.jpg?v=2026-12-29",
+        "path": "./assets/hero-prairie.jpg?v=2026-12-28",
         "theme": "Golden-hour frosted SK hopper bins & weathered timber barn over snowy wheat stubble",
         "alt": "Frosted galvanized hopper grain bins and a weathered timber barn in a Saskatchewan farmyard at golden hour overlooking snow-blanketed stubble fields and evergreen shelterbelts"
       },
       "checklist": {
-        "path": "./assets/checklist-farm-desk.jpg?v=2026-12-29",
+        "path": "./assets/checklist-farm-desk.jpg?v=2026-12-28",
         "theme": "Year-end farmhouse table with brass grain probe, closed ledger, kraft folders & coffee",
         "alt": "Rustic oak Saskatchewan farmhouse table at late-December sunrise holding a brass grain probe, closed clothbound journal, plain kraft folders, steaming ceramic mug, and wool scarf beside a frosted window overlooking grain bins"
       },
       "weather": {
-        "path": "./assets/weather-sk-outlook.jpg?v=2026-12-29",
+        "path": "./assets/weather-sk-outlook.jpg?v=2026-12-28",
         "theme": "Clearing late-December mild chinook ridge over plowed SW Saskatchewan gravel grid road",
         "caption": "0 Active SK Warnings · Mild Chinook Ridge (+3°C SW) & Ice-Safety Watch",
         "alt": "Clearing pale-blue winter sky and silver cirrus clouds over a plowed southwestern Saskatchewan gravel grid road lined with frosted wooden fence posts during a mild late-December chinook ridge"
       },
       "weather_news": {
-        "path": "./assets/weather-weekly-news.jpg?v=2026-12-29",
+        "path": "./assets/weather-weekly-news.jpg?v=2026-12-28",
         "theme": "Covered grain hopper railcars beside concrete SK inland terminal in crisp winter sun",
         "caption": "Record 1.19 MMT Nov Crush · SK Diesel -1.8¢ to -3.8¢ · 2 Days to Dec 31",
         "alt": "Long string of weathered burgundy and dark-slate covered grain hopper railcars waiting along a snow-banked Saskatchewan prairie siding beside a concrete inland grain terminal in crisp winter afternoon sunlight"
       },
       "markets": {
-        "path": "./assets/markets-grain-cattle.jpg?v=2026-12-29",
+        "path": "./assets/markets-grain-cattle.jpg?v=2026-12-28",
         "theme": "Black Angus cattle feeding on round hay bales in snow-dusted SK corral beside hopper bins",
         "alt": "Black Angus beef cattle feeding on golden round hay bales inside a snow-dusted Saskatchewan timber corral pasture with frosted coats and galvanized hopper grain bins in the winter background"
       },
       "inputs": {
-        "path": "./assets/inputs-seeding-sk.jpg?v=2026-12-29",
+        "path": "./assets/inputs-seeding-sk.jpg?v=2026-12-28",
         "theme": "Bulk white farm fuel tanks beside frosted galvanized fertilizer cones in morning sun",
         "alt": "Plain white horizontal bulk farm fuel tanks on steel saddles next to tall frosted galvanized conical fertilizer hopper bins along a plowed gravel Saskatchewan farmyard lane at winter dawn"
       },
       "equipment": {
-        "path": "./assets/equipment-iron-sk.jpg?v=2026-12-29",
+        "path": "./assets/equipment-iron-sk.jpg?v=2026-12-28",
         "theme": "Warm-lit SK steel equipment shed with tracked combine & draper header in low winter sun",
         "alt": "Warm-lit Saskatchewan steel equipment shed interior showing a tracked dark-green and charcoal combine harvester beside a detached draper header with golden low winter sunlight streaming through an open bay door"
       },
       "grants": {
-        "path": "./assets/grants-policy-sk.jpg?v=2026-12-29",
+        "path": "./assets/grants-policy-sk.jpg?v=2026-12-28",
         "theme": "Snow-ringed SK farm dugout, solar winter watering post & timber cross-fencing at golden hour",
         "alt": "Snow-ringed Saskatchewan farm dugout and frozen prairie wetland bordered by frosted willow and spruce shelterbelts with a solar winter livestock watering post and timber cross-fencing at late-afternoon golden hour"
       },
       "events": {
-        "path": "./assets/events-agshow-sk.jpg?v=2026-12-29",
+        "path": "./assets/events-agshow-sk.jpg?v=2026-12-28",
         "theme": "Winter dusk approach road to glowing glass-and-steel SK agricultural exhibition hall",
         "alt": "Freshly plowed snow-lined prairie approach road at winter dusk leading toward the warm golden illuminated glass-and-steel facade of a modern Saskatchewan agricultural exhibition hall surrounded by spruce trees"
       },
       "websites": {
-        "path": "./assets/websites-portals-sk.jpg?v=2026-12-29",
+        "path": "./assets/websites-portals-sk.jpg?v=2026-12-28",
         "theme": "Farm shop window bench with closed laptop, steel caliper, leather glove & brass compass",
         "alt": "Tidy Saskatchewan farm shop window workbench in crisp winter morning light holding a closed matte-silver laptop, steel caliper, leather work glove, brass compass, and porcelain mug overlooking snowy grain bins"
       }
     }
   },
-  "issue_date": "2026-12-29",
+  "issue_date": "2026-12-28",
   "boc_policy_rate": {
     "rate": 2.75,
     "bankRate": 3.0,

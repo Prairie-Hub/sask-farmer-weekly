@@ -1,8 +1,8 @@
 {
-  "generatedAtUtc": "2026-12-29T20:11:30Z",
+  "generatedAtUtc": "2026-12-29T22:24:29Z",
   "databaseFile": "data/bale_twine.db",
   "tableCount": 31,
-  "totalRows": 1921,
+  "totalRows": 1924,
   "snapshotDates": [
     "2026-12-10",
     "2026-12-11",
@@ -17,10 +17,10 @@
   "minSnapshotDate": "2026-12-10",
   "maxSnapshotDate": "2026-12-29",
   "tables": {
-    "snapshots": 19,
-    "raw_editions": 19,
+    "snapshots": 20,
+    "raw_editions": 20,
     "macro_ticker": 70,
-    "fx_rates": 12,
+    "fx_rates": 13,
     "ice_canola_futures": 28,
     "pdq_regional_prices": 24,
     "crop_cash_bids": 31,

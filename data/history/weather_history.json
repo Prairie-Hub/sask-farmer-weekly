@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-29T20:11:30Z",
+  "generatedAtUtc": "2026-12-29T22:24:29Z",
   "alerts": [
     {
       "snapshot_date": "2026-12-10",
@@ -135,7 +135,7 @@
     },
     {
       "snapshot_date": "2026-12-29",
-      "edition_id": "2026-12-29",
+      "edition_id": "2026-12-28",
       "alert_title": "Mild Year-End Ridge Across SK — Zero Active ECCC Alerts (Dec 29)",
       "alert_body": "Live Environment Canada API (Dec 29) reports 0 active warnings across Saskatchewan. Following last week's storm, mild chinook-influenced air holds highs near or above freezing in SW/Central SK through New Year's Eve — Swift Current +3°C today (up to +5°C possible Thu per CBC), Moose Jaw +2°C, Saskatoon +1°C, Regina -1°C with drifting snow. Local emergency crews warn ice remains unsafe on spring-fed lakes.",
       "farm_actions_json": "[\"Clear compacted snowdrifts from bin hopper doors, cattle windbreak exits, and fuel tanks during calm near-zero highs.\", \"Check livestock waterers, troughs, and crusted pastures daily as SW freeze-thaw (+3°C day / -5°C night) can glaze bowls.\", \"Keep heavy machinery off dugouts, sloughs, and spring-fed lakes — local authorities warn mild temps weaken ice thickness.\", \"Check bin eaves and aeration vents so midday solar warmth doesn't drip melt moisture into dry grain ahead of January cold.\"]",
@@ -566,7 +566,7 @@
     },
     {
       "snapshot_date": "2026-12-29",
-      "edition_id": "2026-12-29",
+      "edition_id": "2026-12-28",
       "region_name": "East & Northeast (Yorkton / Prince Albert)",
       "soil_zone": "black",
       "zone_label": "Black Soil Zone",
@@ -577,7 +577,7 @@
     },
     {
       "snapshot_date": "2026-12-29",
-      "edition_id": "2026-12-29",
+      "edition_id": "2026-12-28",
       "region_name": "Southwest (Swift Current / Maple Creek)",
       "soil_zone": "brown",
       "zone_label": "Brown Soil Zone",
@@ -588,7 +588,7 @@
     },
     {
       "snapshot_date": "2026-12-29",
-      "edition_id": "2026-12-29",
+      "edition_id": "2026-12-28",
       "region_name": "Central (Saskatoon / North Battleford)",
       "soil_zone": "dark_brown",
       "zone_label": "Dark Brown Soil Zone",
@@ -621,7 +621,7 @@
     },
     {
       "snapshot_date": "2026-12-29",
-      "edition_id": "2026-12-29",
+      "edition_id": "2026-12-28",
       "region_name": "South-Central & SE (Regina / Moose Jaw)",
       "soil_zone": "dark_brown",
       "zone_label": "Dark Brown / SE Transition",
