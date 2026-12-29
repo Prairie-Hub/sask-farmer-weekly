@@ -577,6 +577,13 @@ def sync_seo_files(archive: list[dict]) -> None:
             doc,
             count=1,
         )
+    for asset_js in ("crop_units.js", "equipment_npv.js"):
+        doc = re.sub(
+            rf'(src="\./assets/js/{re.escape(asset_js)})(?:\?[^"]*)?(")',
+            rf'\g<1>?v={_asset_ver_for("assets/js/" + asset_js)}\g<2>',
+            doc,
+            count=1,
+        )
     atomic_write_text(index_path, doc)
 
 
@@ -696,8 +703,21 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     if ljs_count != 1:
         raise RuntimeError("Could not locate Leaflet JS script tag in index.html")
 
+    for asset_js in ("crop_units.js", "equipment_npv.js"):
+        ajs_path = SITE_DIR / "assets" / "js" / asset_js
+        if ajs_path.exists():
+            ajs_src = ajs_path.read_text(encoding="utf-8")
+            html = re.sub(
+                rf'<script\s+src="\./assets/js/{re.escape(asset_js)}(?:\?[^"]*)?"></script>',
+                lambda _, s=ajs_src: f"<script>\n{s}\n</script>",
+                html,
+                count=1,
+            )
+
     for raw_ref in re.findall(r'src="\./assets/([^"]+)"', html):
         fname = raw_ref.split("?", 1)[0]
+        if fname.endswith(".js"):
+            continue
         src_path = SITE_DIR / "assets" / fname
         if not src_path.exists():
             raise RuntimeError(f"Referenced asset not found: {src_path}")

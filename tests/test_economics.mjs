@@ -8,6 +8,9 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const econ = require('../lib/economics.js');
 const adapters = require('../lib/market-adapters.js');
+const cropUnits = require('../assets/js/crop_units.js');
+const equipNpv = require('../assets/js/equipment_npv.js');
+const editionsData = require('../data/editions.json');
 
 // 1. Legacy Crop Break-Even Regression Test (1,000 ac known numerical example)
 {
@@ -391,4 +394,118 @@ const adapters = require('../lib/market-adapters.js');
   assert.equal(gdd.totalGdd, 23);
 }
 
-console.log('ALL FARM ECONOMICS ENGINE & PROVENANCE TESTS PASSED (12/12 suites).');
+// 13. Official SCIC / CGC Crop Unit Converter & Canonical Benchmark Resolver
+{
+  // Canadian Imperial Oats = 34 lb/bu (NOT US 32 lb/bu) -> 2204.62262 / 34 = 64.8418 bu/t
+  const oats = cropUnits.getSpec('oats');
+  assert.equal(oats.lbPerBu, 34);
+  assert.ok(Math.abs(oats.buPerTonne - 64.8418) < 0.002, `Expected 64.8418 bu/t for Canadian oats, got ${oats.buPerTonne}`);
+
+  // Round-trip price & yield conversions across bu <-> t <-> lb
+  for (const [key, priceBu, yieldBu] of [
+    ['canola', 16.36, 42],
+    ['wheat', 8.37, 50],
+    ['barley', 5.00, 72],
+    ['oats', 4.10, 105],
+    ['flax', 16.50, 24],
+    ['peas', 10.39, 38],
+  ]) {
+    const pT = cropUnits.convertPrice(priceBu, 'bu', 't', key);
+    const pLb = cropUnits.convertPrice(pT, 't', 'lb', key);
+    const pBack = cropUnits.convertPrice(pLb, 'lb', 'bu', key);
+    assert.ok(Math.abs(pBack - priceBu) < 1e-6, `Price round-trip mismatch for ${key}: ${pBack} vs ${priceBu}`);
+
+    const yT = cropUnits.convertYield(yieldBu, 'bu', 't', key);
+    const yLb = cropUnits.convertYield(yT, 't', 'lb', key);
+    const yBack = cropUnits.convertYield(yLb, 'lb', 'bu', key);
+    assert.ok(Math.abs(yBack - yieldBu) < 1e-6, `Yield round-trip mismatch for ${key}: ${yBack} vs ${yieldBu}`);
+  }
+
+  // normalizeUnit must handle StatCan nativeUnit strings like "CAD/tonne" and "CAD/cwt"
+  assert.equal(cropUnits.normalizeUnit('CAD/tonne'), 't');
+  assert.equal(cropUnits.normalizeUnit('$/tonnes'), 't');
+  assert.equal(cropUnits.normalizeUnit('CAD/cwt'), 'cwt');
+  assert.equal(cropUnits.normalizeUnit('CAD/lb'), 'lb');
+  assert.equal(cropUnits.normalizeUnit('CAD/bu'), 'bu');
+
+  // Livestock isolation: stays cwt/lb, never converted to bu/t
+  assert.equal(cropUnits.effectivePriceUnit('bu', 'feeder_steers'), 'cwt');
+  assert.equal(cropUnits.effectivePriceUnit('t', 'feeder_steers'), 'cwt');
+  assert.equal(cropUnits.effectivePriceUnit('lb', 'feeder_steers'), 'lb');
+  assert.ok(Math.abs(cropUnits.convertPrice(360, 'cwt', 'lb', 'feeder_steers') - 3.6) < 1e-6);
+
+  // Canonical benchmark resolver reads data/editions.json[0]
+  const bench = cropUnits.getCanonicalBenchmarks(editionsData[0]);
+  assert.equal(bench.rates.locRate, 5.45);
+  assert.equal(bench.rates.equipmentLoanApr, 6.45);
+  assert.ok(bench.crops.Canola && Number.isFinite(bench.crops.Canola.price));
+  assert.ok(bench.customRates.combine.dark_brown > 40);
+  assert.ok(cropUnits.REFERENCE_TABLE.length >= 12);
+}
+
+// 14. Farm Equipment Capital Budgeting Studio (CRA CCA, IFRS/SK Guide, IRR Fallback, Break-Even & Sensitivity)
+{
+  const presets = equipNpv.getPresets({ edition: editionsData[0], soilZone: 'dark_brown', totalAcres: 3200 });
+  for (const id of ['baler', 'sprayer', 'combine', 'air_drill']) {
+    const p = presets[id];
+    assert.ok(p, `Missing preset ${id}`);
+    const r = equipNpv.evaluateEquipmentBudget(p);
+    for (const [k, v] of [
+      ['projectNpv', r.projectNpv],
+      ['projectIrr', r.projectIrr],
+      ['projectMirr', r.projectMirr],
+      ['profitabilityIndex', r.profitabilityIndex],
+      ['equityNpv', r.equityNpv],
+      ['equityIrr', r.equityIrr],
+      ['avgRoaPct', r.avgRoaPct],
+      ['avgRoePct', r.avgRoePct],
+      ['breakEvenUnits', r.breakEvenUnits],
+    ]) {
+      assert.equal(Number.isFinite(v), true, `${id}.${k} must be finite, got ${v}`);
+    }
+    assert.equal(r.cca.rows.length, p.horizonYears);
+    assert.equal(r.sensitivityMatrix.rows.length, 5);
+    assert.equal(r.sensitivityMatrix.rows[0].cells.length, 5);
+    assert.ok(r.svg === undefined || typeof r.svg === 'string');
+
+    // Verify integer-rounded break-even units lie within 1 whole acre of exact NPV = $0
+    const beTest = equipNpv.evaluateEquipmentBudget({ ...p, annualUnits: r.breakEvenUnits });
+    const bePlus1 = equipNpv.evaluateEquipmentBudget({ ...p, annualUnits: r.breakEvenUnits + 1 });
+    assert.ok(Math.abs(beTest.projectNpv) < 250, `${id} break-even NPV residual too large: ${beTest.projectNpv}`);
+    assert.ok(beTest.projectNpv <= 250 && bePlus1.projectNpv >= -50, `${id} break-even+1 should bracket zero: ${beTest.projectNpv}, ${bePlus1.projectNpv}`);
+
+    // Sensitivity monotonicity: higher discount rate lowers NPV (for typical positive-CF assets)
+    const npvLowWacc = r.sensitivityMatrix.rows[0].cells[2].projectNpv;
+    const npvHighWacc = r.sensitivityMatrix.rows[4].cells[2].projectNpv;
+    assert.ok(npvLowWacc > npvHighWacc, `${id} NPV should decline as WACC rises (${npvLowWacc} vs ${npvHighWacc})`);
+  }
+
+  // CRA CCA Classes 10 (30%), 8 (20%), 16 (40%) + half_year vs Bill C-15 RII/AIIP (1.5x Yr 1)
+  const hy10 = equipNpv.buildCcaSchedule({ purchaseCost: 600000, salvageValue: 180000, horizonYears: 5, ccaClass: 10, ccaFirstYearRule: 'half_year', terminalTreatment: 'standalone', taxRate: 0.11, wacc: 0.08 });
+  const rii10 = equipNpv.buildCcaSchedule({ purchaseCost: 600000, salvageValue: 180000, horizonYears: 5, ccaClass: 10, ccaFirstYearRule: 'aiip_rii', terminalTreatment: 'standalone', taxRate: 0.11, wacc: 0.08 });
+  assert.equal(Math.round(hy10.rows[0].ccaDeduction), 90000);   // 600k * 0.30 * 0.5
+  assert.equal(Math.round(rii10.rows[0].ccaDeduction), 270000); // 600k * 0.30 * 1.5
+  assert.ok(rii10.pvCcaTaxShieldNet > hy10.pvCcaTaxShieldNet);
+
+  const hy8 = equipNpv.buildCcaSchedule({ purchaseCost: 200000, salvageValue: 60000, horizonYears: 5, ccaClass: 8, ccaFirstYearRule: 'half_year', terminalTreatment: 'continuing_pool', taxRate: 0.11, wacc: 0.08 });
+  const hy16 = equipNpv.buildCcaSchedule({ purchaseCost: 100000, salvageValue: 20000, horizonYears: 5, ccaClass: 16, ccaFirstYearRule: 'half_year', terminalTreatment: 'standalone', taxRate: 0.11, wacc: 0.08 });
+  assert.equal(Math.round(hy8.rows[0].ccaDeduction), 20000);  // 200k * 0.20 * 0.5
+  assert.equal(Math.round(hy16.rows[0].ccaDeduction), 20000); // 100k * 0.40 * 0.5
+
+  // IFRS IAS 16 / ASPE & SK Guide Economic depreciation scenarios
+  const comb = presets.combine;
+  const combEval = equipNpv.evaluateEquipmentBudget(comb);
+  for (const m of ['straight_line', 'declining_balance', 'units_of_production', 'sk_economic']) {
+    const dep = combEval.depScenarios[m];
+    assert.ok(dep && Array.isArray(dep.rows) && dep.rows.length === comb.horizonYears, `Missing depreciation scenario ${m}`);
+    assert.ok(Number.isFinite(dep.rows[0].dep), `Non-finite Yr1 depreciation for ${m}`);
+  }
+
+  // Non-conventional cash flow IRR bisection fallback test
+  const ncCfs = [-500000, 220000, 220000, 220000, -180000];
+  const ncIrr = equipNpv.solveIrr(ncCfs);
+  assert.ok(ncIrr !== null && Number.isFinite(ncIrr), 'Expected finite IRR via bisection fallback on non-conventional cash flows');
+  assert.ok(Math.abs(equipNpv.npv(ncCfs, ncIrr)) < 1, `IRR root residual too large: ${equipNpv.npv(ncCfs, ncIrr)}`);
+}
+
+console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS & EQUIPMENT NPV TESTS PASSED (14/14 suites).');

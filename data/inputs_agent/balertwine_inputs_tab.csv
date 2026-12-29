@@ -14,7 +14,7 @@ fin_operating_prime,summary_cards,Operating Credit (Big-Bank Prime),% APR,Provin
 fuel_diesel_clear,benchmark_audit,Clear Retail Diesel (Kalibrate Ref),CAD / L,Black,WalkIn_Retail,1,1,2.047,2.047,2.047,2.047,2026-12-24,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
 fuel_diesel_clear,benchmark_audit,Clear Retail Diesel (Kalibrate Ref),CAD / L,Brown,WalkIn_Retail,1,1,2.026,2.026,2.026,2.026,2026-12-24,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
 fuel_diesel_clear,benchmark_audit,Clear Retail Diesel (Kalibrate Ref),CAD / L,Dark_Brown,WalkIn_Retail,2,2,1.909,1.909,1.841,1.978,2026-12-24,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
-fuel_diesel_marked,summary_cards,Farm Diesel (Marked / Dyed Bulk),CAD / L,Dark_Brown,Bulk_Delivered,2,0,1.759,1.76,1.691,1.828,2026-12-24,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
+fuel_diesel_marked,summary_cards,Farm Diesel (Marked / Dyed Bulk),CAD / L,Dark_Brown,Bulk_Delivered,2,0,1.76,1.76,1.691,1.828,2026-12-24,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
 ins_hail_scic,summary_cards,Hail & SCIC Multi-Peril Hail,CAD / ac,Provincial,InSeason_Spot,1,0,14.0,14.0,14.0,14.0,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
 seed_canola_hybrid,summary_cards,Canola Hybrid Seed,CAD / ac,Dark_Brown,PreBuy_Pallet,1,0,85.0,85.0,85.0,85.0,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative
 seed_cereal_pulse_flax,summary_cards,Cereal / Pulse / Flax Seed,CAD / ac,Dark_Brown,WalkIn_Retail,1,0,24.0,24.0,24.0,24.0,2026-12-28,DTN/Guide Proxy (Needs SK Quotes),Low / Indicative

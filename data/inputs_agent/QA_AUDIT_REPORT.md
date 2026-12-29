@@ -1,5 +1,5 @@
 # balertwine.ca — Inputs Tab Automated QA & Drift Report
-- **Run Timestamp:** 2026-12-28 21:38:53 UTC
+- **Run Timestamp:** 2026-12-29 03:20:17 UTC
 - **Valid Deduplicated Quotes:** 22
 - **MAD Outliers Excluded:** 0
 - **Schema/Age Rejections:** 0
@@ -21,7 +21,7 @@
 - [PROXY] Clear Retail Diesel (Kalibrate Ref) (Black | WalkIn_Retail) — val: 2.047 CAD / L · SK direct quotes: 1
 - [PROXY] Clear Retail Diesel (Kalibrate Ref) (Brown | WalkIn_Retail) — val: 2.026 CAD / L · SK direct quotes: 1
 - [PROXY] Clear Retail Diesel (Kalibrate Ref) (Dark_Brown | WalkIn_Retail) — val: 1.909 CAD / L · SK direct quotes: 2
-- [PROXY] Farm Diesel (Marked / Dyed Bulk) (Dark_Brown | Bulk_Delivered) — val: 1.759 CAD / L · SK direct quotes: 0
+- [PROXY] Farm Diesel (Marked / Dyed Bulk) (Dark_Brown | Bulk_Delivered) — val: 1.76 CAD / L · SK direct quotes: 0
 - [PROXY] Hail & SCIC Multi-Peril Hail (Provincial | InSeason_Spot) — val: 14.0 CAD / ac · SK direct quotes: 0
 - [PROXY] Canola Hybrid Seed (Dark_Brown | PreBuy_Pallet) — val: 85.0 CAD / ac · SK direct quotes: 0
 - [PROXY] Cereal / Pulse / Flax Seed (Dark_Brown | WalkIn_Retail) — val: 24.0 CAD / ac · SK direct quotes: 0

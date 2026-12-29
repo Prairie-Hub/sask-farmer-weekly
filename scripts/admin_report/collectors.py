@@ -429,7 +429,8 @@ def collect_cloudflare_and_gsc_pillar() -> dict[str, Any]:
             "printsTotal": sum(d["prints"] for d in daily),
             "daily": daily,
             "topTabs": dict(tabs_agg.most_common(10)),
-            "topCalcs": dict(calcs_agg.most_common(8)),
+            "topCalcs": dict(calcs_agg.most_common(10)),
+            "equipmentNpvUses": int(calcs_agg.get("equipment_npv", 0)),
         }
     except Exception as exc:
         kv_summary["error"] = str(exc)[:180]
@@ -563,6 +564,58 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
                 dpage.screenshot(path=str(out_p), full_page=False)
                 captured.append({"slug": slug, "label": label, "viewport": "desktop", "path": str(out_p), "sizeBytes": out_p.stat().st_size})
 
+            # Markets switched globally to Metric Tonnes (t)
+            dpage.goto(base_url + "#markets", wait_until="domcontentloaded", timeout=35000)
+            dpage.wait_for_timeout(500)
+            dpage.evaluate("""() => {
+                const b = document.querySelector('#global-unit-switcher [data-global-unit="t"]');
+                if (b) b.click();
+                const el = document.getElementById('bai-market-terminal');
+                if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 145));
+            }""")
+            dpage.wait_for_timeout(350)
+            mkt_t_p = shots_dir / "desktop_markets_tonnes_dark.png"
+            dpage.screenshot(path=str(mkt_t_p), full_page=False)
+            captured.append({"slug": "markets-tonnes", "label": "Markets (Metric Tonnes t)", "viewport": "desktop", "path": str(mkt_t_p), "sizeBytes": mkt_t_p.stat().st_size})
+            dpage.evaluate("() => { const b = document.querySelector('#global-unit-switcher [data-global-unit=\"bu\"]'); if (b) b.click(); }")
+            dpage.wait_for_timeout(150)
+
+            # Crop Intelligence agro-climate badges verification
+            dpage.goto(base_url + "#crop-intelligence", wait_until="domcontentloaded", timeout=35000)
+            dpage.wait_for_timeout(600)
+            ci_p = shots_dir / "desktop_crop_intel_dark.png"
+            dpage.screenshot(path=str(ci_p), full_page=False)
+            captured.append({"slug": "crop-intelligence", "label": "Crop Intelligence (Agro Badges)", "viewport": "desktop", "path": str(ci_p), "sizeBytes": ci_p.stat().st_size})
+
+            # Equipment NPV Studio (Night Cab Dark + Daylight Accounting vs Economic)
+            dpage.goto(base_url + "#economics", wait_until="domcontentloaded", timeout=35000)
+            dpage.wait_for_timeout(550)
+            dpage.evaluate("""() => {
+                const tabD = document.querySelector('#economics [data-eco-tab="machinery"]');
+                if (tabD) tabD.click();
+                const comb = document.querySelector('#equip-npv-studio [data-equip-preset="combine"]');
+                if (comb) comb.click();
+                const el = document.getElementById('equip-npv-studio');
+                if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 145));
+            }""")
+            dpage.wait_for_timeout(400)
+            eq_d_p = shots_dir / "desktop_equipment_npv_dark.png"
+            dpage.screenshot(path=str(eq_d_p), full_page=False)
+            captured.append({"slug": "equipment-npv", "label": "Equipment NPV Studio (Night Cab)", "viewport": "desktop", "path": str(eq_d_p), "sizeBytes": eq_d_p.stat().st_size})
+
+            dpage.evaluate("""() => {
+                const v = document.querySelector('#equip-npv-studio [data-equip-view="accounting"]');
+                if (v) v.click();
+                document.documentElement.setAttribute('data-theme', 'light');
+                const el = document.getElementById('equip-npv-studio');
+                if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 145));
+            }""")
+            dpage.wait_for_timeout(350)
+            eq_l_p = shots_dir / "desktop_equipment_npv_light.png"
+            dpage.screenshot(path=str(eq_l_p), full_page=False)
+            captured.append({"slug": "equipment-npv-light", "label": "Equipment NPV Accounting vs Economic (Daylight)", "viewport": "desktop", "path": str(eq_l_p), "sizeBytes": eq_l_p.stat().st_size})
+            dpage.evaluate("document.documentElement.setAttribute('data-theme', 'dark')")
+
             # Daylight mode sample on Summary
             dpage.goto(base_url + "#summary", wait_until="domcontentloaded", timeout=35000)
             dpage.wait_for_timeout(500)
@@ -584,6 +637,23 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
                 out_p = shots_dir / m_file
                 mpage.screenshot(path=str(out_p), full_page=False)
                 captured.append({"slug": slug, "label": f"{label} (Mobile)", "viewport": "mobile", "path": str(out_p), "sizeBytes": out_p.stat().st_size})
+
+            # Mobile Equipment NPV Studio
+            mpage.goto(base_url + "#economics", wait_until="domcontentloaded", timeout=35000)
+            mpage.wait_for_timeout(550)
+            mpage.evaluate("""() => {
+                const tabD = document.querySelector('#economics [data-eco-tab="machinery"]');
+                if (tabD) tabD.click();
+                const comb = document.querySelector('#equip-npv-studio [data-equip-preset="combine"]');
+                if (comb) comb.click();
+                const el = document.getElementById('equip-npv-studio');
+                if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 95));
+            }""")
+            mpage.wait_for_timeout(350)
+            mobile_overflows["equipment-npv"] = bool(mpage.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"))
+            eq_m_p = shots_dir / "mobile_equipment_npv_dark.png"
+            mpage.screenshot(path=str(eq_m_p), full_page=False)
+            captured.append({"slug": "equipment-npv", "label": "Equipment NPV Studio (Mobile)", "viewport": "mobile", "path": str(eq_m_p), "sizeBytes": eq_m_p.stat().st_size})
             mctx.close()
             browser.close()
     finally:
@@ -601,6 +671,83 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
         "pageErrorsCount": len(page_errors),
         "mobileOverflows": mobile_overflows,
     }
+
+
+def collect_equipment_and_units_benchmark() -> dict[str, Any]:
+    """Run Node deterministically against assets/js/equipment_npv.js & crop_units.js for report tables."""
+    probe = r"""
+    const U = require('./assets/js/crop_units.js');
+    const E = require('./assets/js/equipment_npv.js');
+    const ed0 = require('./data/editions.json')[0];
+    const bench = U.getCanonicalBenchmarks(ed0);
+    const presets = E.getPresets({ edition: ed0, soilZone: 'dark_brown', totalAcres: 3200 });
+    const presetResults = [];
+    for (const key of ['baler', 'sprayer', 'combine', 'air_drill']) {
+      const p = presets[key];
+      const r = E.evaluateEquipmentBudget(p);
+      const hy = E.buildCcaSchedule({
+        purchaseCost: p.purchaseCost,
+        salvageValue: p.purchaseCost * (p.salvagePct / 100),
+        horizonYears: p.horizonYears,
+        ccaClass: p.ccaClass,
+        ccaFirstYearRule: 'half_year',
+        terminalTreatment: p.terminalTreatment,
+        taxRate: (p.taxRatePct || 11) / 100,
+        wacc: r.computedWacc,
+      });
+      presetResults.push({
+        id: key,
+        name: p.name,
+        shortName: p.shortName,
+        purchaseCost: p.purchaseCost,
+        salvagePct: p.salvagePct,
+        horizonYears: p.horizonYears,
+        annualUnits: p.annualUnits,
+        unitBasis: p.unitBasis,
+        customRatePerUnit: p.customRatePerUnit,
+        ccaClass: p.ccaClass,
+        ccaRatePct: r.cca.ccaRate * 100,
+        ccaYr1Rii: r.cca.rows[0].ccaDeduction,
+        ccaYr1HalfYear: hy.rows[0].ccaDeduction,
+        pvTaxShieldRii: r.cca.pvCcaTaxShieldNet,
+        pvTaxShieldHalfYear: hy.pvCcaTaxShieldNet,
+        waccPct: r.computedWacc * 100,
+        projectNpv: r.projectNpv,
+        projectIrrPct: r.projectIrr != null ? r.projectIrr * 100 : null,
+        projectMirrPct: r.projectMirr != null ? r.projectMirr * 100 : null,
+        pi: r.profitabilityIndex,
+        avgRoaPct: r.avgRoaPct,
+        equityNpv: r.equityNpv,
+        equityIrrPct: r.equityIrr != null ? r.equityIrr * 100 : null,
+        avgRoePct: r.avgRoePct,
+        breakEvenUnits: r.breakEvenUnits,
+        yr1DepSL: r.depScenarios.straight_line.rows[0].dep,
+        yr1DepDB: r.depScenarios.declining_balance.rows[0].dep,
+        yr1DepUoP: r.depScenarios.units_of_production.rows[0].dep,
+        yr1DepSkEcon: r.depScenarios.sk_economic.rows[0].dep,
+        verdict: r.verdict,
+      });
+    }
+    const ccaClasses = Object.values(E.CCA_CLASSES);
+    const guideRows = Object.values(E.SK_DEPRECIATION_GUIDE);
+    console.log(JSON.stringify({
+      presetResults,
+      ccaClasses,
+      guideRows,
+      referenceTable: U.REFERENCE_TABLE,
+      rates: bench.rates,
+      fuel: bench.fuel,
+      zoneRent: bench.zoneRent,
+      customRates: bench.customRates,
+      crops: bench.crops,
+      asOf: bench.asOf,
+    }));
+    """
+    try:
+        out = subprocess.check_output(["node", "-e", probe], cwd=str(SITE_DIR), text=True)
+        return json.loads(out)
+    except Exception as exc:
+        return {"error": str(exc)[:200], "presetResults": [], "referenceTable": [], "ccaClasses": [], "guideRows": []}
 
 
 def collect_all(
@@ -621,6 +768,7 @@ def collect_all(
         "qa": collect_qa_and_incidents_pillar(),
         "cloudflareAndGsc": collect_cloudflare_and_gsc_pillar(),
         "editions": collect_editions_inventory(),
+        "equipmentAndUnits": collect_equipment_and_units_benchmark(),
         "financials": financials,
         "ledger": ledger,
     }

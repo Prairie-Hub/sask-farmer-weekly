@@ -66,6 +66,8 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
         "lib/economics.js",
         "lib/market-adapters.js",
         "lib/baler-ai.js",
+        "assets/js/crop_units.js",
+        "assets/js/equipment_npv.js",
         "data/rag_index.json",
         "data/history/markets_history.json",
         "data/history/weather_history.json",
@@ -660,11 +662,186 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 )
                 if mkt_5yr_chk["fcRows"] != 2 or mkt_5yr_chk["sdKpis"] != 4 or not mkt_5yr_chk["hasFan"] or mkt_5yr_chk["activeRange"] != "1y" or mkt_5yr_chk["overflow"]:
                     errors.append(f"[{label}] #markets 1Y default & 2-month precision SD forecast check failed: {mkt_5yr_chk}")
+
+                # Check X-axis date bounding-box non-overlap on #bai-term-svg across all ranges (1y, 3y, 5y, all)
+                xaxis_chk = page.evaluate(
+                    """() => {
+                        const out = [];
+                        for (const rng of ['1y', '3y', '5y', 'all']) {
+                            const btn = document.querySelector(`.bai-term-range-btn[data-mkt-range="${rng}"]`);
+                            if (btn) btn.click();
+                            const labels = Array.from(document.querySelectorAll('#bai-term-svg .bai-term-xlabel'))
+                                .map(el => ({ txt: (el.textContent || '').trim(), r: el.getBoundingClientRect() }))
+                                .filter(x => x.r.width > 0)
+                                .sort((a, b) => a.r.left - b.r.left);
+                            const overlaps = [];
+                            for (let i = 0; i < labels.length - 1; i++) {
+                                if (labels[i].r.right + 1.5 > labels[i + 1].r.left) {
+                                    overlaps.push(`${labels[i].txt}@${Math.round(labels[i].r.right)}>${labels[i+1].txt}@${Math.round(labels[i+1].r.left)}`);
+                                }
+                            }
+                            out.push({ rng, count: labels.length, overlaps });
+                        }
+                        const btn1y = document.querySelector('.bai-term-range-btn[data-mkt-range="1y"]');
+                        if (btn1y) btn1y.click();
+                        return out;
+                    }"""
+                )
+                for xo in xaxis_chk:
+                    if xo["overlaps"]:
+                        errors.append(f"[{label}] #bai-term-svg X-axis date overlap on range {xo['rng']}: {xo['overlaps']}")
+
                 if screenshots_dir:
-                    page.wait_for_timeout(100)
+                    page.evaluate("() => { const t = document.getElementById('bai-market-terminal'); if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
+                    page.wait_for_timeout(140)
                     page.screenshot(path=str(screenshots_dir / f"{label}_markets_5yr_sd.png"))
                     if label == "desktop":
                         page.screenshot(path=str(screenshots_dir / "desktop_markets.png"))
+
+                # Verify unified global unit switcher (bu -> t -> lb -> bu) updates ALL #markets surfaces cleanly & accurately
+                unit_chk = page.evaluate(
+                    """() => {
+                        const results = {};
+                        for (const u of ['bu', 't', 'lb', 'bu']) {
+                            const btn = document.querySelector(`#global-unit-switcher [data-global-unit="${u}"]`);
+                            if (btn) btn.click();
+                            const txt = (document.getElementById('markets')?.textContent || '');
+                            const hasBad = /\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(txt);
+                            const fcHdr = (document.querySelector('#bai-market-terminal .bai-term-fc-table thead')?.textContent || '');
+                            const carryLbl = (document.getElementById('carry-spot-label')?.textContent || '');
+                            const cropsHtml = (document.getElementById('crops-tbody')?.textContent || '');
+                            const svgPrices = Array.from(document.querySelectorAll('#bai-term-svg text'))
+                                .map(el => (el.textContent || '').trim())
+                                .filter(t => /^\\$[0-9,.]+$/.test(t))
+                                .map(t => Number(t.replace(/[$,]/g, '')))
+                                .filter(n => Number.isFinite(n) && n > 0);
+                            const maxSvgPrice = svgPrices.length ? Math.max(...svgPrices) : null;
+                            const active = btn ? btn.classList.contains('is-active') : false;
+                            if (u !== 'bu' || !results.bu) {
+                                results[u] = { active, hasBad, fcHdr, carryLbl, maxSvgPrice, hasUnitInCrops: cropsHtml.includes(`/${u}`) || u === 'bu' };
+                            }
+                        }
+                        return results;
+                    }"""
+                )
+                for uk in ("bu", "t", "lb"):
+                    ur = unit_chk.get(uk) or {}
+                    if not ur.get("active") or ur.get("hasBad"):
+                        errors.append(f"[{label}] Global unit switcher failed on '{uk}': {ur}")
+                bu_max = (unit_chk.get("bu") or {}).get("maxSvgPrice")
+                t_max = (unit_chk.get("t") or {}).get("maxSvgPrice")
+                lb_max = (unit_chk.get("lb") or {}).get("maxSvgPrice")
+                if bu_max is not None and not (8 <= bu_max <= 40):
+                    errors.append(f"[{label}] #bai-term-svg Canola CAD/bu price out of range (double-conversion?): max=${bu_max}")
+                if t_max is not None and not (350 <= t_max <= 1500):
+                    errors.append(f"[{label}] #bai-term-svg Canola CAD/t price out of range (double-conversion?): max=${t_max}")
+                if lb_max is not None and not (0.10 <= lb_max <= 1.20):
+                    errors.append(f"[{label}] #bai-term-svg Canola CAD/lb price out of range: max=${lb_max}")
+                if "/t" not in (unit_chk.get("t", {}).get("fcHdr", "") + unit_chk.get("t", {}).get("carryLbl", "")):
+                    errors.append(f"[{label}] Global unit switcher 't' did not update forecast/carry labels: {unit_chk.get('t')}")
+                if screenshots_dir and label == "desktop":
+                    page.evaluate("() => { const b = document.querySelector('#global-unit-switcher [data-global-unit=\"t\"]'); if (b) b.click(); const t = document.getElementById('bai-market-terminal'); if (t) t.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
+                    page.wait_for_timeout(160)
+                    page.screenshot(path=str(screenshots_dir / "desktop_markets_tonnes.png"))
+                    page.evaluate("() => { const b = document.querySelector('#global-unit-switcher [data-global-unit=\"bu\"]'); if (b) b.click(); }")
+                    page.wait_for_timeout(100)
+
+                # Verify .bai-agro-badge multi-line pills do NOT clip/overflow inside #crop-intelligence tiles
+                page.evaluate("window.location.hash = '#crop-intelligence'; window.scrollTo(0, 0);")
+                page.wait_for_timeout(200)
+                badge_chk = page.evaluate(
+                    """() => {
+                        const badges = Array.from(document.querySelectorAll('#crop-intelligence .bai-agro-badge'));
+                        const issues = [];
+                        for (const b of badges) {
+                            const st = getComputedStyle(b);
+                            const r = b.getBoundingClientRect();
+                            if (r.width === 0) continue;
+                            const rad = parseFloat(st.borderTopLeftRadius || '0');
+                            const tile = b.closest('.bai-agro-tile');
+                            const tr = tile ? tile.getBoundingClientRect() : null;
+                            if (rad > 12) issues.push(`radius=${rad}px:${b.textContent.trim().slice(0,24)}`);
+                            if (b.scrollWidth > b.clientWidth + 1.5) issues.push(`scrollOvf=${b.scrollWidth}>${b.clientWidth}:${b.textContent.trim().slice(0,24)}`);
+                            if (tr && r.right > tr.right + 2) issues.push(`rightClip=${Math.round(r.right)}>${Math.round(tr.right)}:${b.textContent.trim().slice(0,24)}`);
+                        }
+                        return { count: badges.length, issues };
+                    }"""
+                )
+                if badge_chk["issues"]:
+                    errors.append(f"[{label}] #crop-intelligence .bai-agro-badge overflow/radius failure: {badge_chk}")
+                if screenshots_dir and label == "desktop":
+                    page.screenshot(path=str(screenshots_dir / "desktop_crop_intel_badges.png"))
+
+                # Verify #inputs & #equipment preset launchers jump cleanly to #economics Tab D (#equip-npv-studio)
+                for src_pg in ("inputs", "equipment"):
+                    page.evaluate(f"window.location.hash = '#{src_pg}'; window.scrollTo(0, 0);")
+                    page.wait_for_timeout(120)
+                    lnch = page.evaluate(
+                        """() => {
+                            const btn = document.querySelector('.page-view.is-active-page [data-launch-equip-preset]');
+                            if (!btn) return { found: false };
+                            const preset = btn.getAttribute('data-launch-equip-preset');
+                            btn.click();
+                            const ecoActive = document.getElementById('economics')?.classList.contains('is-active-page');
+                            const studioVis = Boolean(document.getElementById('equip-npv-studio') && document.getElementById('equip-npv-studio').getBoundingClientRect().height > 100);
+                            return { found: true, preset, ecoActive, studioVis };
+                        }"""
+                    )
+                    if not lnch.get("found") or not lnch.get("ecoActive") or not lnch.get("studioVis"):
+                        errors.append(f"[{label}] #{src_pg} Equipment NPV launcher failed: {lnch}")
+
+                # Verify consolidated Equipment NPV Studio (#economics Tab D): all 4 presets, 3 views, IFRS/SK scenarios, dark/light, mobile overflow
+                page.evaluate("window.location.hash = '#economics'; window.scrollTo(0, 0);")
+                page.wait_for_timeout(160)
+                eq_chk = page.evaluate(
+                    """() => {
+                        const tabD = document.querySelector('#economics [data-eco-tab="machinery"]');
+                        if (tabD) tabD.click();
+                        const studio = document.getElementById('equip-npv-studio');
+                        if (!studio) return { missing: true };
+                        const results = [];
+                        for (const pid of ['baler', 'sprayer', 'combine', 'air_drill']) {
+                            const pbtn = studio.querySelector(`[data-equip-preset="${pid}"]`);
+                            if (pbtn) pbtn.click();
+                            const txt = studio.textContent || '';
+                            const bad = /\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(txt);
+                            const ovf = document.documentElement.scrollWidth > window.innerWidth + 1;
+                            results.push({ pid, hasBtn: Boolean(pbtn), bad, ovf, len: txt.trim().length });
+                        }
+                        const viewOk = {};
+                        for (const vid of ['capital', 'accounting', 'schedule']) {
+                            const vbtn = studio.querySelector(`[data-equip-view="${vid}"]`);
+                            if (vbtn) vbtn.click();
+                            const txt = studio.textContent || '';
+                            viewOk[vid] = Boolean(vbtn) && !/\\bNaN\\b|\\bInfinity\\b/.test(txt) && document.documentElement.scrollWidth <= window.innerWidth + 1;
+                        }
+                        const combBtn = studio.querySelector('[data-equip-preset="combine"]');
+                        if (combBtn) combBtn.click();
+                        const capBtn = studio.querySelector('[data-equip-view="capital"]');
+                        if (capBtn) capBtn.click();
+                        const discOk = (studio.querySelector('.equip-disclaimer')?.textContent || '').toLowerCase().includes('cpa');
+                        return { missing: false, results, viewOk, discOk, hasSvg: Boolean(studio.querySelector('svg')) };
+                    }"""
+                )
+                if eq_chk.get("missing"):
+                    errors.append(f"[{label}] #equip-npv-studio missing inside #economics Tab D")
+                else:
+                    for rr in eq_chk["results"]:
+                        if not rr["hasBtn"] or rr["bad"] or rr["ovf"] or rr["len"] < 200:
+                            errors.append(f"[{label}] #equip-npv-studio preset failed: {rr}")
+                    if not all(eq_chk["viewOk"].values()) or not eq_chk["discOk"] or not eq_chk["hasSvg"]:
+                        errors.append(f"[{label}] #equip-npv-studio views/chart/disclaimer check failed: {eq_chk}")
+
+                if screenshots_dir:
+                    page.evaluate("() => { const el = document.getElementById('equip-npv-studio'); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
+                    page.wait_for_timeout(160)
+                    page.screenshot(path=str(screenshots_dir / f"{label}_equipment_npv_dark.png"))
+                    if label == "desktop":
+                        page.evaluate("() => { const v = document.querySelector('#equip-npv-studio [data-equip-view=\"accounting\"]'); if (v) v.click(); document.documentElement.setAttribute('data-theme', 'light'); const el = document.getElementById('equip-npv-studio'); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
+                        page.wait_for_timeout(200)
+                        page.screenshot(path=str(screenshots_dir / "desktop_equipment_npv_light.png"))
+                        page.evaluate("() => { document.documentElement.setAttribute('data-theme', 'dark'); }")
+                        page.wait_for_timeout(100)
 
                 page.evaluate("window.location.hash = '#summary'; window.scrollTo(0, 0);")
                 page.wait_for_timeout(200)

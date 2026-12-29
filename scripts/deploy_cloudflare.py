@@ -127,7 +127,7 @@ def _build_worker_js() -> str:
         "",
     ]
 
-    # Inject shared deterministic Farm Economics Engine into globalThis.BalerEconomics for /api/ai-chat
+    # Inject shared deterministic Farm Economics Engine + SCIC/CGC Units + Equipment NPV into globalThis for /api/ai-chat
     econ_modules = [
         "src/economics/validation/index.js",
         "src/economics/crop-profitability/index.js",
@@ -137,6 +137,8 @@ def _build_worker_js() -> str:
         "src/economics/cashflow/index.js",
         "src/economics/sensitivity/index.js",
         "src/economics/index.js",
+        "assets/js/crop_units.js",
+        "assets/js/equipment_npv.js",
     ]
     for rel in econ_modules:
         mp = SITE_DIR / rel

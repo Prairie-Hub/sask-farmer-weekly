@@ -2977,7 +2977,37 @@
     });
   }
 
+  let activeCarryCropKey = 'canola';
+  let activeCarryUnit = 'bu';
+
+  function syncCarryInputsToUnit(targetUnit) {
+    const U = window.BalerUnits;
+    if (!U || !els.carrySpot || !els.carryDef || !els.carryStorage) return;
+    const nextU = U.normalizeUnit(targetUnit);
+    if (nextU === activeCarryUnit) return;
+    const conv = (val) => U.convertPrice(parseFloat(val) || 0, activeCarryUnit, nextU, activeCarryCropKey);
+    const dec = nextU === 'lb' ? 3 : 2;
+    const sp = conv(els.carrySpot.value);
+    const df = conv(els.carryDef.value);
+    const st = conv(els.carryStorage.value);
+    if (sp != null) els.carrySpot.value = sp.toFixed(dec);
+    if (df != null) els.carryDef.value = df.toFixed(dec);
+    if (st != null) els.carryStorage.value = st.toFixed(nextU === 'lb' ? 4 : (nextU === 't' ? 2 : 2));
+    activeCarryUnit = nextU;
+  }
+
   function updateCarryCalc() {
+    const U = window.BalerUnits;
+    const u = U ? U.getUnit() : 'bu';
+    if (U && u !== activeCarryUnit) syncCarryInputsToUnit(u);
+
+    const spotLbl = document.getElementById('carry-spot-label');
+    const defLbl = document.getElementById('carry-def-label');
+    const storeLbl = document.getElementById('carry-storage-label');
+    if (spotLbl) spotLbl.textContent = `Spot Bid ($/${u})`;
+    if (defLbl) defLbl.textContent = `Deferred Bid ($/${u})`;
+    if (storeLbl) storeLbl.textContent = `Bin Storage / Shrink / Aeration ($/${u}/mo)`;
+
     const spot = parseFloat(els.carrySpot.value) || 0;
     const def = parseFloat(els.carryDef.value) || 0;
     const months = parseFloat(els.carryMonths.value) || 0;
@@ -2987,18 +3017,22 @@
     const grossCarry = def - spot;
     const interestCost = spot * (rate / 100) * (months / 12);
     const storageCost = storage * months;
-    const netPerBu = grossCarry - interestCost - storageCost;
-    const net10k = netPerBu * 10000;
-    const ok = netPerBu >= 0;
+    const netPerUnit = grossCarry - interestCost - storageCost;
+    const lotSize = u === 't' ? 250 : (u === 'lb' ? 500000 : 10000);
+    const lotLabel = u === 't' ? '250 t' : (u === 'lb' ? '500k lb' : '10k bu');
+    const dec = u === 'lb' ? 3 : 2;
+    const netLot = netPerUnit * lotSize;
+    const ok = netPerUnit >= 0;
+    const fmtU = (v) => `${v >= 0 ? '+' : '-'}$${Math.abs(v).toFixed(dec)}`;
 
     els.carryOutput.innerHTML = `
-      <div class="calc-row"><span>Gross Deferred Carry</span><span class="mono">${grossCarry >= 0 ? '+' : ''}$${grossCarry.toFixed(2)} / bu</span></div>
-      <div class="calc-row"><span>Interest Cost (${months} mo @ ${rate.toFixed(2)}%)</span><span class="mono" style="color:var(--error);">-$${interestCost.toFixed(2)} / bu</span></div>
-      <div class="calc-row"><span>Bin Storage / Shrink</span><span class="mono" style="color:var(--error);">-$${storageCost.toFixed(2)} / bu</span></div>
+      <div class="calc-row"><span>Gross Deferred Carry</span><span class="mono">${fmtU(grossCarry)} / ${u}</span></div>
+      <div class="calc-row"><span>Interest Cost (${months} mo @ ${rate.toFixed(2)}%)</span><span class="mono" style="color:var(--error);">-$${interestCost.toFixed(dec)} / ${u}</span></div>
+      <div class="calc-row"><span>Bin Storage / Shrink</span><span class="mono" style="color:var(--error);">-$${storageCost.toFixed(dec)} / ${u}</span></div>
       <div class="calc-row calc-total">
         <span>Net Advantage</span>
         <span class="mono" style="color:${ok ? 'var(--success)' : 'var(--error)'};">
-          ${ok ? '+' : ''}$${netPerBu.toFixed(2)}/bu (${ok ? '+' : ''}$${Math.round(net10k).toLocaleString()} / 10k bu)
+          ${fmtU(netPerUnit)}/${u} (${ok ? '+' : '-'}$${Math.abs(Math.round(netLot)).toLocaleString()} / ${lotLabel})
         </span>
       </div>
       <div><span class="badge ${ok ? 'badge-success' : 'badge-error'}">${ok ? 'DEFER / CAPTURE CARRY (Beats Holding Cost)' : 'SELL SPOT (Carry Below Interest + Storage)'}</span></div>
@@ -3484,23 +3518,31 @@
     const activeQuadKey = reg.pdqQuadrant || 'nw';
 
     if (stripEl) {
+      const U = window.BalerUnits;
+      const u = U ? U.getUnit() : 'bu';
+      const secU = u === 't' ? 'bu' : (u === 'lb' ? 'bu' : 't');
+      const fmtIceVal = (cadTonne, cadBu) => {
+        if (!U) return `$${Number(cadTonne).toFixed(2)}`;
+        const baseVal = u === 't' ? Number(cadTonne) : U.convertPrice(Number(cadBu), 'bu', u, 'canola');
+        return U.formatPrice(baseVal, u, 'canola');
+      };
       const iceCard = ice && Array.isArray(ice.contracts)
         ? `
           <article class="panel benchmark-card">
             <div class="section-header" style="margin-bottom:8px;">
               <div>
-                <h3>ICE Canola Futures (#1 RS)</h3>
+                <h3>ICE Canola Futures (#1 RS &middot; CAD/${u})</h3>
                 ${renderCredibilityMeta(ice)}
               </div>
-              <span class="badge badge-success">Exchange Curve</span>
+              <span class="badge badge-success">Active Unit: ${u.toUpperCase()}</span>
             </div>
             <div class="table-scroll">
               <table class="data-table compact-market-table">
                 <thead>
                   <tr>
                     <th>Contract</th>
-                    <th class="num-col">CAD / t</th>
-                    <th class="num-col">CAD / bu</th>
+                    <th class="num-col">CAD / ${u}</th>
+                    <th class="num-col">CAD / ${secU}</th>
                     <th class="num-col">Chg</th>
                     <th class="num-col">Vol</th>
                   </tr>
@@ -3508,21 +3550,26 @@
                 <tbody>
                   ${ice.contracts
                     .map(
-                      (c) => `
+                      (c) => {
+                        const secVal = secU === 't'
+                          ? U ? U.formatPrice(c.cadTonne, 't', 'canola') : `$${Number(c.cadTonne).toFixed(2)}`
+                          : U ? U.formatPrice(c.cadBu, 'bu', 'canola') : `$${Number(c.cadBu).toFixed(2)}`;
+                        return `
                       <tr>
                         <td><strong>${escHtml(c.contract)}</strong></td>
-                        <td class="mono num-col">$${Number(c.cadTonne).toFixed(2)}</td>
-                        <td class="mono num-col">$${Number(c.cadBu).toFixed(2)}</td>
+                        <td class="mono num-col"><strong>${fmtIceVal(c.cadTonne, c.cadBu)}</strong></td>
+                        <td class="mono num-col">${secVal}</td>
                         <td class="mono num-col" style="color:var(--success);">${escHtml(c.changePct)}</td>
                         <td class="mono num-col">${escHtml(c.volume)}</td>
                       </tr>
-                    `
+                    `;
+                      }
                     )
                     .join('')}
                 </tbody>
               </table>
             </div>
-            <p class="section-sub" style="margin-top:8px;font-size:12px;">World canola futures benchmark. Subtract your local elevator's basis (typically -$52 to -$66/t across SK) against Spot/Jan to verify cash bids.</p>
+            <p class="section-sub" style="margin-top:8px;font-size:12px;">World canola futures benchmark converted using SCIC/CGC standard weight (50 lb/bu · 44.09 bu/t). Subtract your local elevator's basis to verify cash bids.</p>
           </article>
         `
         : '';
@@ -3531,9 +3578,12 @@
       if (pdq && pdq.quadrants) {
         const quadKeys = ['nw', 'sw', 'ne', 'se'];
         const activeQuad = pdq.quadrants[activeQuadKey] || pdq.quadrants.nw;
-        const fmtPdqCell = (bu, tonne) => {
+        const fmtPdqCell = (bu, tonne, cropKey) => {
           if (bu == null || tonne == null) return '<span class="muted">N/A</span>';
-          return `<div><strong>$${Number(bu).toFixed(2)}</strong><span class="pdq-sub">($${Number(tonne).toFixed(0)}/t)</span></div>`;
+          if (!U) return `<div><strong>$${Number(bu).toFixed(2)}</strong><span class="pdq-sub">($${Number(tonne).toFixed(0)}/t)</span></div>`;
+          const primary = u === 't' ? Number(tonne) : U.convertPrice(Number(bu), 'bu', u, cropKey);
+          const secondary = secU === 't' ? Number(tonne) : U.convertPrice(Number(bu), 'bu', secU, cropKey);
+          return `<div><strong>${U.formatPrice(primary, u, cropKey)}</strong><span class="pdq-sub">(${U.formatPrice(secondary, secU, cropKey, { decimals: secU === 't' ? 0 : 2, withUnit: true })})</span></div>`;
         };
         const curve = (activeQuad && activeQuad.canolaCurve) || {};
         const curvePairs = [
@@ -3550,7 +3600,7 @@
           <article class="panel benchmark-card">
             <div class="section-header" style="margin-bottom:8px;">
               <div>
-                <h3>PDQ Saskatchewan Regional Cash Index (CAD/bu &amp; $/t)</h3>
+                <h3>PDQ Saskatchewan Regional Cash Index (CAD/${u})</h3>
                 <div class="cred-meta">
                   <span class="cred-tier tier-commission">${escHtml(pdq.sourceTier || 'Producer Commission Index')}</span>
                   <span class="cred-date">As of ${escHtml(pdq.asOf || getCoreMetrics(ed).issueDate)}</span>
@@ -3585,11 +3635,11 @@
                             <div>${escHtml(q.label)}${isMatch ? ' <span class="badge badge-primary" style="margin-left:4px;font-size:10px;padding:1px 6px;">Your Region</span>' : ''}</div>
                             <div class="pdq-sub">${escHtml(q.areas || '')}</div>
                           </td>
-                          <td class="mono num-col">${fmtPdqCell(q.cwrsBu, q.cwrsTonne)}</td>
-                          <td class="mono num-col">${fmtPdqCell(q.cwadBu, q.cwadTonne)}</td>
-                          <td class="mono num-col">${fmtPdqCell(q.cpsrBu, q.cpsrTonne)}</td>
-                          <td class="mono num-col">${fmtPdqCell(q.canolaBu, q.canolaTonne)}</td>
-                          <td class="mono num-col">${fmtPdqCell(q.peasBu, q.peasTonne)}</td>
+                          <td class="mono num-col">${fmtPdqCell(q.cwrsBu, q.cwrsTonne, 'cwrs')}</td>
+                          <td class="mono num-col">${fmtPdqCell(q.cwadBu, q.cwadTonne, 'durum')}</td>
+                          <td class="mono num-col">${fmtPdqCell(q.cpsrBu, q.cpsrTonne, 'cpsr')}</td>
+                          <td class="mono num-col">${fmtPdqCell(q.canolaBu, q.canolaTonne, 'canola')}</td>
+                          <td class="mono num-col">${fmtPdqCell(q.peasBu, q.peasTonne, 'peas')}</td>
                         </tr>
                       `;
                     })
@@ -3601,10 +3651,13 @@
               curvePairs.length
                 ? `
               <div class="canola-curve-bar">
-                <span class="canola-curve-title">${escHtml(activeQuad.label)} PDQ Canola Deferred Curve:</span>
+                <span class="canola-curve-title">${escHtml(activeQuad.label)} PDQ Canola Deferred Curve (CAD/${u}):</span>
                 <div class="canola-curve-chips">
                   ${curvePairs
-                    .map(([mo, val]) => `<span class="curve-chip"><span>${escHtml(mo)}</span> <strong class="mono">$${Number(val).toFixed(2)}</strong></span>`)
+                    .map(([mo, val]) => {
+                      const cv = U ? U.formatPrice(U.convertPrice(Number(val), 'bu', u, 'canola'), u, 'canola') : `$${Number(val).toFixed(2)}`;
+                      return `<span class="curve-chip"><span>${escHtml(mo)}</span> <strong class="mono">${cv}</strong></span>`;
+                    })
                     .join('')}
                 </div>
               </div>
@@ -5606,11 +5659,23 @@
     const defaultDef = quad?.canolaCurve?.may ?? firstPreset.deferred ?? Number((defaultSpot + 0.50).toFixed(2));
     const defaultMonths = firstPreset.months ?? 5;
 
+    const U = window.BalerUnits;
+    const u = U ? U.getUnit() : 'bu';
+    activeCarryCropKey = 'canola';
+    activeCarryUnit = u;
+    const dec = u === 'lb' ? 3 : 2;
+    const convSpot = U ? U.convertPrice(Number(defaultSpot), 'bu', u, 'canola') : Number(defaultSpot);
+    const convDef = U ? U.convertPrice(Number(defaultDef), 'bu', u, 'canola') : Number(defaultDef);
+    const convStore = U ? U.convertPrice(0.04, 'bu', u, 'canola') : 0.04;
+
     if (els.carrySpot && (forceReset || els.carrySpot.dataset.userEdited !== 'true')) {
-      els.carrySpot.value = Number(defaultSpot).toFixed(2);
+      els.carrySpot.value = convSpot.toFixed(dec);
     }
     if (els.carryDef && (forceReset || els.carryDef.dataset.userEdited !== 'true')) {
-      els.carryDef.value = Number(defaultDef).toFixed(2);
+      els.carryDef.value = convDef.toFixed(dec);
+    }
+    if (els.carryStorage && (forceReset || els.carryStorage.dataset.userEdited !== 'true')) {
+      els.carryStorage.value = convStore.toFixed(u === 'lb' ? 4 : 2);
     }
     if (els.carryMonths && (forceReset || els.carryMonths.dataset.userEdited !== 'true')) {
       els.carryMonths.value = String(defaultMonths);
@@ -5638,6 +5703,9 @@
     const crops = (ed && ed.crops) || {};
     const rows = Array.isArray(crops.rows) ? crops.rows : [];
     const focus = profile.focus || 'mixed';
+    const U = window.BalerUnits;
+    const u = U ? U.getUnit() : 'bu';
+    const bench = U ? U.getCanonicalBenchmarks(ed) : null;
     const isCattleCrop = (r) => /barley|feed|oats/i.test(r.crop || '');
     const ordered =
       focus === 'cattle'
@@ -5647,10 +5715,24 @@
     els.cropsTbody.innerHTML = ordered
       .map((r) => {
         const matched = focus === 'cattle' && isCattleCrop(r);
+        let unitPillHtml = '';
+        if (U && bench) {
+          const cKey = U.resolveCropKey(r.crop || '');
+          const bRow = bench.cropById[cKey] || bench.cropById[cKey.replace('_peas', '').replace('red_', '')] || null;
+          if (bRow && bRow.low != null && bRow.high != null) {
+            const cLow = U.convertPrice(bRow.low, bRow.unit, u, cKey);
+            const cHigh = U.convertPrice(bRow.high, bRow.unit, u, cKey);
+            const cSpot = U.convertPrice(bRow.spot, bRow.unit, u, cKey);
+            const spec = U.getSpec(cKey);
+            const wNote = spec && spec.lbPerBu ? ` (${spec.lbPerBu} lb/bu)` : '';
+            unitPillHtml = `<div class="active-unit-bench">${U.formatPrice(cLow, u, cKey)}–${U.formatPrice(cHigh, u, cKey)}/${u} · mid ${U.formatPrice(cSpot, u, cKey)}${wNote}</div>`;
+          }
+        }
         return `
         <tr class="${matched ? 'focus-match-row' : ''}">
           <td><strong>${escHtml(r.crop)}</strong>${matched ? ' <span class="badge badge-warning" style="font-size:10px;padding:1px 6px;">Feed Match</span>' : ''}</td>
           <td class="mono">
+            ${unitPillHtml}
             <div>${escHtml(r.bid)}</div>
             ${renderCredibilityMeta(r)}
           </td>
@@ -5794,8 +5876,18 @@
       btn.className = 'pill';
       btn.textContent = p.label;
       btn.addEventListener('click', () => {
-        els.carrySpot.value = Number(p.spot).toFixed(2);
-        els.carryDef.value = Number(p.deferred).toFixed(2);
+        const U = window.BalerUnits;
+        const cKey = /flax/i.test(p.label || '') ? 'flax' : (/wheat|cwrs/i.test(p.label || '') ? 'cwrs' : 'canola');
+        activeCarryCropKey = cKey;
+        const u = U ? U.getUnit() : 'bu';
+        activeCarryUnit = u;
+        const dec = u === 'lb' ? 3 : 2;
+        const sp = U ? U.convertPrice(Number(p.spot), 'bu', u, cKey) : Number(p.spot);
+        const df = U ? U.convertPrice(Number(p.deferred), 'bu', u, cKey) : Number(p.deferred);
+        const st = U ? U.convertPrice(0.04, 'bu', u, cKey) : 0.04;
+        els.carrySpot.value = sp.toFixed(dec);
+        els.carryDef.value = df.toFixed(dec);
+        if (els.carryStorage) els.carryStorage.value = st.toFixed(u === 'lb' ? 4 : 2);
         els.carryMonths.value = p.months;
         els.carrySpot.dataset.userEdited = 'true';
         els.carryDef.dataset.userEdited = 'true';
@@ -7830,13 +7922,87 @@
     syncLiveGeoMetCapabilities();
   }
 
+  function initGlobalUnitSwitcher() {
+    const U = window.BalerUnits;
+    const btns = document.querySelectorAll('[data-global-unit]');
+    const popBtn = document.getElementById('scic-weights-btn');
+    const pop = document.getElementById('scic-weights-popover');
+    const popClose = document.getElementById('scic-weights-close');
+    const popWrap = document.getElementById('scic-weights-table-wrap');
+
+    const syncButtons = (unit) => {
+      btns.forEach((b) => {
+        const active = b.dataset.globalUnit === unit;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    };
+
+    if (popWrap && U && Array.isArray(U.REFERENCE_TABLE)) {
+      popWrap.innerHTML = `
+        <table class="scic-pop-table">
+          <thead><tr><th>Crop</th><th class="num">lb / bu</th><th class="num">bu / tonne</th><th class="num">kg / bu</th><th>Note</th></tr></thead>
+          <tbody>
+            ${U.REFERENCE_TABLE.map((s) => `
+              <tr>
+                <td><strong>${escHtml(s.label)}</strong></td>
+                <td class="num">${s.lbPerBu}</td>
+                <td class="num">${Number(s.buPerTonne).toFixed(2)}</td>
+                <td class="num">${Number(s.kgPerBu).toFixed(2)}</td>
+                <td>${escHtml(s.id === 'oats' ? 'Canadian Imperial (NOT US 32 lb)' : 'SCIC / CGC standard')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    if (popBtn && pop) {
+      popBtn.addEventListener('click', () => {
+        const willOpen = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden', !willOpen);
+        popBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    }
+    if (popClose && pop && popBtn) {
+      popClose.addEventListener('click', () => {
+        pop.classList.add('hidden');
+        popBtn.setAttribute('aria-expanded', 'false');
+        popBtn.focus();
+      });
+    }
+
+    btns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const target = b.dataset.globalUnit || 'bu';
+        if (U) U.setUnit(target);
+        else syncButtons(target);
+      });
+    });
+
+    window.addEventListener('baler:unitchange', (ev) => {
+      const nextU = (ev && ev.detail && ev.detail.unit) || (U ? U.getUnit() : 'bu');
+      syncButtons(nextU);
+      const ed = getActiveEdition();
+      if (ed) {
+        renderMarketsBenchmarks(ed);
+        renderCropsTable(ed);
+      }
+      updateCarryCalc();
+    });
+
+    syncButtons(U ? U.getUnit() : 'bu');
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       init();
+      initGlobalUnitSwitcher();
       initSkLiveRadar();
     }, { once: true });
   } else {
     init();
+    initGlobalUnitSwitcher();
     initSkLiveRadar();
   }
 })();

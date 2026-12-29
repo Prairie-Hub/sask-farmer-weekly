@@ -1376,6 +1376,101 @@ class TestAdminReportAndGovernance(unittest.TestCase):
             self.assertFalse(route.startswith("/temp/"))
 
 
+class TestEquipmentNpvAndUnitsHarmonization(unittest.TestCase):
+    """13. Verify SCIC/CGC global unit converter, Equipment NPV Studio, AI Tool 4/consent patch & v1.2 report standard."""
+
+    def test_worker_bundles_units_and_equipment_npv_and_runs_ai_tool(self) -> None:
+        sys.path.insert(0, str(SITE_DIR / "scripts"))
+        import deploy_cloudflare
+        from admin_report import REPORT_STANDARD_VERSION
+
+        self.assertEqual(REPORT_STANDARD_VERSION, "v1.2")
+
+        worker_js = deploy_cloudflare._build_worker_js()
+        self.assertIn("BalerUnits", worker_js)
+        self.assertIn("BalerEquipmentNPV", worker_js)
+        self.assertIn("extractEquipmentPatchFromMessage", worker_js)
+
+        # Verify pure JS modules execute cleanly and return deterministic Equipment NPV & consent proposals
+        probe = r"""
+        const U = require('./assets/js/crop_units.js');
+        const E = require('./assets/js/equipment_npv.js');
+        const ed0 = require('./data/editions.json')[0];
+        const bench = U.getCanonicalBenchmarks(ed0);
+        const presets = E.getPresets({ edition: ed0, soilZone: 'dark_brown', totalAcres: 3200 });
+        const out = {};
+        for (const [k, p] of Object.entries(presets)) {
+          const r = E.evaluateEquipmentBudget(p);
+          out[k] = {
+            projectNpv: r.projectNpv,
+            projectIrr: r.projectIrr,
+            projectMirr: r.projectMirr,
+            equityNpv: r.equityNpv,
+            breakEvenUnits: r.breakEvenUnits,
+            finite: Number.isFinite(r.projectNpv) && Number.isFinite(r.equityNpv) && Number.isFinite(r.projectMirr),
+          };
+        }
+        const oatsBuPerT = U.getSpec('oats').buPerTonne;
+        const canolaT = U.convertPrice(16.36, 'bu', 't', 'canola');
+        console.log(JSON.stringify({ out, oatsBuPerT, canolaT, benchCanola: bench.crops.Canola?.price, apr: bench.rates.equipmentLoanApr }));
+        """
+        res = subprocess.run(["node", "-e", probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        payload = json.loads(res.stdout)
+        self.assertAlmostEqual(payload["oatsBuPerT"], 64.8418, places=3)
+        self.assertAlmostEqual(payload["canolaT"], 721.35, places=1)
+        self.assertEqual(payload["apr"], 6.45)
+        for pid in ("baler", "sprayer", "combine", "air_drill"):
+            self.assertTrue(payload["out"][pid]["finite"], f"Non-finite result for preset {pid}")
+            self.assertIsNotNone(payload["out"][pid]["breakEvenUnits"])
+
+        # Verify ai-chat.js extracts equipmentPatch and runs Equipment NPV deterministic tool
+        chat_src = (SITE_DIR / "functions" / "api" / "ai-chat.js").read_text(encoding="utf-8")
+        self.assertIn("equipmentPatch", chat_src)
+        self.assertIn("evaluateEquipmentBudget", chat_src)
+        self.assertIn("getCanonicalBenchmarks", chat_src)
+
+        ai_probe = r"""
+        const fs = require('fs');
+        globalThis.BalerUnits = require('./assets/js/crop_units.js');
+        globalThis.BalerEquipmentNPV = require('./assets/js/equipment_npv.js');
+        let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
+        // Strip ES module exports for a local sandbox check of pure helper functions
+        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        const fn = new Function(src + '\nreturn { extractProfileUpdateProposal, runDeterministicTools };');
+        const mod = fn();
+        const ed0 = require('./data/editions.json')[0];
+        const prop = mod.extractProfileUpdateProposal(
+          'Switch combine calculator to $850,000 with 25% down at 6.1% APR for 3500 acres class 10 declining balance half-year',
+          { name: 'Test Farm', soilZone: 'dark_brown', totalAcres: 3200 },
+          { presetId: 'combine' }
+        );
+        const tools = mod.runDeterministicTools(
+          'Compare buying a combine vs custom hiring on 3200 acres with NPV IRR and CCA class 10',
+          { name: 'Test Farm', soilZone: 'dark_brown', totalAcres: 3200 },
+          [],
+          { presetId: 'combine' },
+          ed0
+        );
+        console.log(JSON.stringify({ prop, toolNames: (tools.toolResults || []).map(t => t.tool), summaryCount: (tools.toolResults || []).length, tableCount: (tools.tables || []).length }));
+        """
+        ai_res = subprocess.run(["node", "-e", ai_probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        ai_data = json.loads(ai_res.stdout)
+        self.assertIsNotNone(ai_data["prop"], "Expected equipmentPatch consent proposal")
+        eq_p = ai_data["prop"]["equipmentPatch"]
+        self.assertEqual(eq_p["presetId"], "combine")
+        self.assertEqual(eq_p["purchaseCost"], 850000)
+        self.assertEqual(eq_p["downPaymentPct"], 25)
+        self.assertEqual(eq_p["ccaClass"], 10)
+        self.assertEqual(eq_p["accountingMethod"], "declining_balance")
+        self.assertEqual(eq_p["ccaFirstYearRule"], "half_year")
+        self.assertGreaterEqual(ai_data["summaryCount"], 1)
+        self.assertTrue(any("equipment" in t or "machinery" in t for t in ai_data["toolNames"]), f"Unexpected toolNames: {ai_data['toolNames']}")
+
+    def test_audit_consistency_passes(self) -> None:
+        res = subprocess.run([sys.executable, str(SITE_DIR / "audit_consistency.py")], cwd=str(SITE_DIR), capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
     runner = unittest.TextTestRunner(verbosity=2)

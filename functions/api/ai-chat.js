@@ -132,18 +132,18 @@ function sanitizeFarmContext(farmProfile, permissions) {
 }
 
 const CHAT_CROP_ALIASES = [
-  { re: /\b(?:canola|calona)\b/i, crop: 'Canola', yield: 44, price: 16.22 },
-  { re: /\b(?:cwrs|spring\s+wheat|wheat)\b/i, crop: 'CWRS Spring Wheat', yield: 54, price: 8.65 },
-  { re: /\b(?:cwad|durum)\b/i, crop: 'CWAD Durum', yield: 44, price: 9.75 },
-  { re: /\b(?:yellow\s+peas?|field\s+peas?|peas?)\b/i, crop: 'Yellow Peas', yield: 46, price: 10.50 },
-  { re: /\b(?:red\s+lentils?|lentils?)\b/i, crop: 'Red Lentils', yield: 28, price: 19.50 },
-  { re: /\b(?:large\s+green\s+lentils?|green\s+lentils?)\b/i, crop: 'Large Green Lentils', yield: 24, price: 29.00 },
-  { re: /\b(?:malt\s+barley)\b/i, crop: 'Malt Barley', yield: 70, price: 6.25 },
-  { re: /\b(?:feed\s+barley|barley)\b/i, crop: 'Feed Barley', yield: 74, price: 5.45 },
-  { re: /\b(?:oats?)\b/i, crop: 'Oats', yield: 95, price: 4.35 },
-  { re: /\b(?:flax)\b/i, crop: 'Flax', yield: 26, price: 17.50 },
-  { re: /\b(?:mustard)\b/i, crop: 'Mustard', yield: 22, price: 24.00 },
-  { re: /\b(?:canary\s*seed)\b/i, crop: 'Canary Seed', yield: 25, price: 18.00 },
+  { re: /\b(?:canola|calona)\b/i, crop: 'Canola', yield: 42, price: 16.36 },
+  { re: /\b(?:cwrs|spring\s+wheat|wheat)\b/i, crop: 'CWRS Spring Wheat', yield: 50, price: 8.37 },
+  { re: /\b(?:cwad|durum)\b/i, crop: 'CWAD Durum', yield: 46, price: 7.85 },
+  { re: /\b(?:yellow\s+peas?|field\s+peas?|peas?)\b/i, crop: 'Yellow Peas', yield: 42, price: 10.39 },
+  { re: /\b(?:red\s+lentils?|lentils?)\b/i, crop: 'Red Lentils', yield: 1650, price: 0.22 },
+  { re: /\b(?:large\s+green\s+lentils?|green\s+lentils?)\b/i, crop: 'Large Green Lentils', yield: 1440, price: 0.30 },
+  { re: /\b(?:malt\s+barley)\b/i, crop: 'Malt Barley', yield: 66, price: 6.00 },
+  { re: /\b(?:feed\s+barley|barley)\b/i, crop: 'Feed Barley', yield: 70, price: 5.00 },
+  { re: /\b(?:oats?)\b/i, crop: 'Oats', yield: 95, price: 4.75 },
+  { re: /\b(?:flax)\b/i, crop: 'Flax', yield: 27, price: 16.50 },
+  { re: /\b(?:mustard)\b/i, crop: 'Mustard', yield: 22, price: 20.00 },
+  { re: /\b(?:canary\s*seed)\b/i, crop: 'Canary Seed', yield: 25, price: 10.00 },
 ];
 
 const CHAT_FERT_ALIASES = [
@@ -193,12 +193,62 @@ function parseBlendItemsFromSegment(segment) {
   return { items, mode };
 }
 
-function extractProfileUpdateProposal(message, farmCtx) {
+function extractEquipmentPatchFromMessage(message) {
+  const text = String(message || '').trim();
+  if (!text) return null;
+  if (!/(combine|sprayer|baler|air\s*drill|drill|equipment|calculator|cca\s*class|straight[\s-]?line|declining\s*balance|units[\s-]?of[\s-]?production|economic\s*cost|down\s*payment|apr\b|interest\s*rate)/i.test(text)) {
+    return null;
+  }
+  const hasAction = /\b(set|change|update|switch|use|try|price|cost|model|acres|down|apr|class|method|compare|calculate|evaluate|run)\b/i.test(text);
+  if (!hasAction) return null;
+  const eqPatch = {};
+  const parts = [];
+  if (/\bbaler\b/i.test(text)) { eqPatch.presetId = 'baler'; parts.push('Preset: Large Square Baler'); }
+  else if (/\bsprayer\b/i.test(text)) { eqPatch.presetId = 'sprayer'; parts.push('Preset: SP High-Clearance Sprayer'); }
+  else if (/\bcombine\b/i.test(text)) { eqPatch.presetId = 'combine'; parts.push('Preset: Class 8/9 Combine'); }
+  else if (/air\s*drill|\bdrill\b/i.test(text)) { eqPatch.presetId = 'air_drill'; parts.push('Preset: 60-ft Air Drill'); }
+  const mPrice = text.match(/\$([0-9][0-9,]{4,})/);
+  if (mPrice) { eqPatch.purchaseCost = Number(mPrice[1].replace(/,/g, '')); parts.push(`Cost: $${eqPatch.purchaseCost.toLocaleString()}`); }
+  const mDown = text.match(/([0-9]{1,2})\s*%\s*down/i);
+  if (mDown) { eqPatch.downPaymentPct = Number(mDown[1]); parts.push(`Down: ${eqPatch.downPaymentPct}%`); }
+  const mApr = text.match(/([0-9]+(?:\.[0-9]+)?)\s*%\s*(?:apr|interest|rate)/i);
+  if (mApr) { eqPatch.loanAprPct = Number(mApr[1]); parts.push(`APR: ${eqPatch.loanAprPct}%`); }
+  const mAcres = text.match(/([0-9][0-9,]*)\s*(?:acres|ac\b)/i);
+  if (mAcres) { eqPatch.annualUnits = Number(mAcres[1].replace(/,/g, '')); eqPatch.unitBasis = 'acres'; parts.push(`Usage: ${eqPatch.annualUnits.toLocaleString()} ac/yr`); }
+  const mHrs = text.match(/([0-9][0-9,]*)\s*(?:hrs?|hours?)/i);
+  if (!mAcres && mHrs) { eqPatch.annualUnits = Number(mHrs[1].replace(/,/g, '')); eqPatch.unitBasis = 'hours'; parts.push(`Usage: ${eqPatch.annualUnits.toLocaleString()} hrs/yr`); }
+  const mCca = text.match(/class\s*(8|10|16)\b/i);
+  if (mCca) { eqPatch.ccaClass = Number(mCca[1]); parts.push(`CCA Class ${eqPatch.ccaClass}`); }
+  const mCust = text.match(/custom(?:\s+rate)?[^0-9$]{0,12}\$([0-9]+(?:\.[0-9]+)?)/i);
+  if (mCust) { eqPatch.customRatePerUnit = Number(mCust[1]); parts.push(`Custom: $${eqPatch.customRatePerUnit}`); }
+  if (/declining\s*balance|ddb/i.test(text)) { eqPatch.accountingMethod = 'declining_balance'; parts.push('Dep: IFRS Declining Balance'); }
+  else if (/units[\s-]?of[\s-]?production|uop/i.test(text)) { eqPatch.accountingMethod = 'units_of_production'; parts.push('Dep: IFRS Units-of-Production'); }
+  else if (/straight[\s-]?line/i.test(text)) { eqPatch.accountingMethod = 'straight_line'; parts.push('Dep: IFRS Straight-Line'); }
+  else if (/sk\s*guide|capital\s*recovery|economic\s*cost/i.test(text)) { eqPatch.accountingMethod = 'sk_economic'; parts.push('Dep: SK Guide Economic Cost'); }
+  if (/half[\s-]?year/i.test(text)) { eqPatch.ccaFirstYearRule = 'half_year'; parts.push('CCA Yr 1: Half-Year 50%'); }
+  else if (/rii|aiip|1\.5x/i.test(text)) { eqPatch.ccaFirstYearRule = 'aiip_rii'; parts.push('CCA Yr 1: Bill C-15 RII 1.5x'); }
+  if (!parts.length) return null;
+  return { eqPatch, summary: `Update Equipment NPV Studio — ${parts.join(' · ')}` };
+}
+
+function extractProfileUpdateProposal(message, farmCtx, equipCtx) {
   const text = String(message || '').trim();
   if (!text) return null;
 
-  const hasUpdateIntent = /\b(add|update|save|set|put|record|change|log|my\s+farm|my\s+profile|plot\s*[0-9#]|field\s*[0-9#]|i\s+have|we\s+have|seeding|growing|planted|blend)\b/i.test(text);
+  const hasUpdateIntent = /\b(add|update|save|set|put|record|change|log|switch|try|use|model|my\s+farm|my\s+profile|plot\s*[0-9#]|field\s*[0-9#]|i\s+have|we\s+have|seeding|growing|planted|blend)\b/i.test(text);
   if (!hasUpdateIntent) return null;
+
+  if (/\b(set|change|update|switch|use|try|apply)\b/i.test(text)) {
+    const eqRes = extractEquipmentPatchFromMessage(text);
+    if (eqRes && Object.keys(eqRes.eqPatch).length) {
+      return {
+        summary: eqRes.summary,
+        equipmentPatch: eqRes.eqPatch,
+        patch: {},
+        prevPreset: equipCtx && equipCtx.presetId ? equipCtx.presetId : null,
+      };
+    }
+  }
 
   const plots = [];
   const cropWordPat = '(?:canola|calona|cwrs(?:\\s+spring\\s+wheat)?|spring\\s+wheat|wheat|cwad\\s+durum|durum|yellow\\s+peas?|field\\s+peas?|peas?|large\\s+green\\s+lentils?|red\\s+lentils?|lentils?|malt\\s+barley|feed\\s+barley|barley|oats?|flax|mustard|canary\\s*seed)';
@@ -476,11 +526,14 @@ function parsePromptNum(query, regex, fallback) {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-function runDeterministicTools(query, farmCtx, chunks) {
+function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition) {
   const q = query.toLowerCase();
   const toolResults = [];
   const tables = [];
   const E = globalThis.BalerEconomics || null;
+  const U = globalThis.BalerUnits || null;
+  const bench = U && typeof U.getCanonicalBenchmarks === 'function' ? U.getCanonicalBenchmarks(currentEdition) : null;
+  const cPrice = (k, fb) => (bench && bench.crops && bench.crops[k]) ? bench.crops[k].price : fb;
 
   const isWheat = /wheat|cwrs/i.test(q);
   const isDurum = /durum/i.test(q);
@@ -494,11 +547,11 @@ function runDeterministicTools(query, farmCtx, chunks) {
     : null;
   const defaultAcres = (leadPlot && leadPlot.acres) || (farmCtx && farmCtx.totalAcres ? Math.min(farmCtx.totalAcres, 3200) : 640);
   const acres = parsePromptNum(query, /([0-9][0-9,]*)\s*(?:acres?|ac\b)/i, defaultAcres);
-  const defaultYield = (leadPlot && leadPlot.expectedYield) || (isCanola ? 42 : (isWheat ? 54 : (isDurum ? 42 : (isBarley ? 70 : 42))));
+  const defaultYield = (leadPlot && leadPlot.expectedYield) || (isCanola ? 42 : (isWheat ? 50 : (isDurum ? 46 : (isBarley ? 70 : 42))));
   const expectedYield = parsePromptNum(query, /([0-9]+(?:\.[0-9]+)?)\s*(?:bu\/ac|bushels?\/ac|bu\s+per\s+acre|bu\b)/i, defaultYield);
-  const defaultPrice = (leadPlot && leadPlot.targetPrice) || (isCanola ? 16.09 : (isWheat ? 8.34 : (isDurum ? 9.20 : (isBarley ? 5.00 : 10.31))));
+  const defaultPrice = (leadPlot && leadPlot.targetPrice) || (isCanola ? cPrice('Canola', 16.36) : (isWheat ? cPrice('CWRS Wheat', 8.37) : (isDurum ? cPrice('CWAD Durum', 7.85) : (isBarley ? cPrice('Feed Barley', 5.00) : cPrice('Yellow Peas', 10.39)))));
   const cashPrice = parsePromptNum(query, /(?:at|@|price\s+of)\s*\$([0-9]+(?:\.[0-9]+)?)\s*(?:\/bu|per\s*bu|bushel)?/i, defaultPrice);
-  const defaultRent = (farmCtx && farmCtx.landRentPerAcre) ? farmCtx.landRentPerAcre : 85;
+  const defaultRent = (farmCtx && farmCtx.landRentPerAcre) ? farmCtx.landRentPerAcre : (bench ? bench.zoneRent.dark_brown.avg : 90);
   const landRent = parsePromptNum(query, /\$?([0-9]+(?:\.[0-9]+)?)\s*(?:\/ac\s*)?rent|rent\s*(?:at|of)?\s*\$?([0-9]+(?:\.[0-9]+)?)/i, defaultRent);
   const fertBase = (leadPlot && leadPlot.estFertCostPerAc > 0) ? leadPlot.estFertCostPerAc : (isCanola ? 132 : (isPeas ? 40 : 104));
 
@@ -510,11 +563,11 @@ function runDeterministicTools(query, farmCtx, chunks) {
     seedPerAc: isCanola ? 85 : (isPeas ? 35 : 24),
     fertilizerPerAc: fertBase,
     chemicalPerAc: isCanola ? 75 : (isPeas ? 68 : 64),
-    fuelPerAc: 26,
-    insurancePerAc: 28,
-    otherPerAc: 44,
+    fuelPerAc: 28,
+    insurancePerAc: 22,
+    otherPerAc: 48,
     machineryPerAc: 58,
-    labourPerAc: 22,
+    labourPerAc: 17,
     landRentPerAc: landRent,
   };
 
@@ -633,47 +686,74 @@ function runDeterministicTools(query, farmCtx, chunks) {
 
     const extraCostUrea = extraN * ureaPerLbN;
     const extraCostUan = extraN * uanPerLbN;
-    const beCanolaBu = extraCostUrea / 16.09;
-    const beWheatBu = extraCostUrea / 8.34;
-    const beBarleyBu = extraCostUrea / 5.00;
+    const canPx = cPrice('Canola', 16.36);
+    const whtPx = cPrice('CWRS Wheat', 8.37);
+    const barPx = cPrice('Feed Barley', 5.00);
+    const beCanolaBu = extraCostUrea / canPx;
+    const beWheatBu = extraCostUrea / whtPx;
+    const beBarleyBu = extraCostUrea / barPx;
 
     toolResults.push({
       tool: 'marginal_nitrogen_economics',
-      summary: `Reconciled Dec 16, 2026 DTN FX Est. SK nutrient unit costs (Urea eased from $1,038 Dec 9 to ~$${ureaCostPerTonne}/t; MAP ~$${mapCostPerTonne}/t): NH3 82-0-0 = $${nh3PerLbN.toFixed(2)}/lb N, Urea 46-0-0 = $${ureaPerLbN.toFixed(2)}/lb N ($${(ureaPerLbN * 2.20462).toFixed(2)}/kg N), UAN 28-0-0 = $${uanPerLbN.toFixed(2)}/lb N, MAP 11-52-0 = $${mapPerLbP2O5.toFixed(2)}/lb P2O5 ($${mapPerLbElemP.toFixed(2)}/lb elemental P). Adding +${extraN} lb N/ac via Urea costs $${extraCostUrea.toFixed(2)}/ac (or $${extraCostUan.toFixed(2)}/ac via UAN28, excl. application). Break-even marginal yield response needed: Canola (+${beCanolaBu.toFixed(2)} bu/ac @ $16.09/bu), CWRS Wheat (+${beWheatBu.toFixed(2)} bu/ac @ $8.34/bu), Feed Barley (+${beBarleyBu.toFixed(2)} bu/ac @ $5.00/bu). Actual field yield response depends on soil-test residual N and moisture — BALER AI does not invent agronomic response curves.`,
+      summary: `Reconciled DTN FX Est. SK nutrient unit costs (Urea ~$${ureaCostPerTonne}/t; MAP ~$${mapCostPerTonne}/t): NH3 82-0-0 = $${nh3PerLbN.toFixed(2)}/lb N, Urea 46-0-0 = $${ureaPerLbN.toFixed(2)}/lb N ($${(ureaPerLbN * 2.20462).toFixed(2)}/kg N), UAN 28-0-0 = $${uanPerLbN.toFixed(2)}/lb N, MAP 11-52-0 = $${mapPerLbP2O5.toFixed(2)}/lb P2O5 ($${mapPerLbElemP.toFixed(2)}/lb elemental P). Adding +${extraN} lb N/ac via Urea costs $${extraCostUrea.toFixed(2)}/ac (or $${extraCostUan.toFixed(2)}/ac via UAN28, excl. application). Break-even marginal yield response needed: Canola (+${beCanolaBu.toFixed(2)} bu/ac @ $${canPx.toFixed(2)}/bu), CWRS Wheat (+${beWheatBu.toFixed(2)} bu/ac @ $${whtPx.toFixed(2)}/bu), Feed Barley (+${beBarleyBu.toFixed(2)} bu/ac @ $${barPx.toFixed(2)}/bu). Actual field yield response depends on soil-test residual N and moisture — BALER AI does not invent agronomic response curves.`,
     });
     tables.push({
       title: `Marginal Nitrogen Break-Even (+${extraN} lb N/ac via Urea @ $${ureaCostPerTonne}/t = $${extraCostUrea.toFixed(2)}/ac)`,
       headers: ['Crop (SK Benchmark Bid)', 'Cost of Extra N', 'Break-Even Yield Gain', '2× ROI Yield Target'],
       rows: [
-        ['Canola ($16.09/bu SK)', `$${extraCostUrea.toFixed(2)}/ac`, `+${beCanolaBu.toFixed(2)} bu/ac`, `+${(beCanolaBu * 2).toFixed(2)} bu/ac`],
-        ['CWRS Wheat ($8.34/bu)', `$${extraCostUrea.toFixed(2)}/ac`, `+${beWheatBu.toFixed(2)} bu/ac`, `+${(beWheatBu * 2).toFixed(2)} bu/ac`],
-        ['Feed Barley ($5.00/bu)', `$${extraCostUrea.toFixed(2)}/ac`, `+${beBarleyBu.toFixed(2)} bu/ac`, `+${(beBarleyBu * 2).toFixed(2)} bu/ac`],
+        [`Canola ($${canPx.toFixed(2)}/bu SK)`, `$${extraCostUrea.toFixed(2)}/ac`, `+${beCanolaBu.toFixed(2)} bu/ac`, `+${(beCanolaBu * 2).toFixed(2)} bu/ac`],
+        [`CWRS Wheat ($${whtPx.toFixed(2)}/bu)`, `$${extraCostUrea.toFixed(2)}/ac`, `+${beWheatBu.toFixed(2)} bu/ac`, `+${(beWheatBu * 2).toFixed(2)} bu/ac`],
+        [`Feed Barley ($${barPx.toFixed(2)}/bu)`, `$${extraCostUrea.toFixed(2)}/ac`, `+${beBarleyBu.toFixed(2)} bu/ac`, `+${(beBarleyBu * 2).toFixed(2)} bu/ac`],
       ],
     });
   }
 
-  // Tool 4: Machinery Ownership vs Custom Rental (PV + Separate Cash Debt Service)
-  if (/(machinery|tractor|combine|seeder|sprayer|own.*rent|rental|custom)/i.test(q)) {
-    const purchase = parsePromptNum(query, /\$([0-9][0-9,]{4,})/, 420000);
-    const hours = parsePromptNum(query, /([0-9]+)\s*(?:hrs?|hours?)/i, 350);
-    const mach = E && typeof E.calculateMachineryOwnVsRent === 'function'
-      ? E.calculateMachineryOwnVsRent({ purchaseCost: purchase, salvageValue: Math.round(purchase * 0.43), usefulLifeYears: 8, interestRatePct: 5.45, annualMaintenance: 14000, annualInsurance: 3200, annualStorage: 2400, operatingCostPerUnit: 48, annualUsage: hours, rentalRatePerUnit: 210 })
-      : null;
-    if (mach) {
+  // Tool 4: Consolidated Farm Equipment Capital Budgeting (NPV / IRR / MIRR / CRA CCA / IFRS vs SK Guide)
+  if (/(machinery|equipment|tractor|combine|seeder|air\s*drill|drill|sprayer|baler|npv|irr|mirr|cca|depreciation|own.*rent|rental|custom)/i.test(q)) {
+    const ENPV = globalThis.BalerEquipmentNPV || null;
+    if (ENPV && typeof ENPV.evaluateEquipmentBudget === 'function') {
+      const presets = ENPV.getPresets({ edition: currentEdition, farm: farmCtx, soilZone: farmCtx && farmCtx.soilZone, totalAcres: farmCtx && farmCtx.totalAcres });
+      const eqPatch = extractEquipmentPatchFromMessage(query);
+      const basePresetKey = (eqPatch && eqPatch.eqPatch && eqPatch.eqPatch.presetId) || (equipCtx && equipCtx.presetId) || 'combine';
+      const baseScen = (equipCtx && typeof equipCtx === 'object' && !eqPatch?.eqPatch?.presetId)
+        ? { ...(presets[basePresetKey] || presets.combine), ...equipCtx }
+        : { ...(presets[basePresetKey] || presets.combine) };
+      const merged = eqPatch && eqPatch.eqPatch ? { ...baseScen, ...eqPatch.eqPatch } : baseScen;
+      const res = ENPV.evaluateEquipmentBudget(merged);
+      const uLbl = res.params.unitBasis === 'hours' ? 'hrs' : 'ac';
+      const fmtP = (v) => (v == null || !Number.isFinite(v)) ? 'N/A' : `${(v * 100).toFixed(2)}%`;
+      const slRow = res.methodRows.find((m) => m.id === 'straight_line');
+      const skRow = res.methodRows.find((m) => m.id === 'sk_economic');
+      const cuRow = res.methodRows.find((m) => m.id === 'custom_hire');
       toolResults.push({
-        tool: 'machinery_own_vs_rent',
-        summary: `Deterministic Machinery Model ($${purchase.toLocaleString()} over 8 yrs @ 5.45%, ${hours} hrs/yr): Annual economic ownership $${mach.totalAnnualOwnership.toLocaleString()} ($${mach.ownershipCostPerHour.toFixed(2)}/hr, PV $${mach.presentValueOwnership.toLocaleString()}) vs custom/rental $${mach.totalAnnualRental.toLocaleString()}/yr (PV $${mach.presentValueRental.toLocaleString()}). ${mach.recommendation} Break-even utilization: ${mach.breakEvenUsage} hrs/yr. Cash loan service ($${mach.annualLoanPayment.toLocaleString()}/yr on 80% financed) is tracked separately from depreciation (zero double-counting).`,
+        tool: 'equipment_npv_capital_budget',
+        summary: `Deterministic Equipment NPV Model — ${res.params.name} ($${res.params.purchaseCost.toLocaleString()}, ${res.params.annualUnits.toLocaleString()} ${uLbl}/yr, ${res.params.downPaymentPct}% down @ ${res.params.loanAprPct}% APR, CCA Class ${res.cca.ccaClass} ${res.cca.firstYearRule === 'aiip_rii' ? 'Bill C-15 RII 1.5x' : 'Half-Year 50%'}): Project NPV $${res.projectNpv.toLocaleString()} (IRR ${fmtP(res.projectIrr)}, MIRR ${fmtP(res.projectMirr)}, PI ${res.profitabilityIndex.toFixed(2)}x), Equity NPV $${res.equityNpv.toLocaleString()} (Eq. IRR ${fmtP(res.equityIrr)}), PV CRA CCA Tax Shield $${res.cca.pvCcaTaxShieldNet.toLocaleString()}, Break-Even Annual Use ${res.breakEvenUnits != null ? res.breakEvenUnits.toLocaleString() : 'N/A'} ${uLbl}/yr. Verdict: ${res.verdict}. Indicative planning estimate only — not CPA tax or lending advice.`,
+      });
+      tables.push({
+        title: `${res.params.name} — Capital Budgeting & Cost Comparison`,
+        headers: ['Metric / Method', 'Value', 'Basis / Notes'],
+        rows: [
+          ['Project NPV / IRR / MIRR', `$${res.projectNpv.toLocaleString()} / ${fmtP(res.projectIrr)} / ${fmtP(res.projectMirr)}`, `Unlevered @ WACC ${(res.wacc * 100).toFixed(2)}%`],
+          ['Equity NPV / Eq. IRR', `$${res.equityNpv.toLocaleString()} / ${fmtP(res.equityIrr)}`, `Levered (${res.params.downPaymentPct}% down, ${res.params.loanAprPct}% APR)`],
+          ['PV CRA CCA Tax Shield', `$${res.cca.pvCcaTaxShieldNet.toLocaleString()}`, `Class ${res.cca.ccaClass} (${Math.round(res.cca.ccaRate * 100)}% DB)`],
+          ['Break-Even Utilization', `${res.breakEvenUnits != null ? res.breakEvenUnits.toLocaleString() : 'N/A'} ${uLbl}/yr`, `Current: ${res.params.annualUnits.toLocaleString()} ${uLbl}/yr`],
+          ['IFRS Straight-Line Annual', slRow ? `$${slRow.annualTotalCost.toLocaleString()}/yr ($${slRow.costPerUnit.toFixed(2)}/${uLbl})` : '—', 'Accounting book cost'],
+          ['SK Guide Economic Annual', skRow ? `$${skRow.annualTotalCost.toLocaleString()}/yr ($${skRow.costPerUnit.toFixed(2)}/${uLbl})` : '—', 'CRF capital recovery (incl. opp. cost)'],
+          ['Custom-Hire Alternative', cuRow ? `$${cuRow.annualTotalCost.toLocaleString()}/yr ($${cuRow.costPerUnit.toFixed(2)}/${uLbl})` : '—', 'Market custom benchmark'],
+        ],
       });
     } else {
-      const depr = (purchase - purchase * 0.43) / 8;
-      const fin = ((purchase + purchase * 0.43) / 2) * 0.0545;
-      const fixed = depr + fin + 14000 + 3200 + 2400;
-      const ownTotal = fixed + 48 * hours;
-      const rentTotal = 210 * hours;
-      toolResults.push({
-        tool: 'machinery_own_vs_rent',
-        summary: `Modelled $${purchase.toLocaleString()} machine over 8 yrs at 5.45% (${hours} hrs/yr): Annual ownership ~$${Math.round(ownTotal).toLocaleString()} ($${(ownTotal / hours).toFixed(2)}/hr) vs custom/rental at $210/hr = $${Math.round(rentTotal).toLocaleString()}/yr. Breakeven crossover ≈ ${Math.round(fixed / (210 - 48))} hrs/yr.`,
-      });
+      const purchase = parsePromptNum(query, /\$([0-9][0-9,]{4,})/, 780000);
+      const hours = parsePromptNum(query, /([0-9]+)\s*(?:hrs?|hours?)/i, 350);
+      const mach = E && typeof E.calculateMachineryOwnVsRent === 'function'
+        ? E.calculateMachineryOwnVsRent({ purchaseCost: purchase, salvageValue: Math.round(purchase * 0.35), usefulLifeYears: 10, interestRatePct: 6.45, annualMaintenance: 20514, annualInsurance: 5460, annualStorage: 2340, operatingCostPerUnit: 48, annualUsage: hours, rentalRatePerUnit: 210 })
+        : null;
+      if (mach) {
+        toolResults.push({
+          tool: 'machinery_own_vs_rent',
+          summary: `Deterministic Machinery Model ($${purchase.toLocaleString()} over 10 yrs @ 6.45%, ${hours} hrs/yr): Annual ownership $${mach.totalAnnualOwnership.toLocaleString()} vs custom/rental $${mach.totalAnnualRental.toLocaleString()}/yr. ${mach.recommendation}`,
+        });
+      }
     }
   }
 
@@ -1032,8 +1112,10 @@ export async function onRequestPost(context) {
     loadStaticJson(request, env, '/data/sk_crop_protection_pests.json'),
     loadStaticJson(request, env, '/data/sk_input_benchmarks.json'),
   ]);
+  const currentEdition = Array.isArray(editions) && editions.length ? editions[0] : (editions || null);
+  const equipCtx = (body && body.equipmentScenario && typeof body.equipmentScenario === 'object') ? body.equipmentScenario : null;
   const chunks = retrieveRagChunks(message, ragIndex || { chunks: [] }, 8);
-  const toolRun = runDeterministicTools(message, farmCtx, chunks);
+  const toolRun = runDeterministicTools(message, farmCtx, chunks, equipCtx, currentEdition);
   const fullDataContext = buildFullSiteDataContext(editions, marketsHistory, weatherHistory);
 
   // Match relevant SK pest, disease, weed, crop protection & SaskSeed records
@@ -1146,7 +1228,7 @@ export async function onRequestPost(context) {
     .map((ch, idx) => `[SOURCE ${idx + 1} | ${ch.isCurrent ? 'CURRENT' : 'HISTORICAL'} | ${ch.publishedDate} | ${ch.sourceName}]: ${cleanText(ch.text || ch.content, 500)}`)
     .join('\n');
 
-  const proposedProfileUpdate = extractProfileUpdateProposal(message, farmCtx);
+  const proposedProfileUpdate = extractProfileUpdateProposal(message, farmCtx, equipCtx);
 
   const systemPrompt = [
     'You are BALER AI — a sharp, deeply knowledgeable senior Saskatchewan agricultural economist, grain marketing analyst, integrated pest management (IPM) specialist, and soil-fertility/agronomy advisor ("Your farm. Your numbers. Smarter decisions.").',
