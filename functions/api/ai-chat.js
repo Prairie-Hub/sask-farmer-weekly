@@ -90,7 +90,12 @@ function sanitizeFarmContext(farmProfile, permissions) {
       const base = {
         plotName: cleanText(p.plotName || `Plot ${idx + 1}`, 80),
         crop: cleanText(p.crop || 'Canola', 60),
+        landType: ['crop', 'hay', 'pasture'].includes(p.landType) ? p.landType : 'crop',
         acres: Number(p.acres) || 0,
+        ownershipType: ['owned', 'rented', 'split'].includes(p.ownershipType) ? p.ownershipType : 'owned',
+        ownedAcres: p.ownedAcres != null ? Number(p.ownedAcres) || 0 : undefined,
+        rentedAcres: p.rentedAcres != null ? Number(p.rentedAcres) || 0 : undefined,
+        rentPerAcre: p.rentPerAcre != null ? Number(p.rentPerAcre) || 0 : undefined,
         expectedYield: Number(p.expectedYield) || 0,
         targetPrice: Number(p.targetPrice) || 0,
       };
@@ -135,10 +140,25 @@ function sanitizeFarmContext(farmProfile, permissions) {
       const lp = farmProfile.livestockProfile;
       out.livestockProfile = {
         enabled: Boolean(lp.enabled),
+        premisesId: cleanText(lp.premisesId || '', 40),
         pastureAcres: Number(lp.pastureAcres) || 0,
         hayAcres: Number(lp.hayAcres) || 0,
         homeGrownFeedPct: Number(lp.homeGrownFeedPct != null ? lp.homeGrownFeedPct : 70),
         winterFeedDays: Number(lp.winterFeedDays != null ? lp.winterFeedDays : 190),
+        herdGroups: Array.isArray(lp.herdGroups) ? lp.herdGroups.slice(0, 16).map((g) => ({
+          id: cleanText(g.id || '', 64),
+          animalClass: cleanText(g.animalClass || 'cow', 32),
+          name: cleanText(g.name || '', 80),
+          headCount: Number(g.headCount) || 0,
+          sex: cleanText(g.sex || 'mixed', 16),
+          ageMonths: Number(g.ageMonths) || 0,
+          weightLb: Number(g.weightLb) || 0,
+          role: g.role === 'market' ? 'market' : 'breeding',
+          saleMonth: Number(g.saleMonth) || 10,
+          pricePerLb: g.pricePerLb != null ? Number(g.pricePerLb) : null,
+          registrationNumber: cleanText(g.registrationNumber || '', 64),
+          lpiEnabled: Boolean(g.lpiEnabled),
+        })) : [],
         enterprises: Array.isArray(lp.enterprises) ? lp.enterprises.slice(0, 8).map((e) => ({
           id: cleanText(e.id || '', 64),
           type: ['cow_calf', 'backgrounding', 'feedlot'].includes(e.type) ? e.type : 'cow_calf',
@@ -194,7 +214,7 @@ function parseMonthFromText(text, fallback) {
 function extractLivestockPatchFromMessage(message) {
   const text = String(message || '').trim();
   if (!text) return null;
-  if (!/(cow[\s-]?calf|background(?:ing|er)?|stocker|feedlot|cattle|herd|livestock|pasture|winter\s+feed)/i.test(text)) {
+  if (!/(cow[\s-]?calf|background(?:ing|er)?|stocker|feedlot|cattle|herd|livestock|pasture|winter\s+feed|bulls?|calves|calf|heifers?|cows?|steers?|ccia|premises\s*id|\bpid\b)/i.test(text)) {
     return null;
   }
   if (/\b(disable|remove|turn\s+off|clear|no)\s+(?:my\s+)?(?:livestock|cattle|herd)\b/i.test(text)) {
@@ -217,34 +237,73 @@ function extractLivestockPatchFromMessage(message) {
   const mWinter = text.match(/([0-9]{2,3})\s*(?:winter\s+feed\s+)?days?(?:\s+on\s+feed|\s+winter\s+feed)?/i);
   if (mWinter && /winter|feed\s+days/i.test(text)) { patch.winterFeedDays = Math.min(300, Math.max(60, Number(mWinter[1]))); parts.push(`Winter Feed: ${patch.winterFeedDays} days`); }
 
+  const mPid = text.match(/\b(?:premises\s*id|sk\s*pid|pid)\s*[:#]?\s*([A-Z0-9-]{4,24})\b/i);
+  if (mPid) { patch.premisesId = mPid[1].toUpperCase(); parts.push(`SK PID: ${patch.premisesId}`); }
+
+  const mReg = text.match(/\b(?:ccia|rfid|reg(?:istration)?(?:\s*#|(?:\s+number|\s+no\.?)))\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,36})\b/i);
+  const regStr = mReg ? cleanText(mReg[1].replace(/[,.]$/, ''), 48) : '';
+
+  const mClassHead = text.match(/([0-9][0-9,]*)\s*(herd\s+bulls?|bulls?|replacement\s+heifers?|bred\s+cows?|cull\s+cows?|weaned\s+calves|steer\s+calves|heifer\s+calves|calves)\b/i);
+  const mAge = text.match(/([0-9]{1,3})\s*(?:months?|mos?\.?|yr|years?)\s*(?:old|age)?/i);
+  const mWtSingle = text.match(/([0-9]{3,4})\s*(?:lb|lbs)\b/i);
+
   let type = null;
   if (/cow[\s-]?calf|pairs?\b/i.test(text)) type = 'cow_calf';
   else if (/background(?:ing|er)?|stocker/i.test(text)) type = 'backgrounding';
   else if (/feedlot|finishing|slaughter\s+steers?/i.test(text)) type = 'feedlot';
-  else if (/\b(?:cattle|steers?|heifers?|calves|cows?)\b/i.test(text)) type = 'cow_calf';
+  else if (/\b(?:cattle|steers?|heifers?|calves|cows?|bulls?)\b/i.test(text)) type = 'cow_calf';
 
-  const mHead = text.match(/([0-9][0-9,]*)\s*(?:cow[\s-]?calf(?:\s+pairs?)?|pairs?|background(?:ing|er)?\s*(?:steers?|heifers?|head|hd)?|stockers?|feedlot\s*(?:steers?|heifers?|cattle|head|hd)?|cattle|steers?|heifers?|cows?|head|hd\b)/i);
-  if (type && mHead) {
-    const headCount = Math.min(20000, Math.max(1, Number(mHead[1].replace(/,/g, ''))));
-    const saleMonth = parseMonthFromText(text, type === 'cow_calf' ? 10 : (type === 'backgrounding' ? 4 : 5));
-    const ent = {
-      type,
-      name: type === 'cow_calf' ? 'Cow-Calf Herd' : (type === 'backgrounding' ? 'Backgrounding Steers' : 'Feedlot Finishing'),
-      headCount,
+  if (mClassHead && !/cow[\s-]?calf|pairs?\b/i.test(text)) {
+    const hd = Math.min(20000, Math.max(1, Number(mClassHead[1].replace(/,/g, ''))));
+    const rawCls = mClassHead[2].toLowerCase();
+    let animalClass = 'cow';
+    let label = 'Bred Cows';
+    let role = 'breeding';
+    let defWt = 1350;
+    let defAge = 48;
+    if (/bull/.test(rawCls)) { animalClass = 'bull'; label = 'Herd Bulls'; role = 'breeding'; defWt = 2050; defAge = 36; }
+    else if (/replacement/.test(rawCls)) { animalClass = 'replacement_heifer'; label = 'Replacement Heifers'; role = 'breeding'; defWt = 925; defAge = 15; }
+    else if (/cull/.test(rawCls)) { animalClass = 'cull_cow'; label = 'Cull Cows'; role = 'market'; defWt = 1350; defAge = 78; }
+    else if (/calv/.test(rawCls)) { animalClass = 'calf'; label = 'Weaned Calves'; role = 'market'; defWt = 560; defAge = 7; }
+    const ageMonths = mAge ? (/yr|year/i.test(mAge[0]) ? Number(mAge[1]) * 12 : Number(mAge[1])) : defAge;
+    const weightLb = mWtSingle ? Number(mWtSingle[1]) : defWt;
+    const saleMonth = parseMonthFromText(text, animalClass === 'cull_cow' ? 11 : 10);
+    patch.addHerdGroup = {
+      animalClass,
+      name: label,
+      headCount: hd,
+      ageMonths,
+      weightLb,
+      role,
       saleMonth,
+      registrationNumber: regStr,
     };
-    const mWt = text.match(/([0-9]{3,4})\s*lb\s*(?:to|-|–|->)\s*([0-9]{3,4})\s*lb/i);
-    const mSingleWt = text.match(/([0-9]{3,4})\s*lb\s*(?:wean|calv|steer|heifer)/i);
-    if (mWt && type !== 'cow_calf') {
-      ent.purchaseWeightLb = Number(mWt[1]);
-      ent.targetSaleWeightLb = Number(mWt[2]);
-    } else if (mSingleWt && type === 'cow_calf') {
-      ent.steerWeanLb = Number(mSingleWt[1]);
+    parts.push(`${hd.toLocaleString()} ${label} (${weightLb} lb, ${ageMonths} mo${regStr ? ` · Reg ${regStr}` : ''})`);
+  } else {
+    const mHead = text.match(/([0-9][0-9,]*)\s*(?:cow[\s-]?calf(?:\s+pairs?)?|pairs?|background(?:ing|er)?\s*(?:steers?|heifers?|head|hd)?|stockers?|feedlot\s*(?:steers?|heifers?|cattle|head|hd)?|cattle|steers?|heifers?|cows?|head|hd\b)/i);
+    if (type && mHead) {
+      const headCount = Math.min(20000, Math.max(1, Number(mHead[1].replace(/,/g, ''))));
+      const saleMonth = parseMonthFromText(text, type === 'cow_calf' ? 10 : (type === 'backgrounding' ? 4 : 5));
+      const ent = {
+        type,
+        name: type === 'cow_calf' ? 'Cow-Calf Herd' : (type === 'backgrounding' ? 'Backgrounding Steers' : 'Feedlot Finishing'),
+        headCount,
+        saleMonth,
+        registrationNumber: regStr,
+      };
+      const mWt = text.match(/([0-9]{3,4})\s*lb\s*(?:to|-|–|->)\s*([0-9]{3,4})\s*lb/i);
+      const mSingleWt = text.match(/([0-9]{3,4})\s*lb\s*(?:wean|calv|steer|heifer)/i);
+      if (mWt && type !== 'cow_calf') {
+        ent.purchaseWeightLb = Number(mWt[1]);
+        ent.targetSaleWeightLb = Number(mWt[2]);
+      } else if (mSingleWt && type === 'cow_calf') {
+        ent.steerWeanLb = Number(mSingleWt[1]);
+      }
+      patch.addEnterprise = ent;
+      patch.replaceIfTypeMatches = /\b(update|set|change|switch|replace)\b/i.test(text) && !/\badd\b/i.test(text);
+      const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      parts.push(`${headCount.toLocaleString()} ${ent.name} (sell ${mNames[saleMonth - 1]}${regStr ? ` · Reg ${regStr}` : ''})`);
     }
-    patch.addEnterprise = ent;
-    patch.replaceIfTypeMatches = /\b(update|set|change|switch|replace)\b/i.test(text) && !/\badd\b/i.test(text);
-    const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    parts.push(`${headCount.toLocaleString()} ${ent.name} (sell ${mNames[saleMonth - 1]})`);
   }
 
   if (!parts.length) return null;

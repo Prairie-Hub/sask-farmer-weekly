@@ -616,17 +616,19 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
             captured.append({"slug": "equipment-npv-light", "label": "Equipment NPV Accounting vs Economic (Daylight)", "viewport": "desktop", "path": str(eq_l_p), "sizeBytes": eq_l_p.stat().st_size})
             dpage.evaluate("document.documentElement.setAttribute('data-theme', 'dark')")
 
-            # V5.1 Livestock & Herd (Tab G) + Whole-Portfolio Cash Flow (Tab E)
+            # V5.1 Unified Tab A Cattle Herd Studio + Whole-Portfolio Cash Flow (Tab E)
             dpage.evaluate("""() => {
-                const tabG = document.querySelector('#economics [data-eco-tab="livestock"]');
-                if (tabG) tabG.click();
-                const el = document.querySelector('#economics [data-eco-pane="livestock"]');
+                const tabA = document.querySelector('#economics [data-eco-tab="breakeven"]');
+                if (tabA) tabA.click();
+                const entCat = document.querySelector('#eco-ent-switcher [data-eco-ent="cattle"]');
+                if (entCat) entCat.click();
+                const el = document.getElementById('eco-ent-cattle-panel');
                 if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 145));
             }""")
             dpage.wait_for_timeout(350)
             live_d_p = shots_dir / "desktop_livestock_herd_dark.png"
             dpage.screenshot(path=str(live_d_p), full_page=False)
-            captured.append({"slug": "livestock-herd", "label": "Livestock & Herd Cash Flow (Tab G)", "viewport": "desktop", "path": str(live_d_p), "sizeBytes": live_d_p.stat().st_size})
+            captured.append({"slug": "livestock-herd", "label": "Unified Crops & Cattle Herd Studio (Tab A)", "viewport": "desktop", "path": str(live_d_p), "sizeBytes": live_d_p.stat().st_size})
 
             dpage.evaluate("""() => {
                 const tabE = document.querySelector('#economics [data-eco-tab="cashflow"]');
@@ -661,7 +663,7 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
                 mpage.screenshot(path=str(out_p), full_page=False)
                 captured.append({"slug": slug, "label": f"{label} (Mobile)", "viewport": "mobile", "path": str(out_p), "sizeBytes": out_p.stat().st_size})
 
-            # Mobile Equipment NPV Studio & Livestock Herd Tab G
+            # Mobile Equipment NPV Studio & Unified Tab A Cattle Herd Studio
             mpage.goto(base_url + "#economics", wait_until="domcontentloaded", timeout=35000)
             mpage.wait_for_timeout(550)
             mpage.evaluate("""() => {
@@ -679,16 +681,18 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
             captured.append({"slug": "equipment-npv", "label": "Equipment NPV Studio (Mobile)", "viewport": "mobile", "path": str(eq_m_p), "sizeBytes": eq_m_p.stat().st_size})
 
             mpage.evaluate("""() => {
-                const tabG = document.querySelector('#economics [data-eco-tab="livestock"]');
-                if (tabG) tabG.click();
-                const el = document.querySelector('#economics [data-eco-pane="livestock"]');
+                const tabA = document.querySelector('#economics [data-eco-tab="breakeven"]');
+                if (tabA) tabA.click();
+                const entCat = document.querySelector('#eco-ent-switcher [data-eco-ent="cattle"]');
+                if (entCat) entCat.click();
+                const el = document.getElementById('eco-ent-cattle-panel');
                 if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 95));
             }""")
             mpage.wait_for_timeout(350)
             mobile_overflows["livestock-herd"] = bool(mpage.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"))
             live_m_p = shots_dir / "mobile_livestock_herd_dark.png"
             mpage.screenshot(path=str(live_m_p), full_page=False)
-            captured.append({"slug": "livestock-herd", "label": "Livestock & Herd Cash Flow (Mobile)", "viewport": "mobile", "path": str(live_m_p), "sizeBytes": live_m_p.stat().st_size})
+            captured.append({"slug": "livestock-herd", "label": "Unified Crops & Cattle Herd Studio (Mobile)", "viewport": "mobile", "path": str(live_m_p), "sizeBytes": live_m_p.stat().st_size})
             mctx.close()
             browser.close()
     finally:

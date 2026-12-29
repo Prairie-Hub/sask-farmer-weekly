@@ -1631,6 +1631,82 @@ class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
             f"Expected canonical 5.45% LOC rate in Tool 5 summary: {data['summaries']}",
         )
 
+    def test_per_plot_ownership_rollup_and_cattle_class_registration(self) -> None:
+        p3 = {
+            "id": "port_plot_own_3",
+            "farmName": "Plot Ownership & Herd Reg Portfolio",
+            "location": "Swift Current, SK",
+            "soilZone": "brown",
+            "plots": [
+                {"id": "p1", "plotName": "Home Canola", "landType": "crop", "crop": "Canola", "acres": 800, "ownershipType": "owned", "ownedAcres": 800, "rentedAcres": 0, "rentPerAcre": 0},
+                {"id": "p2", "plotName": "West Wheat", "landType": "crop", "crop": "CWRS Spring Wheat", "acres": 600, "ownershipType": "split", "ownedAcres": 200, "rentedAcres": 400, "rentPerAcre": 85},
+                {"id": "p3", "plotName": "South Pasture", "landType": "pasture", "crop": "Native / Tame Pasture", "acres": 320, "ownershipType": "rented", "ownedAcres": 0, "rentedAcres": 320, "rentPerAcre": 35},
+            ],
+            "livestockProfile": {
+                "enabled": True,
+                "premisesId": "SK4098765",
+                "herdGroups": [
+                    {"id": "g1", "animalClass": "bull", "name": "Black Angus Herd Bulls", "headCount": 4, "sex": "bull", "ageMonths": 36, "weightLb": 2050, "role": "breeding", "registrationNumber": "CAA-991024"},
+                    {"id": "g2", "animalClass": "calf", "name": "Steer Calves", "headCount": 48, "sex": "steer", "ageMonths": 7, "weightLb": 575, "role": "market", "saleMonth": 10, "registrationNumber": ""},
+                ],
+            },
+        }
+        out = run_api_steps(
+            [
+                {
+                    "handler": "farms",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "rancher@saskfarm.ca"},
+                    "body": {"action": "save_farm", "email": "rancher@saskfarm.ca", "farm": p3},
+                },
+                {
+                    "handler": "farms",
+                    "method": "GET",
+                    "headers": {"X-Baler-User": "rancher@saskfarm.ca"},
+                    "query": "?email=rancher@saskfarm.ca",
+                },
+            ]
+        )
+        saved = (out["results"][1]["body"].get("farms") or [])[0]
+        self.assertEqual(saved["ownedAcres"], 1000)
+        self.assertEqual(saved["rentedAcres"], 720)
+        self.assertEqual(saved["totalAcres"], 1720)
+        self.assertEqual(saved["ownedPct"], 58)
+        self.assertEqual(saved["plots"][2]["landType"], "pasture")
+        self.assertEqual(saved["plots"][1]["ownershipType"], "split")
+        self.assertEqual(saved["livestockProfile"]["premisesId"], "SK4098765")
+        self.assertEqual(saved["livestockProfile"]["herdGroups"][0]["registrationNumber"], "CAA-991024")
+        self.assertEqual(saved["livestockProfile"]["herdGroups"][1]["registrationNumber"], "")
+
+        # Verify Baler AI extracts individual cattle class, age, weight, optional reg # and SK PID
+        ai_probe = r"""
+        const fs = require('fs');
+        globalThis.BalerUnits = require('./assets/js/crop_units.js');
+        globalThis.BalerEquipmentNPV = require('./assets/js/equipment_npv.js');
+        globalThis.BalerEconomics = require('./lib/economics.js');
+        let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
+        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        const fn = new Function(src + '\nreturn { extractProfileUpdateProposal };');
+        const mod = fn();
+        const prop = mod.extractProfileUpdateProposal(
+          'Add 4 bulls 36 months 2050 lb reg #CAA-991024 and PID SK4098765 to my portfolio',
+          { name: 'Ranch Portfolio', totalAcres: 1720 },
+          null
+        );
+        console.log(JSON.stringify(prop));
+        """
+        res = subprocess.run(["node", "-e", ai_probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        prop = json.loads(res.stdout)
+        self.assertIsNotNone(prop)
+        lp = prop.get("livestockPatch") or {}
+        self.assertEqual(lp.get("premisesId"), "SK4098765")
+        grp = lp.get("addHerdGroup") or {}
+        self.assertEqual(grp.get("animalClass"), "bull")
+        self.assertEqual(grp.get("headCount"), 4)
+        self.assertEqual(grp.get("ageMonths"), 36)
+        self.assertEqual(grp.get("weightLb"), 2050)
+        self.assertEqual(grp.get("registrationNumber"), "CAA-991024")
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])

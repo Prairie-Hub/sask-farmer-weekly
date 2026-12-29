@@ -615,6 +615,31 @@ const editionsData = require('../data/editions.json');
   );
   assert.ok(liveRisk.stressed.totalNetCashMargin < liveRisk.base.totalNetCashMargin, 'Adverse cattle/feed shock must lower net cash margin');
   assert.ok(liveRisk.lpiIndemnityPayout >= 0, 'Expected non-negative SCIC LPI indemnity payout under -15% cattle price shock');
+
+  // Detailed Cattle Classes (Cow, Calf, Bull, Repl. Heifer, Backgrounder, Fed Cattle, Cull Cow) + Optional SK PID & CCIA Registration #
+  assert.ok(econ.CATTLE_CLASS_TEMPLATES && Object.keys(econ.CATTLE_CLASS_TEMPLATES).length === 7, 'Expected 7 cattle class templates');
+  const starter = econ.createStarterHerdGroups('cow_calf_80', bm);
+  assert.equal(starter.length, 5, 'Expected 5 starter herd groups');
+  starter[3].registrationNumber = 'CAA-2459910';
+  starter[0].registrationNumber = '124000188920001';
+  const grpPort = econ.calculateLivestockPortfolio({
+    enabled: true,
+    premisesId: 'SK4012345',
+    pastureAcres: 320,
+    hayAcres: 160,
+    homeGrownFeedPct: 70,
+    winterFeedDays: 190,
+    herdGroups: starter,
+  }, bm);
+  assert.equal(grpPort.enabled, true);
+  assert.equal(grpPort.mode, 'herd_groups');
+  assert.equal(grpPort.premisesId, 'SK4012345');
+  assert.equal(grpPort.totalHead, 167);
+  assert.equal(grpPort.registrationCount, 2);
+  assert.ok(grpPort.totalHerdAssetValue > 400000, `Expected realistic total herd asset value, got ${grpPort.totalHerdAssetValue}`);
+  assert.ok(grpPort.totalGrossReceipts > 150000, `Expected realistic market receipts from calves+culls, got ${grpPort.totalGrossReceipts}`);
+  const sumGrpIn = grpPort.monthlyInflows.reduce((s, v) => s + v, 0);
+  assert.ok(Math.abs(sumGrpIn - grpPort.totalGrossReceipts) < 5, 'Herd group monthly inflows mismatch annual receipts');
 }
 
 console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (15/15 suites).');

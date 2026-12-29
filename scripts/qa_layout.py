@@ -595,7 +595,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             eco_check["kpis"] != 6
                             or not eco_check["barSvg"]
                             or not eco_check["donutSvg"]
-                            or eco_check["tabs"] != 7
+                            or eco_check["tabs"] != 6
                             or eco_check["tornadoRows"] != 8
                             or eco_check["riskOverflow"]
                             or not eco_check["syncOk"]
@@ -855,16 +855,21 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         page.evaluate("() => { document.documentElement.setAttribute('data-theme', 'dark'); }")
                         page.wait_for_timeout(100)
 
-                # Verify V5.1 Tab G (Livestock & Herd) & Tab E (Whole-Portfolio 12-Month Cash Flow @ 5.45% LOC)
+                # Verify V5.1 Unified Tab A (Crops & Cattle Herd Classes + Optional Reg #) & Tab E (Whole-Portfolio 12-Month Cash Flow @ 5.45% LOC)
                 v51_eco_chk = page.evaluate(
                     """() => {
-                        const tabG = document.querySelector('#economics [data-eco-tab="livestock"]');
-                        if (tabG) tabG.click();
-                        const paneG = document.querySelector('#economics [data-eco-pane="livestock"]');
-                        const txtG = paneG ? (paneG.textContent || '') : '';
-                        const badG = /\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(txtG);
-                        const hasLiveSvg = Boolean(paneG && paneG.querySelector('svg'));
-                        const ovfG = document.documentElement.scrollWidth > window.innerWidth + 1;
+                        const tabA = document.querySelector('#economics [data-eco-tab="breakeven"]');
+                        if (tabA) tabA.click();
+                        const entCat = document.querySelector('#eco-ent-switcher [data-eco-ent="cattle"]');
+                        if (entCat) entCat.click();
+                        const panelCat = document.getElementById('eco-ent-cattle-panel');
+                        const txtCat = panelCat ? (panelCat.textContent || '') : '';
+                        const badCat = /\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(txtCat);
+                        const hasLiveSvg = Boolean(panelCat && panelCat.querySelector('svg'));
+                        const hasPidInput = Boolean(document.getElementById('eco-live-pid'));
+                        const hasRegInput = Boolean(panelCat && panelCat.querySelector('input[data-live-field="registrationNumber"]'));
+                        const hasClassBtns = document.querySelectorAll('#eco-ent-cattle-panel [data-eco-live-class]').length >= 7;
+                        const ovfCat = document.documentElement.scrollWidth > window.innerWidth + 1;
 
                         const tabE = document.querySelector('#economics [data-eco-tab="cashflow"]');
                         if (tabE) tabE.click();
@@ -881,10 +886,13 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         const hasDivCallout = Boolean(paneE && paneE.querySelector('.bai-cf-div-callout'));
                         const ovfE = document.documentElement.scrollWidth > window.innerWidth + 1;
                         return {
-                            hasTabG: Boolean(tabG),
-                            badG,
+                            hasEntCat: Boolean(entCat),
+                            badCat,
                             hasLiveSvg,
-                            ovfG,
+                            hasPidInput,
+                            hasRegInput,
+                            hasClassBtns,
+                            ovfCat,
                             locRate,
                             scopeOk,
                             hasCfSvg,
@@ -894,24 +902,27 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     }"""
                 )
                 if (
-                    not v51_eco_chk["hasTabG"]
-                    or v51_eco_chk["badG"]
+                    not v51_eco_chk["hasEntCat"]
+                    or v51_eco_chk["badCat"]
                     or not v51_eco_chk["hasLiveSvg"]
-                    or v51_eco_chk["ovfG"]
+                    or not v51_eco_chk["hasPidInput"]
+                    or not v51_eco_chk["hasRegInput"]
+                    or not v51_eco_chk["hasClassBtns"]
+                    or v51_eco_chk["ovfCat"]
                     or v51_eco_chk["locRate"] != "5.45"
                     or not all(v51_eco_chk["scopeOk"].values())
                     or not v51_eco_chk["hasCfSvg"]
                     or not v51_eco_chk["hasDivCallout"]
                     or v51_eco_chk["ovfE"]
                 ):
-                    errors.append(f"[{label}] V5.1 Tab G Livestock / Tab E Whole-Portfolio Cash Flow check failed: {v51_eco_chk}")
+                    errors.append(f"[{label}] V5.1 Unified Tab A Cattle / Tab E Whole-Portfolio Cash Flow check failed: {v51_eco_chk}")
 
                 if screenshots_dir:
                     page.evaluate("() => { const el = document.querySelector('#economics [data-eco-pane=\"cashflow\"]'); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
                     page.wait_for_timeout(150)
                     if label == "desktop":
                         page.screenshot(path=str(screenshots_dir / "desktop_cashflow_portfolio.png"))
-                    page.evaluate("() => { const t = document.querySelector('#economics [data-eco-tab=\"livestock\"]'); if (t) t.click(); const el = document.querySelector('#economics [data-eco-pane=\"livestock\"]'); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
+                    page.evaluate("() => { const t = document.querySelector('#economics [data-eco-tab=\"breakeven\"]'); if (t) t.click(); const c = document.querySelector('#eco-ent-switcher [data-eco-ent=\"cattle\"]'); if (c) c.click(); const el = document.getElementById('eco-ent-cattle-panel'); if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); }")
                     page.wait_for_timeout(150)
                     page.screenshot(path=str(screenshots_dir / f"{label}_livestock_herd_dark.png"))
                     if label == "desktop":
@@ -921,23 +932,36 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         page.evaluate("() => { document.documentElement.setAttribute('data-theme', 'dark'); }")
                         page.wait_for_timeout(100)
 
-                # Verify V5.1 Multi-Portfolio Manager Duplicate & Switch on #farm-profiles
+                # Verify V5.1 Multi-Portfolio Manager Holistic Owned vs. Rented Pie Chart + Duplicate & Switch on #farm-profiles
                 page.evaluate("window.location.hash = '#farm-profiles'; window.scrollTo(0, 0);")
                 page.wait_for_timeout(220)
                 mp_chk = page.evaluate(
                     """() => {
+                        const holisticBefore = document.querySelector('#bai-portfolio-holistic-card')?.textContent || '';
+                        const hasHolisticPie = Boolean(document.querySelector('#bai-portfolio-holistic-card svg.bai-land-pie-svg'));
                         const before = document.querySelectorAll('#bai-farm-list .bai-saved-row').length;
                         const dupBtn = document.querySelector('#bai-farm-list [data-dup-farm]');
                         if (dupBtn) dupBtn.click();
                         const after = document.querySelectorAll('#bai-farm-list .bai-saved-row').length;
+                        const holisticAfter = document.querySelector('#bai-portfolio-holistic-card')?.textContent || '';
                         const hasCopy = (document.getElementById('bai-farm-list')?.textContent || '').includes('(Copy)');
-                        const hasOwnRent = Boolean(document.getElementById('bai-fp-owned-acres') && document.getElementById('bai-fp-rented-acres'));
+                        const hasLandSummary = Boolean(document.getElementById('bai-fp-land-summary')?.textContent?.includes('Owned'));
                         const ovf = document.documentElement.scrollWidth > window.innerWidth + 1;
-                        return { before, after, hasCopy, hasOwnRent, ovf };
+                        return { before, after, hasCopy, hasHolisticPie, holisticUpdated: holisticBefore !== holisticAfter, hasLandSummary, ovf };
                     }"""
                 )
-                if mp_chk["after"] != mp_chk["before"] + 1 or not mp_chk["hasCopy"] or not mp_chk["hasOwnRent"] or mp_chk["ovf"]:
-                    errors.append(f"[{label}] V5.1 Multi-Portfolio Manager duplicate/owned-rented check failed: {mp_chk}")
+                if (
+                    mp_chk["after"] != mp_chk["before"] + 1
+                    or not mp_chk["hasCopy"]
+                    or not mp_chk["hasHolisticPie"]
+                    or not mp_chk["holisticUpdated"]
+                    or not mp_chk["hasLandSummary"]
+                    or mp_chk["ovf"]
+                ):
+                    errors.append(f"[{label}] V5.1 Multi-Portfolio Manager Holistic Pie / Duplicate check failed: {mp_chk}")
+                if screenshots_dir and label == "desktop":
+                    page.wait_for_timeout(120)
+                    page.screenshot(path=str(screenshots_dir / "desktop_farm_portfolios_holistic.png"))
 
                 page.evaluate("window.location.hash = '#summary'; window.scrollTo(0, 0);")
                 page.wait_for_timeout(200)
@@ -989,28 +1013,18 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 if not all(drawer_chk.values()):
                     errors.append(f"[{label}] Slide-over left sidebar drawer check failed: {drawer_chk}")
 
-                # Verify main-page "Build My Farm Portfolio" spotlight & 4-Step Visual Farm Portfolio Studio (incl. Step 1 Owned/Rented Acres sync & Step 4 Sleeves)
+                # Verify main-page "Build My Farm Portfolio" spotlight & 4-Step Visual Farm Portfolio Studio (Unified Step 2 Crops/Land Ownership Pie + Cattle Classes)
                 wiz_open = page.evaluate(
                     """() => {
                         const spot = document.getElementById('bai-farm-builder-spotlight');
                         const btn = spot ? spot.querySelector('[data-open-farm-wizard]') : null;
                         if (btn) btn.click();
                         const modal = document.getElementById('bai-farm-wizard-modal');
-                        const ownEl = document.getElementById('bai-wiz-owned-acres');
-                        const rentEl = document.getElementById('bai-wiz-rented-acres');
-                        const totEl = document.getElementById('bai-wiz-acres');
-                        const pctEl = document.getElementById('bai-wiz-owned-pct');
-                        if (ownEl && rentEl) {
-                            ownEl.value = '2000';
-                            ownEl.dispatchEvent(new Event('input', { bubbles: true }));
-                            rentEl.value = '1000';
-                            rentEl.dispatchEvent(new Event('input', { bubbles: true }));
-                        }
+                        const rollup = document.getElementById('bai-wiz-s1-rollup')?.textContent || '';
                         return {
                             hasSpot: Boolean(spot && (spot.textContent.includes('Build My Farm Portfolio') || spot.textContent.includes('Edit My Farm Portfolio'))),
                             modalOpen: Boolean(modal && !modal.classList.contains('hidden')),
-                            syncedTotal: totEl ? Number(totEl.value) : 0,
-                            syncedPct: pctEl ? Number(pctEl.value) : 0,
+                            hasRollup: rollup.includes('Owned') || rollup.includes('own'),
                             overflow: document.documentElement.scrollWidth > window.innerWidth,
                         };
                     }"""
@@ -1018,11 +1032,10 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 if (
                     not wiz_open["hasSpot"]
                     or not wiz_open["modalOpen"]
-                    or wiz_open["syncedTotal"] != 3000
-                    or wiz_open["syncedPct"] != 67
+                    or not wiz_open["hasRollup"]
                     or wiz_open["overflow"]
                 ):
-                    errors.append(f"[{label}] Build My Farm Portfolio spotlight/Step 1 Owned-Rented sync check failed: {wiz_open}")
+                    errors.append(f"[{label}] Build My Farm Portfolio spotlight/Step 1 Rollup check failed: {wiz_open}")
                 if screenshots_dir and label == "desktop":
                     page.wait_for_timeout(100)
                     page.screenshot(path=str(screenshots_dir / "desktop_farm_wizard_s1_owned_rented.png"))
@@ -1032,20 +1045,68 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         if (nameEl) nameEl.value = 'QA Prairie Acres';
                         const next = document.getElementById('bai-wiz-next');
                         if (next) next.click();
+                        const hasLandPie = Boolean(document.querySelector('#bai-wiz-land-pie svg.bai-land-pie-svg'));
+                        const ownBefore = Number(document.getElementById('bai-wiz-owned-acres')?.value || 0);
+                        const rentBtn = document.querySelector('#bai-wiz-crop-rows [data-plot-own-mode="0:rented"]');
+                        if (rentBtn) rentBtn.click();
+                        const ownAfter = Number(document.getElementById('bai-wiz-owned-acres')?.value || 0);
+                        const ownRestore = document.querySelector('#bai-wiz-crop-rows [data-plot-own-mode="0:owned"]');
+                        if (ownRestore) ownRestore.click();
                         const addPlot = document.getElementById('bai-wiz-add-crop');
                         const beforePlots = document.querySelectorAll('#bai-wiz-crop-rows .bai-plot-card').length;
                         if (addPlot) addPlot.click();
                         const afterPlots = document.querySelectorAll('#bai-wiz-crop-rows .bai-plot-card').length;
                         const hasFertDropdown = Boolean(document.querySelector('#bai-wiz-crop-rows select[data-blend-field="productCode"]'));
                         const hasOldSchoolBtn = Boolean(document.querySelector('#bai-wiz-crop-rows [data-blend-mode$=":old_school"]'));
-                        return { beforePlots, afterPlots, hasFertDropdown, hasOldSchoolBtn, overflow: document.documentElement.scrollWidth > window.innerWidth };
+                        return {
+                            hasLandPie,
+                            ownershipLiveSync: ownAfter < ownBefore,
+                            beforePlots,
+                            afterPlots,
+                            hasFertDropdown,
+                            hasOldSchoolBtn,
+                            overflow: document.documentElement.scrollWidth > window.innerWidth,
+                        };
                     }"""
                 )
-                if wiz_step2["afterPlots"] != wiz_step2["beforePlots"] + 1 or not wiz_step2["hasFertDropdown"] or not wiz_step2["hasOldSchoolBtn"] or wiz_step2["overflow"]:
-                    errors.append(f"[{label}] Step 2 Per-Plot & Fertilizer Blend builder failed: {wiz_step2}")
+                if (
+                    not wiz_step2["hasLandPie"]
+                    or not wiz_step2["ownershipLiveSync"]
+                    or wiz_step2["afterPlots"] != wiz_step2["beforePlots"] + 1
+                    or not wiz_step2["hasFertDropdown"]
+                    or not wiz_step2["hasOldSchoolBtn"]
+                    or wiz_step2["overflow"]
+                ):
+                    errors.append(f"[{label}] Step 2 Per-Plot Owned/Rented Pie & Fertilizer Blend builder failed: {wiz_step2}")
                 if screenshots_dir:
                     page.wait_for_timeout(120)
                     page.screenshot(path=str(screenshots_dir / f"{label}_farm_wizard_plots.png"))
+
+                # Switch to Step 2 -> Cattle Herd tab inside same step!
+                wiz_step2_cattle = page.evaluate(
+                    """() => {
+                        const catTab = document.querySelector('#bai-wiz-s2-switcher [data-wiz-s2-tab="cattle"]');
+                        if (catTab) catTab.click();
+                        const hasPid = Boolean(document.querySelector('#bai-wiz-live-builder input[data-wiz-lp="premisesId"]'));
+                        const hasReg = Boolean(document.querySelector('#bai-wiz-live-builder input[data-wiz-grp-f="registrationNumber"]'));
+                        const hasClassBtns = document.querySelectorAll('#bai-wiz-live-builder [data-wiz-live-class]').length >= 7;
+                        const wizBody = document.querySelector('#bai-farm-wizard-modal .bai-wiz-body');
+                        if (wizBody) wizBody.scrollTop = 0;
+                        return { hasCatTab: Boolean(catTab), hasPid, hasReg, hasClassBtns, overflow: document.documentElement.scrollWidth > window.innerWidth };
+                    }"""
+                )
+                if (
+                    not wiz_step2_cattle["hasCatTab"]
+                    or not wiz_step2_cattle["hasPid"]
+                    or not wiz_step2_cattle["hasReg"]
+                    or not wiz_step2_cattle["hasClassBtns"]
+                    or wiz_step2_cattle["overflow"]
+                ):
+                    errors.append(f"[{label}] Step 2 Unified Cattle Herd Builder check failed: {wiz_step2_cattle}")
+                if screenshots_dir and label == "desktop":
+                    page.wait_for_timeout(120)
+                    page.screenshot(path=str(screenshots_dir / "desktop_farm_wizard_s2_cattle.png"))
+
                 wiz_step3 = page.evaluate(
                     """() => {
                         const next = document.getElementById('bai-wiz-next');
@@ -1090,15 +1151,14 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         const next = document.getElementById('bai-wiz-next');
                         if (next) next.click();
                         const step4Visible = !document.querySelector('[data-wiz-pane="4"]')?.classList.contains('hidden');
-                        const hasLiveBuilder = Boolean(document.querySelector('#bai-wiz-live-builder [data-wiz-live-enabled]'));
                         const hasOffBuilder = Boolean(document.querySelector('#bai-wiz-offfarm-builder [data-wiz-off-add]'));
                         const wizBody = document.querySelector('#bai-farm-wizard-modal .bai-wiz-body');
                         if (wizBody) wizBody.scrollTop = 0;
-                        return { step4Visible, hasLiveBuilder, hasOffBuilder, overflow: document.documentElement.scrollWidth > window.innerWidth };
+                        return { step4Visible, hasOffBuilder, overflow: document.documentElement.scrollWidth > window.innerWidth };
                     }"""
                 )
-                if not wiz_step4["step4Visible"] or not wiz_step4["hasLiveBuilder"] or not wiz_step4["hasOffBuilder"] or wiz_step4["overflow"]:
-                    errors.append(f"[{label}] Step 4 Livestock & Off-Farm Sleeve Builder failed: {wiz_step4}")
+                if not wiz_step4["step4Visible"] or not wiz_step4["hasOffBuilder"] or wiz_step4["overflow"]:
+                    errors.append(f"[{label}] Step 4 Off-Farm Sleeve Builder failed: {wiz_step4}")
                 if screenshots_dir and label == "desktop":
                     page.wait_for_timeout(120)
                     page.screenshot(path=str(screenshots_dir / "desktop_farm_wizard_s4_portfolio.png"))

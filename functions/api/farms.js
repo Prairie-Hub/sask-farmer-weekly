@@ -57,6 +57,8 @@ const VALID_APP_METHODS = new Set(['side_band', 'fall_nh3', 'split_n', 'seed_pla
 
 function sanitizePlot(p, idx) {
   const validMoisture = new Set(['dry', 'adequate', 'wet']);
+  const validLandType = new Set(['crop', 'hay', 'pasture']);
+  const validOwn = new Set(['owned', 'rented', 'split']);
   const blendMode = VALID_BLEND_MODES.has(p.blendMode) ? p.blendMode : 'exact_lb';
   const blendItems = Array.isArray(p.blendItems)
     ? p.blendItems.slice(0, 8).map((item) => ({
@@ -67,11 +69,40 @@ function sanitizePlot(p, idx) {
       }))
     : [];
   const npks = p.computedNpks && typeof p.computedNpks === 'object' ? p.computedNpks : {};
+  const cropName = cleanStr(p.crop || p.name || 'Canola', 60);
+  const inferredLandType = /pasture|graz/i.test(cropName) ? 'pasture' : (/hay|forage|alfalfa|silage/i.test(cropName) ? 'hay' : 'crop');
+  const landType = validLandType.has(p.landType) ? p.landType : inferredLandType;
+  let acres = Math.max(0, Number(p.acres) || 0);
+  const hasPlotSplit = p.ownedAcres != null || p.rentedAcres != null || validOwn.has(p.ownershipType);
+  let ownershipType = validOwn.has(p.ownershipType) ? p.ownershipType : 'owned';
+  let ownedAcres = acres;
+  let rentedAcres = 0;
+  if (hasPlotSplit) {
+    if (ownershipType === 'owned' && p.ownedAcres == null && p.rentedAcres == null) {
+      ownedAcres = acres;
+      rentedAcres = 0;
+    } else if (ownershipType === 'rented' && p.ownedAcres == null && p.rentedAcres == null) {
+      ownedAcres = 0;
+      rentedAcres = acres;
+    } else {
+      ownedAcres = Math.max(0, Math.round(Number(p.ownedAcres) || 0));
+      rentedAcres = Math.max(0, Math.round(Number(p.rentedAcres) || 0));
+      if (ownedAcres + rentedAcres > 0) acres = ownedAcres + rentedAcres;
+      ownershipType = rentedAcres === 0 ? 'owned' : (ownedAcres === 0 ? 'rented' : 'split');
+    }
+  }
+  const rentPerAcre = ownershipType === 'owned' ? 0 : Math.max(0, Math.min(500, Number(p.rentPerAcre) || 0));
   return {
     id: cleanStr(p.id || `plot_${idx + 1}`, 48),
     plotName: cleanStr(p.plotName || `Plot ${idx + 1}`, 80),
-    crop: cleanStr(p.crop || p.name || 'Canola', 60),
-    acres: Math.max(0, Number(p.acres) || 0),
+    crop: cropName,
+    landType,
+    acres,
+    ownershipType,
+    ownedAcres,
+    rentedAcres,
+    rentPerAcre,
+    hasExplicitOwnership: Boolean(hasPlotSplit),
     expectedYield: Math.max(0, Number(p.expectedYield || p.yield) || 0),
     targetPrice: Math.max(0, Number(p.targetPrice) || 0),
     blendMode,
@@ -93,7 +124,9 @@ function sanitizePlot(p, idx) {
 }
 
 const VALID_LIVE_TYPES = new Set(['cow_calf', 'backgrounding', 'feedlot']);
-const VALID_OFF_CATS = new Set(['employment', 'custom_work', 'surface_lease', 'land_rent_in', 'other_off_farm']);
+const VALID_CATTLE_CLASSES = new Set(['cow', 'calf', 'bull', 'replacement_heifer', 'backgrounder', 'fed_cattle', 'cull_cow']);
+const VALID_CATTLE_SEX = new Set(['cow', 'steer', 'heifer', 'bull', 'mixed']);
+const VALID_OFF_CATS = new Set(['employment', 'custom_work', 'surface_lease', 'land_rent_in', 'other_off_farm', 'investments_other']);
 const VALID_OFF_FREQS = new Set(['monthly', 'quarterly', 'semi_annual', 'annual', 'seasonal_custom']);
 const LIVE_MONTH_KEYS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -103,8 +136,44 @@ function clampNum(v, min, max, fallback) {
   return Math.min(max, Math.max(min, n));
 }
 
+function sanitizeHerdGroups(rawGroups) {
+  if (!Array.isArray(rawGroups)) return [];
+  const defaultLabels = {
+    cow: 'Bred Cows',
+    calf: 'Weaned Calves',
+    bull: 'Herd Bulls',
+    replacement_heifer: 'Replacement Heifers',
+    backgrounder: 'Backgrounding / Yearlings',
+    fed_cattle: 'Fed Cattle (Finish)',
+    cull_cow: 'Cull Cows (D1/D2)',
+  };
+  const defaultRole = { cow: 'breeding', bull: 'breeding', replacement_heifer: 'breeding', calf: 'market', backgrounder: 'market', fed_cattle: 'market', cull_cow: 'market' };
+  const defaultWt = { cow: 1350, calf: 560, bull: 2050, replacement_heifer: 925, backgrounder: 865, fed_cattle: 1395, cull_cow: 1350 };
+  const defaultAge = { cow: 48, calf: 7, bull: 36, replacement_heifer: 15, backgrounder: 11, fed_cattle: 16, cull_cow: 78 };
+  return rawGroups.slice(0, 16).map((g, idx) => {
+    const cls = VALID_CATTLE_CLASSES.has(g && g.animalClass) ? g.animalClass : 'cow';
+    const role = (g && (g.role === 'breeding' || g.role === 'market')) ? g.role : defaultRole[cls];
+    const sex = VALID_CATTLE_SEX.has(g && g.sex) ? g.sex : (cls === 'bull' ? 'bull' : (cls === 'cow' || cls === 'cull_cow' ? 'cow' : (cls === 'replacement_heifer' ? 'heifer' : 'mixed')));
+    return {
+      id: cleanStr((g && g.id) || `grp_${cls}_${idx + 1}`, 64),
+      animalClass: cls,
+      name: cleanStr((g && g.name) || defaultLabels[cls], 80),
+      headCount: Math.round(clampNum(g && g.headCount, 0, 50000, 10)),
+      sex,
+      ageMonths: Math.round(clampNum(g && g.ageMonths, 0, 240, defaultAge[cls])),
+      weightLb: Math.round(clampNum(g && g.weightLb, 60, 3200, defaultWt[cls])),
+      role,
+      saleMonth: Math.round(clampNum(g && g.saleMonth, 1, 12, cls === 'backgrounder' ? 4 : (cls === 'fed_cattle' ? 5 : (cls === 'cull_cow' ? 11 : 10)))),
+      pricePerLb: g && g.pricePerLb != null && Number(g.pricePerLb) > 0 ? clampNum(g.pricePerLb, 0.3, 25, null) : null,
+      registrationNumber: cleanStr((g && g.registrationNumber) || '', 64),
+      lpiEnabled: g ? Boolean(g.lpiEnabled) : (role === 'market' && cls !== 'cull_cow'),
+    };
+  });
+}
+
 function sanitizeLivestockProfile(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
+  const herdGroups = sanitizeHerdGroups(src.herdGroups);
   const rawEnts = Array.isArray(src.enterprises) ? src.enterprises : [];
   const enterprises = rawEnts.slice(0, 8).map((e, idx) => {
     const type = VALID_LIVE_TYPES.has(e && e.type) ? e.type : 'cow_calf';
@@ -174,26 +243,37 @@ function sanitizeLivestockProfile(raw) {
     };
   });
   return {
-    enabled: Boolean(src.enabled && enterprises.length),
+    enabled: Boolean(src.enabled && (herdGroups.length || enterprises.length)),
+    premisesId: cleanStr(src.premisesId || '', 40),
     pastureAcres: clampNum(src.pastureAcres, 0, 500000, 0),
     hayAcres: clampNum(src.hayAcres, 0, 500000, 0),
     homeGrownFeedPct: clampNum(src.homeGrownFeedPct, 0, 100, 70),
     winterFeedDays: clampNum(src.winterFeedDays, 0, 365, 190),
     notes: cleanStr(src.notes || '', 240),
+    herdGroups,
     enterprises,
   };
 }
 
 function summarizeLivestockText(lp) {
-  if (!lp || !lp.enabled || !lp.enterprises.length) return '';
-  const parts = lp.enterprises.slice(0, 4).map((e) => {
-    const mIdx = Math.max(0, Math.min(11, (e.saleMonth || 10) - 1));
-    const mLbl = e.type === 'cow_calf' && e.splitSaleNextMonth
-      ? `${LIVE_MONTH_KEYS[mIdx]}/${LIVE_MONTH_KEYS[(mIdx + 1) % 12]}`
-      : LIVE_MONTH_KEYS[mIdx];
-    const lbl = e.type === 'cow_calf' ? 'Cow-Calf Pairs' : (e.type === 'backgrounding' ? 'Backgrounding Hd' : 'Feedlot Hd');
-    return `${e.headCount.toLocaleString()} ${lbl} (${mLbl})`;
-  });
+  if (!lp || !lp.enabled) return '';
+  const parts = [];
+  if (lp.premisesId) parts.push(`PID ${lp.premisesId}`);
+  if (Array.isArray(lp.herdGroups) && lp.herdGroups.length) {
+    lp.herdGroups.slice(0, 5).forEach((g) => {
+      if (g.headCount > 0) parts.push(`${g.headCount.toLocaleString()} ${g.name} (${g.weightLb} lb)`);
+    });
+  } else if (Array.isArray(lp.enterprises) && lp.enterprises.length) {
+    lp.enterprises.slice(0, 4).forEach((e) => {
+      const mIdx = Math.max(0, Math.min(11, (e.saleMonth || 10) - 1));
+      const mLbl = e.type === 'cow_calf' && e.splitSaleNextMonth
+        ? `${LIVE_MONTH_KEYS[mIdx]}/${LIVE_MONTH_KEYS[(mIdx + 1) % 12]}`
+        : LIVE_MONTH_KEYS[mIdx];
+      const lbl = e.type === 'cow_calf' ? 'Cow-Calf Pairs' : (e.type === 'backgrounding' ? 'Backgrounding Hd' : 'Feedlot Hd');
+      parts.push(`${e.headCount.toLocaleString()} ${lbl} (${mLbl})`);
+    });
+  }
+  if (!parts.length) return '';
   if (lp.pastureAcres > 0) parts.push(`${lp.pastureAcres.toLocaleString()} ac pasture`);
   if (lp.hayAcres > 0) parts.push(`${lp.hayAcres.toLocaleString()} ac hay`);
   return cleanStr(parts.join(' · '), 200);
@@ -232,7 +312,7 @@ function sanitizeFarm(input) {
         targetPrice: Math.max(0, Number(c.targetPrice) || 0),
         rotationSlot: cleanStr(c.rotationSlot || '', 40),
       }))
-    : plots.map((p) => ({
+    : plots.filter((p) => p.landType === 'crop').map((p) => ({
         crop: p.crop,
         acres: p.acres,
         expectedYield: p.expectedYield,
@@ -248,12 +328,18 @@ function sanitizeFarm(input) {
   const offFarmIncomes = sanitizeOffFarmIncomes(input.offFarmIncomes);
   const autoLiveSummary = summarizeLivestockText(livestockProfile);
   const rawTotalAc = Math.max(0, Number(input.totalAcres) || 0);
+  const plotsHaveOwnership = plots.length > 0 && plots.some((p) => p.hasExplicitOwnership);
   const hasExplicitSplit = (input.ownedAcres != null && input.ownedAcres !== '') || (input.rentedAcres != null && input.rentedAcres !== '');
   let ownedAcres = 0;
   let rentedAcres = 0;
   let totalAcres = rawTotalAc;
   let ownedPct = Math.min(100, Math.max(0, Number(input.ownedPct != null ? input.ownedPct : 50) || 0));
-  if (hasExplicitSplit) {
+  if (plotsHaveOwnership) {
+    ownedAcres = Math.round(plots.reduce((s, p) => s + (Number(p.ownedAcres) || 0), 0));
+    rentedAcres = Math.round(plots.reduce((s, p) => s + (Number(p.rentedAcres) || 0), 0));
+    totalAcres = ownedAcres + rentedAcres;
+    ownedPct = totalAcres > 0 ? Math.round((ownedAcres / totalAcres) * 100) : 100;
+  } else if (hasExplicitSplit) {
     ownedAcres = Math.max(0, Math.round(Number(input.ownedAcres) || 0));
     rentedAcres = Math.max(0, Math.round(Number(input.rentedAcres) || 0));
     const sumSplit = ownedAcres + rentedAcres;
@@ -268,6 +354,7 @@ function sanitizeFarm(input) {
     ownedAcres = Math.round(totalAcres * (ownedPct / 100));
     rentedAcres = Math.max(0, Math.round(totalAcres - ownedAcres));
   }
+  const cleanPlots = plots.map(({ hasExplicitOwnership: _h, ...rest }) => rest);
   return {
     id: cleanStr(input.id || `farm_${Date.now()}`, 64),
     farmName: cleanStr(input.farmName || 'My Saskatchewan Farm Portfolio', 120),
@@ -278,7 +365,7 @@ function sanitizeFarm(input) {
     rentedAcres,
     ownedPct,
     isCustom: Boolean(input.isCustom),
-    plots,
+    plots: cleanPlots,
     crops,
     cropRotation: cleanStr(input.cropRotation || 'Canola -> CWRS Wheat -> Pulse/Barley', 180),
     soilTest: {

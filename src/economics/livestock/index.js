@@ -269,33 +269,222 @@
     return { ...tpl, ...overrides, type: validType };
   }
 
+  const CATTLE_CLASS_TEMPLATES = {
+    cow: {
+      animalClass: 'cow',
+      name: 'Bred Cows',
+      headCount: 80,
+      sex: 'cow',
+      ageMonths: 48,
+      weightLb: 1350,
+      role: 'breeding',
+      saleMonth: 10,
+      pricePerLb: null,
+      registrationNumber: '',
+      lpiEnabled: false,
+      hayLbPerDay: 32,
+      barleyLbPerDay: 0,
+      vetMineralPerHead: 95,
+      yardagePerHead: 90,
+      pastureCostPerHead: 95,
+      assetValuePerHead: 3250,
+    },
+    calf: {
+      animalClass: 'calf',
+      name: 'Weaned Calves',
+      headCount: 62,
+      sex: 'mixed',
+      ageMonths: 7,
+      weightLb: 560,
+      role: 'market',
+      saleMonth: 10,
+      pricePerLb: null,
+      registrationNumber: '',
+      lpiEnabled: true,
+      hayLbPerDay: 0,
+      barleyLbPerDay: 0,
+      vetMineralPerHead: 22,
+      yardagePerHead: 15,
+      pastureCostPerHead: 0,
+      assetValuePerHead: null,
+    },
+    bull: {
+      animalClass: 'bull',
+      name: 'Herd Bulls',
+      headCount: 3,
+      sex: 'bull',
+      ageMonths: 36,
+      weightLb: 2050,
+      role: 'breeding',
+      saleMonth: 11,
+      pricePerLb: null,
+      registrationNumber: '',
+      lpiEnabled: false,
+      hayLbPerDay: 40,
+      barleyLbPerDay: 2,
+      vetMineralPerHead: 120,
+      yardagePerHead: 110,
+      pastureCostPerHead: 115,
+      assetValuePerHead: 6800,
+    },
+    replacement_heifer: {
+      animalClass: 'replacement_heifer',
+      name: 'Replacement Heifers',
+      headCount: 11,
+      sex: 'heifer',
+      ageMonths: 15,
+      weightLb: 925,
+      role: 'breeding',
+      saleMonth: 10,
+      pricePerLb: null,
+      registrationNumber: '',
+      lpiEnabled: false,
+      hayLbPerDay: 24,
+      barleyLbPerDay: 4,
+      vetMineralPerHead: 65,
+      yardagePerHead: 70,
+      pastureCostPerHead: 75,
+      assetValuePerHead: 2950,
+    },
+    backgrounder: {
+      animalClass: 'backgrounder',
+      name: 'Backgrounding / Yearlings',
+      headCount: 100,
+      sex: 'steer',
+      ageMonths: 11,
+      weightLb: 865,
+      role: 'market',
+      saleMonth: 4,
+      pricePerLb: null,
+      registrationNumber: '',
+      lpiEnabled: true,
+      hayLbPerDay: 14,
+      barleyLbPerDay: 7.5,
+      vetMineralPerHead: 32,
+      yardagePerHead: 95,
+      pastureCostPerHead: 0,
+      purchaseWeightLb: 560,
+      assetValuePerHead: null,
+    },
+    fed_cattle: {
+      animalClass: 'fed_cattle',
+      name: 'Fed Cattle (Finish)',
+      headCount: 100,
+      sex: 'steer',
+      ageMonths: 16,
+      weightLb: 1395,
+      role: 'market',
+      saleMonth: 5,
+      pricePerLb: null,
+      registrationNumber: '',
+      lpiEnabled: true,
+      hayLbPerDay: 7,
+      barleyLbPerDay: 20,
+      vetMineralPerHead: 35,
+      yardagePerHead: 125,
+      pastureCostPerHead: 0,
+      purchaseWeightLb: 850,
+      assetValuePerHead: null,
+    },
+    cull_cow: {
+      animalClass: 'cull_cow',
+      name: 'Cull Cows (D1/D2)',
+      headCount: 11,
+      sex: 'cow',
+      ageMonths: 78,
+      weightLb: 1350,
+      role: 'market',
+      saleMonth: 11,
+      pricePerLb: null,
+      registrationNumber: '',
+      lpiEnabled: false,
+      hayLbPerDay: 0,
+      barleyLbPerDay: 0,
+      vetMineralPerHead: 15,
+      yardagePerHead: 10,
+      pastureCostPerHead: 0,
+      assetValuePerHead: null,
+    },
+  };
+
+  function createHerdGroup(animalClass = 'cow', overrides = {}, benchmarks = null) {
+    const validClass = CATTLE_CLASS_TEMPLATES[animalClass] ? animalClass : 'cow';
+    const tpl = { ...CATTLE_CLASS_TEMPLATES[validClass] };
+    void benchmarks;
+    return {
+      ...tpl,
+      ...overrides,
+      id: (overrides && overrides.id) || `grp_${validClass}_${Date.now().toString(36)}_${Math.floor(Math.random() * 1000)}`,
+      animalClass: validClass,
+      registrationNumber: String((overrides && overrides.registrationNumber) || tpl.registrationNumber || '').trim().slice(0, 64),
+    };
+  }
+
+  function createStarterHerdGroups(preset = 'cow_calf_80', benchmarks = null) {
+    if (preset === 'backgrounding_100') {
+      return [createHerdGroup('backgrounder', { id: 'grp_bg_1', headCount: 100 }, benchmarks)];
+    }
+    if (preset === 'feedlot_100') {
+      return [createHerdGroup('fed_cattle', { id: 'grp_fl_1', headCount: 100 }, benchmarks)];
+    }
+    return [
+      createHerdGroup('cow', { id: 'grp_cow_default', headCount: 80, ageMonths: 48, weightLb: 1350 }, benchmarks),
+      createHerdGroup('calf', { id: 'grp_calf_default', headCount: 62, ageMonths: 7, weightLb: 560, saleMonth: 10 }, benchmarks),
+      createHerdGroup('replacement_heifer', { id: 'grp_repl_default', headCount: 11, ageMonths: 15, weightLb: 925 }, benchmarks),
+      createHerdGroup('bull', { id: 'grp_bull_default', headCount: 3, ageMonths: 36, weightLb: 2050 }, benchmarks),
+      createHerdGroup('cull_cow', { id: 'grp_cull_default', headCount: 11, ageMonths: 78, weightLb: 1350, saleMonth: 11 }, benchmarks),
+    ];
+  }
+
   const DEFAULT_LIVESTOCK_PROFILE = {
     enabled: true,
+    premisesId: '',
     pastureAcres: 320,
     hayAcres: 160,
     homeGrownFeedPct: 70,
     winterFeedDays: 190,
     notes: 'Mixed grain & cow-calf operation — home-grown hay/barley opportunity cost tracked separately to prevent double counting.',
+    herdGroups: [
+      { ...CATTLE_CLASS_TEMPLATES.cow, id: 'grp_cow_default' },
+      { ...CATTLE_CLASS_TEMPLATES.calf, id: 'grp_calf_default' },
+      { ...CATTLE_CLASS_TEMPLATES.replacement_heifer, id: 'grp_repl_default' },
+      { ...CATTLE_CLASS_TEMPLATES.bull, id: 'grp_bull_default' },
+      { ...CATTLE_CLASS_TEMPLATES.cull_cow, id: 'grp_cull_default' },
+    ],
     enterprises: [
       { ...LIVESTOCK_TEMPLATES.cow_calf, id: 'live_cow_calf_default' },
     ],
   };
 
   function formatLivestockSummary(livestockProfile) {
-    if (!livestockProfile || !livestockProfile.enabled || !Array.isArray(livestockProfile.enterprises) || !livestockProfile.enterprises.length) {
-      return '';
+    if (!livestockProfile || !livestockProfile.enabled) return '';
+    const groups = Array.isArray(livestockProfile.herdGroups) && livestockProfile.herdGroups.length
+      ? livestockProfile.herdGroups
+      : null;
+    const parts = [];
+    if (groups) {
+      groups.slice(0, 5).forEach((g) => {
+        const hd = Math.round(nonNeg(g.headCount, 0));
+        if (hd <= 0) return;
+        const lbl = g.name || (CATTLE_CLASS_TEMPLATES[g.animalClass] && CATTLE_CLASS_TEMPLATES[g.animalClass].name) || 'Cattle';
+        const reg = g.registrationNumber ? ` [${g.registrationNumber}]` : '';
+        parts.push(`${hd.toLocaleString()} ${lbl} (${Math.round(nonNeg(g.weightLb, 0))} lb${reg})`);
+      });
+    } else if (Array.isArray(livestockProfile.enterprises) && livestockProfile.enterprises.length) {
+      livestockProfile.enterprises.slice(0, 4).forEach((e) => {
+        const mIdx = Math.max(0, Math.min(11, Math.round(num(e.saleMonth, 10)) - 1));
+        const mNext = (mIdx + 1) % 12;
+        const mLbl = e.type === 'cow_calf' && e.splitSaleNextMonth
+          ? `${MONTH_KEYS[mIdx]}/${MONTH_KEYS[mNext]}`
+          : MONTH_KEYS[mIdx];
+        const unitLbl = e.type === 'cow_calf'
+          ? 'Cow-Calf Pairs'
+          : (e.type === 'backgrounding' ? 'Backgrounding Hd' : 'Feedlot Hd');
+        parts.push(`${Math.round(nonNeg(e.headCount, 0)).toLocaleString()} ${unitLbl} (${mLbl})`);
+      });
     }
-    const parts = livestockProfile.enterprises.slice(0, 4).map((e) => {
-      const mIdx = Math.max(0, Math.min(11, Math.round(num(e.saleMonth, 10)) - 1));
-      const mNext = (mIdx + 1) % 12;
-      const mLbl = e.type === 'cow_calf' && e.splitSaleNextMonth
-        ? `${MONTH_KEYS[mIdx]}/${MONTH_KEYS[mNext]}`
-        : MONTH_KEYS[mIdx];
-      const unitLbl = e.type === 'cow_calf'
-        ? 'Cow-Calf Pairs'
-        : (e.type === 'backgrounding' ? 'Backgrounding Hd' : 'Feedlot Hd');
-      return `${Math.round(nonNeg(e.headCount, 0)).toLocaleString()} ${unitLbl} (${mLbl})`;
-    });
+    if (!parts.length) return '';
+    if (livestockProfile.premisesId) parts.unshift(`PID ${livestockProfile.premisesId}`);
     if (nonNeg(livestockProfile.pastureAcres, 0) > 0) {
       parts.push(`${Math.round(nonNeg(livestockProfile.pastureAcres, 0)).toLocaleString()} ac pasture`);
     }
@@ -713,21 +902,239 @@
     };
   }
 
+  function calculateHerdGroup(raw = {}, benchmarks = null, opts = {}) {
+    const bm = benchmarks || deriveLiveCattleBenchmarks(null);
+    const g = createHerdGroup(raw.animalClass || 'cow', raw, bm);
+    const headCount = Math.round(nonNeg(g.headCount, 0));
+    const emptyArr = () => new Array(12).fill(0);
+    const weightLb = nonNeg(g.weightLb, CATTLE_CLASS_TEMPLATES[g.animalClass].weightLb);
+    const ageMonths = nonNeg(g.ageMonths, CATTLE_CLASS_TEMPLATES[g.animalClass].ageMonths);
+    const role = g.role === 'market' ? 'market' : 'breeding';
+    const priceShock = 1 + (num(opts.cattlePricePct, 0) / 100);
+    const feedShock = 1 + (num(opts.feedCostPct, 0) / 100);
+    const applyLpi = Boolean(opts.applyLpiFloor && g.lpiEnabled && role === 'market');
+    const homeGrownFrac = Math.min(1, Math.max(0, nonNeg(opts.homeGrownFeedPct != null ? opts.homeGrownFeedPct : 70, 70) / 100));
+    const winterDays = Math.max(60, Math.min(300, nonNeg(opts.winterFeedDays != null ? opts.winterFeedDays : 190, 190)));
+
+    // Live Saskatchewan price per lb by animal class & weight
+    let basePriceLb = g.pricePerLb != null && Number(g.pricePerLb) > 0 ? Number(g.pricePerLb) : null;
+    let priceRef = 'Custom';
+    if (basePriceLb == null) {
+      if (g.animalClass === 'calf' || g.animalClass === 'backgrounder') {
+        if (g.sex === 'heifer') {
+          basePriceLb = lookupSlsPricePerLb(weightLb, 'heifer', bm);
+          priceRef = `SLS ${Math.round(weightLb)}lb Hfr $${basePriceLb.toFixed(2)}/lb`;
+        } else if (g.sex === 'mixed') {
+          basePriceLb = round2((lookupSlsPricePerLb(weightLb, 'steer', bm) + lookupSlsPricePerLb(weightLb, 'heifer', bm)) / 2);
+          priceRef = `SLS ${Math.round(weightLb)}lb Avg $${basePriceLb.toFixed(2)}/lb`;
+        } else {
+          basePriceLb = lookupSlsPricePerLb(weightLb, 'steer', bm);
+          priceRef = `SLS ${Math.round(weightLb)}lb Str $${basePriceLb.toFixed(2)}/lb`;
+        }
+      } else if (g.animalClass === 'fed_cattle') {
+        basePriceLb = round2(bm.fedLiveCwt / 100);
+        priceRef = `Canfax Fed $${bm.fedLiveCwt.toFixed(0)}/cwt`;
+      } else if (g.animalClass === 'cull_cow') {
+        basePriceLb = bm.cullCowLb;
+        priceRef = `SK D1/D2 Cull $${bm.cullCowLb.toFixed(2)}/lb`;
+      } else {
+        // Breeding inventory valuation (Cow / Bull / Replacement Heifer)
+        const hdVal = nonNeg(g.assetValuePerHead, g.animalClass === 'bull' ? 6800 : (g.animalClass === 'replacement_heifer' ? 2950 : 3250));
+        basePriceLb = weightLb > 0 ? round2(hdVal / weightLb) : 2.4;
+        priceRef = `SK Breeding Est. $${Math.round(hdVal).toLocaleString()}/hd`;
+      }
+    } else {
+      priceRef = `Target $${basePriceLb.toFixed(2)}/lb`;
+    }
+
+    const effPriceLb = round2(basePriceLb * priceShock);
+    const estValuePerHead = role === 'breeding' && g.pricePerLb == null && g.assetValuePerHead
+      ? round2(g.assetValuePerHead * priceShock)
+      : round2(weightLb * effPriceLb);
+    const herdAssetValue = round2(headCount * estValuePerHead);
+
+    if (headCount <= 0) {
+      return {
+        id: g.id,
+        type: g.animalClass,
+        animalClass: g.animalClass,
+        name: g.name,
+        headCount: 0,
+        sex: g.sex,
+        ageMonths,
+        weightLb,
+        role,
+        saleMonth: g.saleMonth,
+        registrationNumber: g.registrationNumber || '',
+        herdAssetValue: 0,
+        headMarketed: 0,
+        totalCwtMarketed: 0,
+        grossReceipts: 0,
+        lpiIndemnityPayout: 0,
+        grossFeedValue: 0,
+        cashFeedOutflow: 0,
+        homeGrownFeedOppCost: 0,
+        totalCashOutflows: 0,
+        totalNonCashCosts: 0,
+        totalFullEconomicCost: 0,
+        netCashMargin: 0,
+        netCashMarginPerHead: 0,
+        fullEconomicMargin: 0,
+        cashBreakEvenPerCwt: 0,
+        cashBreakEvenPerLb: 0,
+        fullEconomicBreakEvenPerCwt: 0,
+        costOfGainPerLb: null,
+        priceSummary: priceRef,
+        expenseBreakdown: [],
+        monthlyInflows: emptyArr(),
+        monthlyFeedOut: emptyArr(),
+        monthlyOpOut: emptyArr(),
+        monthlyCapexDebtOut: emptyArr(),
+        monthlyTotalOut: emptyArr(),
+        monthlyNet: emptyArr(),
+      };
+    }
+
+    // Receipts (only for marketed lots; breeding stock generate asset value & carry maintenance outflows)
+    const headMarketed = role === 'market' ? headCount : 0;
+    const totalCwtMarketed = role === 'market' ? round2((headMarketed * weightLb) / 100) : 0;
+    let grossReceipts = role === 'market' ? round2(headMarketed * weightLb * effPriceLb) : 0;
+    let lpiIndemnityPayout = 0;
+    if (applyLpi && totalCwtMarketed > 0) {
+      const lpiFloorCwt = g.animalClass === 'fed_cattle'
+        ? bm.lpiFedCwt
+        : (g.animalClass === 'backgrounder' ? bm.lpiFeederCwt : bm.lpiCalfCwt);
+      const effCwt = effPriceLb * 100;
+      if (effCwt < lpiFloorCwt) {
+        lpiIndemnityPayout = round2((lpiFloorCwt - effCwt) * totalCwtMarketed);
+        grossReceipts = round2(grossReceipts + lpiIndemnityPayout);
+      }
+    }
+
+    // Feed, pasture, vet/mineral, yardage & marketing outflows
+    const feedDays = (g.animalClass === 'backgrounder' || g.animalClass === 'fed_cattle') ? 150 : winterDays;
+    const hayTonnes = (headCount * nonNeg(g.hayLbPerDay, 0) * feedDays) / 2204.62;
+    const barleyBu = (headCount * nonNeg(g.barleyLbPerDay, 0) * feedDays) / 48;
+    const grossFeedValue = round2((hayTonnes * bm.tameHayTonne + barleyBu * bm.feedBarleyBu) * feedShock);
+    const cashFeedOutflow = round2(grossFeedValue * (1 - homeGrownFrac));
+    const homeGrownFeedOppCost = round2(grossFeedValue * homeGrownFrac);
+
+    const pastureOut = round2(headCount * nonNeg(g.pastureCostPerHead, 0) * (opts.rentedPastureFrac != null ? opts.rentedPastureFrac : 0.45));
+    const vetMineralOut = round2(headCount * nonNeg(g.vetMineralPerHead, 0));
+    const yardageOut = round2(headCount * nonNeg(g.yardagePerHead, 0));
+    const mktTruckOut = role === 'market' ? round2(headMarketed * (g.animalClass === 'fed_cattle' ? 52 : 42)) : 0;
+    const lpiPremOut = (role === 'market' && g.lpiEnabled) ? round2(headMarketed * 28) : 0;
+
+    // Feeder purchase cost for backgrounder / feedlot market lots
+    let feederPurchaseOut = 0;
+    if ((g.animalClass === 'backgrounder' || g.animalClass === 'fed_cattle') && nonNeg(g.purchaseWeightLb, 0) > 0) {
+      const buyLb = lookupSlsPricePerLb(g.purchaseWeightLb, g.sex === 'heifer' ? 'heifer' : 'steer', bm);
+      feederPurchaseOut = round2(headCount * g.purchaseWeightLb * buyLb);
+    }
+
+    const totalCashOutflows = round2(cashFeedOutflow + pastureOut + vetMineralOut + yardageOut + mktTruckOut + lpiPremOut + feederPurchaseOut);
+    const herdDep = role === 'breeding' ? round2(headCount * (g.animalClass === 'bull' ? 450 : 85)) : 0;
+    const totalNonCashCosts = round2(homeGrownFeedOppCost + herdDep);
+    const totalFullEconomicCost = round2(totalCashOutflows + totalNonCashCosts);
+    const netCashMargin = round2(grossReceipts - totalCashOutflows);
+    const fullEconomicMargin = round2(grossReceipts - totalFullEconomicCost);
+
+    const monthlyInflows = emptyArr();
+    const monthlyFeedOut = emptyArr();
+    const monthlyOpOut = emptyArr();
+    const monthlyCapexDebtOut = emptyArr();
+    const saleMo = Math.max(1, Math.min(12, Math.round(num(g.saleMonth, 10))));
+    if (grossReceipts > 0) addToMonths(monthlyInflows, saleMo, grossReceipts);
+
+    const winterW = [0.22, 0.20, 0.16, 0.08, 0, 0, 0, 0, 0, 0.04, 0.14, 0.16];
+    const summerW = [0, 0, 0, 0, 0.20, 0.20, 0.20, 0.20, 0.20, 0, 0, 0];
+    const evenW = new Array(12).fill(1 / 12);
+    distributeByWeights(monthlyFeedOut, winterW, cashFeedOutflow);
+    distributeByWeights(monthlyOpOut, summerW, pastureOut);
+    distributeByWeights(monthlyOpOut, evenW, vetMineralOut + yardageOut);
+    if (mktTruckOut + lpiPremOut > 0) addToMonths(monthlyOpOut, saleMo, mktTruckOut + lpiPremOut);
+    if (feederPurchaseOut > 0) addToMonths(monthlyCapexDebtOut, 11, feederPurchaseOut);
+
+    const normIn = normalizeArraySum(monthlyInflows, grossReceipts);
+    const normFeed = normalizeArraySum(monthlyFeedOut, cashFeedOutflow);
+    const normOp = normalizeArraySum(monthlyOpOut, round2(pastureOut + vetMineralOut + yardageOut + mktTruckOut + lpiPremOut));
+    const normCap = normalizeArraySum(monthlyCapexDebtOut, feederPurchaseOut);
+    const monthlyTotalOut = normFeed.map((f, i) => round2(f + normOp[i] + normCap[i]));
+    const monthlyNet = normIn.map((inf, i) => round2(inf - monthlyTotalOut[i]));
+
+    const expenseBreakdown = [
+      { label: 'Purchased Feed (Cash)', total: cashFeedOutflow, isCash: true },
+      { label: 'Home-Grown Feed (Opp. Cost)', total: homeGrownFeedOppCost, isCash: false },
+      { label: 'Feeder Cattle Purchases', total: feederPurchaseOut, isCash: true },
+      { label: 'Pasture & Grazing', total: pastureOut, isCash: true },
+      { label: 'Vet & Mineral', total: vetMineralOut, isCash: true },
+      { label: 'Yardage & Labour', total: yardageOut, isCash: true },
+      { label: 'Trucking, Comm. & LPI', total: round2(mktTruckOut + lpiPremOut), isCash: true },
+      { label: 'Herd / Facility Dep.', total: herdDep, isCash: false },
+    ].filter((x) => x.total > 0);
+
+    return {
+      id: g.id,
+      type: g.animalClass,
+      animalClass: g.animalClass,
+      name: g.name,
+      headCount,
+      sex: g.sex,
+      ageMonths,
+      weightLb,
+      role,
+      saleMonth: saleMo,
+      registrationNumber: g.registrationNumber || '',
+      herdAssetValue,
+      headMarketed,
+      totalCwtMarketed,
+      grossReceipts,
+      lpiIndemnityPayout,
+      grossFeedValue,
+      cashFeedOutflow,
+      homeGrownFeedOppCost,
+      totalCashOutflows,
+      totalNonCashCosts,
+      totalFullEconomicCost,
+      netCashMargin,
+      netCashMarginPerHead: headCount > 0 ? round2(netCashMargin / headCount) : 0,
+      fullEconomicMargin,
+      cashBreakEvenPerCwt: totalCwtMarketed > 0 ? round2(totalCashOutflows / totalCwtMarketed) : 0,
+      cashBreakEvenPerLb: totalCwtMarketed > 0 ? round2(totalCashOutflows / (totalCwtMarketed * 100)) : 0,
+      fullEconomicBreakEvenPerCwt: totalCwtMarketed > 0 ? round2(totalFullEconomicCost / totalCwtMarketed) : 0,
+      costOfGainPerLb: null,
+      priceSummary: priceRef,
+      expenseBreakdown,
+      monthlyInflows: normIn,
+      monthlyFeedOut: normFeed,
+      monthlyOpOut: normOp,
+      monthlyCapexDebtOut: normCap,
+      monthlyTotalOut,
+      monthlyNet,
+    };
+  }
+
   function calculateLivestockPortfolio(livestockProfile, benchmarks = null, opts = {}) {
     const bm = benchmarks || deriveLiveCattleBenchmarks(null);
-    const enabled = Boolean(livestockProfile && livestockProfile.enabled && Array.isArray(livestockProfile.enterprises) && livestockProfile.enterprises.length);
+    const hasGroups = Boolean(livestockProfile && Array.isArray(livestockProfile.herdGroups) && livestockProfile.herdGroups.length);
+    const hasEnts = Boolean(livestockProfile && Array.isArray(livestockProfile.enterprises) && livestockProfile.enterprises.length);
+    const enabled = Boolean(livestockProfile && livestockProfile.enabled && (hasGroups || hasEnts));
     const emptyArr = () => new Array(12).fill(0);
 
     if (!enabled) {
       return {
         enabled: false,
+        premisesId: String((livestockProfile && livestockProfile.premisesId) || '').trim(),
         pastureAcres: nonNeg(livestockProfile && livestockProfile.pastureAcres, 0),
         hayAcres: nonNeg(livestockProfile && livestockProfile.hayAcres, 0),
         homeGrownFeedPct: nonNeg(livestockProfile && livestockProfile.homeGrownFeedPct, 70),
         winterFeedDays: nonNeg(livestockProfile && livestockProfile.winterFeedDays, 190),
         totalHead: 0,
+        totalBreedingHead: 0,
         totalHeadMarketed: 0,
         totalCwtMarketed: 0,
+        totalHerdAssetValue: 0,
+        registrationCount: 0,
         totalGrossReceipts: 0,
         totalLpiPayout: 0,
         totalCashFeedOutflow: 0,
@@ -746,19 +1153,24 @@
         monthlyTotalOut: emptyArr(),
         monthlyNet: emptyArr(),
         expenseBreakdown: [],
+        herdGroups: [],
         enterprises: [],
         benchmarks: bm,
         disclosure:
-          'No active livestock enterprise in this portfolio. Enable a Cow-Calf, Backgrounding, or Feedlot sleeve inside Farm Portfolio or Tab G to include cattle cash flows.',
+          'No active livestock herd in this portfolio. Switch to Cattle inside Farm Portfolio Studio or Economics Tab A to add cattle by class, age, weight, and optional CCIA/breed registration #.',
       };
     }
 
     const profOpts = {
       ...opts,
       homeGrownFeedPct: opts.homeGrownFeedPct != null ? opts.homeGrownFeedPct : livestockProfile.homeGrownFeedPct,
+      winterFeedDays: opts.winterFeedDays != null ? opts.winterFeedDays : livestockProfile.winterFeedDays,
     };
 
-    const entResults = livestockProfile.enterprises.slice(0, 8).map((ent) => calculateLivestockEnterprise(ent, bm, profOpts));
+    const entResults = hasGroups
+      ? livestockProfile.herdGroups.slice(0, 16).map((grp) => calculateHerdGroup(grp, bm, profOpts))
+      : livestockProfile.enterprises.slice(0, 8).map((ent) => calculateLivestockEnterprise(ent, bm, profOpts));
+
     const monthlyInflows = emptyArr();
     const monthlyFeedOut = emptyArr();
     const monthlyOpOut = emptyArr();
@@ -768,8 +1180,11 @@
     const expMap = {};
 
     let totalHead = 0;
+    let totalBreedingHead = 0;
     let totalHeadMarketed = 0;
     let totalCwtMarketed = 0;
+    let totalHerdAssetValue = 0;
+    let registrationCount = 0;
     let totalGrossReceipts = 0;
     let totalLpiPayout = 0;
     let totalCashFeedOutflow = 0;
@@ -780,8 +1195,11 @@
 
     for (const r of entResults) {
       totalHead += r.headCount;
+      if (r.role === 'breeding') totalBreedingHead += r.headCount;
       totalHeadMarketed = round2(totalHeadMarketed + r.headMarketed);
       totalCwtMarketed = round2(totalCwtMarketed + r.totalCwtMarketed);
+      totalHerdAssetValue = round2(totalHerdAssetValue + (r.herdAssetValue != null ? r.herdAssetValue : (r.grossReceipts || 0)));
+      if (r.registrationNumber) registrationCount += 1;
       totalGrossReceipts = round2(totalGrossReceipts + r.grossReceipts);
       totalLpiPayout = round2(totalLpiPayout + r.lpiIndemnityPayout);
       totalCashFeedOutflow = round2(totalCashFeedOutflow + r.cashFeedOutflow);
@@ -815,13 +1233,18 @@
 
     return {
       enabled: true,
+      mode: hasGroups ? 'herd_groups' : 'enterprises',
+      premisesId: String(livestockProfile.premisesId || '').trim(),
       pastureAcres: nonNeg(livestockProfile.pastureAcres, 0),
       hayAcres: nonNeg(livestockProfile.hayAcres, 0),
       homeGrownFeedPct: nonNeg(livestockProfile.homeGrownFeedPct, 70),
       winterFeedDays: nonNeg(livestockProfile.winterFeedDays, 190),
       totalHead,
+      totalBreedingHead,
       totalHeadMarketed,
       totalCwtMarketed,
+      totalHerdAssetValue,
+      registrationCount,
       totalGrossReceipts,
       totalLpiPayout,
       totalCashFeedOutflow,
@@ -840,6 +1263,7 @@
       monthlyTotalOut,
       monthlyNet,
       expenseBreakdown,
+      herdGroups: hasGroups ? entResults : [],
       enterprises: entResults,
       benchmarks: bm,
       disclosure:
@@ -870,11 +1294,15 @@
   return {
     MONTH_KEYS,
     LIVESTOCK_TEMPLATES,
+    CATTLE_CLASS_TEMPLATES,
     DEFAULT_LIVESTOCK_PROFILE,
     deriveLiveCattleBenchmarks,
     lookupSlsPricePerLb,
     createLivestockEnterprise,
+    createHerdGroup,
+    createStarterHerdGroups,
     formatLivestockSummary,
+    calculateHerdGroup,
     calculateLivestockEnterprise,
     calculateLivestockPortfolio,
     simulateLivestockRisk,
