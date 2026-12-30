@@ -226,6 +226,16 @@ function sanitizeFarmContext(farmProfile, permissions) {
   if (share('machinery', false) && farmProfile.machinery) out.machinery = cleanText(farmProfile.machinery, 240);
   if (share('fertilizerProgram', true) && farmProfile.fertilizerProgram) out.fertilizerProgram = cleanText(farmProfile.fertilizerProgram, 240);
   if (share('expenses', true) && farmProfile.landRentPerAcre != null) out.landRentPerAcre = Number(farmProfile.landRentPerAcre) || 0;
+  if (share('expenses', true) && farmProfile.balanceSheet && typeof farmProfile.balanceSheet === 'object') {
+    const bs = farmProfile.balanceSheet;
+    out.balanceSheet = {
+      ownedLandValuePerAc: Math.max(0, Number(bs.ownedLandValuePerAc) || 0),
+      machineryValue: Math.max(0, Number(bs.machineryValue) || 0),
+      operatingLocLimit: Math.max(0, Number(bs.operatingLocLimit) || 0),
+      termDebtTotal: Math.max(0, Number(bs.termDebtTotal) || 0),
+      annualDebtService: Math.max(0, Number(bs.annualDebtService) || 0),
+    };
+  }
   return out;
 }
 
@@ -789,7 +799,31 @@ function parsePromptNum(query, regex, fallback) {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition) {
+function sanitizeLivestockCostOverrides(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  const opt = (v) => {
+    if (v == null || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  };
+  const out = {};
+  const keys = [
+    'yardageOverridePerHead',
+    'vetOverridePerHead',
+    'pastureOverridePerHead',
+    'labourRepairsPerHead',
+    'truckingOverridePerSold',
+    'hayPriceTonne',
+    'barleyPriceBu',
+  ];
+  keys.forEach((k) => {
+    const val = opt(raw[k]);
+    if (val != null) out[k] = val;
+  });
+  return out;
+}
+
+function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition, liveCostOpts = {}) {
   const q = query.toLowerCase();
   const toolResults = [];
   const tables = [];
@@ -1028,7 +1062,7 @@ function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition)
     if (E && typeof E.calculateMonthlyCashFlow === 'function') {
       const cattleBm = typeof E.deriveLiveCattleBenchmarks === 'function' ? E.deriveLiveCattleBenchmarks(currentEdition) : null;
       const livePort = (farmCtx && farmCtx.livestockProfile && farmCtx.livestockProfile.enabled && typeof E.calculateLivestockPortfolio === 'function')
-        ? E.calculateLivestockPortfolio(farmCtx.livestockProfile, cattleBm)
+        ? E.calculateLivestockPortfolio(farmCtx.livestockProfile, cattleBm, liveCostOpts)
         : null;
       const offPort = (farmCtx && Array.isArray(farmCtx.offFarmIncomes) && farmCtx.offFarmIncomes.length && typeof E.calculateOffFarmIncomePortfolio === 'function')
         ? E.calculateOffFarmIncomePortfolio(farmCtx.offFarmIncomes)
@@ -1062,8 +1096,8 @@ function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition)
     }
   }
 
-  // Tool 6: Livestock Enterprise Break-Even & Off-Farm Portfolio Cash Flow
-  if (/(cow[\s-]?calf|cattle|calves|calf|steer|heifer|background(?:ing|er)?|stocker|feedlot|herd|livestock|pasture|aum|hay\s+cost|cull\s+cow|lpi\b|weaning|off[\s-]?farm|surface\s+lease|custom\s+work|portfolio\s+income)/i.test(q)) {
+  // Tool 6: Livestock Enterprise Break-Even & Off-Farm Portfolio Cash Flow (incl. custom species)
+  if (/(cow[\s-]?calf|cattle|calves|calf|steer|heifer|background(?:ing|er)?|stocker|feedlot|herd|livestock|pasture|aum|hay\s+cost|cull\s+cow|lpi\b|weaning|sheep|lamb|ewe|ram|goat|doe|buck|kid|hog|pig|sow|bison|poultry|broiler|layer|ostrich|elk|horse|off[\s-]?farm|surface\s+lease|custom\s+work|portfolio\s+income)/i.test(q)) {
     if (E && typeof E.calculateLivestockPortfolio === 'function') {
       const bm = E.deriveLiveCattleBenchmarks(currentEdition);
       let lp = farmCtx && farmCtx.livestockProfile && farmCtx.livestockProfile.enabled
@@ -1083,14 +1117,16 @@ function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition)
       if (!lp && /(cow[\s-]?calf|cattle|calf|steer|background|feedlot|herd|livestock)/i.test(q)) {
         lp = E.DEFAULT_LIVESTOCK_PROFILE;
       }
-      const livePort = lp ? E.calculateLivestockPortfolio(lp, bm) : null;
+      const livePort = lp ? E.calculateLivestockPortfolio(lp, bm, liveCostOpts) : null;
       const offPort = (farmCtx && Array.isArray(farmCtx.offFarmIncomes) && farmCtx.offFarmIncomes.length && typeof E.calculateOffFarmIncomePortfolio === 'function')
         ? E.calculateOffFarmIncomePortfolio(farmCtx.offFarmIncomes)
         : null;
       if (livePort && livePort.enabled) {
+        const overrideKeys = Object.keys(liveCostOpts || {});
+        const overrideNote = overrideKeys.length ? ` (custom cost overrides applied: ${overrideKeys.join(', ')})` : '';
         toolResults.push({
           tool: 'livestock_enterprise_cashflow',
-          summary: `Deterministic SK Livestock Cash Flow (${livePort.totalHead} hd · ${bm.sourceSummary}): Gross receipts $${livePort.totalGrossReceipts.toLocaleString()}, cash herd outflows $${livePort.totalCashOutflows.toLocaleString()} (excl. $${livePort.totalHomeGrownFeedOppCost.toLocaleString()} home-grown feed opp. cost to avoid double-counting), Net Cash Margin $${livePort.totalNetCashMargin.toLocaleString()}, Full Economic Margin $${livePort.totalFullEconomicMargin.toLocaleString()}, Cash BE $${livePort.weightedCashBreakEvenCwt.toFixed(2)}/cwt ($${(livePort.weightedCashBreakEvenCwt / 100).toFixed(2)}/lb), Full BE $${livePort.weightedFullBreakEvenCwt.toFixed(2)}/cwt.${offPort && offPort.enabled ? ` Off-Farm Income Sleeve: $${offPort.totalAnnualIncome.toLocaleString()}/yr (${offPort.streamCount} streams).` : ''}`,
+          summary: `Deterministic SK Livestock Cash Flow (${livePort.totalHead} hd · ${bm.sourceSummary})${overrideNote}: Gross receipts $${livePort.totalGrossReceipts.toLocaleString()}, cash herd outflows $${livePort.totalCashOutflows.toLocaleString()} (excl. $${livePort.totalHomeGrownFeedOppCost.toLocaleString()} home-grown feed opp. cost to avoid double-counting), Net Cash Margin $${livePort.totalNetCashMargin.toLocaleString()}, Full Economic Margin $${livePort.totalFullEconomicMargin.toLocaleString()}, Cash BE $${livePort.weightedCashBreakEvenCwt.toFixed(2)}/cwt ($${(livePort.weightedCashBreakEvenCwt / 100).toFixed(2)}/lb), Full BE $${livePort.weightedFullBreakEvenCwt.toFixed(2)}/cwt.${offPort && offPort.enabled ? ` Off-Farm Income Sleeve: $${offPort.totalAnnualIncome.toLocaleString()}/yr (${offPort.streamCount} streams).` : ''}`,
         });
         tables.push({
           title: `Livestock Herd Cash Flow & Break-Even (${bm.asOf})`,
@@ -1117,6 +1153,52 @@ function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition)
         });
       }
     }
+  }
+
+  // Tool 7: Step 4 Balance Sheet, Equity & Debt-to-Asset Diagnostic
+  if (/(balance\s*sheet|net\s*worth|equity|debt|leverage|debt[\s-]?to[\s-]?asset|solvency|loc\s*limit|farmland\s*value|asset\s*mix)/i.test(q) && farmCtx && farmCtx.balanceSheet) {
+    const bs = farmCtx.balanceSheet;
+    const ownedAc = Math.max(0, Number(farmCtx.ownedAcres) || 0);
+    const ownedLandVal = Math.round(ownedAc * (Number(bs.ownedLandValuePerAc) || 0));
+    const machineryVal = Math.round(Number(bs.machineryValue) || 0);
+    const cattleBm = E && typeof E.deriveLiveCattleBenchmarks === 'function' ? E.deriveLiveCattleBenchmarks(currentEdition) : null;
+    const livePort = (farmCtx.livestockProfile && farmCtx.livestockProfile.enabled && E && typeof E.calculateLivestockPortfolio === 'function')
+      ? E.calculateLivestockPortfolio(farmCtx.livestockProfile, cattleBm, liveCostOpts)
+      : null;
+    const herdAssetVal = livePort && livePort.enabled ? Math.round(Number(livePort.totalHerdAssetValue) || 0) : 0;
+    const binVal = Array.isArray(farmCtx.inventory)
+      ? Math.round(farmCtx.inventory.reduce((s, b) => {
+          const bu = Math.max(0, Number(b.bushelsInBin) || 0);
+          const pr = Number(b.avgContractedPrice) > 0 ? Number(b.avgContractedPrice) : 10;
+          return s + bu * pr;
+        }, 0))
+      : 0;
+    const totalAssets = ownedLandVal + machineryVal + herdAssetVal + binVal;
+    const termDebt = Math.round(Number(bs.termDebtTotal) || 0);
+    const netEquity = totalAssets - termDebt;
+    const debtToAssetPct = totalAssets > 0 ? ((termDebt / totalAssets) * 100) : 0;
+    const annualDebtService = Math.round(Number(bs.annualDebtService) || 0);
+    const locLimit = Math.round(Number(bs.operatingLocLimit) || 0);
+    toolResults.push({
+      tool: 'balance_sheet_equity',
+      summary: `Balance Sheet & Solvency Check: Total tracked assets $${totalAssets.toLocaleString()} (Land $${ownedLandVal.toLocaleString()}, Machinery $${machineryVal.toLocaleString()}, Herd $${herdAssetVal.toLocaleString()}, Bins est. $${binVal.toLocaleString()}) vs. Term Debt $${termDebt.toLocaleString()} = Net Equity $${netEquity.toLocaleString()} (Debt-to-Asset: ${debtToAssetPct.toFixed(1)}%). Annual debt service: $${annualDebtService.toLocaleString()}/yr; Operating LOC limit: $${locLimit.toLocaleString()}.`,
+    });
+    tables.push({
+      title: 'Portfolio Balance Sheet & Solvency Snapshot',
+      headers: ['Metric', 'Value'],
+      rows: [
+        ['Owned Farmland Value', `$${ownedLandVal.toLocaleString()}`],
+        ['Machinery & Equipment', `$${machineryVal.toLocaleString()}`],
+        ['Livestock Herd Value', `$${herdAssetVal.toLocaleString()}`],
+        ['Grain Bin Inventory (Est.)', `$${binVal.toLocaleString()}`],
+        ['Total Tracked Assets', `$${totalAssets.toLocaleString()}`],
+        ['Total Term Debt', `$${termDebt.toLocaleString()}`],
+        ['Net Equity', `$${netEquity.toLocaleString()}`],
+        ['Debt-to-Asset Ratio', `${debtToAssetPct.toFixed(1)}%`],
+        ['Annual Debt Service', `$${annualDebtService.toLocaleString()}/yr`],
+        ['Operating LOC Limit', `$${locLimit.toLocaleString()}`],
+      ],
+    });
   }
 
   return { toolResults, tables };
@@ -1322,6 +1404,18 @@ async function logAiEvent(env, entry) {
   }
 }
 
+async function logAiLearningSignal(env, record) {
+  if (!env.SUBSCRIBERS_KV) return;
+  try {
+    const raw = await env.SUBSCRIBERS_KV.get('logs:ai_learning');
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.unshift(record);
+    await env.SUBSCRIBERS_KV.put('logs:ai_learning', JSON.stringify(arr.slice(0, 250)));
+  } catch {
+    // Non-fatal
+  }
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -1461,8 +1555,9 @@ export async function onRequestPost(context) {
   ]);
   const currentEdition = Array.isArray(editions) && editions.length ? editions[0] : (editions || null);
   const equipCtx = (body && body.equipmentScenario && typeof body.equipmentScenario === 'object') ? body.equipmentScenario : null;
+  const liveCostOpts = sanitizeLivestockCostOverrides(body && body.livestockCostOverrides);
   const chunks = retrieveRagChunks(message, ragIndex || { chunks: [] }, 8);
-  const toolRun = runDeterministicTools(message, farmCtx, chunks, equipCtx, currentEdition);
+  const toolRun = runDeterministicTools(message, farmCtx, chunks, equipCtx, currentEdition, liveCostOpts);
   const fullDataContext = buildFullSiteDataContext(editions, marketsHistory, weatherHistory);
 
   // Match relevant SK pest, disease, weed, crop protection & SaskSeed records
@@ -1580,7 +1675,11 @@ export async function onRequestPost(context) {
   const systemPrompt = [
     'You are BALER AI — a sharp, deeply knowledgeable senior Saskatchewan agricultural economist, grain marketing analyst, integrated pest management (IPM) specialist, and soil-fertility/agronomy advisor ("Your farm. Your numbers. Smarter decisions.").',
     '',
-    'COMMUNICATION & REASONING STYLE:',
+    'COMMUNICATION & REASONING STYLE (EXECUTIVE PAIR-ADVISOR):',
+    '- **Bottom-Line First:** Start every substantive answer with a bold **Bottom Line** (1–2 sentences with the direct recommendation and exact dollar, acre, or head impact) before supporting bullets.',
+    '- **Candid, Practical & Zero Fluff:** Use crisp bullets, bold numbers, clear arithmetic, and honest trade-offs — never pad with filler or repeat the question.',
+    '- **Proactive Cross-Sleeve Diagnostics:** Automatically flag crop rotation concentration (>40% single crop), unpriced bin exposure, balance-sheet leverage/LOC headroom (`balanceSheet`), and multi-sleeve diversification (crops + livestock + off-farm). When no portfolio is shared, state clearly that figures are Saskatchewan benchmarks and invite the farmer to create a portfolio in **Farm Portfolio**.',
+    '- **Actionable Next Steps:** End with 1–2 concrete next steps or useful what-if checks.',
     '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices, weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, LIVE historical daily snow/rain/Growing Degree Days (GDD Base 5°C & 0°C) + 14-day future trends for ANY Saskatchewan or Prairie town via ERA5-Land & ECCC GEM, AND the verified Saskatchewan Pest, Crop Protection & SaskSeed 2026 database (insects, economic thresholds, diseases, weeds, herbicide/fungicide/insecticide mode-of-action groups, resistance warnings, and variety resistance).',
     '- When asked about insects, diseases, weeds, pesticides, insecticides, fungicides, herbicides, seed treatments, or crop varieties, give actionable, structured Saskatchewan IPM guidance: (1) official economic threshold & scouting window, (2) registered Canadian mode-of-action groups & active ingredient classes, (3) Saskatchewan resistance & rotation watchouts (e.g., Group 2+9+4 kochia, Group 11-insensitive Ascochyta/Anthracnose, avoiding standalone Group 11 at wheat heading for FHB DON risk, bee safety in flowering canola), (4) genetic/cultural options from SaskSeed 2026 (VB midge-tolerant wheat, CR canola, Rlm blackleg rotation), and (5) refer to the official Health Canada PMRA label & a licensed P.Ag. for exact product rates, water volumes, PHIs, and tank-mix directions.',
     '- You operate on multi-enterprise **Saskatchewan Farm Portfolios** combining multiple crop plots (`plots[]`), livestock & cattle sleeves (`livestockProfile`: cow-calf, backgrounding, feedlot), and off-farm income streams (`offFarmIncomes`: salary, custom work, oil/gas surface lease, land rent received, pension/investment). Reference every active sleeve specifically in cash-flow, risk, and break-even analysis.',
@@ -1659,6 +1758,19 @@ export async function onRequestPost(context) {
     type: 'chat_ok',
     provider: providerUsed,
     citationCount: citations.length,
+  });
+
+  const triggeredTools = toolRun.toolResults.map((t) => t.tool);
+  await logAiLearningSignal(env, {
+    ts: retrievedAt,
+    tools: triggeredTools,
+    citationCount: citations.length,
+    hasPortfolio: Boolean(farmCtx),
+    hasBalanceSheet: Boolean(farmCtx && farmCtx.balanceSheet),
+    hasLiveOverrides: Object.keys(liveCostOpts || {}).length > 0,
+    provider: providerUsed,
+    answerChars: String(answerText || '').length,
+    gapFlag: triggeredTools.length === 0 && citations.length === 0 ? 'no_tools_or_citations' : null,
   });
 
   return jsonResponse({
