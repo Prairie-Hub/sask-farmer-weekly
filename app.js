@@ -4589,6 +4589,82 @@
       ? `~$${(unifiedMapCad / U.LB_PER_TONNE).toFixed(3)}/lb`
       : `~$${unifiedMapCad.toLocaleString()}/t`;
 
+    // Compact Visual Decision Block 1 (Budgets & Inputs Card): Top 4 Zone Crop Margin Bars + Barter & Marked Diesel
+    const top4Crops = cropMetrics.slice(0, 4);
+    const maxAbsNet = Math.max(40, ...top4Crops.map((c) => Math.abs(c.net || 0)));
+    const marginBarsHtml = top4Crops.length
+      ? `
+        <div class="zc-margin-bars" aria-label="Top 2027 soil-zone crop margins">
+          <div class="zc-sub-label">2027 Zone Net Margin Ranking ($/ac)</div>
+          ${top4Crops.map((c) => {
+            const pos = c.net >= 0;
+            const wPct = Math.max(10, Math.min(100, Math.round((Math.abs(c.net) / maxAbsNet) * 100)));
+            const signStr = `${pos ? '+' : '-'}$${Math.abs(Math.round(c.net))}/ac`;
+            return `
+              <div class="zc-mbar-row">
+                <span class="zc-mbar-name" title="${escHtml(c.name)} (BE ${escHtml(c.bePriceStr)})">${escHtml(c.name)}</span>
+                <span class="zc-mbar-track"><span class="zc-mbar-fill ${pos ? 'is-pos' : 'is-neg'}" style="width:${wPct}%;"></span></span>
+                <span class="zc-mbar-val ${pos ? 'is-pos' : 'is-neg'}">${signStr}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `
+      : '';
+
+    const canolaSpotBu = Number((quad && quad.canolaBu) || core.canola.skSpotMidBu || 16.31);
+    const canolaSpotDispVal = U ? U.convertPrice(canolaSpotBu, 'bu', gUnit, 'canola') : canolaSpotBu;
+    const ureaBarterQty = canolaSpotDispVal > 0 ? unifiedUreaCad / canolaSpotDispVal : 0;
+    const mapBarterQty = canolaSpotDispVal > 0 ? unifiedMapCad / canolaSpotDispVal : 0;
+    const fmtBarterShort = (q) => (gUnit === 't' ? `${q.toFixed(2)} t/t` : `${q.toFixed(1)} ${gUnit}/t`);
+    const dieselLow = Number(ed.sk_diesel && ed.sk_diesel.reginaCents ? ed.sk_diesel.reginaCents / 100 : 1.823);
+    const dieselHigh = Number(ed.sk_diesel && ed.sk_diesel.saskatoonCents ? ed.sk_diesel.saskatoonCents / 100 : 1.940);
+    const markedLow = Math.max(1.0, dieselLow - 0.15).toFixed(2);
+    const markedHigh = Math.max(1.0, dieselHigh - 0.15).toFixed(2);
+
+    // Compact Visual Decision Block 2 (Markets & Local Auction Card): Canola Forward Carry & Basis + SCIC LPI Floors
+    const mayBu = Number((quad && quad.canolaCurve && quad.canolaCurve.may) || (canolaSpotBu + 0.48));
+    const julBu = Number((quad && quad.canolaCurve && quad.canolaCurve.jul) || (mayBu + 0.18));
+    const carryMayDiff = U
+      ? U.convertPrice(mayBu - canolaSpotBu, 'bu', gUnit, 'canola')
+      : (mayBu - canolaSpotBu);
+    const iceConverted = iceJan && iceJan.cadTonne
+      ? (U ? U.convertPrice(Number(iceJan.cadTonne), 't', gUnit, 'canola') : Number(iceJan.cadTonne) / 44.09245)
+      : null;
+    const basisDiff = iceConverted != null ? (canolaSpotDispVal - iceConverted) : null;
+    const diffDec = gUnit === 't' ? 0 : (gUnit === 'lb' ? 3 : 2);
+    const fmtSignedUnit = (v) => `${v >= 0 ? '+' : '-'}$${Math.abs(v).toFixed(diffDec)}/${gUnit}`;
+    const lpiBench = (ed.livestock?.benchmarks || []).find((b) => /LPI/i.test(b.label || '')) || null;
+    const lpiSummaryTxt = (lpiBench && lpiBench.value)
+      ? lpiBench.value
+      : 'Feeder $436–$444/cwt SKMan · Fed $288–$306/cwt';
+
+    const marketsDecisionBlock = `
+      <div class="zc-decision-stack">
+        <div class="zc-mini-tiles" aria-label="Canola forward carry and local basis">
+          <div class="zc-mini-tile">
+            <span>Spot Canola</span>
+            <strong>${escHtml(fmtSummaryP(canolaSpotBu, 'bu', 'canola'))}</strong>
+            <small>${escHtml((quad && quad.label) || 'SK PDQ')}</small>
+          </div>
+          <div class="zc-mini-tile">
+            <span>May Carry</span>
+            <strong style="color:var(--success);">${escHtml(fmtSignedUnit(carryMayDiff))}</strong>
+            <small>May ${escHtml(fmtSummaryP(mayBu, 'bu', 'canola'))} · Jul ${escHtml(fmtSummaryP(julBu, 'bu', 'canola'))}</small>
+          </div>
+          <div class="zc-mini-tile">
+            <span>Cash Basis vs ICE</span>
+            <strong style="color:#f59e0b;">${basisDiff != null ? escHtml(fmtSignedUnit(basisDiff)) : 'Check Elev.'}</strong>
+            <small>${iceJan ? `vs ICE ${escHtml(iceJan.month || 'Mar')}` : 'ICE Canola'}</small>
+          </div>
+        </div>
+        <div class="zc-lpi-strip">
+          <strong>SCIC <abbr class="bai-abbr" title="Livestock Price Insurance — government-backed CAD price floor for SK cattle">LPI</abbr> Cattle Floors:</strong> ${escHtml(lpiSummaryTxt)}<br>
+          <small style="opacity:0.85;">Purchase window: Tue–Thu 3:00 PM–12:00 AM SK CST &middot; Calf window opens Feb 2027.</small>
+        </div>
+      </div>
+    `;
+
     gridEl.innerHTML = `
       <article class="zone-card zone-card-weather">
         <div class="zone-card-head">
@@ -4638,6 +4714,21 @@
           ${runnerCrop ? `<li><strong>#2 Zone Crop:</strong> ${escHtml(runnerCrop.name)} (${runnerCrop.net >= 0 ? '+' : '-'}$${Math.abs(Math.round(runnerCrop.net))}/ac · <abbr class="bai-abbr" title="Break-Even price">BE</abbr> ${escHtml(runnerCrop.bePriceStr)})</li>` : ''}
           <li><strong>Fertilizer Baseline:</strong> ${escHtml(ureaLine.nutrient || 'Urea 46-0-0')} at ${escHtml(ureaDisp)} · MAP ${escHtml(mapDisp)} <span class="bai-prov-badge bai-prov-fx" title="DTN U.S. retail survey × Dec 29 BoC FX 1.4394 × 1.10231">U.S. Index (FX Est.)</span></li>
         </ul>
+        <div class="zc-decision-stack">
+          ${marginBarsHtml}
+          <div class="zc-mini-tiles" aria-label="Fertilizer barter ratio and marked farm diesel">
+            <div class="zc-mini-tile">
+              <span>1 t Urea Barter</span>
+              <strong style="color:#f59e0b;">${escHtml(fmtBarterShort(ureaBarterQty))} Canola</strong>
+              <small>MAP: ${escHtml(fmtBarterShort(mapBarterQty))} Canola</small>
+            </div>
+            <div class="zc-mini-tile">
+              <span>Est. Marked Diesel</span>
+              <strong>~$${markedLow}–$${markedHigh}/L</strong>
+              <small>SK -15&cent; tax-exempt &middot; Rack $1.44–$1.45</small>
+            </div>
+          </div>
+        </div>
         <div class="zone-card-foot">
           <span class="badge badge-neutral">2027 Simulator Loaded</span>
           <a href="#inputs" class="btn btn-sm btn-primary">Open Inputs Page &rarr;</a>
@@ -4653,6 +4744,7 @@
         <ul class="zone-card-list">
           ${marketsCardBody}
         </ul>
+        ${marketsDecisionBlock}
         <div class="zone-card-foot">
           <span class="badge badge-neutral">${localSales.length || sales.length} Listed Sales</span>
           <a href="#markets" class="btn btn-sm btn-primary">Open Markets Page &rarr;</a>
