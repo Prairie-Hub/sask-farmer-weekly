@@ -2842,6 +2842,8 @@
 
   function renderMacroWire(ed) {
     const core = getCoreMetrics(ed);
+    const U = window.BalerUnits;
+    const u = U ? U.getUnit() : 'bu';
     const items = (ed.macroTicker || []).map((item) => {
       const copy = { ...item };
       if (copy.liveKey === 'boc_policy' || /^BoC Policy/i.test(copy.label || '')) {
@@ -2855,7 +2857,23 @@
           copy.tone = core.fx.cadPerUsd >= 1.38 ? 'success' : 'neutral';
         }
       } else if (/^ICE Canola/i.test(copy.label || '')) {
-        copy.value = `$${core.canola.futuresCadTonne.toFixed(2)}/t · $${core.canola.skSpotLowBu.toFixed(2)}–$${core.canola.skSpotHighBu.toFixed(2)}/bu`;
+        if (U) {
+          const futU = U.convertPrice(core.canola.futuresCadTonne, 't', u, 'canola');
+          const loU = U.convertPrice(core.canola.skSpotLowBu, 'bu', u, 'canola');
+          const hiU = U.convertPrice(core.canola.skSpotHighBu, 'bu', u, 'canola');
+          const spotDec = u === 't' ? 0 : (u === 'lb' ? 3 : 2);
+          const futStr = U.formatPrice(futU, u, 'canola', { withUnit: true });
+          const loStr = U.formatPrice(loU, u, 'canola', { decimals: spotDec });
+          const hiStr = U.formatPrice(hiU, u, 'canola', { decimals: spotDec, withUnit: true });
+          copy.value = `${futStr} · SK ${loStr}–${hiStr}`;
+        } else {
+          copy.value = `$${core.canola.futuresCadTonne.toFixed(2)}/t · $${core.canola.skSpotLowBu.toFixed(2)}–$${core.canola.skSpotHighBu.toFixed(2)}/bu`;
+        }
+      } else if (/^Urea\s*\/\s*MAP/i.test(copy.label || '') && U && u === 'lb') {
+        const cb = (ed && ed.cropBudgets) || {};
+        const ureaT = Number(cb.ureaCadTonne) || 1009;
+        const mapT = Number(cb.mapCadTonne) || 1595;
+        copy.value = `~$${(ureaT / U.LB_PER_TONNE).toFixed(3)} / ~$${(mapT / U.LB_PER_TONNE).toFixed(3)} CAD/lb`;
       } else if (/^SK Retail Diesel/i.test(copy.label || '')) {
         copy.value = `~$${core.diesel.retailCadLitre.toFixed(2)} / L`;
       }
@@ -4438,6 +4456,8 @@
     const rentalZones = ed.rentalRates?.zones || [];
     const rz = rentalZones.find((z) => z.zone === profile.zone) || rentalZones[0] || {};
 
+    const U = window.BalerUnits;
+    const gUnit = U ? U.getUnit() : 'bu';
     const cb = ed.cropBudgets || {};
     const cropMetrics = (cb.crops || [])
       .map((c) => {
@@ -4448,18 +4468,38 @@
         const totC = varC + (Number(zb.fixed) || 0);
         const net = yld * bid - totC;
         const be = yld > 0 ? totC / yld : 0;
+        const nativeU = c.unit || 'bu';
+        const cKey = U ? U.resolveCropKey(c.id || c.name) : 'canola';
+        const dispU = U ? U.effectivePriceUnit(gUnit, cKey) : nativeU;
+        const dispYield = U ? U.convertYield(yld, nativeU, dispU, cKey) : yld;
+        const dispBid = U ? U.convertPrice(bid, nativeU, dispU, cKey) : bid;
+        const dispBe = U ? U.convertPrice(be, nativeU, dispU, cKey) : be;
+        const pDec = dispU === 'lb' ? 3 : 2;
         return {
           name: c.name,
-          unit: c.unit || 'bu',
-          yield: yld,
-          bid,
+          unit: dispU,
+          yieldStr: U ? U.formatYield(dispYield, dispU, cKey, { withUnit: true }) : `${yld} ${nativeU}/ac`,
+          bidStr: U ? U.formatPrice(dispBid, dispU, cKey, { withUnit: true }) : `$${bid.toFixed(2)}/${nativeU}`,
+          bePriceStr: U ? U.formatPrice(dispBe, dispU, cKey, { withUnit: true }) : `$${be.toFixed(pDec)}/${nativeU}`,
+          yield: dispYield,
+          bid: dispBid,
           net,
-          beStr: be.toFixed(c.unit === 'lb' ? 3 : 2)
+          beStr: Number(dispBe || 0).toFixed(pDec)
         };
       })
       .sort((a, b) => b.net - a.net);
 
-    const topCrop = cropMetrics[0] || { name: 'Canola', unit: 'bu', yield: 42, bid: core.canola.skSpotMidBu, net: 0, beStr: '13.50' };
+    const topCrop = cropMetrics[0] || {
+      name: 'Canola',
+      unit: gUnit,
+      yieldStr: U ? U.formatYield(U.convertYield(42, 'bu', gUnit, 'canola'), gUnit, 'canola', { withUnit: true }) : '42 bu/ac',
+      bidStr: U ? U.formatPrice(U.convertPrice(core.canola.skSpotMidBu, 'bu', gUnit, 'canola'), gUnit, 'canola', { withUnit: true }) : `$${core.canola.skSpotMidBu.toFixed(2)}/bu`,
+      bePriceStr: U ? U.formatPrice(U.convertPrice(13.50, 'bu', gUnit, 'canola'), gUnit, 'canola', { withUnit: true }) : '$13.50/bu',
+      yield: 42,
+      bid: core.canola.skSpotMidBu,
+      net: 0,
+      beStr: '13.50'
+    };
     const runnerCrop = cropMetrics[1] || null;
     const topCropSign = topCrop.net >= 0 ? '+' : '-';
 
@@ -4496,10 +4536,15 @@
     const ureaLine = (ed.inputBaselines?.fertilizers || [])[0] || {};
     const firstCall = (ed.weeklyCalls || [])[0] || {};
 
+    const fmtSummaryP = (val, fromU, cropKey, opts = {}) => {
+      if (!U || val == null || !Number.isFinite(Number(val))) return `$${Number(val || 0).toFixed(2)}/${fromU}`;
+      return U.formatPrice(U.convertPrice(Number(val), fromU, gUnit, cropKey), gUnit, cropKey, { withUnit: true, ...opts });
+    };
+
     const marketsCardBody = quad
       ? `
-          <li><strong>Canola (${escHtml(quad.label)} PDQ):</strong> $${Number(quad.canolaBu).toFixed(2)}/bu spot ($${Number(quad.canolaTonne).toFixed(0)}/t) · May $${Number(quad.canolaCurve?.may || quad.canolaBu).toFixed(2)}${iceJan ? ` · ICE Jan $${Number(iceJan.cadTonne).toFixed(0)}/t` : ''}</li>
-          <li><strong>Wheat &amp; Peas (${escHtml(quad.label)} PDQ):</strong> 1 CWRS $${Number(quad.cwrsBu).toFixed(2)}/bu · ${quad.cwadBu ? `Durum $${Number(quad.cwadBu).toFixed(2)}/bu · ` : ''}Yellow Peas $${Number(quad.peasBu).toFixed(2)}/bu</li>
+          <li><strong>Canola (${escHtml(quad.label)} PDQ):</strong> ${escHtml(fmtSummaryP(quad.canolaBu, 'bu', 'canola'))} spot · May ${escHtml(fmtSummaryP(quad.canolaCurve?.may || quad.canolaBu, 'bu', 'canola'))}${iceJan ? ` · ICE ${escHtml(fmtSummaryP(iceJan.cadTonne, 't', 'canola', gUnit === 't' ? { decimals: 0 } : {}))}` : ''}</li>
+          <li><strong>Wheat &amp; Peas (${escHtml(quad.label)} PDQ):</strong> 1 CWRS ${escHtml(fmtSummaryP(quad.cwrsBu, 'bu', 'cwrs'))} · ${quad.cwadBu ? `Durum ${escHtml(fmtSummaryP(quad.cwadBu, 'bu', 'durum'))} · ` : ''}Yellow Peas ${escHtml(fmtSummaryP(quad.peasBu, 'bu', 'peas'))}</li>
           <li><strong>Nearest Livestock:</strong> ${escHtml(topSaleText)} (${escHtml(fedSteer.value || 'Canfax active')})</li>
         `
       : `
@@ -4517,7 +4562,7 @@
       <div class="zone-kpi-card">
         <span class="zone-kpi-label">Top 2027 Zone Margin</span>
         <span class="zone-kpi-val" style="color:${topCrop.net >= 0 ? 'var(--success)' : 'var(--warning)'};">${escHtml(topCrop.name)}: ${topCropSign}$${Math.abs(Math.round(topCrop.net))}/ac</span>
-        <span class="zone-kpi-sub">Break-even $${escHtml(topCrop.beStr)}/${escHtml(topCrop.unit)} at ${topCrop.yield} ${escHtml(topCrop.unit)}/ac</span>
+        <span class="zone-kpi-sub">Break-even ${escHtml(topCrop.bePriceStr)} at ${escHtml(topCrop.yieldStr)}</span>
       </div>
       <div class="zone-kpi-card">
         <span class="zone-kpi-label">${escHtml(reg.label)} Weather</span>
@@ -4530,6 +4575,13 @@
         <span class="zone-kpi-sub">Fieldwork ${fmtCad(rz.equipFieldworkLow)}–${fmtCad(rz.equipFieldworkHigh)}/ac · ${escHtml(nearestMartName)}</span>
       </div>
     `;
+
+    const ureaDisp = (U && gUnit === 'lb')
+      ? `~$${((Number(cb.ureaCadTonne) || 1009) / U.LB_PER_TONNE).toFixed(3)}/lb (~$${Number(cb.ureaCadTonne || 1009).toLocaleString()}/t)`
+      : (ureaLine.estCadTonne || `~$${cb.ureaCadTonne || 1032} CAD/t`);
+    const mapDisp = (U && gUnit === 'lb')
+      ? `~$${((Number(cb.mapCadTonne) || 1595) / U.LB_PER_TONNE).toFixed(3)}/lb`
+      : `~$${Number(cb.mapCadTonne || 1580).toLocaleString()}/t`;
 
     gridEl.innerHTML = `
       <article class="zone-card zone-card-weather">
@@ -4576,9 +4628,9 @@
         </div>
         <h3>Best Return: ${escHtml(topCrop.name)}</h3>
         <ul class="zone-card-list">
-          <li><strong>#1 Net Margin:</strong> ${topCropSign}$${Math.abs(Math.round(topCrop.net))}/ac (BE $${escHtml(topCrop.beStr)}/${escHtml(topCrop.unit)} at $${topCrop.bid.toFixed(2)})</li>
-          ${runnerCrop ? `<li><strong>#2 Zone Crop:</strong> ${escHtml(runnerCrop.name)} (${runnerCrop.net >= 0 ? '+' : '-'}$${Math.abs(Math.round(runnerCrop.net))}/ac · BE $${escHtml(runnerCrop.beStr)})</li>` : ''}
-          <li><strong>Fertilizer Baseline:</strong> ${escHtml(ureaLine.nutrient || 'Urea 46-0-0')} at ${escHtml(ureaLine.estCadTonne || `~$${cb.ureaCadTonne || 1032} CAD/t`)} · MAP ~$${Number(cb.mapCadTonne || 1580).toLocaleString()}</li>
+          <li><strong>#1 Net Margin:</strong> ${topCropSign}$${Math.abs(Math.round(topCrop.net))}/ac (BE ${escHtml(topCrop.bePriceStr)} at ${escHtml(topCrop.bidStr)})</li>
+          ${runnerCrop ? `<li><strong>#2 Zone Crop:</strong> ${escHtml(runnerCrop.name)} (${runnerCrop.net >= 0 ? '+' : '-'}$${Math.abs(Math.round(runnerCrop.net))}/ac · BE ${escHtml(runnerCrop.bePriceStr)})</li>` : ''}
+          <li><strong>Fertilizer Baseline:</strong> ${escHtml(ureaLine.nutrient || 'Urea 46-0-0')} at ${escHtml(ureaDisp)} · MAP ${escHtml(mapDisp)}</li>
         </ul>
         <div class="zone-card-foot">
           <span class="badge badge-neutral">2027 Simulator Loaded</span>
@@ -4732,7 +4784,17 @@
         let triggerText = c.trigger || c.numbers || c.threshold || c.metric || '';
         let whyText = c.why || c.rationale || c.reason || c.detail || c.summary || '';
         if (/^Canola$/i.test(titleText)) {
-          triggerText = `ICE Jan $${core.canola.futuresCadTonne.toFixed(2)}/t · PDQ SK $${core.canola.skSpotLowBu.toFixed(2)}–$${core.canola.skSpotHighBu.toFixed(2)}`;
+          const U = window.BalerUnits;
+          const u = U ? U.getUnit() : 'bu';
+          if (U) {
+            const futU = U.convertPrice(core.canola.futuresCadTonne, 't', u, 'canola');
+            const loU = U.convertPrice(core.canola.skSpotLowBu, 'bu', u, 'canola');
+            const hiU = U.convertPrice(core.canola.skSpotHighBu, 'bu', u, 'canola');
+            const spDec = u === 't' ? 0 : (u === 'lb' ? 3 : 2);
+            triggerText = `ICE ${U.formatPrice(futU, u, 'canola', { withUnit: true })} · PDQ SK ${U.formatPrice(loU, u, 'canola', { decimals: spDec })}–${U.formatPrice(hiU, u, 'canola', { decimals: spDec, withUnit: true })}`;
+          } else {
+            triggerText = `ICE Jan $${core.canola.futuresCadTonne.toFixed(2)}/t · PDQ SK $${core.canola.skSpotLowBu.toFixed(2)}–$${core.canola.skSpotHighBu.toFixed(2)}`;
+          }
           whyText = String(whyText).replace(/~\d+\.\d+% prime/, `~${core.prime.rate.toFixed(2)}% prime`);
         } else if (/^Weather/i.test(titleText) && core.weatherAlerts.triggerSummary) {
           triggerText = core.weatherAlerts.triggerSummary;
@@ -5577,6 +5639,8 @@
     const noteEl = document.getElementById('input-baselines-note');
     const tbody = document.getElementById('fertilizers-tbody');
     const strip = document.getElementById('per-acre-baselines');
+    const U = window.BalerUnits;
+    const gUnit = U ? U.getUnit() : 'bu';
 
     if (noteEl) {
       noteEl.textContent = ib.note || '';
@@ -5590,36 +5654,110 @@
     }
     if (tbody) {
       tbody.innerHTML = (ib.fertilizers || [])
-        .map(
-          (f) => `
+        .map((f) => {
+          let cadDisp = String(f.estCadTonne || '');
+          if (U && gUnit === 'lb') {
+            const m = cadDisp.match(/\$([0-9,]+(?:\.[0-9]+)?)/);
+            if (m) {
+              const cadT = Number(m[1].replace(/,/g, ''));
+              if (Number.isFinite(cadT) && cadT > 50) {
+                cadDisp = `${cadDisp} · $${(cadT / U.LB_PER_TONNE).toFixed(3)}/lb`;
+              }
+            }
+          }
+          return `
           <tr>
             <td>
               <strong>${escHtml(f.nutrient)}</strong>
               ${renderCredibilityMeta(f)}
             </td>
             <td class="mono">${escHtml(f.usdShortTon)}</td>
-            <td class="mono"><strong>${escHtml(f.estCadTonne)}</strong></td>
+            <td class="mono"><strong>${escHtml(cadDisp)}</strong></td>
             <td><span class="badge ${toneBadgeClass(f.tone)}">${escHtml(f.yoy)}</span></td>
             <td>${escHtml(f.expectation)}</td>
           </tr>
-        `
-        )
+        `;
+        })
         .join('');
     }
     if (strip) {
+      const fmtScicBaseNote = (rawNote) => {
+        const s = String(rawNote || '');
+        if (!U || gUnit === 'bu' || !/2026 SCIC base:/i.test(s)) return s;
+        const mapCrop = [
+          ['Canola', 'canola', 14.06],
+          ['Flax', 'flax', 16.52],
+          ['CWRS', 'cwrs', 6.92],
+          ['Peas', 'peas', 7.67],
+          ['Barley', 'barley', 4.79],
+        ];
+        const convList = mapCrop
+          .map(([lbl, key, valBu]) => `${lbl} ${U.formatPrice(U.convertPrice(valBu, 'bu', gUnit, key), gUnit, key, { decimals: gUnit === 't' ? 0 : 3, withUnit: true })}`)
+          .join(', ');
+        return `SCIC 60% gov cost-share (2026 SCIC base in ${gUnit}: ${convList}).`;
+      };
       strip.innerHTML = (ib.perAcreBaselines || [])
         .map(
           (b) => `
           <div class="baseline-card">
             <span class="baseline-label">${escHtml(b.label)}</span>
             <span class="baseline-val">${escHtml(b.value)}</span>
-            <p class="baseline-note">${escHtml(b.note)}</p>
+            <p class="baseline-note">${escHtml(fmtScicBaseNote(b.note))}</p>
             ${b.sourceUrl ? `<div style="margin-top:auto;padding-top:4px;">${renderSourceLink(b.sourceUrl, b.sourceLabel || 'Source')}</div>` : ''}
           </div>
         `
         )
         .join('');
     }
+  }
+
+  let activeSimUnit = 'bu';
+  let activeSimCropId = 'canola';
+
+  function syncSimCropOptionsUnit(ed, targetUnit) {
+    const cropEl = document.getElementById('sim-crop');
+    const cb = (ed && ed.cropBudgets) || {};
+    const crops = Array.isArray(cb.crops) ? cb.crops : [];
+    if (!cropEl || !crops.length) return;
+    const prevVal = cropEl.value;
+    const U = window.BalerUnits;
+    const u = U ? U.normalizeUnit(targetUnit) : (targetUnit || 'bu');
+    Array.from(cropEl.options).forEach((opt) => {
+      const c = crops.find((x) => x.id === opt.value);
+      if (c) opt.textContent = `${c.name} ($/${u})`;
+    });
+    if (prevVal) cropEl.value = prevVal;
+  }
+
+  function syncSimInputsToUnit(targetUnit, ed) {
+    const U = window.BalerUnits;
+    const yieldInput = document.getElementById('sim-yield');
+    const priceInput = document.getElementById('sim-price');
+    const yieldLabel = document.getElementById('sim-yield-label');
+    const priceLabel = document.getElementById('sim-price-label');
+    const cropEl = document.getElementById('sim-crop');
+    if (!U || !yieldInput || !priceInput) return;
+
+    const nextU = U.normalizeUnit(targetUnit);
+    const cropKey = U.resolveCropKey((cropEl && cropEl.value) || activeSimCropId || 'canola');
+    if (nextU !== activeSimUnit) {
+      const curY = parseFloat(yieldInput.value);
+      const curP = parseFloat(priceInput.value);
+      if (Number.isFinite(curY)) {
+        const nextY = U.convertYield(curY, activeSimUnit, nextU, cropKey);
+        if (nextY != null) yieldInput.value = nextU === 't' ? nextY.toFixed(2) : (nextU === 'lb' ? Math.round(nextY) : Number(nextY.toFixed(1)));
+      }
+      if (Number.isFinite(curP)) {
+        const nextP = U.convertPrice(curP, activeSimUnit, nextU, cropKey);
+        if (nextP != null) priceInput.value = nextP.toFixed(nextU === 'lb' ? 3 : 2);
+      }
+      activeSimUnit = nextU;
+    }
+    yieldInput.step = nextU === 't' ? '0.05' : (nextU === 'lb' ? '25' : '1');
+    priceInput.step = nextU === 't' ? '5' : (nextU === 'lb' ? '0.01' : '0.05');
+    if (yieldLabel) yieldLabel.textContent = `Target Yield (${nextU}/ac)`;
+    if (priceLabel) priceLabel.textContent = `Target Price ($/${nextU})`;
+    syncSimCropOptionsUnit(ed || getActiveEdition(), nextU);
   }
 
   function loadSimBaseline(ed, zone, cropId) {
@@ -5636,21 +5774,32 @@
     zoneEl.value = targetZone;
     cropEl.value = crop.id;
 
+    const U = window.BalerUnits;
+    const nativeU = crop.unit || 'bu';
+    const gUnit = U ? U.getUnit() : nativeU;
+    const cKey = U ? U.resolveCropKey(crop.id || crop.name) : 'canola';
+    const yieldVal = U ? U.convertYield(zb.yield ?? 40, nativeU, gUnit, cKey) : (zb.yield ?? 40);
+    const priceVal = U ? U.convertPrice(Number(crop.currentBid ?? 10), nativeU, gUnit, cKey) : Number(crop.currentBid ?? 10);
+
+    activeSimUnit = gUnit;
+    activeSimCropId = crop.id;
+
     const yieldLabel = document.getElementById('sim-yield-label');
     const priceLabel = document.getElementById('sim-price-label');
     const yieldInput = document.getElementById('sim-yield');
     const priceInput = document.getElementById('sim-price');
 
-    if (yieldLabel) yieldLabel.textContent = `Target Yield (${crop.unit}/ac)`;
-    if (priceLabel) priceLabel.textContent = `Target Price ($/${crop.unit})`;
+    if (yieldLabel) yieldLabel.textContent = `Target Yield (${gUnit}/ac)`;
+    if (priceLabel) priceLabel.textContent = `Target Price ($/${gUnit})`;
     if (yieldInput) {
-      yieldInput.step = crop.unit === 'lb' ? '25' : '1';
-      yieldInput.value = zb.yield ?? 40;
+      yieldInput.step = gUnit === 't' ? '0.05' : (gUnit === 'lb' ? '25' : '1');
+      yieldInput.value = gUnit === 't' ? Number(yieldVal).toFixed(2) : (gUnit === 'lb' ? Math.round(yieldVal) : Number(Number(yieldVal).toFixed(1)));
     }
     if (priceInput) {
-      priceInput.step = crop.unit === 'lb' ? '0.01' : '0.05';
-      priceInput.value = Number(crop.currentBid ?? 10).toFixed(2);
+      priceInput.step = gUnit === 't' ? '5' : (gUnit === 'lb' ? '0.01' : '0.05');
+      priceInput.value = Number(priceVal).toFixed(gUnit === 'lb' ? 3 : 2);
     }
+    syncSimCropOptionsUnit(ed, gUnit);
 
     const setVal = (id, v) => {
       const el = document.getElementById(id);
@@ -5672,9 +5821,16 @@
     const outEl = document.getElementById('sim-output');
     if (!outEl) return;
 
+    const U = window.BalerUnits;
     const cropId = document.getElementById('sim-crop')?.value;
     const crop = crops.find((c) => c.id === cropId) || crops[0] || { id: 'canola', name: 'Canola', unit: 'bu', scicBase: 14.06 };
-    const unit = crop.unit || 'bu';
+    activeSimCropId = crop.id;
+    const nativeU = crop.unit || 'bu';
+    const unit = U ? U.getUnit() : nativeU;
+    const cKey = U ? U.resolveCropKey(crop.id || crop.name) : 'canola';
+    if (U && unit !== activeSimUnit) {
+      syncSimInputsToUnit(unit, targetEd);
+    }
 
     const readNum = (id, fallback = 0) => {
       const n = parseFloat(document.getElementById(id)?.value);
@@ -5699,18 +5855,24 @@
     const beTotal = yieldVal > 0 ? totalCost / yieldVal : 0;
     const beVar = yieldVal > 0 ? varCost / yieldVal : 0;
 
-    const fmtUnit = (v, decimals) => `$${v.toFixed(decimals)}/${unit}`;
     const beDecimals = unit === 'lb' ? 3 : 2;
+    const fmtUnit = (v, decimals) => `$${v.toFixed(decimals)}/${unit}`;
     const signedDollar = (v) => `${v >= 0 ? '+' : '-'}$${Math.abs(Math.round(v)).toLocaleString()}`;
 
-    const scicBase = Number(crop.scicBase) || 0;
+    const rawScicBase = Number(crop.scicBase) || 0;
+    const scicBase = U ? U.convertPrice(rawScicBase, nativeU, unit, cKey) : rawScicBase;
     const scicDiff = priceVal - scicBase;
-    const scicDiffStr = `${scicDiff >= 0 ? '+' : '-'}$${Math.abs(scicDiff).toFixed(2)}/${unit}`;
+    const scicDiffStr = `${scicDiff >= 0 ? '+' : '-'}$${Math.abs(scicDiff).toFixed(beDecimals)}/${unit}`;
 
     const ureaCad = Number(cb.ureaCadTonne) || 1032;
     const mapCad = Number(cb.mapCadTonne) || 1580;
-    const ureaBarter = priceVal > 0 ? `${Math.round(ureaCad / priceVal).toLocaleString()} ${unit}/t` : 'n/a';
-    const mapBarter = priceVal > 0 ? `${Math.round(mapCad / priceVal).toLocaleString()} ${unit}/t` : 'n/a';
+    const fmtBarter = (cadT) => {
+      if (!(priceVal > 0)) return 'n/a';
+      const qty = cadT / priceVal;
+      return unit === 't' ? `${qty.toFixed(2)} t/t` : `${Math.round(qty).toLocaleString()} ${unit}/t`;
+    };
+    const ureaBarter = fmtBarter(ureaCad);
+    const mapBarter = fmtBarter(mapCad);
 
     const ok = netMargin >= 0;
     const cashOk = cashMargin >= 0;
@@ -5734,12 +5896,12 @@
         </div>
         <div class="sim-kpi">
           <div class="sim-kpi-label">SCIC 2026 Insured Base</div>
-          <div class="sim-kpi-val">${fmtUnit(scicBase, 2)}</div>
+          <div class="sim-kpi-val">${fmtUnit(scicBase, beDecimals)}</div>
           <div class="sim-kpi-sub">Target bid is ${scicDiffStr} vs. SCIC base</div>
         </div>
       </div>
       <div class="sim-barter-box">
-        <strong>Fertilizer Barter Cost at $${priceVal.toFixed(2)}/${escHtml(unit)}</strong>
+        <strong>Fertilizer Barter Cost at $${priceVal.toFixed(beDecimals)}/${escHtml(unit)}</strong>
         <div class="calc-row">
           <span>1 metric tonne Urea ($${ureaCad.toLocaleString()} CAD/t)</span>
           <strong class="mono">${ureaBarter}</strong>
@@ -5764,11 +5926,13 @@
     const zoneEl = document.getElementById('sim-zone');
     if (!cropEl || !zoneEl || !crops.length) return;
 
+    const U = window.BalerUnits;
+    const gUnit = U ? U.getUnit() : 'bu';
     const prevCrop = cropEl.value;
     const isNewEdition = cropEl.dataset.editionId !== ed.meta.id;
     if (isNewEdition || !cropEl.options.length) {
       cropEl.innerHTML = crops
-        .map((c) => `<option value="${escHtml(c.id)}">${escHtml(c.name)} ($/${escHtml(c.unit)})</option>`)
+        .map((c) => `<option value="${escHtml(c.id)}">${escHtml(c.name)} ($/${escHtml(gUnit)})</option>`)
         .join('');
       cropEl.dataset.editionId = ed.meta.id;
       const chosenCrop = crops.some((c) => c.id === prevCrop) ? prevCrop : 'canola';
@@ -6645,49 +6809,61 @@
     if (els.grainPlaybook) {
       const primeTxt = `${Number(core.prime?.rate || 4.95).toFixed(2)}%`;
       const fxTxt = `${Number(core.fx?.usdPerCad || 0.6974).toFixed(4)} / ${Number(core.fx?.cadPerUsd || 1.4339).toFixed(4)}`;
+      const fmtP = (val, fromU, cKey, opts = {}) => (
+        U ? U.formatPrice(U.convertPrice(val, fromU, u, cKey), u, cKey, { withUnit: true, ...opts }) : `$${Number(val).toFixed(2)}/${fromU}`
+      );
+      const fmtR = (lo, hi, fromU, cKey) => (
+        U
+          ? `${U.formatPrice(U.convertPrice(lo, fromU, u, cKey), u, cKey)}–${U.formatPrice(U.convertPrice(hi, fromU, u, cKey), u, cKey, { withUnit: true })}`
+          : `$${Number(lo).toFixed(2)}–$${Number(hi).toFixed(2)}/${fromU}`
+      );
+      const fmtY = (val, fromU, cKey) => (
+        U ? U.formatYield(U.convertYield(val, fromU, u, cKey), u, cKey, { withUnit: true }) : `${val} ${fromU}/ac`
+      );
+      const canolaCarryMo = fmtP(0.11, 'bu', 'canola');
       const cropPlaybooks = {
-        canola: crops.playbook && crops.playbook.length ? crops.playbook : [
-          `Set GTC targets into May–Jul PDQ Canola carry ($16.69–$17.16/bu) while ICE Mar '27 trades rangebound near $790/t.`,
-          `At ~${primeTxt} prime, test bin carry vs. interest (~$0.11/bu/mo) using the Grain Carry Calculator above or offset interest with 0% APP.`,
+        canola: (u === 'bu' && crops.playbook && crops.playbook.length) ? crops.playbook : [
+          `Set GTC targets into May–Jul PDQ Canola carry (${fmtR(16.69, 17.16, 'bu', 'canola')}) while ICE Mar '27 trades near ${fmtP(core.canola.futuresCadTonne || 791.2, 't', 'canola')}.`,
+          `At ~${primeTxt} prime, test bin carry vs. interest (~${canolaCarryMo}/mo) using the Grain Carry Calculator above or offset interest with 0% APP.`,
           `Track the BoC CAD/USD rate (${fxTxt}) alongside Vancouver export basis when evaluating local SK crusher specials.`,
         ],
         wheat: [
-          `Pull elevator protein spreads (13.5% vs. 14.5% CWRS) before pricing — blending high-protein bins can add $0.20–$0.40/bu.`,
+          `Pull elevator protein spreads (13.5% vs. 14.5% CWRS) before pricing — blending high-protein bins can add ${fmtR(0.20, 0.40, 'bu', 'cwrs')}.`,
           `Use the Grain Carry Calculator above at ~${primeTxt} prime to confirm Apr–May deferred CWRS bids beat winter storage and interest costs.`,
           `Watch MGEX HRS futures alongside the BoC CAD/USD rate (${fxTxt}) for basis narrowing opportunities in late winter.`,
         ],
         durum: [
-          `Because Durum has no liquid futures exchange, layer staggered GTC FOB farm targets ($8.50–$9.00+/bu) for #1/#2 CWAD 13.0%+ lots.`,
+          `Because Durum has no liquid futures exchange, layer staggered GTC FOB farm targets (${fmtR(8.50, 9.00, 'bu', 'durum')}+) for #1/#2 CWAD 13.0%+ lots.`,
           `Confirm CGC grade, HVK %, and DON/vomitoxin lab specs on every bin before signing firm deferred delivery contracts.`,
-          `Compare off-spec feed durum bids ($6.00–$6.25/bu) against local feed barley pricing before discounting borderline milling lots.`,
+          `Compare off-spec feed durum bids (${fmtR(6.00, 6.25, 'bu', 'durum')}) against local feed barley pricing before discounting borderline milling lots.`,
         ],
         peas: [
-          `Consider locking 10–15 bu/ac of 2027 new-crop yellow peas on Act-of-God (AOG) contracts ($10.50–$11.00/bu) to de-risk tariff swings.`,
+          `Consider locking ${fmtY(10, 'bu', 'peas')}–${fmtY(15, 'bu', 'peas')} of 2027 new-crop yellow peas on Act-of-God (AOG) contracts (${fmtR(10.50, 11.00, 'bu', 'peas')}) to de-risk tariff swings.`,
           `Keep green pea samples graded for bleach % and split tolerance — top #2 green lots carry a reliable spread over off-spec feed peas.`,
           `Avoid bare short forward contracts on pulses; insist on AOG clauses given Saskatchewan drought and import duty volatility.`,
         ],
         barley: [
-          `Lab-test germination, chitting, and protein before selling as feed — selected malt barley (~$6.25/bu) pays a ~$1.00+/bu premium over feed.`,
-          `Compare FOB farm feed barley ($5.00–$5.25/bu) against Lethbridge delivered values minus your local Super-B freight rate.`,
+          `Lab-test germination, chitting, and protein before selling as feed — selected malt barley (~${fmtP(6.25, 'bu', 'barley')}) pays a ~${fmtP(1.00, 'bu', 'barley')}+ premium over feed.`,
+          `Compare FOB farm feed barley (${fmtR(5.00, 5.25, 'bu', 'barley')}) against Lethbridge delivered values minus your local Super-B freight rate.`,
           `Verify test weight (48 lb/bu minimum) on 2026 bins early, as buyers discount light-bushel-weight barley sharply.`,
         ],
         oats: [
           `Always verify quotes on the official Canadian Imperial 34 lb/bu standard (64.84 bu/t) — never confuse with the US 32 lb/bu standard.`,
-          `Confirm mill glyphosate-free declarations and heavy test weights early to capture East SK $4.50–$5.00/bu milling premiums.`,
-          `Compare spot milling slots against 2027 new-crop bids ($4.00/bu) in the Carry Calculator before holding bins past spring road bans.`,
+          `Confirm mill glyphosate-free declarations and heavy test weights early to capture East SK ${fmtR(4.50, 5.00, 'bu', 'oats')} milling premiums.`,
+          `Compare spot milling slots against 2027 new-crop bids (${fmtP(4.00, 'bu', 'oats')}) in the Carry Calculator before holding bins past spring road bans.`,
         ],
         lentils: [
-          `Price red lentils ($0.22–$0.24/lb) and large greens ($0.30–$0.32/lb) in staged FOB farm slices rather than single-day sales.`,
+          `Price red lentils (${fmtR(0.22, 0.24, 'lb', 'lentils')}) and large greens (${fmtR(0.30, 0.32, 'lb', 'lentils')}) in staged FOB farm slices rather than single-day sales.`,
           `Watch Australian lentil harvest competition and Indian pulse import policy headlines for sharp short-term FOB rallies.`,
           `Test 2027 seed germination and Ascochyta disease levels early on bin-run pulse seed lots before committing inventory.`,
         ],
         flax: [
-          `Flax carries strong seasonal winter premiums — test Moose Jaw/SK Feb–Apr deferred bids ($16.78–$17.25/bu) in the Carry Calculator above.`,
+          `Flax carries strong seasonal winter premiums — test Moose Jaw/SK Feb–Apr deferred bids (${fmtR(16.78, 17.25, 'bu', 'flax')}) in the Carry Calculator above.`,
           `Clean and grade #1 brown flax samples cleanly; dockage and frost-damaged lots face steeper broker discounts than tight #1 milling specs.`,
-          `Place firm GTC FOB farm targets above $17.00/bu rather than chasing thin daily spot bids.`,
+          `Place firm GTC FOB farm targets above ${fmtP(17.00, 'bu', 'flax')} rather than chasing thin daily spot bids.`,
         ],
       };
-      const pbList = (!marketsAdviceShowAll && cropPlaybooks[selId]) ? cropPlaybooks[selId] : (crops.playbook || cropPlaybooks.canola);
+      const pbList = (!marketsAdviceShowAll && cropPlaybooks[selId]) ? cropPlaybooks[selId] : ((u === 'bu' && crops.playbook) ? crops.playbook : cropPlaybooks.canola);
       els.grainPlaybook.innerHTML = pbList.map((p) => `<li>${escHtml(p)}</li>`).join('');
     }
   }
@@ -6755,6 +6931,31 @@
         })
         .join('');
     }
+  }
+
+  function renderSlsWeightsTable(ed) {
+    if (!els.slsWeightsTbody) return;
+    const liv = (ed && ed.livestock) || {};
+    const U = window.BalerUnits;
+    const gUnit = U ? U.getUnit() : 'bu';
+    const liveU = gUnit === 'lb' ? 'lb' : 'cwt';
+    const tbl = els.slsWeightsTbody.closest('table');
+    if (tbl) {
+      const ths = tbl.querySelectorAll('thead th');
+      if (ths[1]) ths[1].textContent = `Steers ($/${liveU})`;
+      if (ths[2]) ths[2].textContent = `Heifers ($/${liveU})`;
+    }
+    els.slsWeightsTbody.innerHTML = (liv.slsWeights || [])
+      .map(
+        (w) => `
+        <tr>
+          <td><strong>${escHtml(w.weight)}</strong></td>
+          <td class="mono num-col">${escHtml(formatSlsRangeInUnit(w.steers, liveU))}</td>
+          <td class="mono num-col">${escHtml(formatSlsRangeInUnit(w.heifers, liveU))}</td>
+        </tr>
+      `
+      )
+      .join('');
   }
 
   function renderStructuredIssue(ed) {
@@ -6826,17 +7027,7 @@
         .join('');
       upsertLinkRow(els.livestockSummaryDate.parentElement, 'livestock-source-links', livLinks, 'margin-top:6px;');
     }
-    els.slsWeightsTbody.innerHTML = (liv.slsWeights || [])
-      .map(
-        (w) => `
-        <tr>
-          <td><strong>${escHtml(w.weight)}</strong></td>
-          <td class="mono num-col">${escHtml(w.steers)}</td>
-          <td class="mono num-col">${escHtml(w.heifers)}</td>
-        </tr>
-      `
-      )
-      .join('');
+    renderSlsWeightsTable(ed);
     els.livestockBenchmarks.innerHTML = (liv.benchmarks || [])
       .map((b) => {
         const parts = String(b.value || '')
@@ -9022,12 +9213,19 @@
       syncButtons(nextU);
       const ed = getActiveEdition();
       if (ed) {
+        renderMacroWire(ed);
+        renderZoneSummary(ed);
+        renderWeeklyCalls(ed);
         renderMarketsBenchmarks(ed);
         renderCropsTable(ed);
+        renderSlsWeightsTable(ed);
         syncMarketsCalculators(ed, getSelectedMarketCommodity(), false);
+        renderInputBaselines(ed);
+        updateProfitSim(ed);
       } else {
         updateCarryCalc();
         updateCattleMarketCalc();
+        updateProfitSim();
       }
     });
 

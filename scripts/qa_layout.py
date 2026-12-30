@@ -710,15 +710,29 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     if label == "desktop":
                         page.screenshot(path=str(screenshots_dir / "desktop_markets.png"))
 
-                # Verify unified global unit switcher (bu -> t -> lb -> bu) updates ALL #markets surfaces cleanly & accurately
+                # Verify unified global unit switcher (bu -> t -> lb -> bu) updates ALL pages cleanly & accurately
                 unit_chk = page.evaluate(
                     """() => {
                         const results = {};
                         for (const u of ['bu', 't', 'lb', 'bu']) {
                             const btn = document.querySelector(`#global-unit-switcher [data-global-unit="${u}"]`);
                             if (btn) btn.click();
+                            const macroTxt = (document.getElementById('macro-wire')?.textContent || '');
+                            const sumKpiTxt = (document.getElementById('bai-dash-kpis')?.textContent || '');
+                            const zoneTxt = (document.getElementById('zone-kpi-strip')?.textContent || '');
+                            const callsTxt = (document.getElementById('weekly-calls-grid')?.textContent || '');
                             const txt = (document.getElementById('markets')?.textContent || '');
-                            const hasBad = /\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(txt);
+                            const simPriceLbl = (document.getElementById('sim-price-label')?.textContent || '');
+                            const simYieldLbl = (document.getElementById('sim-yield-label')?.textContent || '');
+                            const simOutTxt = (document.getElementById('sim-output')?.textContent || '');
+                            const ecoKpiTxt = (document.getElementById('bai-eco-kpi-strip')?.textContent || '');
+                            const ecoBeTxt = (document.getElementById('eco-be-output')?.textContent || '');
+                            const ecoRiskTxt = (document.getElementById('eco-risk-output')?.textContent || '');
+                            const ecoRiskLbl = (document.querySelector('label[for="eco-risk-price-delta"]')?.textContent || '');
+                            const ecoRotLbl = (document.querySelector('label[for="eco-rot-1-price"]')?.textContent || '');
+                            const weeklyTxt = (document.getElementById('bai-weekly-report-body')?.textContent || '');
+                            const allTxt = [macroTxt, sumKpiTxt, zoneTxt, callsTxt, txt, simOutTxt, ecoKpiTxt, ecoBeTxt, ecoRiskTxt, weeklyTxt].join(' ');
+                            const hasBad = /\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(allTxt);
                             const fcHdr = (document.querySelector('#bai-market-terminal .bai-term-fc-table thead')?.textContent || '');
                             const carryLbl = (document.getElementById('carry-spot-label')?.textContent || '');
                             const cropsHtml = (document.getElementById('crops-tbody')?.textContent || '');
@@ -730,7 +744,24 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             const maxSvgPrice = svgPrices.length ? Math.max(...svgPrices) : null;
                             const active = btn ? btn.classList.contains('is-active') : false;
                             if (u !== 'bu' || !results.bu) {
-                                results[u] = { active, hasBad, fcHdr, carryLbl, maxSvgPrice, hasUnitInCrops: cropsHtml.includes(`/${u}`) || u === 'bu' };
+                                results[u] = {
+                                    active,
+                                    hasBad,
+                                    fcHdr,
+                                    carryLbl,
+                                    maxSvgPrice,
+                                    hasUnitInCrops: cropsHtml.includes(`/${u}`) || u === 'bu',
+                                    macroHasUnit: macroTxt.includes(`/${u}`),
+                                    dashKpiHasUnit: sumKpiTxt.includes(`/${u}`),
+                                    zoneHasUnit: zoneTxt.includes(`/${u}`),
+                                    simLabelsOk: simPriceLbl.includes(`/${u}`) && simYieldLbl.includes(`${u}/ac`),
+                                    simOutHasUnit: simOutTxt.includes(`/${u}`),
+                                    ecoKpiHasUnit: ecoKpiTxt.includes(`/${u}`),
+                                    ecoBeHasUnit: ecoBeTxt.includes(`/${u}`) && ecoBeTxt.includes(`${u}/ac`),
+                                    ecoRiskHasUnit: ecoRiskTxt.includes(`/${u}`) && ecoRiskLbl.includes(`/${u}`),
+                                    ecoRotHasUnit: ecoRotLbl.includes(`/${u}`),
+                                    weeklyHasUnit: weeklyTxt.includes(`/${u}`),
+                                };
                             }
                         }
                         return results;
@@ -740,6 +771,9 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     ur = unit_chk.get(uk) or {}
                     if not ur.get("active") or ur.get("hasBad"):
                         errors.append(f"[{label}] Global unit switcher failed on '{uk}': {ur}")
+                    for field in ("macroHasUnit", "dashKpiHasUnit", "zoneHasUnit", "simLabelsOk", "simOutHasUnit", "ecoKpiHasUnit", "ecoBeHasUnit", "ecoRiskHasUnit", "ecoRotHasUnit", "weeklyHasUnit"):
+                        if not ur.get(field):
+                            errors.append(f"[{label}] Global unit switcher '{uk}' failed cross-page check '{field}': {ur}")
                 bu_max = (unit_chk.get("bu") or {}).get("maxSvgPrice")
                 t_max = (unit_chk.get("t") or {}).get("maxSvgPrice")
                 lb_max = (unit_chk.get("lb") or {}).get("maxSvgPrice")
