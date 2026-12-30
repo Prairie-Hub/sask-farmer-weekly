@@ -1006,10 +1006,10 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     """() => {
                         const holisticBefore = document.querySelector('#bai-portfolio-holistic-card')?.textContent || '';
                         const hasHolisticPie = Boolean(document.querySelector('#bai-portfolio-holistic-card svg.bai-land-pie-svg'));
-                        const before = document.querySelectorAll('#bai-farm-list .bai-saved-row').length;
+                        const before = document.querySelectorAll('#bai-farm-list tbody tr').length;
                         const dupBtn = document.querySelector('#bai-farm-list [data-dup-farm]');
                         if (dupBtn) dupBtn.click();
-                        const after = document.querySelectorAll('#bai-farm-list .bai-saved-row').length;
+                        const after = document.querySelectorAll('#bai-farm-list tbody tr').length;
                         const holisticAfter = document.querySelector('#bai-portfolio-holistic-card')?.textContent || '';
                         const hasCopy = (document.getElementById('bai-farm-list')?.textContent || '').includes('(Copy)');
                         const hasLandSummary = Boolean(holisticAfter.includes('Owned') && !document.getElementById('bai-farm-profile-form'));
@@ -1089,7 +1089,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         if (openPortBtn) openPortBtn.click();
                         const fpSection = document.getElementById('farm-profiles');
                         const onFp = Boolean(fpSection && (fpSection.classList.contains('is-active') || window.location.hash === '#farm-profiles'));
-                        const btn = document.querySelector('#farm-profiles [data-open-farm-wizard]:not([data-wizard-mode="new"])');
+                        const btn = document.querySelector('#bai-farm-list [data-studio-farm]');
                         if (btn) btn.click();
                         const modal = document.getElementById('bai-farm-wizard-modal');
                         const rollup = document.getElementById('bai-wiz-s1-rollup')?.textContent || '';
