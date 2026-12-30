@@ -3698,7 +3698,13 @@
               <div id="bai-eco-bar-chart"></div>
             </article>
             <article class="panel">
-              <h3 id="bai-eco-donut-title" style="margin:0 0 10px;">Expense Breakdown (Per Acre)</h3>
+              <div class="bai-bento-head" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;align-items:center;">
+                <h3 id="bai-eco-donut-title" style="margin:0;">Expense Breakdown (Per Acre)</h3>
+                <div class="bai-eco-donut-mode" role="group" aria-label="Economics donut view" style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="pill is-active" data-eco-donut-mode="expense">Expense Mix</button>
+                  <button type="button" class="pill" data-eco-donut-mode="composition">Portfolio Mix</button>
+                </div>
+              </div>
               <div id="bai-eco-donut-chart"></div>
             </article>
           </div>
@@ -4094,6 +4100,7 @@
               </div>
             </div>
             <div id="bai-portfolio-holistic-card" class="bai-holistic-card" aria-live="polite"></div>
+            <div id="bai-portfolio-composition-card" class="bai-note-box" style="margin:12px 0;" aria-live="polite"></div>
             <div id="bai-farm-list" class="bai-compact-list"></div>
             <div id="bai-portfolio-compare" class="bai-compare-card hidden" aria-live="polite"></div>
             <div id="bai-fp-agro-climate" class="bai-fp-agro-climate" aria-live="polite"></div>
@@ -4570,7 +4577,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-edc8ee28"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-22f0a326"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-6af50cb9"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>
