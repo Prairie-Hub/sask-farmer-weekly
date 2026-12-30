@@ -3787,15 +3787,11 @@
             <div id="eco-ent-cattle-panel" class="hidden" role="tabpanel">
               <div id="bai-eco-live-sync-bar" class="bai-eco-profile-sync" aria-live="polite"></div>
               <div class="bai-live-toolbar">
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm" data-eco-live-class="cow">+ Cow</button>
-                  <button type="button" class="btn btn-sm" data-eco-live-class="calf">+ Calf</button>
-                  <button type="button" class="btn btn-sm" data-eco-live-class="bull">+ Bull</button>
-                  <button type="button" class="btn btn-sm" data-eco-live-class="replacement_heifer">+ Repl. Heifer</button>
-                  <button type="button" class="btn btn-sm" data-eco-live-class="backgrounder">+ Backgrounder</button>
-                  <button type="button" class="btn btn-sm" data-eco-live-class="fed_cattle">+ Fed Cattle</button>
-                  <button type="button" class="btn btn-sm" data-eco-live-class="cull_cow">+ Cull Cow</button>
-                  <button type="button" class="btn btn-sm" data-eco-live-class="custom">+ Custom Species</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <select id="eco-live-species" aria-label="Select livestock species" style="min-width:140px;max-width:100%;"></select>
+                  <select id="eco-live-class" aria-label="Select animal class or stage" style="min-width:165px;max-width:100%;"></select>
+                  <input id="eco-live-custom-species" type="text" maxlength="40" class="hidden" placeholder="e.g. Ostrich, Elk, Horses" aria-label="Custom species name" style="min-width:160px;max-width:100%;" />
+                  <button type="button" id="eco-live-add-btn" class="btn btn-sm btn-primary">+ Add Livestock</button>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button type="button" id="eco-live-sync-prices" class="btn btn-sm">Sync Live SLS / Canfax Prices</button>
@@ -4559,12 +4555,12 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-28-edfedf9e"></script>
+  <script src="./lib/economics.js?v=2026-12-28-57063b35"></script>
   <script src="./lib/market-adapters.js?v=2026-12-28-b5eaf174"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-edc8ee28"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-dd40427d"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-15b21e27"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>

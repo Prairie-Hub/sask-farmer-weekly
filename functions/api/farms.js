@@ -164,18 +164,40 @@ function sanitizeHerdGroups(rawGroups) {
     const species = cls === 'custom'
       ? cleanStr((g && g.species) || 'Custom', 40)
       : 'Cattle';
+    const subClass = cleanStr((g && g.subClass) || '', 40);
+    const priceUnit = (g && g.priceUnit === 'head') ? 'head' : 'lb';
+    const pricePerHead = g && g.pricePerHead != null && Number(g.pricePerHead) > 0
+      ? clampNum(g.pricePerHead, 1, 100000, null)
+      : null;
+    let sexSplits = null;
+    if (cls === 'custom' && sex === 'mixed' && g && g.sexSplits && typeof g.sexSplits === 'object') {
+      sexSplits = {
+        femaleCount: Math.round(clampNum(g.sexSplits.femaleCount, 0, 50000, 0)),
+        femalePrice: clampNum(g.sexSplits.femalePrice, 0, 100000, 0),
+        maleCount: Math.round(clampNum(g.sexSplits.maleCount, 0, 50000, 0)),
+        malePrice: clampNum(g.sexSplits.malePrice, 0, 100000, 0),
+      };
+    }
+    const splitHeadSum = sexSplits ? (sexSplits.femaleCount + sexSplits.maleCount) : 0;
+    const headCount = splitHeadSum > 0
+      ? splitHeadSum
+      : Math.round(clampNum(g && g.headCount, 0, 50000, 10));
     return {
       id: cleanStr((g && g.id) || `grp_${cls}_${idx + 1}`, 64),
       animalClass: cls,
       species,
+      subClass,
       name: cleanStr((g && g.name) || (cls === 'custom' ? species : defaultLabels[cls]), 80),
-      headCount: Math.round(clampNum(g && g.headCount, 0, 50000, 10)),
+      headCount,
       sex,
       ageMonths: Math.round(clampNum(g && g.ageMonths, 0, 240, defaultAge[cls])),
       weightLb: Math.round(clampNum(g && g.weightLb, cls === 'custom' ? 1 : 60, 3200, defaultWt[cls])),
       role,
       saleMonth: Math.round(clampNum(g && g.saleMonth, 1, 12, cls === 'backgrounder' ? 4 : (cls === 'fed_cattle' ? 5 : (cls === 'cull_cow' ? 11 : 10)))),
+      priceUnit,
       pricePerLb: g && g.pricePerLb != null && Number(g.pricePerLb) > 0 ? clampNum(g.pricePerLb, cls === 'custom' ? 0.05 : 0.3, 25, null) : null,
+      pricePerHead,
+      sexSplits,
       registrationNumber: cleanStr((g && g.registrationNumber) || '', 64),
       lpiEnabled: g ? Boolean(g.lpiEnabled) : (role === 'market' && cls !== 'cull_cow' && cls !== 'custom'),
     };

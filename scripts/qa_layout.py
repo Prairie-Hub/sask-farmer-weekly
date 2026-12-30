@@ -935,7 +935,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         const hasLiveSvg = Boolean(panelCat && panelCat.querySelector('svg'));
                         const hasPidInput = Boolean(document.getElementById('eco-live-pid'));
                         const hasRegInput = Boolean(panelCat && panelCat.querySelector('input[data-live-field="registrationNumber"]'));
-                        const hasClassBtns = document.querySelectorAll('#eco-ent-cattle-panel [data-eco-live-class]').length >= 7;
+                        const hasClassBtns = Boolean(document.getElementById('eco-live-species') && document.getElementById('eco-live-class') && document.getElementById('eco-live-add-btn'));
                         const ovfCat = document.documentElement.scrollWidth > window.innerWidth + 1;
 
                         const tabE = document.querySelector('#economics [data-eco-tab="cashflow"]');
@@ -1156,7 +1156,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         if (catTab) catTab.click();
                         const hasPid = Boolean(document.querySelector('#bai-wiz-live-builder input[data-wiz-lp="premisesId"]'));
                         const hasReg = Boolean(document.querySelector('#bai-wiz-live-builder input[data-wiz-grp-f="registrationNumber"]'));
-                        const hasClassBtns = document.querySelectorAll('#bai-wiz-live-builder [data-wiz-live-class]').length >= 7;
+                        const hasClassBtns = Boolean(document.getElementById('bai-wiz-live-species') && document.getElementById('bai-wiz-live-class') && document.getElementById('bai-wiz-live-add-btn'));
                         const wizBody = document.querySelector('#bai-farm-wizard-modal .bai-wiz-body');
                         if (wizBody) wizBody.scrollTop = 0;
                         return { hasCatTab: Boolean(catTab), hasPid, hasReg, hasClassBtns, overflow: document.documentElement.scrollWidth > window.innerWidth };

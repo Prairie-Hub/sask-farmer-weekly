@@ -415,7 +415,10 @@
       weightLb: 140,
       role: 'market',
       saleMonth: 10,
+      priceUnit: 'lb',
       pricePerLb: 2.50,
+      pricePerHead: null,
+      sexSplits: null,
       registrationNumber: '',
       lpiEnabled: false,
       hayLbPerDay: 4,
@@ -455,7 +458,8 @@
     }
     return [
       createHerdGroup('cow', { id: 'grp_cow_default', headCount: 80, ageMonths: 48, weightLb: 1350 }, benchmarks),
-      createHerdGroup('calf', { id: 'grp_calf_default', headCount: 62, ageMonths: 7, weightLb: 560, saleMonth: 10 }, benchmarks),
+      createHerdGroup('calf', { id: 'grp_steer_calf_default', name: 'Steer Calves', sex: 'steer', headCount: 36, ageMonths: 7, weightLb: 575, saleMonth: 10 }, benchmarks),
+      createHerdGroup('calf', { id: 'grp_heifer_calf_default', name: 'Heifer Calves', sex: 'heifer', headCount: 26, ageMonths: 7, weightLb: 535, saleMonth: 10 }, benchmarks),
       createHerdGroup('replacement_heifer', { id: 'grp_repl_default', headCount: 11, ageMonths: 15, weightLb: 925 }, benchmarks),
       createHerdGroup('bull', { id: 'grp_bull_default', headCount: 3, ageMonths: 36, weightLb: 2050 }, benchmarks),
       createHerdGroup('cull_cow', { id: 'grp_cull_default', headCount: 11, ageMonths: 78, weightLb: 1350, saleMonth: 11 }, benchmarks),
@@ -931,7 +935,20 @@
   function calculateHerdGroup(raw = {}, benchmarks = null, opts = {}) {
     const bm = benchmarks || deriveLiveCattleBenchmarks(null);
     const g = createHerdGroup(raw.animalClass || 'cow', raw, bm);
-    const headCount = Math.round(nonNeg(g.headCount, 0));
+    const hasCustomSplits = Boolean(
+      g.animalClass === 'custom' &&
+      g.sex === 'mixed' &&
+      g.sexSplits &&
+      typeof g.sexSplits === 'object'
+    );
+    const splitFCnt = hasCustomSplits ? Math.round(nonNeg(g.sexSplits.femaleCount, 0)) : 0;
+    const splitMCnt = hasCustomSplits ? Math.round(nonNeg(g.sexSplits.maleCount, 0)) : 0;
+    const splitFPr = hasCustomSplits ? nonNeg(g.sexSplits.femalePrice, 0) : 0;
+    const splitMPr = hasCustomSplits ? nonNeg(g.sexSplits.malePrice, 0) : 0;
+    const isPerHeadCustom = g.animalClass === 'custom' && g.priceUnit === 'head';
+    const headCount = hasCustomSplits && (splitFCnt + splitMCnt) > 0
+      ? (splitFCnt + splitMCnt)
+      : Math.round(nonNeg(g.headCount, 0));
     const emptyArr = () => new Array(12).fill(0);
     const weightLb = nonNeg(g.weightLb, CATTLE_CLASS_TEMPLATES[g.animalClass].weightLb);
     const ageMonths = nonNeg(g.ageMonths, CATTLE_CLASS_TEMPLATES[g.animalClass].ageMonths);
@@ -942,10 +959,25 @@
     const homeGrownFrac = Math.min(1, Math.max(0, nonNeg(opts.homeGrownFeedPct != null ? opts.homeGrownFeedPct : 70, 70) / 100));
     const winterDays = Math.max(60, Math.min(300, nonNeg(opts.winterFeedDays != null ? opts.winterFeedDays : 190, 190)));
 
-    // Live Saskatchewan price per lb by animal class & weight
+    // Live Saskatchewan price per lb by animal class & weight (or custom per-sex/per-head valuation)
     let basePriceLb = g.pricePerLb != null && Number(g.pricePerLb) > 0 ? Number(g.pricePerLb) : null;
     let priceRef = 'Custom';
-    if (basePriceLb == null) {
+    let overrideTotalValue = null;
+    if (hasCustomSplits && (splitFCnt + splitMCnt) > 0) {
+      if (isPerHeadCustom) {
+        overrideTotalValue = round2((splitFCnt * splitFPr + splitMCnt * splitMPr) * priceShock);
+        priceRef = `Split ${splitFCnt}F @ $${splitFPr}/hd · ${splitMCnt}M @ $${splitMPr}/hd`;
+      } else {
+        overrideTotalValue = round2((splitFCnt * weightLb * splitFPr + splitMCnt * weightLb * splitMPr) * priceShock);
+        priceRef = `Split ${splitFCnt}F @ $${splitFPr}/lb · ${splitMCnt}M @ $${splitMPr}/lb`;
+      }
+      basePriceLb = (headCount > 0 && weightLb > 0) ? round2(overrideTotalValue / (headCount * weightLb * (priceShock || 1))) : 0;
+    } else if (isPerHeadCustom && nonNeg(g.pricePerHead, 0) > 0) {
+      const pHd = nonNeg(g.pricePerHead, 0);
+      overrideTotalValue = round2(headCount * pHd * priceShock);
+      priceRef = `$${pHd.toFixed(0)}/hd`;
+      basePriceLb = weightLb > 0 ? round2(pHd / weightLb) : 0;
+    } else if (basePriceLb == null) {
       if (g.animalClass === 'calf' || g.animalClass === 'backgrounder') {
         if (g.sex === 'heifer') {
           basePriceLb = lookupSlsPricePerLb(weightLb, 'heifer', bm);
@@ -974,10 +1006,12 @@
     }
 
     const effPriceLb = round2(basePriceLb * priceShock);
-    const estValuePerHead = role === 'breeding' && g.pricePerLb == null && g.assetValuePerHead
-      ? round2(g.assetValuePerHead * priceShock)
-      : round2(weightLb * effPriceLb);
-    const herdAssetValue = round2(headCount * estValuePerHead);
+    const estValuePerHead = overrideTotalValue != null && headCount > 0
+      ? round2(overrideTotalValue / headCount)
+      : (role === 'breeding' && g.pricePerLb == null && g.assetValuePerHead
+          ? round2(g.assetValuePerHead * priceShock)
+          : round2(weightLb * effPriceLb));
+    const herdAssetValue = overrideTotalValue != null ? overrideTotalValue : round2(headCount * estValuePerHead);
 
     if (headCount <= 0) {
       return {
@@ -1024,7 +1058,9 @@
     // Receipts (only for marketed lots; breeding stock generate asset value & carry maintenance outflows)
     const headMarketed = role === 'market' ? headCount : 0;
     const totalCwtMarketed = role === 'market' ? round2((headMarketed * weightLb) / 100) : 0;
-    let grossReceipts = role === 'market' ? round2(headMarketed * weightLb * effPriceLb) : 0;
+    let grossReceipts = role === 'market'
+      ? (overrideTotalValue != null ? overrideTotalValue : round2(headMarketed * weightLb * effPriceLb))
+      : 0;
     let lpiIndemnityPayout = 0;
     if (applyLpi && totalCwtMarketed > 0) {
       const lpiFloorCwt = g.animalClass === 'fed_cattle'

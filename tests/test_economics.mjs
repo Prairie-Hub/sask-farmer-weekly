@@ -616,13 +616,27 @@ const editionsData = require('../data/editions.json');
   assert.ok(liveRisk.stressed.totalNetCashMargin < liveRisk.base.totalNetCashMargin, 'Adverse cattle/feed shock must lower net cash margin');
   assert.ok(liveRisk.lpiIndemnityPayout >= 0, 'Expected non-negative SCIC LPI indemnity payout under -15% cattle price shock');
 
-  // Detailed Cattle Classes (Cow, Calf, Bull, Repl. Heifer, Backgrounder, Fed Cattle, Cull Cow) + Custom Species (e.g. Sheep, Goats)
+  // Detailed Cattle Classes (Cow, Steer/Heifer Calves, Bull, Repl. Heifer, Backgrounder, Fed Cattle, Cull Cow) + Custom Species (e.g. Sheep, Ostrich)
   assert.ok(econ.CATTLE_CLASS_TEMPLATES && Object.keys(econ.CATTLE_CLASS_TEMPLATES).length === 8, 'Expected 8 livestock class templates (7 cattle + custom)');
   const sheepGrp = econ.createHerdGroup('custom', { species: 'Sheep', name: 'Market Lambs', headCount: 40, weightLb: 110, pricePerLb: 3.10 }, bm);
   assert.equal(sheepGrp.animalClass, 'custom');
   assert.equal(sheepGrp.species, 'Sheep');
+  const ostrichCalc = econ.calculateHerdGroup({
+    animalClass: 'custom',
+    species: 'Ostrich',
+    name: 'Ostrich Flock',
+    sex: 'mixed',
+    role: 'market',
+    weightLb: 250,
+    priceUnit: 'head',
+    sexSplits: { femaleCount: 10, femalePrice: 1200, maleCount: 4, malePrice: 1500 },
+  }, bm);
+  assert.equal(ostrichCalc.headCount, 14, 'Expected headCount=14 from Ostrich sexSplits');
+  assert.equal(ostrichCalc.grossReceipts, 18000, 'Expected grossReceipts=18000 from Ostrich sexSplits');
   const starter = econ.createStarterHerdGroups('cow_calf_80', bm);
-  assert.equal(starter.length, 5, 'Expected 5 starter herd groups');
+  assert.equal(starter.length, 6, 'Expected 6 starter herd groups (Steer + Heifer calves)');
+  assert.equal(starter[1].sex, 'steer', 'Expected starter[1] to be steer calves');
+  assert.equal(starter[2].sex, 'heifer', 'Expected starter[2] to be heifer calves');
   starter[3].registrationNumber = 'CAA-2459910';
   starter[0].registrationNumber = '124000188920001';
   const grpPort = econ.calculateLivestockPortfolio({
