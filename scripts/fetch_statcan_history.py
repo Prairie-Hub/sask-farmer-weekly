@@ -143,8 +143,9 @@ def _seasonal_indices(pts: list[dict], shrink_k: float = 3.0) -> dict[int, float
         v = p["value"]
         if v <= 0:
             continue
-        lo = max(0, i - 6)
-        hi = min(len(vals), i + 6)
+        # Strictly causal trailing 12-month MA (avoids look-ahead bias and right-edge truncation)
+        lo = max(0, i - 11)
+        hi = i + 1
         ma = statistics.mean(vals[lo:hi]) if hi > lo else v
         if ma > 0:
             by_m[int(p["date"].split("-")[1])].append(v / ma)
@@ -200,6 +201,58 @@ def _predict_horizon(
     return preds
 
 
+def _dickey_fuller_t(log_vals: list[float]) -> tuple[float, bool]:
+    """Simple Dickey-Fuller OLS test on Δy_t = α + γ·y_{t-1} + ε_t (5% critical ≈ -2.89)."""
+    if len(log_vals) < 15:
+        return 0.0, True
+    ys = log_vals[:-1]
+    dys = [log_vals[i] - log_vals[i - 1] for i in range(1, len(log_vals))]
+    n = len(ys)
+    x_bar = sum(ys) / n
+    y_bar = sum(dys) / n
+    sxx = sum((x - x_bar) ** 2 for x in ys)
+    if sxx <= 1e-12:
+        return 0.0, True
+    gamma = sum((x - x_bar) * (y - y_bar) for x, y in zip(ys, dys)) / sxx
+    alpha = y_bar - gamma * x_bar
+    rss = sum((y - (alpha + gamma * x)) ** 2 for x, y in zip(ys, dys))
+    se_gamma = math.sqrt(max(1e-18, (rss / max(1, n - 2)) / sxx))
+    t_stat = gamma / se_gamma
+    return round(t_stat, 2), bool(t_stat > -2.89)
+
+
+def _resid_acf_ljung_box(errs: list[float], max_lag: int = 4) -> tuple[float, float]:
+    """Return lag-1 autocorrelation and Ljung-Box Q(4) statistic for 1-step forecast residuals."""
+    n = len(errs)
+    if n < max_lag + 4:
+        return 0.0, 0.0
+    mu = sum(errs) / n
+    denom = sum((e - mu) ** 2 for e in errs)
+    if denom <= 1e-12:
+        return 0.0, 0.0
+    acfs: list[float] = []
+    for lag in range(1, max_lag + 1):
+        num = sum((errs[t] - mu) * (errs[t - lag] - mu) for t in range(lag, n))
+        acfs.append(num / denom)
+    q_stat = n * (n + 2) * sum((r * r) / max(1, n - k) for k, r in enumerate(acfs, start=1))
+    return round(acfs[0], 3), round(q_stat, 2)
+
+
+def _return_moments(rets: list[float]) -> tuple[float, float]:
+    """Return sample skewness and excess kurtosis of monthly log returns."""
+    n = len(rets)
+    if n < 6:
+        return 0.0, 0.0
+    mu = sum(rets) / n
+    m2 = sum((r - mu) ** 2 for r in rets) / n
+    if m2 <= 1e-12:
+        return 0.0, 0.0
+    sd = math.sqrt(m2)
+    skew = (sum((r - mu) ** 3 for r in rets) / n) / (sd ** 3)
+    ex_kurt = (sum((r - mu) ** 4 for r in rets) / n) / (m2 ** 2) - 3.0
+    return round(skew, 2), round(ex_kurt, 2)
+
+
 def compute_stats_and_sd_forecast(
     points: list[dict],
     factor: float,
@@ -231,6 +284,13 @@ def compute_stats_and_sd_forecast(
     sigma_m = statistics.stdev(log_rets) if len(log_rets) > 1 else 0.04
     mu_m = statistics.mean(log_rets) if log_rets else 0.0
     ann_vol_pct = round(sigma_m * math.sqrt(12.0) * 100.0, 1)
+    ret_skew, ret_ex_kurt = _return_moments(log_rets)
+    tail_mult_2sd = 2.0 if ret_ex_kurt <= 1.0 else min(2.45, round(2.0 * (1.0 + 0.04 * min(ret_ex_kurt, 6.0)), 3))
+
+    # Dickey-Fuller unit-root check on log prices (avoid over-reverting I(1) regime shifts)
+    log_all = [math.log(p["value"]) for p in win5 if p["value"] > 0]
+    df_t_stat, is_unit_root = _dickey_fuller_t(log_all)
+    theta_grid = (0.0, 0.04) if is_unit_root else (0.0, 0.04, 0.08, 0.14)
 
     ewma_var = (sigma_m ** 2)
     lam = 0.88
@@ -239,7 +299,7 @@ def compute_stats_and_sd_forecast(
     sigma_ewma = math.sqrt(max(1e-8, ewma_var))
 
     # Walk-forward out-of-sample cross-validation on trailing 24 months across total_steps
-    best_params = (0.25, 0.06, 3.0)
+    best_params = (0.25, 0.04 if is_unit_root else 0.06, 3.0)
     best_score = float("inf")
     best_errs: dict[int, list[float]] = {h: [] for h in range(1, total_steps + 1)}
     best_apes: dict[int, list[float]] = {h: [] for h in range(1, total_steps + 1)}
@@ -247,7 +307,7 @@ def compute_stats_and_sd_forecast(
     bt_start = max(24, len(pts) - 24 - total_steps)
     if len(pts) >= 30 and bt_start < len(pts) - total_steps:
         for phi_mom in (0.0, 0.15, 0.30, 0.50):
-            for theta_rev in (0.0, 0.04, 0.08, 0.14):
+            for theta_rev in theta_grid:
                 for shrink_k in (2.0, 5.0, 99.0):
                     errs: dict[int, list[float]] = {h: [] for h in range(1, total_steps + 1)}
                     apes: dict[int, list[float]] = {h: [] for h in range(1, total_steps + 1)}
@@ -273,6 +333,7 @@ def compute_stats_and_sd_forecast(
 
     phi_opt, theta_opt, shrink_opt = best_params
     final_preds = _predict_horizon(pts, total_steps, phi_opt, theta_opt, shrink_opt)
+    resid_acf1, ljung_box_q4 = _resid_acf_ljung_box(best_errs.get(1, []))
 
     # Empirical out-of-sample RMSE & MAPE per step from StatCan latest observed month
     emp_rmse: dict[int, float] = {}
@@ -298,10 +359,14 @@ def compute_stats_and_sd_forecast(
         # Calibrated precision SD: 55% EWMA recent vol + 45% empirical out-of-sample backtest RMSE
         ewma_sd_s = point * sigma_ewma * math.sqrt(step)
         sd_s = max(0.01, 0.55 * ewma_sd_s + 0.45 * emp_rmse[step])
+        # Newey-West style variance inflation for persistent residual autocorrelation at multi-step horizons
+        if step > 1 and resid_acf1 > 0.15:
+            nw_mult = min(1.35, math.sqrt(1.0 + 2.0 * (1.0 - 1.0 / step) * resid_acf1))
+            sd_s *= nw_mult
         low1 = max(0.01, point - sd_s)
         high1 = point + sd_s
-        low2 = max(0.01, point - 2.0 * sd_s)
-        high2 = point + 2.0 * sd_s
+        low2 = max(0.01, point - tail_mult_2sd * sd_s)
+        high2 = point + tail_mult_2sd * sd_s
 
         if step <= lag_months:
             lag_bridge.append(
@@ -382,6 +447,16 @@ def compute_stats_and_sd_forecast(
         "backtestMape2mPct": emp_mape_pct.get(fwd_step_2, 0.0),
         "backtestCoverage1SdPct": cov_pct,
         "modelParams": {"phiMomentum": phi_opt, "thetaReversion": theta_opt, "seasonalShrinkK": shrink_opt},
+        "econometrics": {
+            "causalSeasonalMa": True,
+            "dfTStat": df_t_stat,
+            "isUnitRootI1": is_unit_root,
+            "residLag1Acf": resid_acf1,
+            "ljungBoxQ4": ljung_box_q4,
+            "returnSkewness": ret_skew,
+            "returnExcessKurtosis": ret_ex_kurt,
+            "tailMult2Sd": tail_mult_2sd,
+        },
     }
     return stats, lag_bridge, forecast_rows
 

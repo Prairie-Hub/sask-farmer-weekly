@@ -112,55 +112,67 @@
         "latestValue": 192.8,
         "yoyPct": 12.7,
         "twoYrPct": 18.7,
+        "longTermCagrPct": 4.8,
         "longTermAvgYoyPct": 5.0,
-        "longTermLabel": "20-Yr Avg",
-        "yoyVsLongTermPts": 7.7,
-        "trendStatus": "above"
+        "longTermLabel": "20-Yr CAGR",
+        "yoyVsLongTermPts": 7.9,
+        "trendStatus": "above",
+        "baseEffectFlag": false
       },
       "fertilizer": {
         "latestValue": 177.2,
         "yoyPct": 25.9,
         "twoYrPct": 41.0,
+        "longTermCagrPct": 5.9,
         "longTermAvgYoyPct": 8.6,
-        "longTermLabel": "20-Yr Avg",
-        "yoyVsLongTermPts": 17.3,
-        "trendStatus": "above"
+        "longTermLabel": "20-Yr CAGR",
+        "yoyVsLongTermPts": 20.0,
+        "trendStatus": "above",
+        "baseEffectFlag": false
       },
       "nitrogen": {
         "latestValue": 168.4,
         "yoyPct": 35.7,
         "twoYrPct": 52.7,
+        "longTermCagrPct": 5.6,
         "longTermAvgYoyPct": 8.2,
-        "longTermLabel": "20-Yr Avg",
-        "yoyVsLongTermPts": 27.5,
-        "trendStatus": "above"
+        "longTermLabel": "20-Yr CAGR",
+        "yoyVsLongTermPts": 30.1,
+        "trendStatus": "above",
+        "baseEffectFlag": false
       },
       "machinery_fuel": {
         "latestValue": 144.9,
         "yoyPct": 49.8,
         "twoYrPct": 40.3,
+        "longTermCagrPct": 3.7,
         "longTermAvgYoyPct": 5.2,
-        "longTermLabel": "20-Yr Avg",
-        "yoyVsLongTermPts": 44.6,
-        "trendStatus": "above"
+        "longTermLabel": "20-Yr CAGR",
+        "yoyVsLongTermPts": 46.1,
+        "trendStatus": "above",
+        "baseEffectFlag": true
       },
       "seed": {
         "latestValue": 153.0,
         "yoyPct": 2.5,
         "twoYrPct": -1.0,
+        "longTermCagrPct": 2.7,
         "longTermAvgYoyPct": 2.9,
-        "longTermLabel": "20-Yr Avg",
-        "yoyVsLongTermPts": -0.4,
-        "trendStatus": "near"
+        "longTermLabel": "20-Yr CAGR",
+        "yoyVsLongTermPts": -0.2,
+        "trendStatus": "near",
+        "baseEffectFlag": false
       },
       "machine_repairs": {
         "latestValue": 170.2,
         "yoyPct": 17.6,
         "twoYrPct": 19.4,
+        "longTermCagrPct": 3.2,
         "longTermAvgYoyPct": 2.9,
-        "longTermLabel": "20-Yr Avg",
-        "yoyVsLongTermPts": 14.7,
-        "trendStatus": "above"
+        "longTermLabel": "20-Yr CAGR",
+        "yoyVsLongTermPts": 14.4,
+        "trendStatus": "above",
+        "baseEffectFlag": false
       }
     }
   }

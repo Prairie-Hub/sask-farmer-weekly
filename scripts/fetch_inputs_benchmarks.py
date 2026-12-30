@@ -106,11 +106,16 @@ def fetch_fipi_sk() -> dict:
         cagr_pct = round(((latest["value"] / first_val) ** (1.0 / span_yrs) - 1.0) * 100.0, 1) if first_val > 0 else None
         lt_avg_yoy = round(statistics.mean(yoy_series), 1) if len(yoy_series) >= 2 else cagr_pct
         lt_years = max(1, round(span_yrs))
-        lt_label = f"{lt_years}-Yr Avg"
-        diff_pts = round(yoy_latest - lt_avg_yoy, 1) if (yoy_latest is not None and lt_avg_yoy is not None) else None
+        lt_label = f"{lt_years}-Yr CAGR"
+        lt_anchor = cagr_pct if cagr_pct is not None else lt_avg_yoy
+        diff_pts = round(yoy_latest - lt_anchor, 1) if (yoy_latest is not None and lt_anchor is not None) else None
         trend_status = None
         if diff_pts is not None:
             trend_status = "above" if diff_pts > 2.0 else ("below" if diff_pts < -2.0 else "near")
+        val_span_5yr = max(vals_5yr) - min(vals_5yr)
+        base_effect_flag = bool(
+            len(pts) >= 5 and val_span_5yr > 0 and pts[-5]["value"] <= min(vals_5yr) + 0.15 * val_span_5yr
+        )
         if latest["date"] > latest_quarter:
             latest_quarter = latest["date"]
         series_out[meta["id"]] = {
@@ -129,6 +134,7 @@ def fetch_fipi_sk() -> dict:
             "longTermLabel": lt_label,
             "yoyVsLongTermPts": diff_pts,
             "trendStatus": trend_status,
+            "baseEffectFlag": base_effect_flag,
             "min5Yr": min(vals_5yr),
             "max5Yr": max(vals_5yr),
             "mean5Yr": round(statistics.mean(vals_5yr), 1),
@@ -197,10 +203,12 @@ def refresh_sk_input_benchmarks(fipi_payload: dict) -> None:
                 "latestValue": v["latestValue"],
                 "yoyPct": v["yoyPct"],
                 "twoYrPct": v["twoYrPct"],
+                "longTermCagrPct": v["longTermCagrPct"],
                 "longTermAvgYoyPct": v["longTermAvgYoyPct"],
                 "longTermLabel": v["longTermLabel"],
                 "yoyVsLongTermPts": v["yoyVsLongTermPts"],
                 "trendStatus": v["trendStatus"],
+                "baseEffectFlag": v["baseEffectFlag"],
             }
             for k, v in s.items()
             if k in ("total", "fertilizer", "nitrogen", "machinery_fuel", "seed", "machine_repairs")
