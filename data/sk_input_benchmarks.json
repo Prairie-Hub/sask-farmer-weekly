@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "region": "Saskatchewan & Western Canada",
   "sources": [
     {
@@ -111,32 +111,56 @@
       "total": {
         "latestValue": 192.8,
         "yoyPct": 12.7,
-        "twoYrPct": 18.7
+        "twoYrPct": 18.7,
+        "longTermAvgYoyPct": 5.0,
+        "longTermLabel": "20-Yr Avg",
+        "yoyVsLongTermPts": 7.7,
+        "trendStatus": "above"
       },
       "fertilizer": {
         "latestValue": 177.2,
         "yoyPct": 25.9,
-        "twoYrPct": 41.0
+        "twoYrPct": 41.0,
+        "longTermAvgYoyPct": 8.6,
+        "longTermLabel": "20-Yr Avg",
+        "yoyVsLongTermPts": 17.3,
+        "trendStatus": "above"
       },
       "nitrogen": {
         "latestValue": 168.4,
         "yoyPct": 35.7,
-        "twoYrPct": 52.7
+        "twoYrPct": 52.7,
+        "longTermAvgYoyPct": 8.2,
+        "longTermLabel": "20-Yr Avg",
+        "yoyVsLongTermPts": 27.5,
+        "trendStatus": "above"
       },
       "machinery_fuel": {
         "latestValue": 144.9,
         "yoyPct": 49.8,
-        "twoYrPct": 40.3
+        "twoYrPct": 40.3,
+        "longTermAvgYoyPct": 5.2,
+        "longTermLabel": "20-Yr Avg",
+        "yoyVsLongTermPts": 44.6,
+        "trendStatus": "above"
       },
       "seed": {
         "latestValue": 153.0,
         "yoyPct": 2.5,
-        "twoYrPct": -1.0
+        "twoYrPct": -1.0,
+        "longTermAvgYoyPct": 2.9,
+        "longTermLabel": "20-Yr Avg",
+        "yoyVsLongTermPts": -0.4,
+        "trendStatus": "near"
       },
       "machine_repairs": {
         "latestValue": 170.2,
         "yoyPct": 17.6,
-        "twoYrPct": 19.4
+        "twoYrPct": 19.4,
+        "longTermAvgYoyPct": 2.9,
+        "longTermLabel": "20-Yr Avg",
+        "yoyVsLongTermPts": 14.7,
+        "trendStatus": "above"
       }
     }
   }

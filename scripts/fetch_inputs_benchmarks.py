@@ -23,7 +23,7 @@ BENCHMARKS_JSON = SITE_DIR / "data" / "sk_input_benchmarks.json"
 
 STATCAN_FIPI_ZIP_URL = "https://www150.statcan.gc.ca/n1/tbl/csv/18100258-eng.zip"
 STATCAN_FIPI_SOURCE_URL = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801"
-START_PERIOD = "2020-01"
+START_PERIOD = "2006-01"
 
 # Official StatCan 18-10-0258-01 "Price index" series labels for Saskatchewan
 SERIES_MAP = {
@@ -97,8 +97,20 @@ def fetch_fipi_sk() -> dict:
         pts = sorted(raw_series.get(statcan_label, []), key=lambda r: r["date"])
         if not pts:
             continue
-        vals = [p["value"] for p in pts]
+        vals_5yr = [p["value"] for p in pts[-20:]]
         latest = pts[-1]
+        yoy_latest = _yoy_pct(pts, len(pts) - 1, lag=4)
+        yoy_series = [y for i in range(4, len(pts)) if (y := _yoy_pct(pts, i, lag=4)) is not None]
+        span_yrs = max(0.25, (len(pts) - 1) / 4.0)
+        first_val = pts[0]["value"]
+        cagr_pct = round(((latest["value"] / first_val) ** (1.0 / span_yrs) - 1.0) * 100.0, 1) if first_val > 0 else None
+        lt_avg_yoy = round(statistics.mean(yoy_series), 1) if len(yoy_series) >= 2 else cagr_pct
+        lt_years = max(1, round(span_yrs))
+        lt_label = f"{lt_years}-Yr Avg"
+        diff_pts = round(yoy_latest - lt_avg_yoy, 1) if (yoy_latest is not None and lt_avg_yoy is not None) else None
+        trend_status = None
+        if diff_pts is not None:
+            trend_status = "above" if diff_pts > 2.0 else ("below" if diff_pts < -2.0 else "near")
         if latest["date"] > latest_quarter:
             latest_quarter = latest["date"]
         series_out[meta["id"]] = {
@@ -108,11 +120,18 @@ def fetch_fipi_sk() -> dict:
             "shortLabel": meta["short"],
             "latestDate": latest["date"],
             "latestValue": latest["value"],
-            "yoyPct": _yoy_pct(pts, len(pts) - 1, lag=4),
+            "yoyPct": yoy_latest,
             "twoYrPct": _yoy_pct(pts, len(pts) - 1, lag=8),
-            "min5Yr": min(vals),
-            "max5Yr": max(vals),
-            "mean5Yr": round(statistics.mean(vals), 1),
+            "longTermAvgYoyPct": lt_avg_yoy,
+            "longTermCagrPct": cagr_pct,
+            "longTermYears": lt_years,
+            "longTermStartDate": pts[0]["date"],
+            "longTermLabel": lt_label,
+            "yoyVsLongTermPts": diff_pts,
+            "trendStatus": trend_status,
+            "min5Yr": min(vals_5yr),
+            "max5Yr": max(vals_5yr),
+            "mean5Yr": round(statistics.mean(vals_5yr), 1),
             "observationCount": len(pts),
             "history": pts[-16:],  # last 4 years of quarterly observations
         }
@@ -178,6 +197,10 @@ def refresh_sk_input_benchmarks(fipi_payload: dict) -> None:
                 "latestValue": v["latestValue"],
                 "yoyPct": v["yoyPct"],
                 "twoYrPct": v["twoYrPct"],
+                "longTermAvgYoyPct": v["longTermAvgYoyPct"],
+                "longTermLabel": v["longTermLabel"],
+                "yoyVsLongTermPts": v["yoyVsLongTermPts"],
+                "trendStatus": v["trendStatus"],
             }
             for k, v in s.items()
             if k in ("total", "fertilizer", "nitrogen", "machinery_fuel", "seed", "machine_repairs")
