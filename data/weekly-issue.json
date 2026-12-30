@@ -6,9 +6,9 @@
     "publishedAt": "2026-12-29T20:06:54Z",
     "weekLabel": "Week of December 28, 2026",
     "seasonLabel": "2026/27 Crop Year · CGC Week 20 Verified · Year-End Wrap",
-    "headline": "Record 1.19 MMT Nov Canola Crush, SK Diesel Drops to $1.82–$2.05/L, and 2 Days to Dec 31",
-    "deck": "StatCan confirmed a record 1,187,823 t November canola crush (+12.7% YoY; 4.79 MMT YTD), Kalibrate Dec 29 clear pump diesel dropped -1.8¢ to -3.8¢ across Regina ($1.823/L), Saskatoon ($1.940/L) and Moose Jaw ($1.989/L), Petro-Canada SK rack hit $1.436–$1.452/L ex-tax, live ECCC shows 0 active SK warnings with mild SW highs to +3°C (+5°C Thu), and SCIC's Dec 31 deadline is 2 days away.",
-    "heroCaption": "Saskatchewan Mixed-Farm Desk · StatCan Nov canola crush hit record 1.188 MMT (+12.7% YoY); ICE Mar '27 settled $790.40/t Dec 24 (holiday-mode midday $789.10 Dec 29); Kalibrate Dec 29 Regina diesel $1.823/L / Saskatoon $1.940/L; 0 active ECCC SK alerts.",
+    "headline": "Record 1.19 MMT Nov Canola Crush, SK Diesel Drops to $1.82–$2.05/L, and 1 Day to Dec 31",
+    "deck": "StatCan confirmed a record 1,187,823 t November canola crush (+12.7% YoY; 4.79 MMT YTD), ICE Mar '27 closed Dec 29 at $791.20/t (+$0.80/t) with PDQ SK spot canola $16.31–$16.54/bu, BoC FX settled at 0.6947 (1.4394), Kalibrate Dec 29 clear pump diesel dropped -1.8¢ to -3.8¢ ($1.823/L Regina, $1.940/L Saskatoon), Petro-Canada SK rack hit $1.436–$1.452/L ex-tax, live ECCC shows 0 active SK warnings, and SCIC's Dec 31 deadline is 1 day away.",
+    "heroCaption": "Saskatchewan Mixed-Farm Desk · StatCan Nov canola crush hit record 1.188 MMT (+12.7% YoY); ICE Mar '27 closed $791.20/t Dec 29 (+$0.80/t) · PDQ SK $16.31–$16.54/bu; BoC FX 0.6947 (1.4394); Kalibrate Dec 29 Regina diesel $1.823/L / Saskatoon $1.940/L; 0 active ECCC SK alerts.",
     "images": {
       "version": "2026-12-28",
       "season": "Year-End 2026 · Mild Chinook Ridge & 2027 Outlook",
@@ -36,7 +36,7 @@
       "weather_news": {
         "path": "./assets/weather-weekly-news.jpg?v=2026-12-28",
         "theme": "Covered grain hopper railcars beside concrete SK inland terminal in crisp winter sun",
-        "caption": "Record 1.19 MMT Nov Crush · SK Diesel -1.8¢ to -3.8¢ · 2 Days to Dec 31",
+        "caption": "Record 1.19 MMT Nov Crush · SK Diesel -1.8¢ to -3.8¢ · 1 Day to Dec 31",
         "alt": "Long string of weathered burgundy and dark-slate covered grain hopper railcars waiting along a snow-banked Saskatchewan prairie siding beside a concrete inland grain terminal in crisp winter afternoon sunlight"
       },
       "markets": {
@@ -90,21 +90,21 @@
     "sourceUrl": "https://www.bankofcanada.ca/rates/banking-and-financial-statistics/posted-interest-rates-offered-by-chartered-banks/"
   },
   "cad_usd": {
-    "usdPerCad": 0.6974,
-    "cadPerUsd": 1.4339,
-    "asOf": "2026-12-24",
+    "usdPerCad": 0.6947,
+    "cadPerUsd": 1.4394,
+    "asOf": "2026-12-29",
     "sourceLabel": "Bank of Canada FX",
     "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
   },
   "ice_canola_par": {
     "contract": "Mar '27 (RSH27)",
-    "futuresCadTonne": 790.4,
-    "futuresCadBu": 17.93,
-    "changePct": "+0.16%",
-    "skSpotLowBu": 16.25,
-    "skSpotHighBu": 16.48,
-    "skSpotMidBu": 16.36,
-    "asOf": "2026-12-24",
+    "futuresCadTonne": 791.2,
+    "futuresCadBu": 17.94,
+    "changePct": "+0.10%",
+    "skSpotLowBu": 16.31,
+    "skSpotHighBu": 16.54,
+    "skSpotMidBu": 16.43,
+    "asOf": "2026-12-29",
     "sourceLabel": "ICE Futures / Western Producer",
     "sourceUrl": "https://www.producer.com/markets-futures-prices/grains/canola"
   },
@@ -138,18 +138,18 @@
       "liveKey": "boc_policy"
     },
     {
-      "label": "CAD / USD (BoC Dec 24)",
-      "value": "0.6974 (1.4339)",
-      "note": "Official pre-holiday close (Dec 29 midday ~69.46¢ intraday)",
+      "label": "CAD / USD (BoC Dec 29)",
+      "value": "0.6947 (1.4394)",
+      "note": "Official Dec 29 daily average (down from 0.6974 / 1.4339 Dec 24)",
       "tone": "success",
       "sourceLabel": "Bank of Canada FX",
       "sourceUrl": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/",
       "liveKey": "cad_usd"
     },
     {
-      "label": "ICE Canola (Dec 24) / PDQ SK",
-      "value": "$790.40/t · $16.25–$16.48/bu",
-      "note": "Mar '27 official settle (Dec 29 midday $789.10) · Nov crush 1.19 MMT",
+      "label": "ICE Canola (Dec 29) / PDQ SK",
+      "value": "$791.20/t · $16.31–$16.54/bu",
+      "note": "Mar '27 official close (+$0.80/t) · Nov crush 1.19 MMT",
       "tone": "success",
       "sourceLabel": "Western Producer",
       "sourceUrl": "https://www.producer.com/markets-futures-prices/grains/canola",
@@ -165,9 +165,9 @@
       "liveKey": null
     },
     {
-      "label": "DTN Urea / MAP (Dec 18 FX Est.)",
-      "value": "~$1,005 / ~$1,589 CAD/t",
-      "note": "Urea $636 USD/st (-$1) · MAP $1,005 USD/st · Dec 24 FX",
+      "label": "DTN Urea / MAP (Dec 18 · Dec 29 FX)",
+      "value": "~$1,009 / ~$1,595 CAD/t",
+      "note": "Urea $636 USD/st (-$1) · MAP $1,005 USD/st · Dec 29 FX",
       "tone": "neutral",
       "sourceLabel": "DTN Dec 23",
       "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
@@ -175,8 +175,8 @@
     },
     {
       "label": "SCIC LPI & Year-End Cutoff",
-      "value": "2 Days to Dec 31",
-      "note": "Pay SCIC & AgriStability before Wed close · LPI Jun Fed $306",
+      "value": "1 Day to Dec 31",
+      "note": "Pay SCIC & AgriStability before Thu Dec 31 close · LPI Jun Fed $306",
       "tone": "error",
       "sourceLabel": "SCIC Portal",
       "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance",
@@ -187,8 +187,8 @@
     {
       "num": 1,
       "tag": "Year-End Urgent",
-      "title": "2 Days to Dec 31 SCIC Premiums, AgriStability Fees & Tax Cutoff",
-      "summary": "With only 2 days left in 2026, confirm SCIC Crop Insurance premiums (no-interest Dec 31 cutoff), 2026 AgriStability fees with penalty (verified on scic.ca), APP 0% cash advances, and calendar-year tax prepays or CCA machinery invoices before holiday bank cutoffs close.",
+      "title": "1 Day to Dec 31 SCIC Premiums, AgriStability Fees & Tax Cutoff",
+      "summary": "With only 1 day left in 2026, confirm SCIC Crop Insurance premiums (no-interest Dec 31 cutoff), 2026 AgriStability fees with penalty (verified on scic.ca), APP 0% cash advances, and calendar-year tax prepays or CCA machinery invoices before holiday bank cutoffs close.",
       "sourceLabel": "SCIC Portal",
       "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
     },
@@ -211,10 +211,10 @@
     {
       "num": 4,
       "tag": "Grain & Pulses",
-      "title": "Holiday-Mode ICE Mar Holds Near $790/t; CGC Wk 20 Exports Ease to 135.5 kt",
-      "summary": "Following Boxing Day observed, official Dec 24 ICE Mar '27 settle remains $790.40/t ($17.93/bu) while Dec 29 midday traded thinly at $789.10/t (-$1.30; MGEX HRS Mar 619.00¢/bu +5.25¢; CBOT Oats Mar 359.75¢ +6.00¢). CGC week-ended Dec 20 canola exports eased -18,400 t to 135,500 t and domestic use dipped -31,200 t to 289,900 t; Rayglen Dec 23 yellow peas hold $10.50–$11.00 AOG.",
+      "title": "ICE Mar '27 Closes $791.20/t Post-Holiday; PDQ SK Canola Lifts to $16.31–$16.54/bu",
+      "summary": "Trading resumed Dec 29 with ICE Canola Mar '27 settling $791.20/t (+$0.80/t; Jan $782.00 +$3.20/t; May $799.00 unch; Jul $802.10 -$1.10/t) on 66,866 contracts. MGEX HRS Mar settled 615.50¢/bu (+1.75¢), CBOT Oats Mar 357.50¢ (+3.75¢), and CBOT Soybeans Jan 1,265.75¢ (+9.00¢). PDQ 4-quadrant SK canola firmed to $718.96–$729.48/t ($16.31–$16.54/bu) while CWRS eased -$4.13 to -$4.75/t ($291.24–$313.40/t); Rayglen Dec 23 yellow peas hold $10.50–$11.00 AOG.",
       "sourceLabel": "Western Producer Dec 29",
-      "sourceUrl": "https://www.producer.com/market-update/ice-canola-midday-now-pointing-lower/"
+      "sourceUrl": "https://www.producer.com/market-update/ice-closing-review-canola-higher-in-front-months/"
     },
     {
       "num": 5,
@@ -232,8 +232,8 @@
       "badge": "Act Now",
       "action": "Finalize Dec 31 Cutoffs",
       "tone": "error",
-      "trigger": "2 Days to Dec 31 · Prime 4.95% · BoC FX 1.4339",
-      "why": "Only 2 days remain in 2026. Pay SCIC premiums without interest, clear 2026 AgriStability fees with penalty, confirm APP 0% advances, and date CCA equipment invoices before banks close Dec 31.",
+      "trigger": "1 Day to Dec 31 · Prime 4.95% · BoC FX 1.4394",
+      "why": "Only 1 day remains in 2026. Pay SCIC premiums without interest, clear 2026 AgriStability fees with penalty, confirm APP 0% advances, and date CCA equipment invoices before banks close Dec 31.",
       "sourceLabel": "SCIC Portal",
       "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
     },
@@ -243,7 +243,7 @@
       "badge": "Scale Targets",
       "action": "Layer $16.90–$17.15 Jul Targets",
       "tone": "success",
-      "trigger": "Nov Crush 1.188 MMT · ICE Mar $790.40/t (Dec 24) · Jul PDQ $16.81–$17.16",
+      "trigger": "Nov Crush 1.188 MMT · ICE Mar $791.20/t (Dec 29) · Jul PDQ $16.85–$17.20",
       "why": "Record domestic crush (4.79 MMT YTD, +800 kt YoY) cushions slower holiday exports (135.5 kt wk ended Dec 20). Keep GTC targets layered on spring/summer carry beating ~5.45% LOC carry.",
       "sourceLabel": "StatCan Daily Dec 24",
       "sourceUrl": "https://www150.statcan.gc.ca/n1/daily-quotidien/261224/dq261224c-eng.htm"
@@ -254,7 +254,7 @@
       "badge": "Lock Dips",
       "action": "Quote Bulk Marked Fuel & 0–24\" Tests",
       "tone": "warning",
-      "trigger": "Petro-Can Rack $1.44–$1.45/L · Regina Pump $1.823/L · Urea ~$1,005/t",
+      "trigger": "Petro-Can Rack $1.44–$1.45/L · Regina Pump $1.823/L · Urea ~$1,009/t",
       "why": "Saskatoon clear pump dropped -3.8¢ and SK rack sits $1.436–$1.452/L ex-tax — quote bulk purple diesel before January cold returns. Follow Dr. Rigas Karamanos's Dec 24 advice: sample 2026 wet/flooded zones 0–24\" separately before locking full-rate P/N.",
       "sourceLabel": "Kalibrate Dec 29",
       "sourceUrl": "https://charting.kalibrate.com/WPPS_Public/DPPS_Public.htm"
@@ -286,7 +286,7 @@
         "zone": "brown",
         "zoneLabel": "Brown Soil Zone",
         "range": "Tue +3°C / -4°C (mainly cloudy) → Wed +2°C / -5°C (mainly sunny) → Thu +1°C / -7°C (sunny) → Fri -2°C / -7°C (sunny) → Sat -1°C / -8°C (sunny) → Sun -4°C / -9°C (chance of flurries)",
-        "impact": "Mildest zone in SK through New Year's (now +2.8°C; CBC notes SW peaks up to +5°C); great window to clear yard snow and haul hay, watch overnight black ice.",
+        "impact": "Mildest zone in SK through New Year's (daytime highs reaching near/above freezing); great window to clear yard snow and haul hay — watch overnight black ice.",
         "sourceLabel": "Env. Canada SK",
         "sourceUrl": "https://weather.gc.ca/city/pages/sk-41_metric_e.html"
       },
@@ -332,18 +332,18 @@
     "forecastUrl": "https://weather.gc.ca/forecast/canada/index_e.html?id=SK"
   },
   "inputBaselines": {
-    "note": "DTN Retail Fertilizer Index (Dec 14–18 survey published Dec 23) converted to CAD/tonne using official Dec 24 BoC FX (1.4339) × 1.10231. Diesel lines separate Kalibrate Dec 29 clear retail pump, Petro-Canada Dec 29 ex-tax rack, NRCan Dec 15 wholesale, and est. marked farm diesel.",
+    "note": "DTN Retail Fertilizer Index (Dec 14–18 survey published Dec 23) converted to CAD/tonne using official Dec 29 BoC FX (1.4394) × 1.10231. Diesel lines separate Kalibrate Dec 29 clear retail pump, Petro-Canada Dec 29 ex-tax rack, NRCan Dec 15 wholesale, and est. marked farm diesel.",
     "fertilizers": [
       {
         "nutrient": "Urea (46-0-0)",
         "usdShortTon": "$636 USD/st ($0.69 USD/lb N)",
-        "estCadTonne": "~$1,005 CAD/t (~$0.99 CAD/lb N)",
+        "estCadTonne": "~$1,009 CAD/t (~$0.99 CAD/lb N)",
         "yoy": "+12% YoY (slightly lower MoM)",
         "tone": "success",
         "expectation": "Down from $657 USD/st Nov; best dry-N benchmark before spring logistics tighten.",
         "sourceLabel": "DTN Dec 23",
         "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
-        "asOf": "Dec 18, 2026 (Dec 24 FX)",
+        "asOf": "Dec 18, 2026 (Dec 29 FX)",
         "sourceTier": "U.S. Retail Index (FX Est.)",
         "sourceTierTone": "warning",
         "freshnessStatus": "ESTIMATED",
@@ -352,13 +352,13 @@
       {
         "nutrient": "Anhydrous Ammonia (82-0-0)",
         "usdShortTon": "$1,010 USD/st ($0.62 USD/lb N)",
-        "estCadTonne": "~$1,596 CAD/t (~$0.88 CAD/lb N)",
+        "estCadTonne": "~$1,603 CAD/t (~$0.89 CAD/lb N)",
         "yoy": "+17% YoY (slightly lower MoM)",
         "tone": "warning",
         "expectation": "Lowest $/lb N in DTN index ($0.62 USD / ~$0.88 CAD per lb N) despite +17% YoY strength.",
         "sourceLabel": "DTN Dec 23",
         "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
-        "asOf": "Dec 18, 2026 (Dec 24 FX)",
+        "asOf": "Dec 18, 2026 (Dec 29 FX)",
         "sourceTier": "U.S. Retail Index (FX Est.)",
         "sourceTierTone": "warning",
         "freshnessStatus": "ESTIMATED",
@@ -367,13 +367,13 @@
       {
         "nutrient": "MAP Phosphate (11-52-0)",
         "usdShortTon": "$1,005 USD/ton",
-        "estCadTonne": "~$1,589 CAD/t",
+        "estCadTonne": "~$1,595 CAD/t",
         "yoy": "+14% YoY (slightly higher MoM)",
         "tone": "error",
         "expectation": "Remains tight on curtailed global runs; trim excess rates where soil-test P allows.",
         "sourceLabel": "DTN Dec 23",
         "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
-        "asOf": "Dec 18, 2026 (Dec 24 FX)",
+        "asOf": "Dec 18, 2026 (Dec 29 FX)",
         "sourceTier": "U.S. Retail Index (FX Est.)",
         "sourceTierTone": "warning",
         "freshnessStatus": "ESTIMATED",
@@ -382,13 +382,13 @@
       {
         "nutrient": "DAP Phosphate (18-46-0)",
         "usdShortTon": "$942 USD/ton",
-        "estCadTonne": "~$1,489 CAD/t",
+        "estCadTonne": "~$1,495 CAD/t",
         "yoy": "+8% YoY (slightly lower MoM)",
         "tone": "warning",
         "expectation": "Down -$6 USD/st MoM; compare starter P banding vs. broadcast.",
         "sourceLabel": "DTN Dec 23",
         "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
-        "asOf": "Dec 18, 2026 (Dec 24 FX)",
+        "asOf": "Dec 18, 2026 (Dec 29 FX)",
         "sourceTier": "U.S. Retail Index (FX Est.)",
         "sourceTierTone": "warning",
         "freshnessStatus": "ESTIMATED",
@@ -397,13 +397,13 @@
       {
         "nutrient": "Potash MOP (0-0-60)",
         "usdShortTon": "$508 USD/ton",
-        "estCadTonne": "~$803 CAD/t",
+        "estCadTonne": "~$806 CAD/t",
         "yoy": "+5% YoY (unchanged MoM)",
         "tone": "neutral",
         "expectation": "Most affordable major macronutrient; SK-mined supply remains steady.",
         "sourceLabel": "DTN Dec 23",
         "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
-        "asOf": "Dec 18, 2026 (Dec 24 FX)",
+        "asOf": "Dec 18, 2026 (Dec 29 FX)",
         "sourceTier": "U.S. Retail Index (FX Est.)",
         "sourceTierTone": "warning",
         "freshnessStatus": "ESTIMATED",
@@ -412,13 +412,13 @@
       {
         "nutrient": "UAN28 / UAN32 Liquid",
         "usdShortTon": "$429 / $487 USD/st",
-        "estCadTonne": "~$678 / ~$770 CAD/t (~$1.10 CAD/lb N)",
+        "estCadTonne": "~$681 / ~$773 CAD/t (~$1.10 CAD/lb N)",
         "yoy": "+5% YoY ($0.76–$0.77 USD/lb N)",
         "tone": "neutral",
         "expectation": "Liquid N edged up slightly MoM; compare against Feb 3 SWEAP split-N rebate economics.",
         "sourceLabel": "DTN Dec 23",
         "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
-        "asOf": "Dec 18, 2026 (Dec 24 FX)",
+        "asOf": "Dec 18, 2026 (Dec 29 FX)",
         "sourceTier": "U.S. Retail Index (FX Est.)",
         "sourceTierTone": "warning",
         "freshnessStatus": "ESTIMATED",
@@ -676,7 +676,7 @@
       }
     ],
     "benchmarkAsOf": "2026-12-18",
-    "benchmarkNote": "2026 SK Crop Planning Guide base costs paired with Dec 14–18, 2026 DTN FX-converted fertilizer baselines (Urea ~$1,005 CAD/t, MAP ~$1,589 CAD/t at Dec 24 BoC FX 1.4339)."
+    "benchmarkNote": "2026 SK Crop Planning Guide base costs paired with Dec 14–18, 2026 DTN FX-converted fertilizer baselines (Urea ~$1,009 CAD/t, MAP ~$1,595 CAD/t at Dec 29 BoC FX 1.4394)."
   },
   "rentalRates": {
     "note": "Cultivated cash rent ranges synthesized from 750+ transacted SK leases across 92 RMs (ExtrAcre 2025/26), FCC 2025/26 SK rent-to-price ratio (2.90%; land +9.4% in 2025, +6.7% YoY H1 2026), and 2026 SK Crop Planning Guide. Machinery custom & bare rental rates from SK Ministry of Agriculture 2026–2027 Farm Machinery Custom and Rental Rate Guide ($28/hr labour, $1.257/L farm diesel, 6.25% interest, 15% margin).",
@@ -1182,7 +1182,7 @@
       "day": "Tue",
       "category": "Grain",
       "title": "Set Jul '27 Canola Targets Post-AAFC Cut & Check Pea AOG Bids",
-      "detail": "Compare SK PDQ Jul canola ($16.81–$17.16/bu) and Rayglen new-crop AOG yellow peas ($10.50–$11.00 EC/SE SK).",
+      "detail": "Compare SK PDQ Jul canola ($16.85–$17.20/bu) and Rayglen new-crop AOG yellow peas ($10.50–$11.00 EC/SE SK).",
       "actionLabel": "Rayglen Dec 23",
       "actionUrl": "https://www.rayglen.com/grain-news/"
     },
@@ -1233,57 +1233,57 @@
     }
   ],
   "crops": {
-    "statcanNote": "StatCan Nov 2026 crush (released Dec 24): record 1,187,823 t canola (+12.7% YoY; 4.79 MMT YTD, +800 kt YoY). CGC week ended Dec 20 canola exports 135,500 t (-18.4 kt), domestic use 289,900 t (-31.2 kt). AAFC Dec 18 S&D: canola 20.290 MMT crop, exports 6.300 MMT, crush 14.301 MMT, stocks 1.707 MMT (-10% YoY). Note: Dec 29 WP midday ICE Mar '27 $789.10/t is intraday reference only — official Dec 24 settle $790.40/t preserved.",
+    "statcanNote": "StatCan Nov 2026 crush (released Dec 24): record 1,187,823 t canola (+12.7% YoY; 4.79 MMT YTD, +800 kt YoY). CGC week ended Dec 20 canola exports 135,500 t (-18.4 kt; YTD 3.61 MMT vs 2.54 MMT yr ago), domestic use 289,900 t (-31.2 kt; YTD 5.16 MMT vs 4.61 MMT). AAFC Dec 18 S&D: canola 20.290 MMT crop, exports 6.300 MMT, crush 14.301 MMT, stocks 1.707 MMT (-10% YoY). ICE Canola Mar '27 official Dec 29 close: $791.20/t (+$0.80/t).",
     "rows": [
       {
         "crop": "Canola (#1 Canada)",
-        "bid": "PDQ SK Spot $16.25–$16.48/bu ($716–$727/t) · May $16.69–$17.00 · Jul $16.81–$17.16",
-        "asOf": "Dec 23, 2026",
+        "bid": "PDQ SK Spot $16.31–$16.54/bu ($719–$729/t) · May $16.76–$17.06 · Jul $16.85–$17.20",
+        "asOf": "Dec 29, 2026",
         "sourceTier": "Producer Commission Index",
         "sourceTierTone": "success",
-        "basisNote": "ICE Mar '27 settled $790.40/t (+$1.30/t Dec 24, +$5.80/t vs Dec 18); Par -$29.20 Jan, Vancouver +$35.00 Mar (Dec 23 cash). Sep/Oct new-crop $15.49–$16.04/bu.",
+        "basisNote": "ICE Mar '27 settled $791.20/t (+$0.80/t Dec 29; Jan $782.00 +$3.20/t); *Par Region $750.40/t (-$28.40 Jan, prev day), Thunder Bay -$5.00 Mar, Vancouver +$35.00 Mar. Sep/Oct new-crop $15.42–$15.98/bu.",
         "officialRef": "StatCan Nov record 1.188 MMT crush (4.79 MMT YTD); AAFC Dec 18 ending stocks 1.707 MMT (-10% YoY); CGC wk ended Dec 20 exports 135.5 kt.",
-        "advice": "Mar '27 stays rangebound $750–$800/t vs. Australian competition; scale sales into $16.90–$17.15/bu Jul targets.",
+        "advice": "Mar '27 holds near $791/t on record crush; scale sales into $16.95–$17.20/bu Jul targets.",
         "signal": "Scale Targets / Carry",
         "tone": "success",
-        "sourceLabel": "PDQ / WP Dec 23",
-        "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-23/"
+        "sourceLabel": "PDQ / WP Dec 29",
+        "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-29/"
       },
       {
         "crop": "Spring Wheat (1 CWRS 13.5%)",
-        "bid": "PDQ SK $295.37–$318.14/t ($8.04–$8.66/bu) · CPSR 11.5% $6.58–$6.99/bu",
-        "asOf": "Dec 23, 2026",
+        "bid": "PDQ SK $291.24–$313.40/t ($7.93–$8.53/bu) · CPSR 11.5% $6.47–$6.88/bu",
+        "asOf": "Dec 29, 2026",
         "sourceTier": "Producer Commission Index",
         "sourceTierTone": "success",
-        "basisNote": "Up +$5.25–$6.22/t WoW across all 4 SK quadrants; Rayglen quotes $8.00–$8.25/bu CWRS & $7.50/bu CPSR Apr–May Central SK.",
+        "basisNote": "Eased -$4.13 to -$4.75/t vs Dec 23 across SK quadrants (MGEX Mar HRS 615.50¢/bu +1.75¢ Dec 29); Rayglen quotes $8.00–$8.25/bu CWRS & $7.50/bu CPSR Apr–May Central SK.",
         "officialRef": "AAFC Dec 18 lifted all-wheat exports to 29.250 MMT (+300 kt); Black Sea port strikes Dec 22–23 underpin risk.",
         "advice": "Firm export pace (>10% ahead of 2025) supports milling bids; reward 13.5%+ protein premiums on spring slots.",
-        "signal": "Firm +$0.15/bu",
-        "tone": "success",
-        "sourceLabel": "PDQ / WP Dec 23",
-        "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-119/"
+        "signal": "Steady / Soft Basis",
+        "tone": "neutral",
+        "sourceLabel": "PDQ / WP Dec 29",
+        "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-120/"
       },
       {
         "crop": "Durum (1 CWAD 13.0%)",
-        "bid": "PDQ SK $287.27–$290.73/t ($7.82–$7.91/bu) · Summer #1 $9.00+ FOB",
-        "asOf": "Dec 23, 2026",
+        "bid": "PDQ SK $287.37–$290.87/t ($7.82–$7.92/bu) · Summer #1 $9.00+ FOB",
+        "asOf": "Dec 29, 2026",
         "sourceTier": "Producer Commission Index",
         "sourceTierTone": "success",
-        "basisNote": "Spot eased -$8 to -$10/t WoW (SW/SE SK); Rayglen notes shipments ~5% behind last year while #1 summer bids hit $9.00/bu FOB.",
+        "basisNote": "Flat/firm +$0.10 to +$0.20/t vs Dec 23 across SW/NW/SE SK; Rayglen notes shipments ~5% behind last year while #1 summer bids hit $9.00/bu FOB.",
         "officialRef": "AAFC Dec 18 raised 2026/27 durum carryout to 1.800 MMT (vs 1.102 MMT last year) on 7.326 MMT crop.",
         "advice": "Defer top-grade #1 CWAD into spring/summer $9.00/bu targets; move off-spec feed durum ($6.00–$6.25 FOB) selectively.",
         "signal": "Summer Deferral",
         "tone": "warning",
-        "sourceLabel": "PDQ / Rayglen Dec 23",
-        "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-119/"
+        "sourceLabel": "PDQ / WP Dec 29",
+        "sourceUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-120/"
       },
       {
         "crop": "Yellow & Green Peas (#2)",
         "bid": "PDQ Yellow $10.20–$10.51/bu · Rayglen Spot $10.50 FOB · New-Crop AOG $10.50–$11.00",
-        "asOf": "Dec 23, 2026",
+        "asOf": "Dec 29 / Dec 23, 2026",
         "sourceTier": "Commission & SK Broker",
         "sourceTierTone": "success",
-        "basisNote": "Green peas $9.50/bu spot ($10.25–$10.50/bu AOG WC SK); Maple peas quiet ~$9.50/bu. New-crop AOG at or above spot.",
+        "basisNote": "PDQ SK #2 yellow peas steady at $374.81–$386.04/t ($10.20–$10.51/bu) Dec 29; Rayglen Dec 23 green peas $9.50/bu spot ($10.25–$10.50/bu AOG WC SK), Maple ~$9.50/bu.",
         "officialRef": "AAFC Dec 18 lowered 2026/27 dry pea ending stocks to 0.915 MMT (from 1.010 MMT Nov).",
         "advice": "Evaluate 2027 AOG contracts ($10.50–$11.00 EC/SE yellow, $10.25–$10.50 WC green) to lock above-spot margins.",
         "signal": "Lock Partial AOG",
@@ -1337,26 +1337,26 @@
     "carryPresets": [
       {
         "label": "SW SK PDQ Canola (Spot→May)",
-        "spot": 16.43,
-        "deferred": 16.93,
+        "spot": 16.5,
+        "deferred": 16.99,
         "months": 5
       },
       {
         "label": "SE SK PDQ Canola (Spot→May)",
-        "spot": 16.48,
-        "deferred": 17.0,
+        "spot": 16.54,
+        "deferred": 17.06,
         "months": 5
       },
       {
         "label": "NW SK PDQ Canola (Spot→May)",
-        "spot": 16.25,
-        "deferred": 16.72,
+        "spot": 16.31,
+        "deferred": 16.77,
         "months": 5
       },
       {
         "label": "NE SK PDQ Canola (Spot→Jul)",
-        "spot": 16.26,
-        "deferred": 16.97,
+        "spot": 16.33,
+        "deferred": 17.02,
         "months": 7
       },
       {
@@ -1367,155 +1367,155 @@
       }
     ],
     "playbook": [
-      "Set GTC target orders ahead of thin New Year's holiday elevator hours (Dec 29–Jan 2); Dec 29 midday ICE Mar '27 traded $789.10/t vs Dec 24 settle $790.40/t.",
+      "Set GTC target orders ahead of thin New Year's holiday elevator hours (Dec 30–Jan 2); ICE Mar '27 closed Dec 29 at $791.20/t (+$0.80/t; Jan $782.00 +$3.20/t) with Jul PDQ SK up to $17.20/bu.",
       "At ~4.95% big-bank prime (5.45% Operating LOC), holding $16.36/bu canola costs ~$0.074/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Defer when PDQ carry exceeds carry cost or use 0% APP.",
-      "Track official BoC CAD/USD (0.6974 / 1.4339 Dec 24 settle; ~69.46¢ midday Dec 29) alongside record domestic crush pace (1.188 MMT Nov) when judging SK basis."
+      "Track official BoC CAD/USD (0.6947 / 1.4394 Dec 29 close) alongside record domestic crush pace (1.188 MMT Nov; 4.79 MMT YTD) when judging SK basis."
     ],
     "statcanUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210007701",
     "aafcUrl": "https://www.producer.com/daily/canola-export-forecast-cut-in-latest-agriculture-canada-estimates/",
     "iceUrl": "https://www.producer.com/market-update/ice-canola-cash-close-dec-23/",
-    "pdqDailyUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-119/",
-    "pdqCanolaUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-23/",
+    "pdqDailyUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-120/",
+    "pdqCanolaUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-29/",
     "iceFutures": {
-      "asOf": "Dec 24, 2026 (Holiday Close)",
+      "asOf": "Dec 29, 2026 (Official Close)",
       "sourceLabel": "ICE Futures / Western Producer",
       "sourceTier": "Official Exchange",
-      "sourceUrl": "https://www.producer.com/markets-futures-prices/grains/canola",
+      "sourceUrl": "https://www.producer.com/market-update/ice-closing-review-canola-higher-in-front-months/",
       "contracts": [
         {
           "contract": "Mar '27 (RSH27)",
-          "cadTonne": 790.4,
-          "cadBu": 17.93,
-          "changePct": "+0.16% (+$1.30/t Dec 24)",
-          "volume": "Active front"
+          "cadTonne": 791.2,
+          "cadBu": 17.94,
+          "changePct": "+0.10% (+$0.80/t Dec 29)",
+          "volume": "41,284 (active front)"
         },
         {
           "contract": "Jan '27 (RSF27)",
-          "cadTonne": 778.8,
-          "cadBu": 17.66,
-          "changePct": "+0.17% (+$1.30/t Dec 24)",
+          "cadTonne": 782.0,
+          "cadBu": 17.74,
+          "changePct": "+0.41% (+$3.20/t Dec 29)",
           "volume": "Expiring"
         },
         {
           "contract": "May '27 (RSK27)",
           "cadTonne": 799.0,
           "cadBu": 18.12,
-          "changePct": "+0.25% (+$2.00/t Dec 24)",
-          "volume": "Spring carry"
+          "changePct": "0.00% (unch Dec 29)",
+          "volume": "17,074 (spring carry)"
         },
         {
           "contract": "Jul '27 (RSN27)",
-          "cadTonne": 803.2,
-          "cadBu": 18.22,
-          "changePct": "+0.30% (+$2.40/t Dec 24)",
+          "cadTonne": 802.1,
+          "cadBu": 18.19,
+          "changePct": "-0.14% (-$1.10/t Dec 29)",
           "volume": "Summer peak"
         },
         {
           "contract": "Nov '27 (RSX27)",
           "cadTonne": 780.0,
           "cadBu": 17.69,
-          "changePct": "+0.40% (+$3.10/t Dec 24)",
-          "volume": "Fall '27"
+          "changePct": "Dec 24 ref (Jul/Nov +$23.70–$33.10)",
+          "volume": "Fall '27 (Dec 24 ref)"
         }
       ]
     },
     "pdqRegional": {
-      "asOf": "Dec 23, 2026",
+      "asOf": "Dec 29, 2026",
       "sourceLabel": "PDQ (Alberta Grains / SaskCanola / SaskWheat)",
       "sourceTier": "Producer Commission Index",
       "sourceUrl": "https://www.pdqinfo.ca/",
-      "dailyReportUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-119/",
-      "canolaCurveUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-23/",
+      "dailyReportUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-120/",
+      "canolaCurveUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-29/",
       "quadrants": {
         "nw": {
           "label": "NW Sask",
           "areas": "Saskatoon, Battleford & Lloydminster",
-          "canolaTonne": 716.31,
-          "canolaBu": 16.25,
+          "canolaTonne": 718.96,
+          "canolaBu": 16.31,
           "canolaCurve": {
-            "spot": 16.25,
-            "jan": 16.28,
-            "feb": 16.45,
-            "mar": 16.48,
-            "may": 16.72,
-            "jul": 16.81,
-            "sep": 15.49
+            "spot": 16.31,
+            "jan": 16.34,
+            "feb": 16.51,
+            "mar": 16.54,
+            "may": 16.77,
+            "jul": 16.85,
+            "sep": 15.42
           },
-          "cwrsTonne": 318.14,
-          "cwrsBu": 8.66,
-          "cwadTonne": 287.55,
+          "cwrsTonne": 313.4,
+          "cwrsBu": 8.53,
+          "cwadTonne": 287.75,
           "cwadBu": 7.83,
-          "cpsrTonne": 256.73,
-          "cpsrBu": 6.99,
+          "cpsrTonne": 252.69,
+          "cpsrBu": 6.88,
           "peasTonne": 383.02,
           "peasBu": 10.42
         },
         "sw": {
           "label": "SW Sask",
           "areas": "Swift Current, Kindersley & Maple Creek",
-          "canolaTonne": 724.58,
-          "canolaBu": 16.43,
+          "canolaTonne": 727.44,
+          "canolaBu": 16.5,
           "canolaCurve": {
-            "spot": 16.43,
-            "jan": 16.46,
-            "feb": 16.62,
-            "mar": 16.62,
-            "may": 16.93,
-            "jul": 17.1,
-            "sep": 15.87
+            "spot": 16.5,
+            "jan": 16.52,
+            "feb": 16.68,
+            "mar": 16.68,
+            "may": 16.99,
+            "jul": 17.15,
+            "sep": 15.8
           },
-          "cwrsTonne": 302.67,
-          "cwrsBu": 8.24,
-          "cwadTonne": 287.27,
+          "cwrsTonne": 298.45,
+          "cwrsBu": 8.12,
+          "cwadTonne": 287.37,
           "cwadBu": 7.82,
-          "cpsrTonne": 253.49,
-          "cpsrBu": 6.9,
+          "cpsrTonne": 249.31,
+          "cpsrBu": 6.79,
           "peasTonne": 386.04,
           "peasBu": 10.51
         },
         "ne": {
           "label": "NE Sask",
           "areas": "Melfort, Tisdale & Prince Albert",
-          "canolaTonne": 716.82,
-          "canolaBu": 16.26,
+          "canolaTonne": 719.83,
+          "canolaBu": 16.33,
           "canolaCurve": {
-            "spot": 16.26,
-            "jan": 16.31,
-            "feb": 16.48,
-            "mar": 16.49,
-            "may": 16.69,
-            "jul": 16.97,
-            "sep": 15.62
+            "spot": 16.33,
+            "jan": 16.38,
+            "feb": 16.55,
+            "mar": 16.55,
+            "may": 16.76,
+            "jul": 17.02,
+            "sep": 15.55
           },
-          "cwrsTonne": 313.33,
-          "cwrsBu": 8.53,
+          "cwrsTonne": 308.89,
+          "cwrsBu": 8.41,
           "cwadTonne": null,
           "cwadBu": null,
-          "cpsrTonne": 241.71,
-          "cpsrBu": 6.58,
+          "cpsrTonne": 237.55,
+          "cpsrBu": 6.47,
           "peasTonne": 383.13,
           "peasBu": 10.43
         },
         "se": {
           "label": "SE Sask",
           "areas": "Regina, Moose Jaw, Weyburn & Yorkton",
-          "canolaTonne": 726.6,
-          "canolaBu": 16.48,
+          "canolaTonne": 729.48,
+          "canolaBu": 16.54,
           "canolaCurve": {
-            "spot": 16.48,
-            "jan": 16.55,
-            "feb": 16.72,
-            "mar": 16.73,
-            "may": 17.0,
-            "jul": 17.16,
-            "sep": 16.03
+            "spot": 16.54,
+            "jan": 16.62,
+            "feb": 16.78,
+            "mar": 16.8,
+            "may": 17.06,
+            "jul": 17.2,
+            "sep": 15.96
           },
-          "cwrsTonne": 295.37,
-          "cwrsBu": 8.04,
-          "cwadTonne": 290.73,
-          "cwadBu": 7.91,
-          "cpsrTonne": 249.13,
-          "cpsrBu": 6.78,
+          "cwrsTonne": 291.24,
+          "cwrsBu": 7.93,
+          "cwadTonne": 290.87,
+          "cwadBu": 7.92,
+          "cpsrTonne": 244.91,
+          "cpsrBu": 6.67,
           "peasTonne": 374.81,
           "peasBu": 10.2
         }
@@ -1679,12 +1679,12 @@
       },
       {
         "label": "Western Feeder Tone",
-        "value": "Holiday recess · Dec 18 TEAM 1,000 lb Apr del $439/cwt FOB · Dec 16 Vermilion 622 lb $597 / 548 lb $655 / 484 lb $705",
+        "value": "Holiday recess · Dec 14 PA NLS 545 lb $616 / 504 lb $684 · Feedlot margins -$600 to -$800/hd (Jan 6th loss mo); awaiting Jan 1 USDA/StatCan inventory",
         "asOf": "Dec 29, 2026 (WP)",
         "sourceTier": "Industry Benchmark",
         "sourceTierTone": "success",
         "sourceLabel": "WP / Jerry Klassen",
-        "sourceUrl": "https://www.producer.com/daily/year-end-canadian-cattle-market-sends-signals-for-2027/"
+        "sourceUrl": "https://www.producer.com/livestock/feeder-market-ends-the-year-on-a-mixed-tone/"
       }
     ],
     "upcomingSales": [
@@ -1725,7 +1725,7 @@
         "title": "Nitrogen (Urea / NH3 / UAN)",
         "badge": "Best Dry-N Ratio",
         "tone": "success",
-        "body": "DTN Dec 14–18 survey (pub. Dec 23) puts urea at $636 USD/st (~$1,005 CAD/t, ~$0.99 CAD/lb N at Dec 24 FX) and NH3 at $1,010 USD/st ($0.62 USD/lb N / ~$0.88 CAD/lb N)—both slightly lower MoM despite +12–17% YoY gains.",
+        "body": "DTN Dec 14–18 survey (pub. Dec 23) puts urea at $636 USD/st (~$1,009 CAD/t, ~$0.99 CAD/lb N at Dec 29 FX) and NH3 at $1,010 USD/st ($0.62 USD/lb N / ~$0.89 CAD/lb N)—both slightly lower MoM despite +12–17% YoY gains.",
         "advice": "Layer partial spring N needs on dips or match with forward grain sales; prep for Feb 3 SWEAP split-N rebate.",
         "sourceLabel": "DTN Dec 23",
         "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly"
@@ -1734,7 +1734,7 @@
         "title": "Phosphate (MAP/DAP) & Antitrust Watch",
         "badge": "MAP Tight / Watch",
         "tone": "warning",
-        "body": "MAP sits at ~$1,589 CAD/t est ($1,005 USD/st) and DAP ~$1,489 CAD/t. DTN Dec 24 notes global potash affordability remains favorable ($508 USD/st) while CHS/OCP target 2028 for a 1.3 MMT Louisiana phosphate plant amid the Missouri AG antitrust suit.",
+        "body": "MAP sits at ~$1,595 CAD/t est ($1,005 USD/st) and DAP ~$1,495 CAD/t. DTN Dec 24 notes global potash affordability remains favorable ($508 USD/st) while CHS/OCP target 2028 for a 1.3 MMT Louisiana phosphate plant amid the Missouri AG antitrust suit.",
         "advice": "Review 2026 soil lab results before locking full-rate MAP; trim P on high-testing fields and evaluate starter bands.",
         "sourceLabel": "DTN Dec 23",
         "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly"

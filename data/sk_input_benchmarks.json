@@ -27,27 +27,27 @@
   "westernCanadaInputTrends": [
     {
       "category": "Nitrogen Fertilizer (Urea 46-0-0 / NH3 82-0-0)",
-      "benchmark": "DTN Dec 14–18 survey (pub. Dec 23) at Dec 24 BoC FX (1.4339): Urea ~$1,005 CAD/t ($636 USD/st, $0.69 USD / ~$0.99 CAD per lb N), NH3 ~$1,596 CAD/t ($1,010 USD/st, $0.62 USD / ~$0.88 CAD per lb N), UAN28 ~$678 CAD/t (~$1.10 CAD/lb N).",
+      "benchmark": "DTN Dec 14–18 survey (pub. Dec 23) at Dec 29 BoC FX (1.4394): Urea ~$1,009 CAD/t ($636 USD/st, $0.69 USD / ~$0.99 CAD per lb N), NH3 ~$1,603 CAD/t ($1,010 USD/st, $0.62 USD / ~$0.89 CAD per lb N), UAN28 ~$681 CAD/t (~$1.10 CAD/lb N).",
       "costDriver": "Natural gas feedstock (AECO), global export restrictions (China urea moratorium), and Strait of Hormuz ocean freight/insurance.",
       "sourceName": "DTN Fertilizer Index / Alberta Farm Input Prices / StatCan FIPI",
       "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
-      "asOf": "2026-12-18"
+      "asOf": "2026-12-29"
     },
     {
       "category": "Phosphate (MAP 11-52-0 / DAP 18-46-0) & Potash (0-0-60)",
-      "benchmark": "DTN Dec 14–18 survey (pub. Dec 23) at Dec 24 BoC FX (1.4339): MAP ~$1,589 CAD/t ($1,005 USD/st), DAP ~$1,489 CAD/t ($942 USD/st), Potash ~$803 CAD/t ($508 USD/st; local SK mines reduce freight vs U.S. parity).",
+      "benchmark": "DTN Dec 14–18 survey (pub. Dec 23) at Dec 29 BoC FX (1.4394): MAP ~$1,595 CAD/t ($1,005 USD/st), DAP ~$1,495 CAD/t ($942 USD/st), Potash ~$806 CAD/t ($508 USD/st).",
       "costDriver": "Global phosphate export curbs vs easing sulphur costs; SK potash mines cushion local K freight.",
       "sourceName": "DTN Fertilizer Index / StatCan FIPI Table 18-10-0258-01",
       "sourceUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801",
-      "asOf": "2026-12-18"
+      "asOf": "2026-12-29"
     },
     {
       "category": "Farm Diesel & Energy (Saskatchewan)",
-      "benchmark": "Kalibrate Dec 24 clear retail: Regina $1.841/L, Saskatoon $1.978/L; Est. SK marked/dyed farm diesel ~$1.69–$1.83/L after 15¢/L provincial farm fuel tax exemption. NRCan Dec 15 wholesale $1.61/L; SK Crop Planning Guide baseline $1.257/L.",
+      "benchmark": "Kalibrate Dec 29 clear retail: Regina $1.823/L, Saskatoon $1.940/L, Moose Jaw $1.989/L, PA $2.047/L; Est. SK marked/dyed farm diesel ~$1.67–$1.90/L after 15¢/L provincial farm exemption. Ex-tax rack (Petro-Canada Dec 29): Regina $1.436/L, Saskatoon $1.452/L.",
       "costDriver": "WTI/Brent crude swings minus Saskatchewan provincial farm fuel tax exemption.",
       "sourceName": "NRCan / Kalibrate / SK Fuel Tax Exemptions",
       "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions",
-      "asOf": "2026-12-24"
+      "asOf": "2026-12-29"
     },
     {
       "category": "Crop Protection & Seed Cost Baseline (SK Crop Planning Guide)",

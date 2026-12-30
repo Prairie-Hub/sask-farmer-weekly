@@ -4660,7 +4660,7 @@ body.bai-app {
   top: 0;
   left: 0;
   bottom: 0;
-  width: min(272px, 86vw);
+  width: min(286px, 88vw);
   background: var(--bai-surface);
   border-right: 1px solid var(--bai-border);
   z-index: 1400;
@@ -4764,6 +4764,7 @@ body.bai-app {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1;
 }
 
 .bai-brand-text strong {
@@ -4774,11 +4775,11 @@ body.bai-app {
 }
 
 .bai-brand-text span {
-  font-size: 11px;
+  font-size: 10.5px;
   color: #637067;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .bai-nav-group-label {
