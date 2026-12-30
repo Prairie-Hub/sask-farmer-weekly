@@ -65,18 +65,23 @@
    - **Mandatory Dual-Email Contract (`scripts/send_weekly_emails.py`):**
      - **Weekly Sunday Auto-Update:** Run `python3 scripts/send_weekly_emails.py --send-all --deploy-id <id> --qa-summary "<summary>"` so customers receive **ONLY** the business-formatted, chart-illustrated **Customer Weekly Brief** (BCC, strictly farm-only content — zero internal/admin/traffic/billing info), while site admins (`ruwindafdo@gmail.com`) receive **BOTH** the Customer Weekly Brief AND the separate **Admin Technical & Performance Report**.
      - **Every-2-Day Market Close Automation:** Run `python3 scripts/send_weekly_emails.py --send-admin --deploy-id <id> --qa-summary "<summary>"` (sends **ONLY** the Admin Technical & Performance Report to `ruwindafdo@gmail.com`; never emails customers mid-week).
-   - **Mandatory Versioned Backup for Every Major ("Hard") Website Update:** After every major UI, feature, or structural website update, ALWAYS run:
-     ```bash
-     python3 scripts/backup_site.py --version-bump
-     ```
-     This inspects existing version folders (`V2.0`, `V3.0`, `V4.0`, …) inside `G:\My Drive\My Stuff\Projects\Bailertwine\Website backup` (Drive Folder ID `13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN`), automatically creates the next sequential `V{N}.0` folder, and uploads a complete immutable snapshot (`01_Latest_Live_Snapshot/`, `02_Daily_Archives/`, `03_Disaster_Recovery/`). Rolling backups from `deploy_cloudflare.py` write cleanly inside `Website backup/Live_Rolling/` (`14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-`).
+   - **Mandatory Two-Major-Version / Two-Decimal Backup Policy (`V{major}.{minor:02d}`):**
+     - Only **2 major version groups** exist: **`V1/`** (*Baler Twine Newsletter & Prairie Telemetry Era*: `V1.00`, `V1.10`, `V1.20`) and **`V2/`** (*BALER AI Farm Intelligence Platform Era*: `V2.00`, `V2.10`, `V2.20`, `V2.25`, **`V2.30` current live**, **`V2.40` next planned**).
+     - Legacy-to-current mapping: `V2.0 → V1.10`, `V3.0 → V1.20`, `V4.0 → V2.00`, `V5.0 → V2.10`, `V5.1 → V2.20`, `V5.2 → V2.25`, `V5.3 → V2.30`, `V5.4 → V2.40`.
+     - After every major/minor/patch website update, ALWAYS run:
+       ```bash
+       python3 scripts/backup_site.py --version-bump   # +0.01 patch (e.g. V2.30 -> V2.31)
+       python3 scripts/backup_site.py --minor-bump     # +0.10 minor (e.g. V2.30 -> V2.40)
+       python3 scripts/backup_site.py --major-bump     # +1.00 major (generational leaps only)
+       ```
+       This inspects `Website backup/V1/` and `Website backup/V2/` inside Drive Folder ID `13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN`, automatically creates the next `V{major}.{minor:02d}` folder inside the matching `V{major}/` group folder, and uploads a complete immutable snapshot (`01_Latest_Live_Snapshot/`, `02_Daily_Archives/`, `03_Disaster_Recovery/`). Rolling backups from `deploy_cloudflare.py` write cleanly inside `Website backup/Live_Rolling/` (`14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-`).
    - Keep `google0f2696c92750283a.html` and `wrangler.toml` untouched, never commit `.wrangler/`, and keep chat updates minimal (send the summary via email to `ruwindafdo@gmail.com`).
 
 4. **Mandatory Continuity, Clean 4-Folder Google Drive Layout & Single-Source-of-Truth Git Contract:**
    - **GitHub `main` is the Single Source of Truth:** Every session and scheduled automation MUST start with `git pull --ff-only origin main` and push all published changes (`git push origin main`) to `Prairie-Hub/sask-farmer-weekly` so automators never overwrite manual work or fall out of sync with live `https://balertwine.ca/`. If an automation session lacks GitHub push permissions (HTTP 403), it must clearly flag the stranded commit in its summary email and Google Drive backup manifest so a project-connected session can sync it immediately.
    - **Clean 4-Folder Google Drive Root (`Bailertwine/`, `1Y_H-5xCtPhIcKvTijm84wh3Qv5zQMxUY`) — Keep Root Tidy (Zero Loose Files):**
      - `Agent updates/` (`119ax0K7cnKFh28cUqlkrEQlA1lnEQjLa`): `AGENT_WORK_LOG.md` (`1cK00d7mDP_ekADqHaozQMb503P4Mp7Gn`), `AGENTS.md` (`19AW9DRfbJcSwmpgCi0lZa9AhmZIFU80V`), and `Admin monthly report/` (`1ma_LxnaQMskdovb_YCR4HacHxKMvCTiK`).
-     - `Website backup/` (`13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN`): `Live_Rolling/` (`14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-` housing `01_Latest_Live_Snapshot`, `02_Daily_Archives`, `03_Disaster_Recovery`) and immutable `V2.0/`, `V3.0/`, `V4.0/`, ….
+     - `Website backup/` (`13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN`): `Live_Rolling/` (`14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-` housing `01_Latest_Live_Snapshot`, `02_Daily_Archives`, `03_Disaster_Recovery`), `V1/` (`V1.10`, `V1.20`), and `V2/` (`V2.00`, `V2.10`, `V2.20`, …).
      - `Updates and Planning/` (`1q67030Qls6bVRX65HF0UP2aKLRDTcbH2`): Master specification PDFs.
      - `Customer details/` (`19tWT9Jk1qZ1npV5jWiGn3YT6Bt_HSxvT`): Contacts workbook & reference media.
    - **Mandatory `AGENT_WORK_LOG.md` Update on Google Drive:** After EVERY session, deploy, weekly edition publish, or milestone, update `AGENT_WORK_LOG.md` (`1cK00d7mDP_ekADqHaozQMb503P4Mp7Gn`, located inside `Agent updates/`) in-place:

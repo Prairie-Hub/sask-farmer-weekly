@@ -476,41 +476,97 @@ def run_backup(
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def _resolve_versioned_folder(parent_id: str, explicit_label: str = "") -> tuple[str, str]:
-    """Inspect existing V{major}.{minor} folders in Website backup and create the next V{N}.0 folder."""
-    children = _list_drive_children(parent_id)
-    if explicit_label:
-        label = explicit_label.strip()
-        if label in children:
-            return children[label]["id"], label
-        fid = _ensure_subfolder(parent_id, label, children)
-        return fid, label
+def _parse_version_label(label: str) -> tuple[int, int] | None:
+    """Parse V{major}.{minor} into (major, dec) where dec is 00..99 (e.g. V2.3 -> (2, 30), V2.05 -> (2, 5))."""
+    m = re.match(r"^[Vv](\d+)\.(\d{1,2})$", label.strip())
+    if not m:
+        return None
+    major = int(m.group(1))
+    raw_dec = m.group(2)
+    dec = int(raw_dec) * 10 if len(raw_dec) == 1 else int(raw_dec)
+    return major, dec
 
-    max_major = 0
-    for name in children:
-        m = re.match(r"^[Vv](\d+)(?:\.(\d+))?$", name.strip())
-        if m:
-            max_major = max(max_major, int(m.group(1)))
-    next_label = f"V{max_major + 1}.0"
-    fid = _ensure_subfolder(parent_id, next_label, children)
-    return fid, next_label
+
+def _compute_next_version(existing_labels: list[str], bump_mode: str = "patch") -> tuple[int, int]:
+    """Compute next (major, dec) given existing version labels and bump mode (patch/minor/major)."""
+    parsed = [p for lbl in existing_labels if (p := _parse_version_label(lbl)) is not None]
+    if not parsed:
+        return (1, 0)
+    max_major, max_dec = max(parsed)
+    if bump_mode == "major":
+        return (max_major + 1, 0)
+    if bump_mode == "minor":
+        next_dec = ((max_dec // 10) + 1) * 10
+        if next_dec >= 100:
+            return (max_major + 1, 0)
+        return (max_major, next_dec)
+    # Default: patch (+0.01)
+    next_dec = max_dec + 1
+    if next_dec >= 100:
+        return (max_major + 1, 0)
+    return (max_major, next_dec)
+
+
+def _resolve_versioned_folder(
+    parent_id: str,
+    explicit_label: str = "",
+    bump_mode: str = "patch",
+) -> tuple[str, str]:
+    """Resolve nested Website backup/V{major}/V{major}.{minor:02d} folder (creates group & version folders if needed)."""
+    root_children = _list_drive_children(parent_id)
+    existing_labels: list[str] = list(root_children.keys())
+    major_group_folders: dict[str, dict] = {}
+    nested_children_by_group: dict[str, dict] = {}
+
+    for name, info in root_children.items():
+        if re.match(r"^[Vv](\d+)$", name.strip()) and info.get("mimeType") == "application/vnd.google-apps.folder":
+            major_group_folders[name.strip().upper()] = info
+            sub = _list_drive_children(info["id"])
+            nested_children_by_group[name.strip().upper()] = sub
+            existing_labels.extend(sub.keys())
+
+    if explicit_label:
+        parsed = _parse_version_label(explicit_label)
+        if parsed is None:
+            label = explicit_label.strip()
+            fid = _ensure_subfolder(parent_id, label, root_children)
+            return fid, label
+        major, dec = parsed
+    else:
+        major, dec = _compute_next_version(existing_labels, bump_mode=bump_mode)
+
+    group_name = f"V{major}"
+    label = f"V{major}.{dec:02d}"
+    group_id = _ensure_subfolder(parent_id, group_name, root_children)
+    group_children = nested_children_by_group.get(group_name.upper())
+    if group_children is None:
+        group_children = _list_drive_children(group_id)
+    fid = _ensure_subfolder(group_id, label, group_children)
+    return fid, f"{group_name}/{label}"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Back up Baler Twine site, DB, and KV to Google Drive + check live health.")
     parser.add_argument("--folder-id", default=DEFAULT_DRIVE_FOLDER_ID, help="Google Drive root backup folder ID")
-    parser.add_argument("--version-bump", action="store_true", help="Create next V{N}.0 folder inside Website backup and upload a full versioned snapshot")
-    parser.add_argument("--version-label", default="", help="Explicit version folder name inside Website backup (e.g. V4.0)")
-    parser.add_argument("--version-root-id", default=VERSIONED_BACKUP_ROOT_ID, help="Parent Drive folder ID for versioned V{N}.0 backups")
+    parser.add_argument("--version-bump", action="store_true", help="Create next patch V{major}.{minor+0.01} folder inside Website backup/V{major}/")
+    parser.add_argument("--minor-bump", action="store_true", help="Create next minor tenth V{major}.{+0.10} folder inside Website backup/V{major}/")
+    parser.add_argument("--major-bump", action="store_true", help="Create next major V{major+1}.00 folder inside Website backup/V{major+1}/ (generational leaps only)")
+    parser.add_argument("--version-label", default="", help="Explicit two-decimal version folder name inside Website backup/V{major}/ (e.g. V2.30)")
+    parser.add_argument("--version-root-id", default=VERSIONED_BACKUP_ROOT_ID, help="Parent Drive folder ID for versioned V{major}/V{major}.{minor:02d} backups")
     parser.add_argument("--skip-archive", action="store_true", help="Only refresh 01_Latest_Live_Snapshot (skip dated copy)")
     parser.add_argument("--health-only", action="store_true", help="Only verify Cloudflare live health")
     parser.add_argument("--auto-rollback", action="store_true", help="Automatically roll back Cloudflare Pages if latest prod deploy failed")
     args = parser.parse_args()
 
     target_folder_id = args.folder_id
-    if args.version_bump or args.version_label:
-        target_folder_id, label = _resolve_versioned_folder(args.version_root_id, args.version_label)
-        print(f"VERSIONED BACKUP TARGET -> G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\{label} ({target_folder_id})")
+    if args.major_bump or args.minor_bump or args.version_bump or args.version_label:
+        bump_mode = "major" if args.major_bump else ("minor" if args.minor_bump else "patch")
+        target_folder_id, label = _resolve_versioned_folder(
+            args.version_root_id,
+            explicit_label=args.version_label,
+            bump_mode=bump_mode,
+        )
+        print(f"VERSIONED BACKUP TARGET -> Website backup/{label} ({target_folder_id})")
 
     run_backup(
         target_folder_id,
