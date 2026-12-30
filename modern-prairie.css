@@ -3,18 +3,18 @@
    High-contrast cab-friendly UX, mobile card-tables, tabular numbers & profile pill
    ========================================================================== */
 :root {
-  --bg-canvas: #fafaf9;
+  --bg-canvas: #f6f8f6;
   --bg-surface: #ffffff;
-  --bg-subtle: #f5f5f4;
-  --text-primary: #1c1917;
-  --text-secondary: #57534e;
-  --border-subtle: #e7e5e4;
+  --bg-subtle: #eef3ef;
+  --text-primary: #132219;
+  --text-secondary: #48594f;
+  --border-subtle: #d8e3dc;
 
-  --twine-gold: #d97706;
-  --twine-gold-light: #fef3c7;
+  --twine-gold: #ca8a04;
+  --twine-gold-light: #fef9c3;
   --canola-accent: #eab308;
-  --prairie-green: #15803d;
-  --prairie-green-bg: #dcfce7;
+  --prairie-green: #0f6a3b;
+  --prairie-green-bg: #e5f5ec;
   --alert-red: #b91c1c;
   --alert-red-bg: #fee2e2;
 
@@ -410,18 +410,21 @@ td.num {
 /* Night Cab Dark Mode (Opt-in via [data-theme="dark"] toggle for low-glare night cab use) */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #0c0a09;
-  --bg-surface: #181614;
-  --bg-subtle: #24211e;
-  --text-primary: #f5f5f4;
-  --text-secondary: #b8b2a8;
-  --border-subtle: rgba(245, 245, 244, 0.14);
-  --bt-canvas: #0c0a09;
-  --bt-surface: #181614;
-  --bt-surface-subtle: #24211e;
-  --bt-border-hairline: rgba(245, 245, 244, 0.14);
+  --bg-canvas: #09110d;
+  --bg-surface: #101b15;
+  --bg-subtle: #17261e;
+  --text-primary: #f2f7f4;
+  --text-secondary: #a7bdb0;
+  --border-subtle: rgba(210, 235, 220, 0.15);
+  --bt-canvas: #09110d;
+  --bt-surface: #101b15;
+  --bt-surface-subtle: #17261e;
+  --bt-border-hairline: rgba(210, 235, 220, 0.15);
   --prairie-green: #4ade80;
   --prairie-green-bg: rgba(34, 197, 94, 0.18);
+  --twine-gold: #facc15;
+  --twine-gold-light: rgba(250, 204, 21, 0.16);
+  --canola-accent: #facc15;
   --alert-red: #f87171;
   --alert-red-bg: rgba(239, 68, 68, 0.18);
 }
@@ -430,9 +433,9 @@ td.num {
 :root[data-theme="dark"] body,
 :root[data-theme="dark"] body.bai-app {
   color-scheme: dark;
-  --bg: #0c0a09;
-  --surface: #181614;
-  --surface-alt: #24211e;
+  --bg: #09110d;
+  --surface: #101b15;
+  --surface-alt: #17261e;
   --ink: #f5f5f4;
   --muted: #b8b2a8;
   --pine: #4ade80;
@@ -2926,3 +2929,125 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
     padding: 11px 12px;
   }
 }
+
+/* ==========================================================================
+   SASKATCHEWAN FOREST GREEN & CANOLA GOLD POLISH + STUDIO DARK-MODE FIX
+   ========================================================================== */
+.site-header,
+.bai-wiz-head {
+  border-top: 3px solid #eab308;
+}
+
+.bai-wiz-body {
+  background: #f6f8f6;
+}
+
+.bai-blend-box {
+  background: #f4faf6;
+  border: 1px solid #c6e0cf;
+}
+.bai-blend-title {
+  font-size: 11.5px;
+  color: #0f3d24;
+}
+.bai-blend-hint {
+  font-size: 11.5px;
+  color: #355543;
+}
+.bai-blend-mode-btn.is-active {
+  background: #0f6a3b;
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 #eab308;
+}
+.bai-blend-share-pill {
+  background: #e5f5ec;
+  color: #0f5132;
+  border: 1px solid #b6dec5;
+}
+
+.pill.is-active,
+.bai-eco-tab.is-active,
+.bai-btn-teal {
+  background-color: #0f6a3b;
+  border-color: #0f6a3b;
+  color: #ffffff;
+}
+.pill.is-active:focus-visible,
+.bai-eco-tab.is-active:focus-visible,
+.bai-btn-teal:focus-visible {
+  outline: 2px solid #eab308;
+  outline-offset: 2px;
+}
+
+/* Night Cab Dark Mode — Full-Page Farm Studio & Fertilizer Mix Contrast */
+:root[data-theme="dark"] .bai-wiz-body {
+  background: #09110d;
+  color: #f2f7f4;
+}
+:root[data-theme="dark"] .bai-wiz-foot {
+  background: #101b15;
+  border-top-color: rgba(210, 235, 220, 0.15);
+}
+:root[data-theme="dark"] .bai-blend-box {
+  background: #122119;
+  border-color: rgba(74, 222, 128, 0.25);
+  color: #f2f7f4;
+}
+:root[data-theme="dark"] .bai-blend-title {
+  color: #facc15;
+}
+:root[data-theme="dark"] .bai-blend-hint {
+  color: #b7cfc0;
+}
+:root[data-theme="dark"] .bai-blend-box label {
+  color: #a7bdb0;
+}
+:root[data-theme="dark"] .bai-blend-mode-tabs {
+  background: #0b1610;
+  border: 1px solid rgba(210, 235, 220, 0.16);
+}
+:root[data-theme="dark"] .bai-blend-mode-btn {
+  color: #c7ddd0;
+}
+:root[data-theme="dark"] .bai-blend-mode-btn.is-active {
+  background: #15803d;
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 #facc15;
+}
+:root[data-theme="dark"] .bai-blend-share-pill {
+  background: #172e21;
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+:root[data-theme="dark"] .bai-blend-summary {
+  color: #c7ddd0;
+  border-top-color: rgba(210, 235, 220, 0.18);
+}
+:root[data-theme="dark"] .bai-blend-summary strong {
+  color: #facc15;
+}
+:root[data-theme="dark"] .bai-quick-chip {
+  background: #17261e;
+  color: #d5e8dc;
+  border-color: rgba(210, 235, 220, 0.18);
+}
+:root[data-theme="dark"] .bai-quick-chip:hover {
+  background: #1f3529;
+  color: #facc15;
+  border-color: rgba(250, 204, 21, 0.45);
+}
+:root[data-theme="dark"] .bai-visual-choice {
+  background: #101b15;
+  border-color: rgba(210, 235, 220, 0.16);
+}
+:root[data-theme="dark"] .bai-visual-choice strong {
+  color: #f2f7f4;
+}
+:root[data-theme="dark"] .bai-visual-choice span {
+  color: #a7bdb0;
+}
+:root[data-theme="dark"] .bai-visual-choice.is-selected {
+  background: #152b1f;
+  border-color: #4ade80;
+}
+
