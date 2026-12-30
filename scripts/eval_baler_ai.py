@@ -223,6 +223,15 @@ await run('personalized_greeting', 'Warm personalized greeting by first name', {
   farmProfile: fullFarm,
 }, (r) => r.status === 200 && /good day/i.test(String(r.data.answer || '')) && String(r.data.answer || '').includes('Ruwinda'));
 
+await run('formula_how_to_calculate', 'Step-by-step formula & SCIC/CGC unit conversion playbook', {
+  message: 'How do you calculate canola break-even price, $/lb of nitrogen from urea, and convert canola bu/ac to tonnes/acre?',
+  farmProfile: fullFarm,
+}, (r) => {
+  const ans = String(r.data.answer || '');
+  const hasTool = (r.data.toolResults || []).some((t) => t.tool === 'formula_how_to_calculate');
+  return r.status === 200 && hasTool && ans.includes('2204.62') && ans.includes('50') && (ans.includes('1014') || ans.includes('0.46'));
+});
+
 const learningRaw = kvStore.get('logs:ai_learning');
 const learningArr = learningRaw ? JSON.parse(learningRaw) : [];
 const hasNoPii = learningArr.every((x) => {

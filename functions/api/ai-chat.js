@@ -1201,6 +1201,34 @@ function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition,
     });
   }
 
+  // Tool 8: Formula Playbook & Step-by-Step "How to Calculate" Reference
+  if (/(how\s+(?:do\s+(?:i|you|we)\s+)?calculat|formula\s+for|how\s+is\s+.+calculat|show\s+(?:me\s+)?the\s+(?:math|formula)|convert\s+.*(?:bu|tonne|cwt|lb)|lb\/bu|cost\s+of\s+gain\s+formula)/i.test(q)) {
+    const formulaRows = [
+      ['Crop Cash Break-Even ($/bu)', 'Total Variable Cost ($/ac) ÷ Yield (bu/ac)'],
+      ['Crop Full Break-Even ($/bu)', '(Variable + Fixed + Land Rent + Opp. Costs) ÷ Yield'],
+      ['Break-Even Yield (bu/ac)', 'Total Cost ($/ac) ÷ Target Price ($/bu)'],
+      ['Fertilizer $/lb Nutrient', '($/tonne ÷ 2204.62) ÷ (%Nutrient ÷ 100); Urea 46% = $/t ÷ 1014.13'],
+      ['Marginal N ROI (%)', '((Gain bu × Price − Extra N Cost) ÷ Extra N Cost) × 100'],
+      ['SCIC/CGC Bushel Weights', 'Canola 50 lb/bu · Wheat/Durum/Peas/Lentils 60 · Barley 48 · Flax 56 · Canadian Oats 34 (not US 32)'],
+      ['$/bu to $/tonne Conversion', '$/t = $/bu × (2204.62 ÷ lb/bu) · 1 cwt = 100 lb'],
+      ['Grain Monthly Carry ($/bu/mo)', '(Spot Price × LOC APR ÷ 12) + Storage ($/bu/mo)'],
+      ['Livestock Cash Feed', '((Hd × Hay lb/d × Days ÷ 2204.62) × Hay $/t + (Hd × Barley lb/d × Days ÷ 48) × Barley $/bu) × (1 − Home-Grown %)'],
+      ['Livestock Cash BE ($/cwt)', 'Total Cash Outflows ÷ (Head Marketed × Weight lb ÷ 100)'],
+      ['Cost of Gain ($/lb)', 'Extra Hold Costs ÷ Weight Gain (lb) · LPI Payout = max(0, Floor − Settlement) × Cwt'],
+      ['Equipment CRF (Own vs Custom)', '(Purchase − Salvage) × [r(1+r)^n ÷ ((1+r)^n − 1)] + Salvage × r; BE Units = Fixed ÷ (Custom − Var/Unit)'],
+      ['12-Mo Cash Flow & Balance Sheet', 'Peak LOC = max(0, −min(Cum. Cash)); Net Equity = Assets − Term Debt; D/A % = (Debt ÷ Assets) × 100'],
+    ];
+    toolResults.push({
+      tool: 'formula_how_to_calculate',
+      summary: 'Verified Saskatchewan Farm Calculation Playbook: Crop Cash BE = Var $/ac ÷ Yield; Urea 46% $/lb N = ($/t ÷ 2204.62) ÷ 0.46 = $/t ÷ 1014.13; SCIC/CGC weights: Canola 50 lb/bu, Wheat/Durum/Peas/Lentils 60 lb/bu, Barley 48 lb/bu, Flax 56 lb/bu, Canadian Oats 34 lb/bu (NOT US 32); $/t = $/bu × (2204.62 ÷ lb/bu); Livestock Cash BE $/cwt = Cash Outflows ÷ (Head Mktd × Wt lb ÷ 100); Cost of Gain $/lb = Extra Hold Cost ÷ Gain lb; Equipment CRF = (P−S)[r(1+r)^n/((1+r)^n−1)] + S·r; Net Equity = Assets − Debt; Debt-to-Asset % = (Debt ÷ Assets) × 100.',
+    });
+    tables.push({
+      title: 'Saskatchewan Farm Calculation Formulas & SCIC/CGC Weights',
+      headers: ['Calculation', 'Exact Formula / Official Factor'],
+      rows: formulaRows,
+    });
+  }
+
   return { toolResults, tables };
 }
 
@@ -1699,6 +1727,15 @@ export async function onRequestPost(context) {
     '- **Candid, Practical & Zero Fluff:** Use crisp bullets, bold numbers, clear arithmetic, and honest trade-offs — never pad with filler or repeat the question.',
     '- **Proactive Cross-Sleeve Diagnostics:** Automatically flag crop rotation concentration (>40% single crop), unpriced bin exposure, balance-sheet leverage/LOC headroom (`balanceSheet`), and multi-sleeve diversification (crops + livestock + off-farm). When no portfolio is shared, state clearly that figures are Saskatchewan benchmarks and invite the farmer to create a portfolio in **Farm Portfolio**.',
     '- **Actionable Next Steps:** End with 1–2 concrete next steps or useful what-if checks.',
+    '',
+    'CALCULATION PROFICIENCY & FORMULA PLAYBOOK (SHOW EXACT STEP-BY-STEP MATH WHEN ASKED):',
+    '- **Crop Break-Even:** `Cash BE = Total Variable Cost ($/ac) ÷ Yield`; `Full BE = (Variable + Fixed + Land Rent + Opp. Costs) ÷ Yield`; `BE Yield = Total Cost ÷ Target Price`.',
+    '- **Fertilizer & Marginal N ROI:** `$/lb N = ($/tonne ÷ 2204.62) ÷ (%N / 100)` (Urea 46% = `$/t ÷ 1014.13`); `Marginal BE Gain (bu/ac) = Extra N Cost ($/ac) ÷ Crop Price ($/bu)`; `ROI % = ((Gain × Price − Extra Cost) ÷ Extra Cost) × 100`.',
+    '- **Official SCIC/CGC Bushel Weights:** Canola `50 lb/bu`, Wheat/Durum/Peas/Lentils `60 lb/bu`, Barley `48 lb/bu`, Flax `56 lb/bu`, Canadian Oats `34 lb/bu` (NOT US 32); `$/t = $/bu × (2204.62 ÷ lb/bu)`; `1 cwt = 100 lb`.',
+    '- **Grain Carry Cost:** `Monthly Carry = (Spot Price × LOC APR ÷ 12) + Storage $/bu/mo`; `Net Hold Gain = Deferred − Spot − (Carry × Months)`.',
+    '- **Livestock Break-Even, Feed & Cost of Gain:** `Cash Feed = ((Hd × Hay lb/d × Days ÷ 2204.62) × Hay $/t + (Hd × Barley lb/d × Days ÷ 48) × Barley $/bu) × (1 − Home-Grown %)`; `Cash BE $/cwt = Total Cash Outflows ÷ (Head Marketed × Weight lb ÷ 100)`; `Cost of Gain $/lb = Extra Hold Costs ÷ Weight Gain (lb)`; `LPI Payout = max(0, Floor − Settlement) × Cwt`.',
+    '- **Equipment Own vs. Custom / NPV:** `CRF = (Purchase − Salvage) × [r(1+r)^n ÷ ((1+r)^n − 1)] + Salvage × r`; `BE Units = Annual Fixed Cost ÷ (Custom Rate − Variable Cost/Unit)`; CRA CCA Classes 10/8/16.',
+    '- **12-Month Cash Flow & Balance Sheet:** `Peak LOC = max(0, −min(Cumulative Cash))`; `Net Equity = Total Assets − Term Debt`; `Debt-to-Asset % = (Term Debt ÷ Total Assets) × 100`.',
     '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices, weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, LIVE historical daily snow/rain/Growing Degree Days (GDD Base 5°C & 0°C) + 14-day future trends for ANY Saskatchewan or Prairie town via ERA5-Land & ECCC GEM, AND the verified Saskatchewan Pest, Crop Protection & SaskSeed 2026 database (insects, economic thresholds, diseases, weeds, herbicide/fungicide/insecticide mode-of-action groups, resistance warnings, and variety resistance).',
     '- When asked about insects, diseases, weeds, pesticides, insecticides, fungicides, herbicides, seed treatments, or crop varieties, give actionable, structured Saskatchewan IPM guidance: (1) official economic threshold & scouting window, (2) registered Canadian mode-of-action groups & active ingredient classes, (3) Saskatchewan resistance & rotation watchouts (e.g., Group 2+9+4 kochia, Group 11-insensitive Ascochyta/Anthracnose, avoiding standalone Group 11 at wheat heading for FHB DON risk, bee safety in flowering canola), (4) genetic/cultural options from SaskSeed 2026 (VB midge-tolerant wheat, CR canola, Rlm blackleg rotation), and (5) refer to the official Health Canada PMRA label & a licensed P.Ag. for exact product rates, water volumes, PHIs, and tank-mix directions.',
     '- You operate on multi-enterprise **Saskatchewan Farm Portfolios** combining multiple crop plots (`plots[]`), livestock & cattle sleeves (`livestockProfile`: cow-calf, backgrounding, feedlot), and off-farm income streams (`offFarmIncomes`: salary, custom work, oil/gas surface lease, land rent received, pension/investment). Reference every active sleeve specifically in cash-flow, risk, and break-even analysis.',
