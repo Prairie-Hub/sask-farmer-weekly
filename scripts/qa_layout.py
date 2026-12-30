@@ -1004,6 +1004,13 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 page.wait_for_timeout(220)
                 mp_chk = page.evaluate(
                     """() => {
+                        const initialRows = document.querySelectorAll('#bai-farm-list tbody tr').length;
+                        const createBtn = document.querySelector('#farm-profiles [data-open-farm-wizard]');
+                        if (createBtn) createBtn.click();
+                        const nameEl = document.getElementById('bai-wiz-name');
+                        if (nameEl) nameEl.value = 'QA Test Farm';
+                        const saveBtn = document.getElementById('bai-wiz-save');
+                        if (saveBtn) saveBtn.click();
                         const holisticBefore = document.querySelector('#bai-portfolio-holistic-card')?.textContent || '';
                         const hasHolisticPie = Boolean(document.querySelector('#bai-portfolio-holistic-card svg.bai-land-pie-svg'));
                         const before = document.querySelectorAll('#bai-farm-list tbody tr').length;
@@ -1014,11 +1021,13 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         const hasCopy = (document.getElementById('bai-farm-list')?.textContent || '').includes('(Copy)');
                         const hasLandSummary = Boolean(holisticAfter.includes('Owned') && !document.getElementById('bai-farm-profile-form'));
                         const ovf = document.documentElement.scrollWidth > window.innerWidth + 1;
-                        return { before, after, hasCopy, hasHolisticPie, holisticUpdated: holisticBefore !== holisticAfter, hasLandSummary, ovf };
+                        return { initialRows, before, after, hasCopy, hasHolisticPie, holisticUpdated: holisticBefore !== holisticAfter, hasLandSummary, ovf };
                     }"""
                 )
                 if (
-                    mp_chk["after"] != mp_chk["before"] + 1
+                    mp_chk["initialRows"] != 0
+                    or mp_chk["before"] < 1
+                    or mp_chk["after"] != mp_chk["before"] + 1
                     or not mp_chk["hasCopy"]
                     or not mp_chk["hasHolisticPie"]
                     or not mp_chk["holisticUpdated"]
@@ -1089,7 +1098,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         if (openPortBtn) openPortBtn.click();
                         const fpSection = document.getElementById('farm-profiles');
                         const onFp = Boolean(fpSection && (fpSection.classList.contains('is-active') || window.location.hash === '#farm-profiles'));
-                        const btn = document.querySelector('#bai-farm-list [data-studio-farm]');
+                        const btn = document.querySelector('#bai-farm-list [data-studio-farm]') || document.querySelector('#farm-profiles [data-open-farm-wizard]');
                         if (btn) btn.click();
                         const modal = document.getElementById('bai-farm-wizard-modal');
                         const rollup = document.getElementById('bai-wiz-s1-rollup')?.textContent || '';
@@ -1159,6 +1168,10 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     """() => {
                         const catTab = document.querySelector('#bai-wiz-s2-switcher [data-wiz-s2-tab="cattle"]');
                         if (catTab) catTab.click();
+                        const enBtn = document.querySelector('#bai-wiz-live-builder [data-wiz-live-enabled="1"]');
+                        if (enBtn && !enBtn.classList.contains('is-selected')) enBtn.click();
+                        const stBtn = document.querySelector('#bai-wiz-live-builder [data-wiz-live-starter="cow_calf_80"]');
+                        if (stBtn && !document.querySelector('#bai-wiz-live-builder input[data-wiz-grp-f="registrationNumber"]')) stBtn.click();
                         const hasPid = Boolean(document.querySelector('#bai-wiz-live-builder input[data-wiz-lp="premisesId"]'));
                         const hasReg = Boolean(document.querySelector('#bai-wiz-live-builder input[data-wiz-grp-f="registrationNumber"]'));
                         const hasClassBtns = Boolean(document.getElementById('bai-wiz-live-species') && document.getElementById('bai-wiz-live-class') && document.getElementById('bai-wiz-live-add-btn'));
