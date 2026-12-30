@@ -657,6 +657,19 @@ const editionsData = require('../data/editions.json');
   assert.ok(grpPort.totalGrossReceipts > 150000, `Expected realistic market receipts from calves+culls, got ${grpPort.totalGrossReceipts}`);
   const sumGrpIn = grpPort.monthlyInflows.reduce((s, v) => s + v, 0);
   assert.ok(Math.abs(sumGrpIn - grpPort.totalGrossReceipts) < 5, 'Herd group monthly inflows mismatch annual receipts');
+
+  const grpWithOverrides = econ.calculateLivestockPortfolio({
+    enabled: true,
+    premisesId: 'SK4012345',
+    pastureAcres: 320,
+    hayAcres: 160,
+    homeGrownFeedPct: 70,
+    winterFeedDays: 190,
+    herdGroups: starter,
+  }, bm, { labourRepairsPerHead: 25, yardageOverridePerHead: 110, hayPriceTonne: 180 });
+  assert.ok(Number.isFinite(grpWithOverrides.totalCashOutflows), 'Override totalCashOutflows must be finite');
+  assert.ok(grpWithOverrides.totalCashOutflows > grpPort.totalCashOutflows, `Expected overrides to increase totalCashOutflows (${grpWithOverrides.totalCashOutflows} vs ${grpPort.totalCashOutflows})`);
+  assert.ok(grpWithOverrides.expenseBreakdown.some((x) => x.label === 'Labour & Repairs' && x.total > 0), 'Expected Labour & Repairs line in expenseBreakdown');
 }
 
 console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (15/15 suites).');

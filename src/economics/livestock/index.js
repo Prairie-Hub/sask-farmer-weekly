@@ -1073,18 +1073,32 @@
       }
     }
 
-    // Feed, pasture, vet/mineral, yardage & marketing outflows
+    // Feed, pasture, vet/mineral, yardage, labour/repairs & marketing outflows
+    const optNum = (v) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+    const hayPriceOverride = optNum(opts.hayPriceTonne);
+    const barleyPriceOverride = optNum(opts.barleyPriceBu);
+    const hayPriceTonne = hayPriceOverride != null ? nonNeg(hayPriceOverride, bm.tameHayTonne) : bm.tameHayTonne;
+    const barleyPriceBu = barleyPriceOverride != null ? nonNeg(barleyPriceOverride, bm.feedBarleyBu) : bm.feedBarleyBu;
     const feedDays = (g.animalClass === 'backgrounder' || g.animalClass === 'fed_cattle') ? 150 : winterDays;
     const hayTonnes = (headCount * nonNeg(g.hayLbPerDay, 0) * feedDays) / 2204.62;
     const barleyBu = (headCount * nonNeg(g.barleyLbPerDay, 0) * feedDays) / 48;
-    const grossFeedValue = round2((hayTonnes * bm.tameHayTonne + barleyBu * bm.feedBarleyBu) * feedShock);
+    const grossFeedValue = round2((hayTonnes * hayPriceTonne + barleyBu * barleyPriceBu) * feedShock);
     const cashFeedOutflow = round2(grossFeedValue * (1 - homeGrownFrac));
     const homeGrownFeedOppCost = round2(grossFeedValue * homeGrownFrac);
 
-    const pastureOut = round2(headCount * nonNeg(g.pastureCostPerHead, 0) * (opts.rentedPastureFrac != null ? opts.rentedPastureFrac : 0.45));
-    const vetMineralOut = round2(headCount * nonNeg(g.vetMineralPerHead, 0));
-    const yardageOut = round2(headCount * nonNeg(g.yardagePerHead, 0));
-    const mktTruckOut = role === 'market' ? round2(headMarketed * (g.animalClass === 'fed_cattle' ? 52 : 42)) : 0;
+    const pastureOverride = optNum(opts.pastureOverridePerHead);
+    const pasturePerHd = pastureOverride != null ? nonNeg(pastureOverride, 0) : nonNeg(g.pastureCostPerHead, 0);
+    const pastureOut = round2(headCount * pasturePerHd * (pastureOverride != null ? 1 : (opts.rentedPastureFrac != null ? opts.rentedPastureFrac : 0.45)));
+    const vetOverride = optNum(opts.vetOverridePerHead);
+    const vetPerHd = vetOverride != null ? nonNeg(vetOverride, 0) : nonNeg(g.vetMineralPerHead, 0);
+    const vetMineralOut = round2(headCount * vetPerHd);
+    const yardageOverride = optNum(opts.yardageOverridePerHead);
+    const yardagePerHd = yardageOverride != null ? nonNeg(yardageOverride, 0) : nonNeg(g.yardagePerHead, 0);
+    const yardageOut = round2(headCount * yardagePerHd);
+    const labourRepairsOut = round2(headCount * nonNeg(optNum(opts.labourRepairsPerHead), 0));
+    const truckingOverride = optNum(opts.truckingOverridePerSold);
+    const truckingPerSold = truckingOverride != null ? nonNeg(truckingOverride, 0) : (g.animalClass === 'fed_cattle' ? 52 : 42);
+    const mktTruckOut = role === 'market' ? round2(headMarketed * truckingPerSold) : 0;
     const lpiPremOut = (role === 'market' && g.lpiEnabled) ? round2(headMarketed * 28) : 0;
 
     // Feeder purchase cost for backgrounder / feedlot market lots
@@ -1094,7 +1108,7 @@
       feederPurchaseOut = round2(headCount * g.purchaseWeightLb * buyLb);
     }
 
-    const totalCashOutflows = round2(cashFeedOutflow + pastureOut + vetMineralOut + yardageOut + mktTruckOut + lpiPremOut + feederPurchaseOut);
+    const totalCashOutflows = round2(cashFeedOutflow + pastureOut + vetMineralOut + yardageOut + labourRepairsOut + mktTruckOut + lpiPremOut + feederPurchaseOut);
     const herdDep = role === 'breeding' ? round2(headCount * (g.animalClass === 'bull' ? 450 : 85)) : 0;
     const totalNonCashCosts = round2(homeGrownFeedOppCost + herdDep);
     const totalFullEconomicCost = round2(totalCashOutflows + totalNonCashCosts);
@@ -1113,13 +1127,13 @@
     const evenW = new Array(12).fill(1 / 12);
     distributeByWeights(monthlyFeedOut, winterW, cashFeedOutflow);
     distributeByWeights(monthlyOpOut, summerW, pastureOut);
-    distributeByWeights(monthlyOpOut, evenW, vetMineralOut + yardageOut);
+    distributeByWeights(monthlyOpOut, evenW, vetMineralOut + yardageOut + labourRepairsOut);
     if (mktTruckOut + lpiPremOut > 0) addToMonths(monthlyOpOut, saleMo, mktTruckOut + lpiPremOut);
     if (feederPurchaseOut > 0) addToMonths(monthlyCapexDebtOut, 11, feederPurchaseOut);
 
     const normIn = normalizeArraySum(monthlyInflows, grossReceipts);
     const normFeed = normalizeArraySum(monthlyFeedOut, cashFeedOutflow);
-    const normOp = normalizeArraySum(monthlyOpOut, round2(pastureOut + vetMineralOut + yardageOut + mktTruckOut + lpiPremOut));
+    const normOp = normalizeArraySum(monthlyOpOut, round2(pastureOut + vetMineralOut + yardageOut + labourRepairsOut + mktTruckOut + lpiPremOut));
     const normCap = normalizeArraySum(monthlyCapexDebtOut, feederPurchaseOut);
     const monthlyTotalOut = normFeed.map((f, i) => round2(f + normOp[i] + normCap[i]));
     const monthlyNet = normIn.map((inf, i) => round2(inf - monthlyTotalOut[i]));
@@ -1130,7 +1144,8 @@
       { label: 'Feeder Cattle Purchases', total: feederPurchaseOut, isCash: true },
       { label: 'Pasture & Grazing', total: pastureOut, isCash: true },
       { label: 'Vet & Mineral', total: vetMineralOut, isCash: true },
-      { label: 'Yardage & Labour', total: yardageOut, isCash: true },
+      { label: 'Yardage, Fuel & Bedding', total: yardageOut, isCash: true },
+      { label: 'Labour & Repairs', total: labourRepairsOut, isCash: true },
       { label: 'Trucking, Comm. & LPI', total: round2(mktTruckOut + lpiPremOut), isCash: true },
       { label: 'Herd / Facility Dep.', total: herdDep, isCash: false },
     ].filter((x) => x.total > 0);

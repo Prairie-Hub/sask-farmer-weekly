@@ -3795,6 +3795,19 @@
                   <button type="button" id="eco-live-edit-studio-btn" class="bai-btn-teal" style="padding:7px 13px;font-size:12.5px;">Edit Herd in Portfolio Studio &rarr;</button>
                 </div>
               </div>
+              <div class="bai-eco-extra-head">
+                <strong>Per-Head Livestock Operating &amp; Feed Assumptions (Not Collected in Farm Portfolio)</strong>
+                <span>Leave blank to use live SK Ag / class defaults — edits update Herd Cash Margin, Break-Even ($/cwt), Monthly Cash Flow, and the Sell Simulator live.</span>
+              </div>
+              <div class="bai-form-grid">
+                <div class="bai-field"><label for="eco-live-yardage">Fuel, Bedding &amp; Yardage ($/hd)</label><input id="eco-live-yardage" type="number" min="0" max="1000" step="5" placeholder="Auto SK" /></div>
+                <div class="bai-field"><label for="eco-live-vet">Vet, Vaccines &amp; Mineral ($/hd)</label><input id="eco-live-vet" type="number" min="0" max="500" step="5" placeholder="Auto SK" /></div>
+                <div class="bai-field"><label for="eco-live-pasture">Pasture / Grazing ($/hd)</label><input id="eco-live-pasture" type="number" min="0" max="600" step="5" placeholder="Auto SK" /></div>
+                <div class="bai-field"><label for="eco-live-labour">Labour &amp; Repairs ($/hd)</label><input id="eco-live-labour" type="number" min="0" max="600" step="5" value="0" /></div>
+                <div class="bai-field"><label for="eco-live-trucking">Trucking &amp; Comm. ($/sold hd)</label><input id="eco-live-trucking" type="number" min="0" max="300" step="2" placeholder="Auto ($42–$52)" /></div>
+                <div class="bai-field"><label for="eco-live-hay">Hay Price ($/t)</label><input id="eco-live-hay" type="number" min="20" max="600" step="5" placeholder="Live SK" /></div>
+                <div class="bai-field"><label for="eco-live-barley">Feed Barley ($/bu)</label><input id="eco-live-barley" type="number" min="1.5" max="18" step="0.1" placeholder="Live SK" /></div>
+              </div>
               <div id="eco-live-cards" class="bai-live-cards"></div>
               <div id="eco-live-output" aria-live="polite"></div>
             </div>
@@ -4552,12 +4565,12 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-28-57063b35"></script>
+  <script src="./lib/economics.js?v=2026-12-28-ccd5df9d"></script>
   <script src="./lib/market-adapters.js?v=2026-12-28-b5eaf174"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-edc8ee28"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-2075a41d"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-22f0a326"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>
