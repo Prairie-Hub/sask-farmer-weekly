@@ -153,6 +153,12 @@ def _build_worker_js() -> str:
         parts.append("// Shared signed session module: functions/api/_session.js")
         parts.append(sess_path.read_text(encoding="utf-8"))
 
+    # Inject shared Stripe Billing/Tax/Webhook utility if present (functions/api/_stripe.js -> globalThis.BalerStripe)
+    stripe_path = fn_dir / "api" / "_stripe.js"
+    if stripe_path.is_file():
+        parts.append("// Shared Stripe billing module: functions/api/_stripe.js")
+        parts.append(stripe_path.read_text(encoding="utf-8"))
+
     mw_path = fn_dir / "_middleware.js"
     has_mw = mw_path.is_file()
     if has_mw:
@@ -295,6 +301,9 @@ REQUIRED_API_ROUTES = (
     "/api/inputs",
     "/api/login",
     "/api/pests",
+    "/api/stripe-checkout",
+    "/api/stripe-portal",
+    "/api/stripe-webhook",
     "/api/subscribe",
     "/api/subscriptions",
     "/api/track",

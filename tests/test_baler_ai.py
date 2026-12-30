@@ -102,6 +102,7 @@ const _req = createRequire(import.meta.url);
 const _repoRoot = path.resolve(path.dirname(spec.ragPath), '..');
 globalThis.BalerEconomics = _req(path.join(_repoRoot, 'lib', 'economics.js'));
 await import(pathToFileURL(path.join(_repoRoot, 'functions', 'api', '_session.js')).href);
+await import(pathToFileURL(path.join(_repoRoot, 'functions', 'api', '_stripe.js')).href);
 
 const kvStore = new Map(Object.entries(spec.kvInitial || {}));
 const kvPutMeta = {};
@@ -143,6 +144,24 @@ async function getMod(handlerName) {
   return loadedModules.get(handlerName);
 }
 
+const stripeCalls = [];
+if (Array.isArray(spec.mockStripeResponses)) {
+  const queue = [...spec.mockStripeResponses];
+  globalThis.__BALER_STRIPE_FETCH__ = async (url, init) => {
+    stripeCalls.push({
+      url: String(url),
+      method: (init && init.method) || 'GET',
+      body: (init && init.body) || '',
+      headers: (init && init.headers) || {},
+    });
+    const next = queue.shift() || { status: 200, body: {} };
+    return new Response(JSON.stringify(next.body || {}), {
+      status: next.status || 200,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    });
+  };
+}
+
 const results = [];
 for (const step of spec.steps) {
   const mod = await getMod(step.handler);
@@ -162,6 +181,14 @@ for (const step of spec.steps) {
       if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
       init.body = JSON.stringify(step.body);
     }
+  }
+
+  if (step.stripeSignSecret && globalThis.BalerStripe?.computeStripeSignature) {
+    const ts = typeof step.stripeSignTimestamp === 'number'
+      ? step.stripeSignTimestamp
+      : Math.floor(Date.now() / 1000);
+    const sig = await globalThis.BalerStripe.computeStripeSignature(ts, String(init.body || ''), step.stripeSignSecret);
+    headers.set('Stripe-Signature', `t=${ts},v1=${sig}`);
   }
 
   const env = {
@@ -189,7 +216,7 @@ for (const step of spec.steps) {
 }
 
 const kvDump = Object.fromEntries(kvStore.entries());
-process.stdout.write(JSON.stringify({ results, kv: kvDump, kvPutMeta }));
+process.stdout.write(JSON.stringify({ results, kv: kvDump, kvPutMeta, stripeCalls }));
 """
 
 
@@ -198,6 +225,7 @@ def run_api_steps(
     *,
     kv_initial: dict[str, str] | None = None,
     env: dict[str, str] | None = None,
+    mock_stripe_responses: list[dict] | None = None,
 ) -> dict:
     """Execute one or more real functions/api/*.js calls in Node.js with shared mock KV."""
     payload = {
@@ -207,6 +235,8 @@ def run_api_steps(
         "env": env or {},
         "steps": steps,
     }
+    if mock_stripe_responses is not None:
+        payload["mockStripeResponses"] = mock_stripe_responses
     proc = subprocess.run(
         ["node", "--input-type=module", "-e", NODE_API_HARNESS],
         input=json.dumps(payload),
@@ -329,6 +359,7 @@ class TestWorkerCompilation(unittest.TestCase):
         worker_code = deploy_cloudflare._build_worker_js()
         self.assertIn("export default {", worker_code)
         self.assertIn("_mod_middleware", worker_code)
+        self.assertIn("root.BalerStripe =", worker_code)
         expected_routes = [
             "/api/admin",
             "/api/agro-climate",
@@ -339,6 +370,9 @@ class TestWorkerCompilation(unittest.TestCase):
             "/api/inputs",
             "/api/login",
             "/api/pests",
+            "/api/stripe-checkout",
+            "/api/stripe-portal",
+            "/api/stripe-webhook",
             "/api/subscribe",
             "/api/subscriptions",
             "/api/track",
@@ -1755,6 +1789,290 @@ class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
         self.assertEqual(out["ctx"]["plots"][0]["yieldUnit"], "cwt")
         self.assertEqual(out["ctx"]["livestockProfile"]["herdGroups"][0]["species"], "Sheep")
         self.assertNotIn("inventory", out["hiddenCtx"])
+
+
+class TestStripeBillingApi(unittest.TestCase):
+    """10. Verify Stripe Billing, Invoicing & Automatic Tax endpoints (safe-mode gated, HMAC verified, idempotent)."""
+
+    def test_safe_mode_blocks_checkout_and_portal_and_requires_signed_session(self) -> None:
+        out = run_api_steps(
+            [
+                # 0: Checkout blocked when LIVE_PAYMENTS_ENABLED=false -> 403
+                {
+                    "handler": "stripe-checkout",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {"planId": "pro", "interval": "month"},
+                    "env": {"LIVE_PAYMENTS_ENABLED": "false"},
+                },
+                # 1: Portal blocked when LIVE_PAYMENTS_ENABLED=false -> 403
+                {
+                    "handler": "stripe-portal",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "env": {"LIVE_PAYMENTS_ENABLED": "false"},
+                },
+                # 2: Unauthenticated Checkout when LIVE_PAYMENTS_ENABLED=true -> 401 (spoofed X-Baler-User rejected)
+                {
+                    "handler": "stripe-checkout",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "grower@saskfarm.ca"},
+                    "body": {"planId": "pro", "interval": "month"},
+                    "env": {"LIVE_PAYMENTS_ENABLED": "true"},
+                },
+                # 3: Unauthenticated Portal when LIVE_PAYMENTS_ENABLED=true -> 401
+                {
+                    "handler": "stripe-portal",
+                    "method": "POST",
+                    "headers": {"X-Baler-User": "grower@saskfarm.ca"},
+                    "env": {"LIVE_PAYMENTS_ENABLED": "true"},
+                },
+            ],
+            mock_stripe_responses=[],
+        )
+        r = out["results"]
+        self.assertEqual(r[0]["status"], 403)
+        self.assertTrue(r[0]["body"]["checkoutBlocked"])
+        self.assertEqual(r[1]["status"], 403)
+        self.assertEqual(r[2]["status"], 401)
+        self.assertEqual(r[3]["status"], 401)
+        self.assertEqual(out["stripeCalls"], [], "No outbound Stripe API call should fire on blocked/unauth requests")
+
+    def test_authenticated_checkout_automatic_tax_and_billing_portal(self) -> None:
+        stripe_env = {
+            "LIVE_PAYMENTS_ENABLED": "true",
+            "STRIPE_SECRET_KEY": "sk_test_mock_unit_key",
+            "STRIPE_PRICE_PRO_MONTHLY": "price_pro_mo_test",
+            "STRIPE_PRICE_PRO_ANNUAL": "price_pro_yr_test",
+            "STRIPE_PORTAL_CONFIG_ID": "bpc_test_cfg",
+        }
+        out = run_api_steps(
+            [
+                # 0: Portal before any Stripe customer exists -> 404
+                {
+                    "handler": "stripe-portal",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                },
+                # 1: Authenticated Checkout creates customer + Hosted Checkout with Automatic Tax
+                {
+                    "handler": "stripe-checkout",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {"planId": "pro", "interval": "year", "name": "Sask Grower"},
+                },
+                # 2: Authenticated Portal now succeeds using stored stripe_cust:<email>
+                {
+                    "handler": "stripe-portal",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                },
+            ],
+            env=stripe_env,
+            mock_stripe_responses=[
+                {"status": 200, "body": {"id": "cus_test_sk_001", "email": "grower@saskfarm.ca"}},
+                {
+                    "status": 200,
+                    "body": {
+                        "id": "cs_test_sk_001",
+                        "url": "https://checkout.stripe.com/c/pay/cs_test_sk_001",
+                    },
+                },
+                {
+                    "status": 200,
+                    "body": {
+                        "id": "bps_test_sk_001",
+                        "url": "https://billing.stripe.com/p/session/bps_test_sk_001",
+                    },
+                },
+            ],
+        )
+        r = out["results"]
+        self.assertEqual(r[0]["status"], 404)
+        self.assertEqual(r[1]["status"], 200)
+        self.assertTrue(r[1]["body"]["ok"])
+        self.assertTrue(r[1]["body"]["automaticTaxEnabled"])
+        self.assertEqual(r[1]["body"]["sessionId"], "cs_test_sk_001")
+        self.assertEqual(out["kv"].get("stripe_cust:grower@saskfarm.ca"), "cus_test_sk_001")
+        self.assertEqual(out["kv"].get("stripe_email:cus_test_sk_001"), "grower@saskfarm.ca")
+
+        # Verify Checkout payload enforced Stripe Tax + Tax ID + Billing Address collection
+        self.assertEqual(len(out["stripeCalls"]), 3)
+        checkout_body = out["stripeCalls"][1]["body"]
+        self.assertIn("automatic_tax%5Benabled%5D=true", checkout_body)
+        self.assertIn("billing_address_collection=required", checkout_body)
+        self.assertIn("tax_id_collection%5Benabled%5D=true", checkout_body)
+        self.assertIn("line_items%5B0%5D%5Bprice%5D=price_pro_yr_test", checkout_body)
+
+        # Verify Billing Portal included configuration ID
+        self.assertEqual(r[2]["status"], 200)
+        self.assertEqual(r[2]["body"]["url"], "https://billing.stripe.com/p/session/bps_test_sk_001")
+        portal_body = out["stripeCalls"][2]["body"]
+        self.assertIn("configuration=bpc_test_cfg", portal_body)
+
+    def test_webhook_hmac_verification_idempotency_and_lifecycle_sync(self) -> None:
+        wh_secret = "whsec_unit_test_signing_secret_12345"
+        checkout_evt = {
+            "id": "evt_test_checkout_001",
+            "type": "checkout.session.completed",
+            "data": {
+                "object": {
+                    "id": "cs_test_001",
+                    "customer": "cus_test_wh_001",
+                    "subscription": "sub_test_wh_001",
+                    "payment_status": "paid",
+                    "status": "complete",
+                    "metadata": {"email": "farmer@saskfarm.ca", "planId": "pro", "interval": "month"},
+                }
+            },
+        }
+        invoice_paid_evt = {
+            "id": "evt_test_inv_paid_001",
+            "type": "invoice.paid",
+            "data": {
+                "object": {
+                    "id": "in_test_001",
+                    "customer": "cus_test_wh_001",
+                    "subscription": "sub_test_wh_001",
+                    "amount_paid": 2109,
+                    "tax": 209,
+                    "hosted_invoice_url": "https://invoice.stripe.com/i/acct_test/in_test_001",
+                    "invoice_pdf": "https://pay.stripe.com/invoice/acct_test/in_test_001/pdf",
+                }
+            },
+        }
+        invoice_failed_evt = {
+            "id": "evt_test_inv_fail_001",
+            "type": "invoice.payment_failed",
+            "data": {
+                "object": {
+                    "id": "in_test_002",
+                    "customer": "cus_test_wh_001",
+                    "subscription": "sub_test_wh_001",
+                    "hosted_invoice_url": "https://invoice.stripe.com/i/acct_test/in_test_002",
+                }
+            },
+        }
+        sub_deleted_evt = {
+            "id": "evt_test_sub_del_001",
+            "type": "customer.subscription.deleted",
+            "data": {
+                "object": {
+                    "id": "sub_test_wh_001",
+                    "customer": "cus_test_wh_001",
+                    "status": "canceled",
+                }
+            },
+        }
+
+        out = run_api_steps(
+            [
+                # 0: Missing STRIPE_WEBHOOK_SECRET -> 503
+                {
+                    "handler": "stripe-webhook",
+                    "method": "POST",
+                    "body": checkout_evt,
+                    "env": {"STRIPE_WEBHOOK_SECRET": ""},
+                },
+                # 1: Tampered signature -> 400
+                {
+                    "handler": "stripe-webhook",
+                    "method": "POST",
+                    "headers": {"Stripe-Signature": "t=1999999999,v1=deadbeef"},
+                    "body": checkout_evt,
+                },
+                # 2: Stale timestamp (>5 min replay) -> 400
+                {
+                    "handler": "stripe-webhook",
+                    "method": "POST",
+                    "body": checkout_evt,
+                    "stripeSignSecret": wh_secret,
+                    "stripeSignTimestamp": 1600000000,
+                },
+                # 3: Valid signed checkout.session.completed -> 200, upgrades plan:<email> to pro
+                {
+                    "handler": "stripe-webhook",
+                    "method": "POST",
+                    "body": checkout_evt,
+                    "stripeSignSecret": wh_secret,
+                },
+                # 4: Duplicate replay of evt_test_checkout_001 -> 200 with duplicate=True
+                {
+                    "handler": "stripe-webhook",
+                    "method": "POST",
+                    "body": checkout_evt,
+                    "stripeSignSecret": wh_secret,
+                },
+                # 5: Valid signed invoice.paid -> 200, stores invoice URLs & CAD tax totals
+                {
+                    "handler": "stripe-webhook",
+                    "method": "POST",
+                    "body": invoice_paid_evt,
+                    "stripeSignSecret": wh_secret,
+                },
+                # 6: Unauthenticated GET /api/subscriptions hides latestInvoicePdf
+                {
+                    "handler": "subscriptions",
+                    "method": "GET",
+                    "url": "https://balertwine.ca/api/subscriptions?email=farmer@saskfarm.ca",
+                },
+                # 7: Authenticated GET /api/subscriptions reveals latestInvoicePdf to session owner
+                {
+                    "handler": "subscriptions",
+                    "method": "GET",
+                    "url": "https://balertwine.ca/api/subscriptions?email=farmer@saskfarm.ca",
+                    "asSessionEmail": "farmer@saskfarm.ca",
+                },
+                # 8: Valid signed invoice.payment_failed -> marks past_due
+                {
+                    "handler": "stripe-webhook",
+                    "method": "POST",
+                    "body": invoice_failed_evt,
+                    "stripeSignSecret": wh_secret,
+                },
+                # 9: Valid signed customer.subscription.deleted -> downgrades to free/canceled
+                {
+                    "handler": "stripe-webhook",
+                    "method": "POST",
+                    "body": sub_deleted_evt,
+                    "stripeSignSecret": wh_secret,
+                },
+            ],
+            env={"STRIPE_WEBHOOK_SECRET": wh_secret},
+        )
+        r = out["results"]
+        self.assertEqual(r[0]["status"], 503)
+        self.assertEqual(r[1]["status"], 400)
+        self.assertEqual(r[2]["status"], 400)
+        self.assertEqual(r[3]["status"], 200)
+        self.assertTrue(r[3]["body"]["handled"])
+        self.assertFalse(r[3]["body"]["duplicate"])
+        self.assertEqual(r[4]["status"], 200)
+        self.assertTrue(r[4]["body"]["duplicate"])
+        self.assertEqual(r[5]["status"], 200)
+
+        # Unauthenticated GET hides private invoice links; verified session reveals them
+        self.assertEqual(r[6]["status"], 200)
+        self.assertEqual(r[6]["body"]["subscription"]["planId"], "pro")
+        self.assertNotIn("latestInvoicePdf", r[6]["body"]["subscription"])
+        self.assertEqual(r[7]["status"], 200)
+        self.assertEqual(
+            r[7]["body"]["subscription"]["latestInvoicePdf"],
+            "https://pay.stripe.com/invoice/acct_test/in_test_001/pdf",
+        )
+
+        # Final KV state after payment_failed + subscription.deleted
+        self.assertEqual(r[8]["status"], 200)
+        self.assertEqual(r[9]["status"], 200)
+        final_plan = json.loads(out["kv"]["plan:farmer@saskfarm.ca"])
+        self.assertEqual(final_plan["planId"], "free")
+        self.assertEqual(final_plan["status"], "canceled")
+        self.assertEqual(final_plan["latestInvoiceTotalCad"], 21.09)
+        self.assertEqual(final_plan["latestInvoiceTaxCad"], 2.09)
+        self.assertEqual(
+            out["kvPutMeta"].get("stripe_evt:evt_test_checkout_001", {}).get("expirationTtl"),
+            2592000,
+        )
 
 
 if __name__ == "__main__":

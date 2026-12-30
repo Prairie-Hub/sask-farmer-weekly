@@ -117,20 +117,35 @@ export async function onRequestGet(context) {
   const plans = await loadPlans(env);
   const livePaymentsEnabled = String(env.LIVE_PAYMENTS_ENABLED || 'false').toLowerCase() === 'true';
   const plansUiEnabled = String(env.PLANS_UI_ENABLED || 'false').toLowerCase() === 'true';
+  const stripeHelper = globalThis.BalerStripe || null;
+  const stripeConfigured = Boolean(stripeHelper && stripeHelper.isStripeConfigured(env));
+
+  let verifiedSessionEmail = '';
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.extractSessionToken === 'function') {
+    const tok = globalThis.BalerSession.extractSessionToken(request);
+    if (tok) {
+      const check = await globalThis.BalerSession.verifySessionToken(tok, env);
+      if (check && check.ok && check.email) {
+        verifiedSessionEmail = String(check.email).toLowerCase();
+      }
+    }
+  }
+  const canRevealBillingLinks = Boolean(verifiedSessionEmail && email && verifiedSessionEmail === email);
 
   let userTier = 'free';
   let status = 'active';
   let aiUsedToday = 0;
+  let kvRec = null;
 
   if (env.SUBSCRIBERS_KV && email) {
     const subRaw = await env.SUBSCRIBERS_KV.get(`plan:${email}`);
     if (subRaw) {
       try {
-        const rec = JSON.parse(subRaw);
-        userTier = rec.planId || 'free';
-        status = rec.status || 'active';
+        kvRec = JSON.parse(subRaw);
+        userTier = kvRec.planId || 'free';
+        status = kvRec.status || 'active';
       } catch {
-        // Default free
+        kvRec = null;
       }
     }
     const day = new Date().toISOString().slice(0, 10);
@@ -138,22 +153,46 @@ export async function onRequestGet(context) {
   }
 
   const activePlan = plans.find((p) => p.id === userTier) || plans[0];
+  const enrichedPlans = plans.map((p) => ({
+    ...p,
+    stripeMonthlyReady: Boolean(stripeHelper && stripeHelper.resolvePriceIdForPlan(env, p.id, 'month')),
+    stripeAnnualReady: Boolean(stripeHelper && stripeHelper.resolvePriceIdForPlan(env, p.id, 'year')),
+  }));
+
+  const subscription = {
+    email: email || null,
+    planId: activePlan.id,
+    planName: activePlan.name,
+    status,
+    aiUsedToday,
+    aiDailyLimit: activePlan.aiDailyLimit,
+    entitlements: activePlan.entitlements,
+    interval: (kvRec && kvRec.interval) || null,
+    currentPeriodEnd: (kvRec && kvRec.currentPeriodEnd) || null,
+    cancelAtPeriodEnd: Boolean(kvRec && kvRec.cancelAtPeriodEnd),
+    hasBillingProfile: Boolean(kvRec && kvRec.stripeCustomerId),
+  };
+  if (canRevealBillingLinks && kvRec) {
+    subscription.latestInvoiceUrl = kvRec.latestInvoiceUrl || null;
+    subscription.latestInvoicePdf = kvRec.latestInvoicePdf || null;
+    subscription.lastPaymentError = kvRec.lastPaymentError || null;
+  }
 
   return jsonResponse({
     ok: true,
     plansUiEnabled,
     livePaymentsEnabled,
-    paymentProvider: env.PAYMENT_PROVIDER || 'stripe_scaffold_disabled',
-    plans,
-    subscription: {
-      email: email || null,
-      planId: activePlan.id,
-      planName: activePlan.name,
-      status,
-      aiUsedToday,
-      aiDailyLimit: activePlan.aiDailyLimit,
-      entitlements: activePlan.entitlements,
+    paymentProvider: env.PAYMENT_PROVIDER || (livePaymentsEnabled && stripeConfigured ? 'stripe' : 'stripe_scaffold_disabled'),
+    billing: {
+      provider: 'stripe',
+      stripeConfigured,
+      taxEnabled: true,
+      billingPortalReady: Boolean(stripeConfigured || env.STRIPE_PORTAL_CONFIG_ID),
+      checkoutEndpoint: '/api/stripe-checkout',
+      portalEndpoint: '/api/stripe-portal',
     },
+    plans: enrichedPlans,
+    subscription,
   });
 }
 
