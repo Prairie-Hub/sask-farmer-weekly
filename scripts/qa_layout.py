@@ -933,9 +933,9 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         const txtCat = panelCat ? (panelCat.textContent || '') : '';
                         const badCat = /\\bNaN\\b|\\bInfinity\\b|\\bundefined\\b/.test(txtCat);
                         const hasLiveSvg = Boolean(panelCat && panelCat.querySelector('svg'));
-                        const hasPidInput = Boolean(document.getElementById('eco-live-pid'));
-                        const hasRegInput = Boolean(panelCat && panelCat.querySelector('input[data-live-field="registrationNumber"]'));
-                        const hasClassBtns = Boolean(document.getElementById('eco-live-species') && document.getElementById('eco-live-class') && document.getElementById('eco-live-add-btn'));
+                        const hasPidInput = Boolean(document.getElementById('eco-live-ledger'));
+                        const hasRegInput = Boolean(document.getElementById('eco-live-sell-sim') && document.getElementById('eco-live-suggestions'));
+                        const hasClassBtns = Boolean(document.getElementById('eco-live-edit-studio-btn') && !document.getElementById('eco-live-species'));
                         const ovfCat = document.documentElement.scrollWidth > window.innerWidth + 1;
 
                         const tabE = document.querySelector('#economics [data-eco-tab="cashflow"]');
