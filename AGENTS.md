@@ -54,6 +54,7 @@
      python3 audit_consistency.py
      node tests/test_economics.mjs
      python3 tests/test_baler_ai.py
+     python3 scripts/eval_baler_ai.py
      python3 scripts/qa_layout.py --screenshots-dir /tmp/bt_qa
      ```
    - Deploy ONLY after all tests & 18-page QA pass using:
@@ -97,4 +98,11 @@
    - **Annual Trigger:** Every **December 31 at 23:30 CST (America/Regina)** → `python3 scripts/build_admin_report.py --annual YYYY --upload-drive`.
    - **Strict Confidentiality:** `Admin monthly report/` and `temp/` MUST stay in `.gitignore`, excluded from `deploy_cloudflare.py`, and listed in `backup_site.EXCLUDE_TOP` so internal executive reports never deploy publicly to `https://balertwine.ca/`.
    - **Deterministic Math & No-Fabrication Rule:** All Years 0–5 Pro Forma Cash Flow, Project NPV, Equity NPV, IRR, MIRR, PI, ROA/ROE, Payback, and 2-Way Sensitivity metrics execute deterministically in `scripts/admin_report/financial_model.py`, plus 4-preset farm equipment benchmarks via `assets/js/equipment_npv.js` and `calcs.equipment_npv` telemetry. Unavailable external feeds (e.g., Cloudflare `Zone:Analytics:Read` or `Admin monthly report/inputs/gsc_export.json`) MUST be labeled `Data Feed Pending — Verify Credentials` — never fabricated. Compiled PDFs have **no upper page cap** and must pass the **≥ 50 pages**, 0 broken images, and 0 invalid/non-finite token gate before uploading to Drive `Agent updates/Admin monthly report/` (`1ma_LxnaQMskdovb_YCR4HacHxKMvCTiK`).
+
+7. **V5.3 Portfolio, UI & Baler AI Retention (NEVER REVERT):**
+   - **Open Livestock Operating & Feed Cost Inputs (`#eco-live-*`):** Keep the 7 open-by-default per-head operating/feed inputs inside `#eco-ent-cattle-panel` wired live into `calculateLivestockPortfolio()` (`src/economics/livestock/index.js`) and the Sell Simulator.
+   - **Shared Portfolio Composition Donut:** Keep `#bai-portfolio-composition-card` on `#farm-profiles` and the `Expense Mix` / `Portfolio Mix` toggle (`data-eco-donut-mode`) inside the existing `#economics` donut card header.
+   - **Navigation & Clean Portfolio Management:** Dashboard spotlight (`#bai-spot-open-portfolio`) links directly to `#farm-profiles` (no duplicate `+ New Portfolio`). `#farm-profiles` renders the single detailed `#bai-farm-list` table (`Select / Edit / Duplicate / Clone / Delete`) and `+ Create New Portfolio` (no `Edit Active Studio`), launching the full-viewport (`100vw × 100vh`) Farm Portfolio Studio (`← Back to Farm Portfolios`). NEVER auto-seed `DEFAULT_FARM` into `state.farms` (only keep user-created/duplicated portfolios; allow deleting any portfolio including the last one).
+   - **Saskatchewan Green & Canola Gold Polish + Dark Mode Fix:** Keep `#0f6a3b` / `#eab308` Light Mode polish, deep pine-black (`#09110d` / `#101b15`) Night Cab Dark Mode tokens, and dark-mode contrast rules on `.bai-blend-box`, `.bai-wiz-body`, `.bai-wiz-foot`, `.bai-quick-chip`, and `.bai-visual-choice`.
+   - **Full Baler AI Wiring & Learning Log:** Keep `src/economics/livestock/index.js` bundled in `_worker.js` (`scripts/deploy_cloudflare.py`), Step 4 `balanceSheet` + Tool 7 (`balance_sheet_equity`), `livestockCostOverrides` (Tools 5/6/7), custom species triggers in Tool 6, empty-portfolio `farmProfile: null` guard (+ `localRagAnswer()` null guard), Executive Pair-Advisor prompt, privacy-safe `logs:ai_learning` KV logger, and `scripts/eval_baler_ai.py` -> `data/ai_learning_log.json` (12/12 PASS).
 
