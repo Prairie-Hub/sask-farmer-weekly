@@ -1080,16 +1080,21 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 if not all(drawer_chk.values()):
                     errors.append(f"[{label}] Slide-over left sidebar drawer check failed: {drawer_chk}")
 
-                # Verify main-page "Build My Farm Portfolio" spotlight & 4-Step Visual Farm Portfolio Studio (Unified Step 2 Crops/Land Ownership Pie + Cattle Classes)
+                # Verify main-page "Build My Farm Portfolio" spotlight navigates to #farm-profiles and opens 4-Step Visual Farm Portfolio Studio from there
                 wiz_open = page.evaluate(
                     """() => {
                         const spot = document.getElementById('bai-farm-builder-spotlight');
-                        const btn = spot ? spot.querySelector('[data-open-farm-wizard]') : null;
+                        const openPortBtn = spot ? spot.querySelector('#bai-spot-open-portfolio') : null;
+                        const hasNoDupNew = Boolean(spot && !spot.textContent.includes('+ New Portfolio'));
+                        if (openPortBtn) openPortBtn.click();
+                        const fpSection = document.getElementById('farm-profiles');
+                        const onFp = Boolean(fpSection && (fpSection.classList.contains('is-active') || window.location.hash === '#farm-profiles'));
+                        const btn = document.querySelector('#farm-profiles [data-open-farm-wizard]:not([data-wizard-mode="new"])');
                         if (btn) btn.click();
                         const modal = document.getElementById('bai-farm-wizard-modal');
                         const rollup = document.getElementById('bai-wiz-s1-rollup')?.textContent || '';
                         return {
-                            hasSpot: Boolean(spot && (spot.textContent.includes('Build My Farm Portfolio') || spot.textContent.includes('Edit My Farm Portfolio'))),
+                            hasSpot: Boolean(spot && openPortBtn && hasNoDupNew && onFp && (spot.textContent.includes('Build My Farm Portfolio') || spot.textContent.includes('Edit My Farm Portfolio'))),
                             modalOpen: Boolean(modal && !modal.classList.contains('hidden')),
                             hasRollup: rollup.includes('Owned') || rollup.includes('own'),
                             overflow: document.documentElement.scrollWidth > window.innerWidth,
