@@ -1241,7 +1241,25 @@ function buildFollowUps(query) {
   ];
 }
 
-function buildDeterministicResponse(query, farmCtx, chunks, toolRun, retrievedAt) {
+function buildDeterministicResponse(query, farmCtx, chunks, toolRun, retrievedAt, userName = '') {
+  if (/\b(what(?:'s| is)\s+my\s+name|who\s+am\s+i)\b/i.test(query)) {
+    const farmNm = farmCtx && farmCtx.farmName ? farmCtx.farmName : '';
+    if (userName && farmNm) {
+      return `You're signed in as **${userName}**, and your active farm portfolio is **${farmNm}**.`;
+    }
+    if (userName) {
+      return `You're signed in as **${userName}**. You haven't shared a farm portfolio yet — create one in **Farm Portfolio** whenever you're ready.`;
+    }
+    if (farmNm) {
+      return `I don't have your personal name on file (not signed in with a display name), though your active shared farm portfolio is **${farmNm}**.`;
+    }
+    return `I don't have your name on file because you aren't signed in with a display name yet. Sign in at the top right or create a portfolio in **Farm Portfolio**.`;
+  }
+  if (/^(?:hi|hello|hey|good\s+(?:morning|afternoon|evening|day)|howdy)[!.\s]*$/i.test(String(query || '').trim())) {
+    const firstNm = userName ? String(userName).trim().split(/\s+/)[0] : '';
+    const farmNm = farmCtx && farmCtx.farmName ? farmCtx.farmName : '';
+    return `Good day${firstNm ? `, **${firstNm}**` : ''}! How can I help you today — what would you like to discuss?${farmNm ? ` I have **${farmNm}** loaded and ready.` : ''}`;
+  }
   const parts = [];
   if (farmCtx && farmCtx.farmName) {
     parts.push(`Using your shared farm portfolio (**${farmCtx.farmName}**${farmCtx.soilZone ? ` · ${farmCtx.soilZone} soil zone` : ''}${farmCtx.totalAcres ? ` · ${farmCtx.totalAcres.toLocaleString()} ac` : ''}):`);
@@ -1465,6 +1483,7 @@ export async function onRequestPost(context) {
   }
 
   const email = cleanText(body.email || request.headers.get('X-Baler-User') || '', 160).toLowerCase();
+  const userName = cleanText(body.userName || '', 80);
   const headerEmail = cleanText(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
   if (email && headerEmail && email !== headerEmail) {
     return jsonResponse({ ok: false, error: 'Forbidden: user identity mismatch.' }, 403);
@@ -1701,6 +1720,7 @@ export async function onRequestPost(context) {
     agroClimateBlock,
     fullDataContext ? `FULL VERIFIED CURRENT & HISTORICAL SITE DATA (retrieved ${retrievedAt.slice(0, 10)}):\n${fullDataContext}` : '',
     pestContextBlock,
+    userName ? `SIGNED-IN FARMER NAME: ${userName} (greet them warmly by first name when opening a chat or when they say hi/hello, e.g. "Good day, ${userName.split(/\s+/)[0]}! How can I help you today — what would you like to discuss?")` : '',
     farmCtx ? `FARMER\'S SHARED PORTFOLIO CONTEXT:\n${JSON.stringify(farmCtx)}` : 'FARMER\'S SHARED PORTFOLIO CONTEXT: Not shared.',
     proposedProfileUpdate ? `DETECTED FARM PORTFOLIO UPDATE PROPOSAL (AWAITING FARMER CONSENT — DO NOT CLAIM ALREADY SAVED): ${proposedProfileUpdate.summary}` : '',
   ].filter(Boolean).join('\n');
@@ -1721,7 +1741,7 @@ export async function onRequestPost(context) {
     providerUsed = ext.provider;
     modelLabel = ext.modelLabel || ext.provider;
   } else {
-    answerText = buildDeterministicResponse(message, farmCtx, chunks, toolRun, retrievedAt);
+    answerText = buildDeterministicResponse(message, farmCtx, chunks, toolRun, retrievedAt, userName);
     if (proposedProfileUpdate) {
       answerText = `I detected new farm portfolio details you shared (**${proposedProfileUpdate.summary}**). With your consent, click **"Yes, Update My Farm Portfolio"** below to save them directly to your active portfolio.\n\n${answerText}`;
     }
