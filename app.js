@@ -486,8 +486,8 @@
       "skGuideUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner"
     },
     "cropBudgets": {
-      "ureaCadTonne": 1005,
-      "mapCadTonne": 1589,
+      "ureaCadTonne": 1009,
+      "mapCadTonne": 1595,
       "crops": [
         {
           "id": "canola",
@@ -4545,12 +4545,14 @@
       ? `
           <li><strong>Canola (${escHtml(quad.label)} PDQ):</strong> ${escHtml(fmtSummaryP(quad.canolaBu, 'bu', 'canola'))} spot · May ${escHtml(fmtSummaryP(quad.canolaCurve?.may || quad.canolaBu, 'bu', 'canola'))}${iceJan ? ` · ICE ${escHtml(fmtSummaryP(iceJan.cadTonne, 't', 'canola', gUnit === 't' ? { decimals: 0 } : {}))}` : ''}</li>
           <li><strong>Wheat &amp; Peas (${escHtml(quad.label)} PDQ):</strong> 1 CWRS ${escHtml(fmtSummaryP(quad.cwrsBu, 'bu', 'cwrs'))} · ${quad.cwadBu ? `Durum ${escHtml(fmtSummaryP(quad.cwadBu, 'bu', 'durum'))} · ` : ''}Yellow Peas ${escHtml(fmtSummaryP(quad.peasBu, 'bu', 'peas'))}</li>
-          <li><strong>Nearest Livestock:</strong> ${escHtml(topSaleText)} (${escHtml(fedSteer.value || 'Canfax active')})</li>
+          <li><strong>SK Auction Ring (${escHtml(nearestMartName)}):</strong> ${escHtml(topSaleText)}</li>
+          <li><strong>AB Direct Fed Benchmark (Canfax):</strong> ${escHtml(fedSteer.value || 'Canfax active')}</li>
         `
       : `
           <li><strong>Canola:</strong> ${escHtml(topCanola.signal || 'Check Basis')} — ${escHtml(topCanola.bid || '')}</li>
           <li><strong>CWRS Wheat:</strong> ${escHtml(topWheat.signal || '')} — ${escHtml(topWheat.bid || '')}</li>
-          <li><strong>Nearest Livestock:</strong> ${escHtml(topSaleText)} (${escHtml(fedSteer.value || 'Canfax active')})</li>
+          <li><strong>SK Auction Ring (${escHtml(nearestMartName)}):</strong> ${escHtml(topSaleText)}</li>
+          <li><strong>AB Direct Fed Benchmark (Canfax):</strong> ${escHtml(fedSteer.value || 'Canfax active')}</li>
         `;
 
     kpiEl.innerHTML = `
@@ -4576,12 +4578,16 @@
       </div>
     `;
 
+    const fxRate = Number(core.fx && core.fx.cadPerUsd) || 1.4394;
+    const fxHelper = window.BalerMarketAdapters && window.BalerMarketAdapters.dtnUsdStToCadTonne;
+    const unifiedUreaCad = (fxHelper && fxHelper(636, fxRate)) || Number(cb.ureaCadTonne) || 1009;
+    const unifiedMapCad = (fxHelper && fxHelper(1005, fxRate)) || Number(cb.mapCadTonne) || 1595;
     const ureaDisp = (U && gUnit === 'lb')
-      ? `~$${((Number(cb.ureaCadTonne) || 1009) / U.LB_PER_TONNE).toFixed(3)}/lb (~$${Number(cb.ureaCadTonne || 1009).toLocaleString()}/t)`
-      : (ureaLine.estCadTonne || `~$${cb.ureaCadTonne || 1032} CAD/t`);
+      ? `~$${(unifiedUreaCad / U.LB_PER_TONNE).toFixed(3)}/lb (~$${unifiedUreaCad.toLocaleString()}/t)`
+      : (ureaLine.estCadTonne || `~$${unifiedUreaCad.toLocaleString()} CAD/t`);
     const mapDisp = (U && gUnit === 'lb')
-      ? `~$${((Number(cb.mapCadTonne) || 1595) / U.LB_PER_TONNE).toFixed(3)}/lb`
-      : `~$${Number(cb.mapCadTonne || 1580).toLocaleString()}/t`;
+      ? `~$${(unifiedMapCad / U.LB_PER_TONNE).toFixed(3)}/lb`
+      : `~$${unifiedMapCad.toLocaleString()}/t`;
 
     gridEl.innerHTML = `
       <article class="zone-card zone-card-weather">
@@ -4616,7 +4622,7 @@
           </div>
         </div>
         <div class="zone-card-foot">
-          <span class="badge badge-neutral">${escHtml(reg.zoneTitle)}</span>
+          <span class="bai-prov-badge bai-prov-live" title="Live Open-Meteo / ECCC forecast feed">Live Feed <span class="bai-prov-date">&middot; ${escHtml(reg.zoneTitle)}</span></span>
           <a href="#weather" class="btn btn-sm btn-primary">Open Weather Page &rarr;</a>
         </div>
       </article>
@@ -4624,13 +4630,13 @@
       <article class="zone-card">
         <div class="zone-card-head">
           <span class="zone-card-eyebrow">2027 Soil-Zone Budgets &amp; Inputs</span>
-          <span class="badge badge-success">Zone Math</span>
+          <span class="bai-prov-badge bai-prov-calc" title="Calculated from 2026 SK Crop Planning Guide & Dec 29 BoC FX">Calculated Benchmark</span>
         </div>
         <h3>Best Return: ${escHtml(topCrop.name)}</h3>
         <ul class="zone-card-list">
-          <li><strong>#1 Net Margin:</strong> ${topCropSign}$${Math.abs(Math.round(topCrop.net))}/ac (BE ${escHtml(topCrop.bePriceStr)} at ${escHtml(topCrop.bidStr)})</li>
-          ${runnerCrop ? `<li><strong>#2 Zone Crop:</strong> ${escHtml(runnerCrop.name)} (${runnerCrop.net >= 0 ? '+' : '-'}$${Math.abs(Math.round(runnerCrop.net))}/ac · BE ${escHtml(runnerCrop.bePriceStr)})</li>` : ''}
-          <li><strong>Fertilizer Baseline:</strong> ${escHtml(ureaLine.nutrient || 'Urea 46-0-0')} at ${escHtml(ureaDisp)} · MAP ${escHtml(mapDisp)}</li>
+          <li><strong>#1 Net Margin:</strong> ${topCropSign}$${Math.abs(Math.round(topCrop.net))}/ac (<abbr class="bai-abbr" title="Break-Even price required to cover total variable + fixed costs">BE</abbr> ${escHtml(topCrop.bePriceStr)} at ${escHtml(topCrop.bidStr)})</li>
+          ${runnerCrop ? `<li><strong>#2 Zone Crop:</strong> ${escHtml(runnerCrop.name)} (${runnerCrop.net >= 0 ? '+' : '-'}$${Math.abs(Math.round(runnerCrop.net))}/ac · <abbr class="bai-abbr" title="Break-Even price">BE</abbr> ${escHtml(runnerCrop.bePriceStr)})</li>` : ''}
+          <li><strong>Fertilizer Baseline:</strong> ${escHtml(ureaLine.nutrient || 'Urea 46-0-0')} at ${escHtml(ureaDisp)} · MAP ${escHtml(mapDisp)} <span class="bai-prov-badge bai-prov-fx" title="DTN U.S. retail survey × Dec 29 BoC FX 1.4394 × 1.10231">U.S. Index (FX Est.)</span></li>
         </ul>
         <div class="zone-card-foot">
           <span class="badge badge-neutral">2027 Simulator Loaded</span>
@@ -4641,7 +4647,7 @@
       <article class="zone-card">
         <div class="zone-card-head">
           <span class="zone-card-eyebrow">Markets &amp; Local Auction</span>
-          <span class="badge badge-primary">${quad ? `PDQ &middot; ${escHtml(String(pdqAsOf || '').split('(')[0].replace(/,\s*20\d\d/, '').trim() || 'Verified')}` : 'Verified Bids'}</span>
+          <span class="bai-prov-badge bai-prov-official" title="Official PDQ 4-Quadrant SK cash bids & ICE Canola Futures">Official Gov / Exchange <span class="bai-prov-date">&middot; ${quad ? escHtml(String(pdqAsOf || '').split('(')[0].replace(/,\s*20\d\d/, '').trim() || 'Dec 29') : 'Verified'}</span></span>
         </div>
         <h3>Grain Carry &amp; ${escHtml(nearestMartName)}</h3>
         <ul class="zone-card-list">
@@ -5864,8 +5870,10 @@
     const scicDiff = priceVal - scicBase;
     const scicDiffStr = `${scicDiff >= 0 ? '+' : '-'}$${Math.abs(scicDiff).toFixed(beDecimals)}/${unit}`;
 
-    const ureaCad = Number(cb.ureaCadTonne) || 1032;
-    const mapCad = Number(cb.mapCadTonne) || 1580;
+    const fxRateSim = Number((targetEd && targetEd.cad_usd && targetEd.cad_usd.cadPerUsd) || 1.4394);
+    const fxHelperSim = window.BalerMarketAdapters && window.BalerMarketAdapters.dtnUsdStToCadTonne;
+    const ureaCad = (fxHelperSim && fxHelperSim(636, fxRateSim)) || Number(cb.ureaCadTonne) || 1009;
+    const mapCad = (fxHelperSim && fxHelperSim(1005, fxRateSim)) || Number(cb.mapCadTonne) || 1595;
     const fmtBarter = (cadT) => {
       if (!(priceVal > 0)) return 'n/a';
       const qty = cadT / priceVal;
@@ -6723,7 +6731,7 @@
           signal: 'Price Into Spring Carry',
           advice: 'Spring LPI Fed floors ($302–$306/cwt May–Jun) carry a $14–$18/cwt premium over March; price current showlists steadily and protect spring placements with LPI.',
           playbook: [
-            'Watch Alberta vs. Nebraska basis (-$10.50/cwt) alongside BoC CAD/USD (0.6974) when choosing live vs. dressed rail packer grids.',
+            'Watch Alberta vs. Nebraska basis (-$10.50/cwt) alongside BoC CAD/USD (0.6947) when choosing live vs. dressed rail packer grids.',
             'Lock SCIC LPI Fed coverage on Tue–Thu SK CST windows for May–June finish pens where floors top $302–$306/cwt.',
             'Market D1/D2 cull cows ($1.90–$2.20/lb SLS) cleanly ahead of late-winter seasonal volume surges to capture firm boner demand ($234.36/cwt).',
           ],
@@ -6808,7 +6816,7 @@
 
     if (els.grainPlaybook) {
       const primeTxt = `${Number(core.prime?.rate || 4.95).toFixed(2)}%`;
-      const fxTxt = `${Number(core.fx?.usdPerCad || 0.6974).toFixed(4)} / ${Number(core.fx?.cadPerUsd || 1.4339).toFixed(4)}`;
+      const fxTxt = `${Number(core.fx?.usdPerCad || 0.6947).toFixed(4)} / ${Number(core.fx?.cadPerUsd || 1.4394).toFixed(4)}`;
       const fmtP = (val, fromU, cKey, opts = {}) => (
         U ? U.formatPrice(U.convertPrice(val, fromU, u, cKey), u, cKey, { withUnit: true, ...opts }) : `$${Number(val).toFixed(2)}/${fromU}`
       );
@@ -6889,7 +6897,7 @@
           const target = new Date(`${d.date}T00:00:00`);
           const diff = Math.ceil((target - refDate) / (1000 * 60 * 60 * 24));
           const badgeCls = diff <= 30 ? 'badge-error' : diff <= 90 ? 'badge-warning' : 'badge-neutral';
-          const diffLabel = diff < 0 ? 'Passed' : `${diff} days`;
+          const diffLabel = diff < 0 ? 'Passed' : (diff === 0 ? 'Today' : (diff === 1 ? '1 day' : `${diff} days`));
           const matched = focus !== 'mixed' && isDeadlineFocusMatch(d);
           return `
           <tr class="${matched ? 'focus-match-row' : ''}">

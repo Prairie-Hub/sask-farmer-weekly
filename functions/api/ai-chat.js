@@ -969,10 +969,10 @@ function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition,
 
   // Tool 3: Fertilizer Nutrient Economics & Marginal ROI (Reconciled Dec 18 DTN / Dec 24 FX Benchmarks)
   if (/(fertilizer|nitrogen|\bn\b|urea|nh3|anhydrous|map|dap|uan|potash|sulphate|blend|nutrient|top[\s-]?dress|split[\s-]?n)/i.test(q)) {
-    const ureaCostPerTonne = parsePromptNum(query, /urea[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1005);
-    const nh3CostPerTonne = parsePromptNum(query, /(?:nh3|anhydrous)[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1596);
-    const uanCostPerTonne = parsePromptNum(query, /uan[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 678);
-    const mapCostPerTonne = parsePromptNum(query, /map[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1589);
+    const ureaCostPerTonne = parsePromptNum(query, /urea[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1009);
+    const nh3CostPerTonne = parsePromptNum(query, /(?:nh3|anhydrous)[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1603);
+    const uanCostPerTonne = parsePromptNum(query, /uan[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 681);
+    const mapCostPerTonne = parsePromptNum(query, /map[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1595);
     const extraN = parsePromptNum(query, /(?:add|extra|more|\+)?\s*([0-9]+(?:\.[0-9]+)?)\s*lb\s*n/i, 20);
     const lbPerTonne = 2204.62262;
     const ureaPerLbN = ureaCostPerTonne / (lbPerTonne * 0.46);
@@ -1245,14 +1245,14 @@ function buildFollowUps(query) {
     return [
       'Compare adding +25 lb N/ac via split-N UAN vs upfront Urea on Canola',
       'How does El Niño spring moisture risk affect Dark Brown vs Black soil N rates?',
-      'Should I prepay urea now at ~$1,005/t or wait until spring?',
+      'Should I prepay urea now at ~$1,009/t or wait until spring?',
     ];
   }
   if (/canola|market|wheat|basis|grain/i.test(q)) {
     return [
       'Run a sensitivity check if canola drops to $14.50/bu',
       'Compare holding canola in the bin vs selling today at 5.45% LOC interest',
-      'How does the 0.6974 CAD/USD exchange rate support SK export bids?',
+      'How does the 0.6947 CAD/USD exchange rate support SK export bids?',
     ];
   }
   if (/grant|program|scic|cap|rebate/i.test(q)) {

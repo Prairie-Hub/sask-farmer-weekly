@@ -8789,3 +8789,347 @@ table.data-table tbody tr:hover td {
     border: 1px solid CanvasText;
   }
 }
+
+/* =========================================================================
+   V2.40 — TRUST MODAL, PROVENANCE BADGES, BRAND DESCRIPTOR, BARTER & CPI UI
+   ========================================================================= */
+.bai-brand-descriptor {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted, #5c6b61);
+  border-left: 1px solid rgba(148, 163, 184, 0.35);
+  padding-left: 8px;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+@media (max-width: 980px) {
+  .bai-brand-descriptor {
+    display: none;
+  }
+}
+[data-theme="dark"] .bai-brand-descriptor {
+  color: #a8b8ae;
+}
+
+/* Standardized Provenance Badges */
+.bai-prov-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.bai-prov-badge .bai-prov-date {
+  font-weight: 500;
+  opacity: 0.88;
+}
+.bai-prov-official {
+  background: rgba(22, 101, 52, 0.14);
+  color: #14532d;
+  border: 1px solid rgba(22, 101, 52, 0.32);
+}
+.bai-prov-live {
+  background: rgba(2, 132, 199, 0.14);
+  color: #075985;
+  border: 1px solid rgba(2, 132, 199, 0.34);
+}
+.bai-prov-fx {
+  background: rgba(180, 83, 9, 0.14);
+  color: #92400e;
+  border: 1px solid rgba(180, 83, 9, 0.34);
+}
+.bai-prov-calc {
+  background: rgba(79, 70, 229, 0.12);
+  color: #3730a3;
+  border: 1px solid rgba(79, 70, 229, 0.3);
+}
+.bai-prov-community {
+  background: rgba(100, 116, 139, 0.16);
+  color: #334155;
+  border: 1px solid rgba(100, 116, 139, 0.34);
+}
+[data-theme="dark"] .bai-prov-official {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.36);
+}
+[data-theme="dark"] .bai-prov-live {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.36);
+}
+[data-theme="dark"] .bai-prov-fx {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.38);
+}
+[data-theme="dark"] .bai-prov-calc {
+  background: rgba(129, 140, 248, 0.18);
+  color: #c7d2fe;
+  border-color: rgba(129, 140, 248, 0.38);
+}
+[data-theme="dark"] .bai-prov-community {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.34);
+}
+
+/* Sidebar & Footer Trust Trigger */
+.bai-sidebar-action-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+.bai-sidebar-action-link:hover {
+  background: rgba(27, 82, 53, 0.12);
+}
+.bai-trust-inline-btn {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  cursor: pointer;
+  margin-left: 6px;
+}
+.bai-trust-inline-btn:hover {
+  opacity: 0.85;
+}
+
+/* About, Privacy & Methodology Modal */
+.bai-trust-modal-box {
+  max-width: 760px;
+  width: min(94vw, 760px);
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #17231c);
+  border: 1px solid var(--border, #d8d3c5);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+[data-theme="dark"] .bai-trust-modal-box {
+  background: #141c17;
+  color: #edf2ee;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+.bai-trust-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border, #d8d3c5);
+}
+.bai-trust-head h2 {
+  margin: 4px 0 2px;
+  font-size: 1.25rem;
+}
+.bai-trust-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.bai-trust-tab {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #d8d3c5);
+  background: transparent;
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bai-trust-tab.is-active {
+  background: #1b5235;
+  color: #ffffff;
+  border-color: #1b5235;
+}
+.bai-trust-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.58;
+}
+.bai-trust-panel.hidden {
+  display: none;
+}
+.bai-trust-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(27, 82, 53, 0.06);
+  border: 1px solid rgba(27, 82, 53, 0.16);
+}
+[data-theme="dark"] .bai-trust-card {
+  background: rgba(52, 211, 153, 0.07);
+  border-color: rgba(52, 211, 153, 0.2);
+}
+.bai-trust-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Acronym Tooltips (<abbr class="bai-abbr">) */
+abbr.bai-abbr {
+  text-decoration: underline dotted rgba(217, 119, 6, 0.7);
+  text-underline-offset: 3px;
+  cursor: help;
+  font-weight: inherit;
+}
+
+/* Phase 3: 3-Tier Progressive Disclosure Wrappers */
+.bai-tier-disclosure {
+  border: 1px solid var(--border, #d8d3c5);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 14px;
+  background: rgba(27, 82, 53, 0.025);
+}
+[data-theme="dark"] .bai-tier-disclosure {
+  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+}
+.bai-tier-disclosure > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  list-style: none;
+  padding: 4px 2px;
+}
+.bai-tier-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.bai-tier-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(27, 82, 53, 0.14);
+  color: #1b5235;
+}
+[data-theme="dark"] .bai-tier-pill {
+  background: rgba(126, 224, 129, 0.16);
+  color: #a8f5aa;
+}
+.bai-tier-disclosure[open] > .bai-tier-body {
+  margin-top: 12px;
+}
+
+/* Phase 3: Personalized Barter Ratio Card */
+.bai-barter-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 119, 6, 0.32);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.09), rgba(27, 82, 53, 0.06));
+  margin-bottom: 14px;
+}
+[data-theme="dark"] .bai-barter-card {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(20, 45, 32, 0.55));
+  border-color: rgba(251, 191, 36, 0.34);
+}
+.bai-barter-metric {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #b45309;
+  font-family: 'JetBrains Mono', monospace;
+}
+[data-theme="dark"] .bai-barter-metric {
+  color: #fcd34d;
+}
+.bai-barter-formula {
+  font-size: 12px;
+  color: var(--muted, #4b5b51);
+  margin-top: 2px;
+}
+[data-theme="dark"] .bai-barter-formula {
+  color: #cbd5e1;
+}
+
+/* Phase 4: Model Calibration & Econometric Diagnostics Panel */
+.bai-econ-diag-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  color: #e2e8f0;
+  font-size: 12px;
+}
+.bai-econ-diag-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.bai-econ-diag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+}
+.bai-econ-diag-item {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.bai-econ-diag-item span {
+  display: block;
+  font-size: 10px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.bai-econ-diag-item strong {
+  display: block;
+  font-size: 12.5px;
+  color: #f8fafc;
+  margin-top: 2px;
+}
+.bai-econ-diag-item small {
+  display: block;
+  font-size: 10px;
+  color: #cbd5e1;
+  margin-top: 1px;
+}
+

@@ -99,6 +99,41 @@ if eds_path.is_file():
     if len(cb) < 6:
         errors.append(f"Expected >= 6 cropBudgets entries in data/editions.json[0], found {len(cb)}")
 
+    # V2.40 Phase 1 Consistency Gate: Zero grammar, FX, or SK/AB livestock contradictions
+    ed0_cb = ed0.get("cropBudgets") or {}
+    ed0_urea = ed0_cb.get("ureaCadTonne")
+    ed0_map = ed0_cb.get("mapCadTonne")
+    fert_rows = (ed0.get("inputBaselines") or {}).get("fertilizers") or []
+    urea_str = str((fert_rows[0].get("estCadTonne") if len(fert_rows) > 0 else "") or "")
+    map_str = str((fert_rows[2].get("estCadTonne") if len(fert_rows) > 2 else "") or "")
+    if ed0_urea and f"{int(ed0_urea):,}" not in urea_str:
+        errors.append(f"Urea CAD/t mismatch in data/editions.json[0]: cropBudgets={ed0_urea} vs inputBaselines='{urea_str}'")
+    if ed0_map and f"{int(ed0_map):,}" not in map_str:
+        errors.append(f"MAP CAD/t mismatch in data/editions.json[0]: cropBudgets={ed0_map} vs inputBaselines='{map_str}'")
+
+# Reject broken singular/plural countdown grammar ("1 days") across active files
+for fname in ("index.html", "app.js", "lib/baler-ai.js", "data/weekly-issue.json"):
+    fp = Path(fname)
+    if fp.is_file():
+        fraw = fp.read_text(encoding="utf-8", errors="ignore")
+        if re.search(r"\b1\s+days\b", fraw, re.I):
+            errors.append(f"Grammar defect ('1 days') detected in {fname}")
+
+# Reject mixed Saskatoon SLS + Alberta Direct $485/cwt rail inside a single Nearest Livestock line
+if re.search(r"Nearest Livestock:</strong>[^<]*\$485\.00/cwt", index_html):
+    errors.append("Mixed SK auction (SLS) and Alberta Direct ($485.00/cwt) detected in a single Nearest Livestock line in index.html")
+
+# Verify cross-module Urea/MAP FX parity against lib/market-adapters.js single FX helper
+if Path("lib/market-adapters.js").is_file() and Path("src/economics/fertilizer/index.js").is_file():
+    ma_txt = Path("lib/market-adapters.js").read_text(encoding="utf-8", errors="ignore")
+    fe_txt = Path("src/economics/fertilizer/index.js").read_text(encoding="utf-8", errors="ignore")
+    if "dtnUsdStToCadTonne" not in ma_txt:
+        errors.append("lib/market-adapters.js missing single shared dtnUsdStToCadTonne FX helper")
+    if eds_path.is_file() and ed0_urea and f"defaultCadTonne: {int(ed0_urea)}" not in fe_txt:
+        errors.append(f"src/economics/fertilizer/index.js urea defaultCadTonne out of sync with editions.json[0] ({ed0_urea})")
+    if eds_path.is_file() and ed0_map and f"defaultCadTonne: {int(ed0_map)}" not in fe_txt:
+        errors.append(f"src/economics/fertilizer/index.js map defaultCadTonne out of sync with editions.json[0] ({ed0_map})")
+
 if errors:
     sys.exit("AUDIT FAILED:\n- " + "\n- ".join(errors))
 print("AUDIT PASSED")

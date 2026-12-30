@@ -474,8 +474,8 @@
       "skGuideUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner"
     },
     "cropBudgets": {
-      "ureaCadTonne": 1005,
-      "mapCadTonne": 1589,
+      "ureaCadTonne": 1009,
+      "mapCadTonne": 1595,
       "crops": [
         {
           "id": "canola",

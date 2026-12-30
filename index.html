@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0c0a09" />
   <script>(function(){try{if(localStorage.getItem('bt-theme')==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#FAF8F3');}}catch(e){}})();</script>
-  <title>Baler Twine — Saskatchewan Farm Weekly | Your Farm. Your Numbers. Smarter Decisions.</title>
-  <meta name="description" content="Baler Twine — AI-powered Saskatchewan agricultural intelligence &amp; farm economics platform: Ask Baler AI assistant, crop break-even &amp; fertilizer calculators, grain &amp; cattle bids, 4-hour FutureCast radar, input quotes, equipment directory, grants &amp; personalized weekly reports." />
+  <title>Baler Twine — Saskatchewan Farm Intelligence &amp; Decision Desk | Grain, Cattle, Inputs &amp; AI</title>
+  <meta name="description" content="Baler Twine is an independent Saskatchewan farm intelligence &amp; decision-support platform (not a physical twine store): Ask Baler AI, crop break-even &amp; fertilizer calculators, SK grain &amp; cattle bids, 4-hour FutureCast radar, input benchmarks, grants &amp; weekly farm briefings." />
   <meta name="robots" content="index, follow" />
-  <meta name="copyright" content="© 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved." />
+  <meta name="copyright" content="© 2026 Baler Twine — Saskatchewan Farm Intelligence &amp; Decision Desk. All Rights Reserved." />
   <link rel="canonical" href="https://balertwine.ca/" />
-  <meta property="og:site_name" content="Baler Twine" />
-  <meta property="og:title" content="Baler Twine — Saskatchewan Farm Weekly" />
-  <meta property="og:description" content="AI-powered Saskatchewan agricultural intelligence &amp; farm economics platform: Ask Baler AI, farm economics calculators, cash bids, ECCC radar, inputs, equipment &amp; grants." />
+  <meta property="og:site_name" content="Baler Twine — SK Farm Intelligence" />
+  <meta property="og:title" content="Baler Twine — Saskatchewan Farm Intelligence &amp; Decision Desk" />
+  <meta property="og:description" content="Independent Saskatchewan agricultural intelligence &amp; farm economics desk (operated from Saskatoon, SK): Ask Baler AI, crop &amp; cattle calculators, PDQ cash bids, ECCC radar, inputs &amp; grants." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://balertwine.ca/" />
   <meta property="og:image" content="https://balertwine.ca/assets/baler-twine-og.jpg?v=2" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Baler Twine — Saskatchewan Farm Weekly" />
-  <meta name="twitter:description" content="Your farm. Your numbers. Smarter decisions. AI farm assistant, farm economics calculators, SK cash bids, ECCC radar, inputs, equipment &amp; grants." />
+  <meta name="twitter:title" content="Baler Twine — Saskatchewan Farm Intelligence &amp; Decision Desk" />
+  <meta name="twitter:description" content="Your farm. Your numbers. Smarter decisions. Saskatchewan grain &amp; cattle bids, farm economics calculators, ECCC radar, input benchmarks, grants &amp; Ask Baler AI." />
   <meta name="twitter:image" content="https://balertwine.ca/assets/baler-twine-og.jpg?v=2" />
   <script type="application/ld+json">
     {
@@ -27,7 +27,7 @@
         {
           "@type": "WebSite",
           "@id": "https://balertwine.ca/#website",
-          "name": "Baler Twine — Saskatchewan Farm Weekly",
+          "name": "Baler Twine — Saskatchewan Farm Intelligence & Decision Desk",
           "url": "https://balertwine.ca/",
           "inLanguage": "en-CA",
           "copyrightYear": 2026,
@@ -35,7 +35,7 @@
             "@type": "Organization",
             "name": "Baler Twine"
           },
-          "description": "AI-powered Saskatchewan agricultural intelligence and farm economics platform covering grain and pulse prices, Canfax cattle and LPI windows, weather alerts, DTN CAD/t fertilizer baselines, farm economics calculators, equipment directory, grants, and verified official links.",
+          "description": "Independent Saskatchewan agricultural intelligence and farm economics decision desk operated from Saskatoon, SK (not a physical baler twine store), covering grain and pulse prices, Canfax cattle and LPI windows, weather alerts, DTN CAD/t fertilizer baselines, farm economics calculators, equipment directory, grants, and verified official links.",
           "publisher": {
             "@type": "Organization",
             "name": "Baler Twine",
@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-e47c5fd5" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-93986737" />
   <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-f00dbf73" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -94,7 +94,7 @@
         <span class="bai-brand-icon" aria-hidden="true">BT</span>
         <span class="bai-brand-text">
           <strong>Baler Twine</strong>
-          <span>Saskatchewan Farm Weekly</span>
+          <span>SK Farm Intelligence &amp; Decision Desk</span>
         </span>
       </a>
       <button id="bai-sidebar-close-btn" type="button" class="bai-sidebar-close-btn" aria-label="Close navigation menu" title="Close menu">&times;</button>
@@ -133,6 +133,7 @@
     <nav class="bai-sidebar-nav" id="bai-sidebar-general-nav" aria-label="Account and platform settings">
       <a href="#farm-profiles"><span class="bai-nav-left">My Farm Portfolios</span></a>
       <a href="#subscribe"><span class="bai-nav-left">Account &amp; Alerts</span></a>
+      <button type="button" class="bai-sidebar-action-link" data-open-trust-modal="about"><span class="bai-nav-left">About, Privacy &amp; Methodology</span></button>
     </nav>
   </aside>
 
@@ -141,9 +142,10 @@
       <div class="header-inner">
         <div class="bai-topbar-left">
           <button id="bai-sidebar-mobile-btn" type="button" class="btn btn-sm bai-sidebar-mobile-btn" aria-label="Toggle navigation menu" aria-controls="bai-sidebar" aria-expanded="false">&#9776; Menu</button>
-          <a href="#summary" class="bai-topbar-brand-pill" aria-label="Baler Twine Dashboard">
+          <a href="#summary" class="bai-topbar-brand-pill" aria-label="Baler Twine — Saskatchewan Farm Intelligence &amp; Decision Desk">
             <span class="bai-brand-icon bai-brand-icon-sm" aria-hidden="true">BT</span>
             <strong>Baler Twine</strong>
+            <span class="bai-brand-descriptor">Saskatchewan Farm Intelligence &amp; Decision Desk</span>
           </a>
           <a href="#summary" class="brand" style="display:none;" aria-label="Baler Twine">
             <img class="brand-logo-img" src="./assets/baler-twine-logo.png?v=2" alt="Baler Twine" height="36" draggable="false" />
@@ -569,7 +571,7 @@
           </div>
         </div>
         <div class="zone-card-foot">
-          <span class="badge badge-neutral">Dark Brown Soil Zone</span>
+          <span class="bai-prov-badge bai-prov-live" title="Live Open-Meteo / ECCC forecast feed">Live Feed <span class="bai-prov-date">· Dark Brown Soil Zone</span></span>
           <a href="#weather" class="btn btn-sm btn-primary">Open Weather Page →</a>
         </div>
       </article>
@@ -577,13 +579,13 @@
       <article class="zone-card">
         <div class="zone-card-head">
           <span class="zone-card-eyebrow">2027 Soil-Zone Budgets &amp; Inputs</span>
-          <span class="badge badge-success">Zone Math</span>
+          <span class="bai-prov-badge bai-prov-calc" title="Calculated from 2026 SK Crop Planning Guide &amp; Dec 29 BoC FX">Calculated Benchmark</span>
         </div>
         <h3>Best Return: Canola</h3>
         <ul class="zone-card-list">
-          <li><strong>#1 Net Margin:</strong> +$132/ac (BE $13.21/bu at $16.36/bu)</li>
-          <li><strong>#2 Zone Crop:</strong> Yellow Peas (+$42/ac · BE $9.38/bu)</li>
-          <li><strong>Fertilizer Baseline:</strong> Urea (46-0-0) at ~$1,009 CAD/t (~$0.99 CAD/lb N) · MAP ~$1,589/t</li>
+          <li><strong>#1 Net Margin:</strong> +$132/ac (<abbr class="bai-abbr" title="Break-Even price required to cover total variable + fixed costs">BE</abbr> $13.21/bu at $16.36/bu)</li>
+          <li><strong>#2 Zone Crop:</strong> Yellow Peas (+$42/ac · <abbr class="bai-abbr" title="Break-Even price">BE</abbr> $9.38/bu)</li>
+          <li><strong>Fertilizer Baseline:</strong> Urea (46-0-0) at ~$1,009 CAD/t (~$0.99 CAD/lb N) · MAP ~$1,595/t <span class="bai-prov-badge bai-prov-fx" title="DTN U.S. retail survey × Dec 29 BoC FX 1.4394 × 1.10231">U.S. Index (FX Est.)</span></li>
         </ul>
         <div class="zone-card-foot">
           <span class="badge badge-neutral">2027 Simulator Loaded</span>
@@ -594,14 +596,15 @@
       <article class="zone-card">
         <div class="zone-card-head">
           <span class="zone-card-eyebrow">Markets &amp; Local Auction</span>
-          <span class="badge badge-primary">PDQ · Dec 29</span>
+          <span class="bai-prov-badge bai-prov-official" title="Official PDQ 4-Quadrant SK cash bids &amp; ICE Canola Futures">Official Gov / Exchange <span class="bai-prov-date">· Dec 29</span></span>
         </div>
         <h3>Grain Carry &amp; SLS Saskatoon</h3>
         <ul class="zone-card-list">
           
           <li><strong>Canola (NW Sask PDQ):</strong> $16.31/bu spot · May $16.77/bu · ICE $17.94/bu</li>
           <li><strong>Wheat &amp; Peas (NW Sask PDQ):</strong> 1 CWRS $8.53/bu · Durum $7.83/bu · Yellow Peas $10.42/bu</li>
-          <li><strong>Nearest Livestock:</strong> SLS (Saskatoon Livestock Sales): Holiday recess — regular Tuesday &amp; Friday Bred Specials resume January 2027 (confirm drop-off hours directly with ring). ($485.00/cwt rail del (early Jan–early Feb pickup) · AB/NE basis -$10.50)</li>
+          <li><strong>SK Auction Ring (SLS Saskatoon):</strong> SLS (Saskatoon Livestock Sales): Holiday recess — regular Tuesday &amp; Friday Bred Specials resume January 2027 (confirm drop-off hours directly with ring).</li>
+          <li><strong>AB Direct Fed Benchmark (Canfax):</strong> $485.00/cwt rail del (early Jan–early Feb pickup) · AB/NE basis -$10.50</li>
         
         </ul>
         <div class="zone-card-foot">
@@ -735,7 +738,7 @@
               <span class="dispatch-tag">Grain &amp; Pulses</span>
             </div>
             <h3 class="dispatch-title">ICE Mar '27 Closes $791.20/t Post-Holiday; PDQ SK Canola Lifts to $16.31–$16.54/bu</h3>
-            <p class="dispatch-body">Trading resumed Dec 29 with ICE Canola Mar '27 settling $791.20/t (+$0.80/t; Jan $782.00 +$3.20/t; May $799.00 unch; Jul $802.10 -$1.10/t) on 66,866 contracts. MGEX HRS Mar settled 615.50¢/bu (+1.75¢), CBOT Oats Mar 357.50¢ (+3.75¢), and CBOT Soybeans Jan 1,265.75¢ (+9.00¢). PDQ 4-quadrant SK canola firmed to $718.96–$729.48/t ($16.31–$16.54/bu) while CWRS eased -$4.13 to -$4.75/t ($291.24–$313.40/t); Rayglen Dec 23 yellow peas hold $10.50–$11.00 AOG.</p>
+            <p class="dispatch-body">Trading resumed Dec 29 with ICE Canola Mar '27 settling $791.20/t (+$0.80/t; Jan $782.00 +$3.20/t; May $799.00 unch; Jul $802.10 -$1.10/t) on 66,866 contracts. MGEX HRS Mar settled 615.50¢/bu (+1.75¢), CBOT Oats Mar 357.50¢ (+3.75¢), and CBOT Soybeans Jan 1,265.75¢ (+9.00¢). PDQ 4-quadrant SK canola firmed to $718.96–$729.48/t ($16.31–$16.54/bu) while CWRS eased -$4.13 to -$4.75/t ($291.24–$313.40/t); Rayglen Dec 23 yellow peas hold $10.50–$11.00 <abbr class="bai-abbr" title="Act of God clause — protects grain growers from delivery shortfall penalties caused by severe weather or crop failure.">AOG</abbr>.</p>
             <div class="card-foot-link"><a class="source-pill" href="https://www.producer.com/market-update/ice-closing-review-canola-higher-in-front-months/" target="_blank" rel="noopener noreferrer">Western Producer Dec 29 ↗</a></div>
           </article>
         
@@ -745,7 +748,7 @@
               <span class="dispatch-tag">Cattle &amp; Policy</span>
             </div>
             <h3 class="dispatch-title">US Jul–Nov Placements Down -9%; New US Farm Bill Beef Label Rule Exempts Live Cattle</h3>
-            <p class="dispatch-body">ABP Daily Dec 24 confirms quiet Western direct trade (delivery week of Jan 4) and highlights the Dec 23 US Farm Bill rule: beef slaughtered in Canada and shipped to the US requires labeling, while live cattle shipped south for US slaughter fall outside it. US Jul–Nov placements fell to 8.219M hd (vs 9.032M yr ago), supporting tighter Q2 2027 fed supplies; Dec 23 SKMan LPI-Feeder hits $436–$444.</p>
+            <p class="dispatch-body">ABP Daily Dec 24 confirms quiet Western direct trade (delivery week of Jan 4) and highlights the Dec 23 US Farm Bill rule: beef slaughtered in Canada and shipped to the US requires labeling, while live cattle shipped south for US slaughter fall outside it. US Jul–Nov placements fell to 8.219M hd (vs 9.032M yr ago), supporting tighter Q2 2027 fed supplies; Dec 23 SKMan <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr>-Feeder hits $436–$444.</p>
             <div class="card-foot-link"><a class="source-pill" href="https://www.producer.com/daily/year-end-canadian-cattle-market-sends-signals-for-2027/" target="_blank" rel="noopener noreferrer">WP / ABP Daily ↗</a></div>
           </article>
         </div>
@@ -801,10 +804,10 @@
               <span class="badge badge-primary">Review Floors</span>
               
             </div>
-            <h3 class="call-title">Cattle &amp; LPI</h3>
-            <p class="call-verdict">Track Dec 23 LPI Floors &amp; Q2 Tightness</p>
-            <div class="call-trigger">SKMan LPI-Feeder $436 Mar / $438 May / $444 Sep · LPI-Fed $306 Jun</div>
-            <p class="call-why">With auction barns reopening mid-January and US Jul–Nov placements down 9% YoY, Q2 2027 fed supplies tighten sharply. Compare preconditioned calf premiums (Dec 18 TEAM 1,000 lb Apr del $439/cwt) against updated Dec 23 SCIC LPI floors.</p>
+            <h3 class="call-title">Cattle &amp; <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr></h3>
+            <p class="call-verdict">Track Dec 23 <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Floors &amp; Q2 Tightness</p>
+            <div class="call-trigger">SKMan <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr>-Feeder $436 Mar / $438 May / $444 Sep · <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr>-Fed $306 Jun</div>
+            <p class="call-why">With auction barns reopening mid-January and US Jul–Nov placements down 9% YoY, Q2 2027 fed supplies tighten sharply. Compare preconditioned calf premiums (Dec 18 TEAM 1,000 lb Apr del $439/cwt) against updated Dec 23 SCIC <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> floors.</p>
             <div class="card-foot-link"><a class="source-pill" href="https://abpdaily.com/cattle-report/" target="_blank" rel="noopener noreferrer">ABP / LPI Dec 23 ↗</a></div>
           </article>
         </div>
@@ -897,15 +900,15 @@
           <span class="badge badge-neutral">Mon</span>
           <span class="badge badge-warning">Livestock</span>
         </div>
-        <div class="task-title">Review Dec 23 SCIC LPI Floors &amp; US Farm Bill Beef Label Rule</div>
-        <div class="task-detail">Verify updated Dec 23 LPI index (Mar 22 Fed $288 / Feeder $436 SKMan; Jun 14 Fed $306; Sep 6 Feeder $444 SKMan) &amp; live-cattle export exemption.</div>
+        <div class="task-title">Review Dec 23 SCIC <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Floors &amp; US Farm Bill Beef Label Rule</div>
+        <div class="task-detail">Verify updated Dec 23 <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> index (Mar 22 Fed $288 / Feeder $436 SKMan; Jun 14 Fed $306; Sep 6 Feeder $444 SKMan) &amp; live-cattle export exemption.</div>
       </label><div class="task-actions"><a class="source-pill" href="https://abpdaily.com/cattle-report/" target="_blank" rel="noopener noreferrer">ABP / LPI Index ↗</a></div></div><div class="task-row"><input type="checkbox" id="task-t1"><label class="task-label" for="task-t1">
         <div class="task-meta">
           <span class="badge badge-neutral">Tue</span>
           <span class="badge badge-success">Grain</span>
         </div>
-        <div class="task-title">Set Jul '27 Canola Targets Post-AAFC Cut &amp; Check Pea AOG Bids</div>
-        <div class="task-detail">Compare SK PDQ Jul canola ($16.85–$17.20/bu) and Rayglen new-crop AOG yellow peas ($10.50–$11.00 EC/SE SK).</div>
+        <div class="task-title">Set Jul '27 Canola Targets Post-AAFC Cut &amp; Check Pea <abbr class="bai-abbr" title="Act of God clause — protects grain growers from delivery shortfall penalties caused by severe weather or crop failure.">AOG</abbr> Bids</div>
+        <div class="task-detail">Compare SK PDQ Jul canola ($16.85–$17.20/bu) and Rayglen new-crop <abbr class="bai-abbr" title="Act of God clause — protects grain growers from delivery shortfall penalties caused by severe weather or crop failure.">AOG</abbr> yellow peas ($10.50–$11.00 EC/SE SK).</div>
       </label><div class="task-actions"><a class="source-pill" href="https://www.rayglen.com/grain-news/" target="_blank" rel="noopener noreferrer">Rayglen Dec 23 ↗</a></div></div><div class="task-row"><input type="checkbox" id="task-t2"><label class="task-label" for="task-t2">
         <div class="task-meta">
           <span class="badge badge-neutral">Tue</span>
@@ -1685,7 +1688,7 @@
                 <div class="section-header">
                   <div>
                     <h3>Cattle &amp; Livestock Benchmarks</h3>
-                    <p id="livestock-summary-date" class="section-sub">ABP/Canfax Dec 24 (quiet holiday) · LPI Dec 23 · SLS Dec 15 (recess)</p>
+                    <p id="livestock-summary-date" class="section-sub">ABP/Canfax Dec 24 (quiet holiday) · <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Dec 23 · SLS Dec 15 (recess)</p>
                   </div>
                   <span class="badge badge-success">Fall Run Winding Down</span>
                 </div>
@@ -1776,7 +1779,7 @@
         </article>
       
         <article class="livestock-bench-card">
-          <div class="livestock-bench-title">SCIC / Western LPI Coverage Index</div>
+          <div class="livestock-bench-title">SCIC / Western <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Coverage Index</div>
           <div class="livestock-bench-vals mono"><div class="livestock-bench-line">Mar 22: Fed $288 / Feeder $436 SKMan</div><div class="livestock-bench-line">May 17: Fed $302 / Feeder $438 SKMan</div><div class="livestock-bench-line">Jun 14: Fed $306</div><div class="livestock-bench-line">Sep 6: Feeder $444 SKMan</div></div>
           <div class="cred-meta"><span class="cred-tier tier-official">Government / Crown</span><span class="cred-date">As of Dec 23, 2026</span><a class="source-link" href="https://abpdaily.com/cattle-report/" target="_blank" rel="noopener noreferrer">LPI Index (ABP / SCIC) ↗</a></div>
         </article>
@@ -1822,7 +1825,7 @@
                   <h3>SCIC LPI Weekly Windows</h3>
                   <span class="badge badge-warning">SK CST Winter Alert</span>
                 </div>
-                <p id="lpi-winter-note" class="section-sub" style="margin-bottom:12px;">LPI runs on Alberta Mountain Time (ABT). Because Saskatchewan stays on CST year-round, winter hours (Nov–Mar) shift +1 hour in Saskatchewan.</p>
+                <p id="lpi-winter-note" class="section-sub" style="margin-bottom:12px;"><abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> runs on Alberta Mountain Time (ABT). Because Saskatchewan stays on CST year-round, winter hours (Nov–Mar) shift +1 hour in Saskatchewan.</p>
                 <div class="lpi-box">
                   <div class="lpi-item">
                     <strong>Monday Claim Window (Cattle)</strong>
@@ -1834,7 +1837,7 @@
                   </div>
                   <div class="lpi-item">
                     <strong>Seasonal LPI Calf Window</strong>
-                    <span id="lpi-calf-window">LPI Calf Seasonal Window: February to mid-June 2027 (covers calves marketed Sept–Feb) via LPI Connect.</span>
+                    <span id="lpi-calf-window"><abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Calf Seasonal Window: February to mid-June 2027 (covers calves marketed Sept–Feb) via <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Connect.</span>
                   </div>
                 </div>
               </div>
@@ -1938,11 +1941,11 @@
         
           <div class="source-guide-card">
             <div class="source-guide-top">
-              <strong>Canfax &amp; SCIC LPI Connect</strong>
+              <strong>Canfax &amp; SCIC <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Connect</strong>
               <span class="cred-tier tier-official">Industry &amp; Crown Index</span>
             </div>
             <div class="source-guide-cadence">Daily / Weekly cattle</div>
-            <p class="source-guide-covers">Western Canadian fed steer/heifer settlements, cull cows, boxed beef cutouts &amp; LPI floor indices.</p>
+            <p class="source-guide-covers">Western Canadian fed steer/heifer settlements, cull cows, boxed beef cutouts &amp; <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> floor indices.</p>
             <div style="margin-top:auto;padding-top:4px;"><a class="source-pill" href="https://abpdaily.com/cattle-report/" target="_blank" rel="noopener noreferrer">Canfax Weekly Report ↗</a></div>
           </div>
         
@@ -1985,19 +1988,35 @@
               </span>
               <div>
                 <h2>Crop Inputs, Fertilizer &amp; 2027 Promotions</h2>
-                <p class="section-sub">Fertilizer value ratios, farm diesel tax rules, Western Canada rebates, and cash-prepay math.</p>
+                <p class="section-sub">Organized in 3 decision layers: <strong>1) Quick Barter &amp; Pulse</strong> &rarr; <strong>2) Detailed Benchmarks &amp; StatCan FIPI</strong> &rarr; <strong>3) Advanced Break-Even &amp; Prepay Calculators</strong>.</p>
               </div>
             </div>
           </div>
 
-          
+          <!-- Tier 1: Quick Farm Decision — Personalized Canola-to-Urea Barter Ratio -->
+          <section id="bai-inputs-barter-card" class="bai-barter-card" aria-label="Personalized Canola to Urea Barter Ratio">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#b45309;">Personalized Fertilizer Barter Ratio &middot; Dark Brown (Central)</span>
+                <span class="bai-prov-badge bai-prov-calc">Calculated Benchmark <span class="bai-prov-date">&middot; Dec 29 FX &amp; PDQ</span></span>
+              </div>
+              <div class="bai-barter-metric">61.9 bu canola / t of Urea (46-0-0)</div>
+              <div class="bai-barter-formula">Formula: <strong>$1,009 CAD/t</strong> (DTN FX Est. @ BoC 1.4394) &divide; <strong>$16.31/bu</strong> (NW Sask PDQ Canola) &middot; MAP (11-52-0) takes <strong>97.8 bu canola / t</strong></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <a class="source-pill" href="https://www.pdqinfo.ca/" target="_blank" rel="noopener noreferrer">PDQ Cash Bids &#8599;</a>
+              <a class="source-pill" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly" target="_blank" rel="noopener noreferrer">DTN Index &#8599;</a>
+              <a class="btn btn-sm btn-primary" href="#economics">Model in Break-Even &rarr;</a>
+            </div>
+          </section>
 
-          <!-- BALER AI Input Price Intelligence Hub (Phase 8: 6 Categories + 4 Verification Tiers) -->
+          <!-- Tier 2: Detailed Intelligence — BALER AI Input Price Intelligence Hub (6 Categories + Provenance Badges) -->
           <section class="panel" aria-label="Searchable Input Price Intelligence">
             <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:12px;">
               <div>
-                <h3 style="margin:0;">Input Price Intelligence &amp; Supplier Quotations</h3>
-                <p class="section-sub" style="margin:2px 0 0;">Compare Saskatchewan fertilizer, seed, fuel, and farm supply prices by source &mdash; from farmer-shared quotes to official benchmarks.</p>
+                <span class="bai-tier-pill" style="display:inline-block;margin-bottom:4px;">Tier 2 &middot; Detailed Intelligence</span>
+                <h3 style="margin:0;">Input Price Intelligence &amp; Farmer-Shared Quotes</h3>
+                <p class="section-sub" style="margin:2px 0 0;">Compare Saskatchewan fertilizer, seed, fuel, and farm supply prices by provenance &mdash; clearly separating official Canadian benchmarks, U.S. FX-converted indices, and farmer-shared quotes.</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <select id="bai-inputs-cat-filter" class="sticky-select" aria-label="Filter input category">
@@ -2026,22 +2045,30 @@
                 <tbody id="bai-inputs-tbody"></tbody>
               </table>
             </div>
-            <details style="margin-top:14px;">
-              <summary style="cursor:pointer;font-weight:700;color:var(--pine);">+ Share a Local Saskatchewan Input Quote</summary>
-              <form id="bai-submit-quote-form" class="bai-form-grid" style="margin-top:12px;">
-                <div class="bai-field"><label for="bai-q-cat">Category</label><select id="bai-q-cat"><option value="fertilizer">Fertilizer</option><option value="seed">Seed</option><option value="crop_protection">Crop Protection</option><option value="fuel">Fuel</option><option value="lubricants">Lubricants</option><option value="supplies">Other Supplies</option></select></div>
-                <div class="bai-field"><label for="bai-q-product">Product Name</label><input id="bai-q-product" type="text" required placeholder="e.g. Granular Urea 46-0-0" /></div>
-                <div class="bai-field"><label for="bai-q-price">Price (CAD)</label><input id="bai-q-price" type="number" step="0.01" required placeholder="995" /></div>
-                <div class="bai-field"><label for="bai-q-unit">Unit</label><input id="bai-q-unit" type="text" value="CAD/tonne" /></div>
-                <div class="bai-field"><label for="bai-q-location">SK Location / Town</label><input id="bai-q-location" type="text" required placeholder="e.g. Saskatoon SK" /></div>
-                <div class="bai-field"><label for="bai-q-supplier">Supplier / Retailer</label><input id="bai-q-supplier" type="text" placeholder="Retailer name" /></div>
-                <div class="bai-field"><label for="bai-q-date">Quote Date</label><input id="bai-q-date" type="date" value="2026-12-26" /></div>
-                <div class="bai-field"><label for="bai-q-specs">Specifications</label><input id="bai-q-specs" type="text" placeholder="Cash prepay / picked up / analysis" /></div>
-                <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <small style="color:var(--muted);">Farmer-shared quotes are clearly labelled as community submissions so everyone can compare local pricing.</small>
-                  <button type="submit" class="bai-btn-teal">Share Local Quote</button>
-                </div>
-              </form>
+            <details id="bai-quote-callout" class="bai-tier-disclosure" open style="margin-top:14px;border-color:rgba(27,82,53,0.38);">
+              <summary>
+                <span>&#129309; Help Us Help Canadian Farmers &mdash; Share Your Local Price Quote (100% Anonymous &middot; 15 sec)</span>
+                <span class="bai-tier-pill">Farmer-Powered Pricing</span>
+              </summary>
+              <div class="bai-tier-body">
+                <p class="section-sub" style="margin:0 0 10px;line-height:1.55;">
+                  <strong>Why share?</strong> Retailers rarely post local cash or prepay sheets openly, which keeps producers negotiating in the dark. When you share a local fertilizer, seed, chemical, or bulk fuel quote (<strong>100% anonymous</strong> &mdash; no farm name needed, retailer optional), you help Canadian farmers verify fair local pricing, sharpen break-even math for your soil zone, and build an independent agricultural pricing database that works for farmers.
+                </p>
+                <form id="bai-submit-quote-form" class="bai-form-grid" style="margin-top:8px;">
+                  <div class="bai-field"><label for="bai-q-cat">Category</label><select id="bai-q-cat"><option value="fertilizer">Fertilizer</option><option value="seed">Seed</option><option value="crop_protection">Crop Protection</option><option value="fuel">Fuel</option><option value="lubricants">Lubricants</option><option value="supplies">Other Supplies</option></select></div>
+                  <div class="bai-field"><label for="bai-q-product">Product Name</label><input id="bai-q-product" type="text" required placeholder="e.g. Granular Urea 46-0-0" /></div>
+                  <div class="bai-field"><label for="bai-q-price">Price (CAD)</label><input id="bai-q-price" type="number" step="0.01" required placeholder="1009" /></div>
+                  <div class="bai-field"><label for="bai-q-unit">Unit</label><input id="bai-q-unit" type="text" value="CAD/tonne" /></div>
+                  <div class="bai-field"><label for="bai-q-location">Area / Nearest Town</label><input id="bai-q-location" type="text" required placeholder="e.g. Saskatoon SK" /></div>
+                  <div class="bai-field"><label for="bai-q-supplier">Supplier / Retailer (Optional)</label><input id="bai-q-supplier" type="text" placeholder="Optional — leave blank to keep private" /></div>
+                  <div class="bai-field"><label for="bai-q-date">Quote Date</label><input id="bai-q-date" type="date" value="2026-12-30" /></div>
+                  <div class="bai-field"><label for="bai-q-specs">Terms / Specs</label><input id="bai-q-specs" type="text" placeholder="Cash prepay / picked up / delivered" /></div>
+                  <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <small style="color:var(--muted);">100% anonymous &middot; Tagged <strong>Farmer-Shared</strong> so Canadian farmers can compare real local pricing alongside official benchmarks.</small>
+                    <button type="submit" class="bai-btn-teal">Share My Quote &amp; Help Canadian Farmers &rarr;</button>
+                  </div>
+                </form>
+              </div>
             </details>
           </section>
 
@@ -2330,11 +2357,11 @@
       <div class="sim-barter-box">
         <strong>Fertilizer Barter Cost at $16.36/bu</strong>
         <div class="calc-row">
-          <span>1 metric tonne Urea ($1,005 CAD/t)</span>
-          <strong class="mono">61 bu/t</strong>
+          <span>1 metric tonne Urea ($1,009 CAD/t)</span>
+          <strong class="mono">62 bu/t</strong>
         </div>
         <div class="calc-row">
-          <span>1 metric tonne MAP ($1,589 CAD/t)</span>
+          <span>1 metric tonne MAP ($1,595 CAD/t)</span>
           <strong class="mono">97 bu/t</strong>
         </div>
       </div>
@@ -3571,7 +3598,7 @@
                   <tbody id="deadlines-tbody">
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Dec 31, 2026</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-error">1 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-error">1 day</span></td>
             <td data-label="Program">
               <strong>SCIC Crop Insurance Premiums &amp; Claims + Tax Year-End</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Portal ↗</a></div>
@@ -3613,7 +3640,7 @@
             <td class="mono" style="white-space:nowrap;" data-label="Date">Feb – mid-June 2027</td>
             <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">47 days</span></td>
             <td data-label="Program">
-              <strong>SCIC LPI Calf Seasonal Window</strong>
+              <strong>SCIC <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Calf Seasonal Window</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC LPI ↗</a></div>
             </td>
             <td data-label="Action Required">Buy calf price insurance policies (Tue–Thu) for calves marketed Sept–Feb.</td>
@@ -4202,7 +4229,7 @@
       
         <article class="website-cat-card">
           <div class="call-top">
-            <h3>Cattle, LPI &amp; Auction Marts</h3>
+            <h3>Cattle, <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> &amp; Auction Marts</h3>
             <span class="badge badge-warning">Livestock Markets</span>
           </div>
           <div class="website-link-list">
@@ -4802,10 +4829,10 @@
             <h3 style="margin:0 0 12px;">B. Fertilizer Nutrient-Cost Intelligence &amp; Marginal ROI</h3>
             <div class="bai-form-grid">
               <div class="bai-field"><label for="eco-fert-a-prod">Product A</label><select id="eco-fert-a-prod"><option value="urea" selected>Urea (46-0-0)</option><option value="nh3">Anhydrous Ammonia (82-0-0)</option><option value="uan">UAN Liquid (28-0-0)</option><option value="esn">ESN (44-0-0)</option><option value="map">MAP (11-52-0)</option><option value="dap">DAP (18-46-0)</option><option value="ams">Ammonium Sulphate (21-0-0-24)</option><option value="potash">Potash (0-0-60)</option><option value="mesz">MESZ (12-40-0-10S)</option><option value="custom">Custom Blend</option></select></div>
-              <div class="bai-field"><label for="eco-fert-a-cost">Product A Cost ($/tonne)</label><input id="eco-fert-a-cost" type="number" value="1005" /></div>
+              <div class="bai-field"><label for="eco-fert-a-cost">Product A Cost ($/tonne)</label><input id="eco-fert-a-cost" type="number" value="1009" /></div>
               <div class="bai-field"><label for="eco-fert-a-rate">Product A Rate (lb/ac)</label><input id="eco-fert-a-rate" type="number" value="185" /></div>
               <div class="bai-field"><label for="eco-fert-b-prod">Compare Product B</label><select id="eco-fert-b-prod"><option value="uan" selected>UAN Liquid (28-0-0)</option><option value="nh3">Anhydrous Ammonia (82-0-0)</option><option value="urea">Urea (46-0-0)</option><option value="map">MAP (11-52-0)</option><option value="dap">DAP (18-46-0)</option><option value="ams">Ammonium Sulphate (21-0-0-24)</option><option value="potash">Potash (0-0-60)</option></select></div>
-              <div class="bai-field"><label for="eco-fert-b-cost">Product B Cost ($/tonne)</label><input id="eco-fert-b-cost" type="number" value="678" /></div>
+              <div class="bai-field"><label for="eco-fert-b-cost">Product B Cost ($/tonne)</label><input id="eco-fert-b-cost" type="number" value="681" /></div>
               <div class="bai-field"><label for="eco-fert-b-rate">Product B Rate (lb/ac)</label><input id="eco-fert-b-rate" type="number" value="304" /></div>
               <div class="bai-field"><label for="eco-fert-delivery">Delivery / Handling ($/t)</label><input id="eco-fert-delivery" type="number" value="0" /></div>
               <div class="bai-field"><label for="eco-fert-appcost">Custom Application ($/ac)</label><input id="eco-fert-appcost" type="number" value="0" /></div>
@@ -5174,6 +5201,7 @@
       </div>
       <div id="bai-global-legal-disclaimer" class="bai-legal-disclaimer" role="note" aria-label="AI, agronomic and legal liability disclaimer">
         <strong>AI, Agronomic &amp; Legal Disclaimer (Read Before Acting):</strong> <strong>AI can make mistakes</strong>, and automated market, weather, grant, or calculator outputs on this website may contain errors, omissions, or delayed data. All content, calculators, and Baler AI responses on <strong>balertwine.ca</strong> are provided <strong>&ldquo;as is&rdquo; for general informational purposes only</strong> and do <strong>not</strong> constitute professional agronomic, agrological, veterinary, financial, tax, grain-marketing, or legal advice. Always independently verify all contract bids, input rates, weather warnings, government program eligibility, and registered <strong>Health Canada PMRA product labels</strong> with official sources, and consult a <strong>licensed Saskatchewan Professional Agrologist (P.Ag.) / agronomist</strong>, veterinarian, accountant, or legal advisor before making field, livestock, or financial decisions. To the fullest extent permitted by Saskatchewan and Canadian law, Baler Twine&trade; / BALER AI and its operators disclaim all express or implied warranties and assume no liability or responsibility for any crop loss, yield shortfall, financial loss, penalty, or direct/indirect damages arising from reliance on this website or its AI tools.
+        <button type="button" class="bai-trust-inline-btn" data-open-trust-modal="privacy">About, Privacy &amp; Methodology &rarr;</button>
       </div>
       <div class="footer-bottom">
         <span class="footer-twine-mark">
@@ -5182,12 +5210,85 @@
             <path d="M7 4 C10 11, 14 11, 17 4" stroke="#F6B05B" stroke-width="1.8" stroke-linecap="round" />
             <circle cx="12" cy="8" r="2.7" fill="#E46B17" stroke="#FAF8F3" stroke-width="1" />
           </svg>
-          &copy; 2026 <strong>Baler Twine&trade;</strong> &middot; All Rights Reserved &middot; Updated Weekly &middot; Sundays 9:00 PM SK CST (<code>America/Regina</code>) &middot; <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.
+          &copy; 2026 <strong>Baler Twine&trade;</strong> &middot; Operated independently from <strong>Saskatoon, Saskatchewan, Canada</strong> &middot; Updated Weekly &middot; Sundays 9:00 PM SK CST (<code>America/Regina</code>) &middot; <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a> &middot; <button type="button" class="bai-trust-inline-btn" data-open-trust-modal="about">About &amp; Privacy</button>
         </span>
         <span>Unauthorized scraping, mirroring, or redistribution prohibited. Use of this site constitutes acceptance of the informational-only disclaimer above.</span>
       </div>
     </div>
   </footer>
+
+  <!-- V2.40 About, Privacy, Methodology & Provenance Modal -->
+  <div id="bai-trust-modal" class="bai-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bai-trust-modal-title">
+    <div class="bai-modal-backdrop" data-close-trust-modal></div>
+    <div class="bai-trust-modal-box">
+      <div class="bai-trust-head">
+        <div>
+          <span class="badge badge-primary">Saskatoon, Saskatchewan &middot; Independent Ag Desk</span>
+          <h2 id="bai-trust-modal-title">About, Privacy &amp; Methodology</h2>
+          <p class="section-sub" style="margin:0;">How Baler Twine is operated, how your farm data is protected, and how every benchmark is calculated.</p>
+        </div>
+        <button type="button" class="bai-sidebar-close-btn" data-close-trust-modal aria-label="Close About and Privacy dialog">&times;</button>
+      </div>
+
+      <div class="bai-trust-tabs" role="tablist" aria-label="Trust and methodology sections">
+        <button type="button" class="bai-trust-tab is-active" data-trust-tab="about" role="tab" aria-selected="true">About &amp; Contact</button>
+        <button type="button" class="bai-trust-tab" data-trust-tab="privacy" role="tab" aria-selected="false">Privacy &amp; Data Protection</button>
+        <button type="button" class="bai-trust-tab" data-trust-tab="methodology" role="tab" aria-selected="false">Methodology &amp; Cadence</button>
+        <button type="button" class="bai-trust-tab" data-trust-tab="provenance" role="tab" aria-selected="false">Provenance Badges</button>
+      </div>
+
+      <div class="bai-trust-panel" data-trust-panel="about">
+        <div class="bai-trust-card">
+          <strong>What Baler Twine Is (and Isn&rsquo;t):</strong> <strong>Baler Twine</strong> is an independent <em>Saskatchewan Farm Intelligence &amp; Decision Desk</em> operated from <strong>Saskatoon, Saskatchewan, Canada</strong>. We do <strong>not</strong> sell physical baler twine, net wrap, or farm inputs &mdash; the name reflects pulling Saskatchewan&rsquo;s fragmented grain, cattle, weather, input, and grant desks together in one place.
+        </div>
+        <ul class="bai-trust-list">
+          <li><strong>Operating Location:</strong> Saskatoon, Saskatchewan, Canada (<code>America/Regina</code> CST year-round).</li>
+          <li><strong>Public Contact &amp; Corrections:</strong> <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a> &mdash; report any data discrepancy, local basis update, or privacy request directly.</li>
+          <li><strong>Editorial &amp; Commercial Independence:</strong> Currently <strong>100% Open Access</strong> (subscriptions disabled). We accept zero undisclosed dealer sponsorships, pay-to-rank recommendations, or grain-buyer commissions.</li>
+          <li><strong>Decision Scope:</strong> Built as a weekly desk briefing and scenario-planning layer &mdash; never a substitute for live elevator contracts, licensed Professional Agrologists (P.Ag.), accountants, or official government portals.</li>
+        </ul>
+      </div>
+
+      <div class="bai-trust-panel hidden" data-trust-panel="privacy">
+        <div class="bai-trust-card">
+          <strong>Zero-Sale Farm Data Commitment:</strong> Your acres, land rent, bin inventory, herd counts, debt balances, and saved scenarios belong strictly to you. We never sell, rent, or broker individual farm profiles to grain buyers, input suppliers, lenders, or advertisers.
+        </div>
+        <ul class="bai-trust-list">
+          <li><strong>Where Data Lives:</strong> Without signing in, all calculators and portfolio inputs stay locally in your browser (<code>localStorage</code>). When signed in, saved farm portfolios sync privately to encrypted Cloudflare Workers KV storage gated by an HMAC-SHA256 signed session cookie (<code>HttpOnly</code>, <code>Secure</code>).</li>
+          <li><strong>Zero-PII AI Learning Log (<code>logs:ai_learning</code>):</strong> Aggregate product telemetry records only anonymized topic counts and calculator usage &mdash; never names, emails, land locations, debt figures, or raw personal prompts.</li>
+          <li><strong>Selective AI Sharing:</strong> You control which farm portfolio sleeves (acres, soil zone, inventory, expenses, cattle) are shared with Baler AI via explicit permission toggles.</li>
+          <li><strong>Export &amp; Permanent Erasure:</strong> Signed-in users can export their entire farm dataset as JSON or permanently delete all cloud-stored farm records at any time from Account &amp; Farm Portfolios.</li>
+          <li><strong>Email Briefings:</strong> Weekly Sunday briefings are strictly opt-in with 1-click unsubscribe on every issue.</li>
+        </ul>
+      </div>
+
+      <div class="bai-trust-panel hidden" data-trust-panel="methodology">
+        <div class="bai-trust-card">
+          <strong>Live Feeds vs. Weekly Desk Cadence:</strong> Some figures update automatically from live APIs while weekly briefings and regional surveys update on a fixed schedule &mdash; every card displays its exact <code>asOf</code> observation date.
+        </div>
+        <ul class="bai-trust-list">
+          <li><strong>Live / Daily API Feeds:</strong> Bank of Canada Valet daily FX (<code>FXUSDCAD</code>) and policy rate; Environment Canada (ECCC) / Open-Meteo 7-day SK weather; RainViewer / GeoMet radar.</li>
+          <li><strong>Weekly &amp; Mid-Week Desk Updates:</strong> Core Saskatchewan briefing publishes Sundays 9:00 PM SK CST with mid-week ICE Canola, PDQ 4-Quadrant SK cash bid, and Kalibrate/Petro-Canada diesel refreshes.</li>
+          <li><strong>DTN FX-to-CAD Fertilizer Formula:</strong> U.S. DTN retail surveys are converted from one shared formula: <code>USD/short ton &times; active BoC FXUSDCAD &times; 1.10231 = Est. SK CAD/metric tonne</code>. Local Saskatchewan freight and dealer basis typically vary &plusmn;$50&ndash;$100/t.</li>
+          <li><strong>Economics &amp; Units Engine:</strong> Crop break-evens, rotation margins, machinery NPV/IRR (CRA CCA classes), and cattle margins run deterministically in audited JavaScript modules anchored to the <strong>2026 SK Crop Planning Guide</strong> and official CGC/SCIC bushel weights (Canola 50 lb/bu, Wheat/Peas/Lentils 60 lb/bu, Barley 48 lb/bu, Oats 34 lb/bu).</li>
+          <li><strong>StatCan 5-Year &amp; Real CPI Charts:</strong> Historical prices come directly from Statistics Canada Table <code>32-10-0077-01</code> (2-month publication lag bridged transparently). Real 2026 $ mode deflates nominal series using Statistics Canada All-Items CPI (<code>18-10-0004-01</code>).</li>
+        </ul>
+      </div>
+
+      <div class="bai-trust-panel hidden" data-trust-panel="provenance">
+        <div class="bai-trust-card">
+          <strong>How to Read Provenance Badges Across Baler Twine:</strong> Every decision-critical figure carries a color-coded source badge paired with its observation date so you can tell official Canadian primary data apart from FX estimates or modelled benchmarks at a glance.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <div><span class="bai-prov-badge bai-prov-official">Official Gov / Exchange</span> &mdash; Published by Statistics Canada, Bank of Canada, SCIC, AAFC, Environment Canada, ICE Futures, or PDQ.</div>
+          <div><span class="bai-prov-badge bai-prov-live">Live Feed</span> &mdash; Fetched directly in-browser from live public weather, radar, or Bank of Canada Valet APIs.</div>
+          <div><span class="bai-prov-badge bai-prov-fx">U.S. Index (FX Est.)</span> &mdash; U.S. retail survey (DTN) converted to CAD/tonne at active BoC FX &times; 1.10231 (not a local SK dealer invoice).</div>
+          <div><span class="bai-prov-badge bai-prov-calc">Calculated Benchmark</span> &mdash; Deterministic break-even, barter ratio, or statistical range computed from primary inputs &amp; your soil zone.</div>
+          <div><span class="bai-prov-badge bai-prov-community">Farmer-Shared</span> &mdash; Community-submitted local Saskatchewan observation; verify directly with the retailer or elevator.</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- First-Visit Sign-Up / Sign-In Popup Modal -->
   <div id="auth-modal" class="auth-modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
@@ -5549,12 +5650,12 @@
   </div>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-28-ccd5df9d"></script>
-  <script src="./lib/market-adapters.js?v=2026-12-28-b5eaf174"></script>
+  <script src="./lib/economics.js?v=2026-12-28-477806a4"></script>
+  <script src="./lib/market-adapters.js?v=2026-12-28-d4677691"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
-  <script src="./app.js?v=2026-12-28-c981a1a2"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-e5557a31"></script>
+  <script src="./app.js?v=2026-12-28-75d65c6a"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-a1763967"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>
