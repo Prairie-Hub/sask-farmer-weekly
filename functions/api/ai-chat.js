@@ -1451,7 +1451,7 @@ function buildGeminiRequestPayload(systemPrompt, history, userPrompt, opts = {})
   return payload;
 }
 
-const CHEM_FERT_TRIGGER_RE = /\b(herbicide|fungicide|insecticide|pesticide|seed\s*treatment|chemical|spray|tank\s*mix|burn[\s-]?off|pre[\s-]?seed|desicc|reglone|diquat|glyphosate|roundup|glufosinate|liberty|interline|saflufenacil|heat|authority|pyroxasulfone|fluroxypyr|bromoxynil|mcpa|2,4-d|dicamba|express|tribenuron|thifensulfuron|imazamox|ares|odyssey|solo|viper|axial|pinoxaden|clethodim|select|centurion|quizalofop|assure|infinity|tundra|velocity|prosaro|delaro|miravis|caramba|cotegra|cottreo|proline|priaxor|elatus|nexicor|trivapro|revysol|headline|lance|acanto|coragen|chlorantraniliprole|matador|decis|pyrinex|lagon|cygon|sivanto|vayego|voliam|helix|lumiderm|prosper|cruiser|insure|rancona|raxil|vibrance|bayer|basf|corteva|syngenta|fmc|nufarm|adama|upl|gowan|sharda|fertilizer|urea|map|dap|potash|sulphate|sulfur|sulphur|nh3|anhydrous|uan|28-0-0|esn|nutrien|mosaic|microessentials|mesz|s15|aspire|koch|agrotain|superu|centuro|anvol|yara|amidas|alpine|tiger\s*90|bio[\s-]?sul|compass|seed[\s-]?placed|safe\s+rate|sbu|re[\s-]?crop|phi|pcp|group\s*\d+|weed|kochia|wild\s*oat|cleaver|thistle|sclerotinia|blackleg|clubroot|fusarium|fhb|verticillium|ascochyta|aphanomyces|anthracnose|armyworm|flea\s*beetle|midge|grasshopper|cutworm|wireworm|weevil|aphid)\b/i;
+const CHEM_FERT_TRIGGER_RE = /\b(herbicide|fungicide|insecticide|pesticide|seed\s*treatment|chemical|spray|tank\s*mix|burn[\s-]?off|pre[\s-]?seed|desicc|reglone|diquat|glyphosate|roundup|glufosinate|liberty|interline|saflufenacil|heat|authority|pyroxasulfone|fluroxypyr|bromoxynil|mcpa|2,4-d|dicamba|express|tribenuron|thifensulfuron|imazamox|ares|odyssey|solo|viper|axial|pinoxaden|clethodim|select|centurion|quizalofop|assure|infinity|tundra|velocity|prosaro|delaro|miravis|caramba|cotegra|cottreo|proline|priaxor|elatus|nexicor|trivapro|revysol|headline|lance|acanto|coragen|chlorantraniliprole|matador|decis|pyrinex|lagon|cygon|sivanto|vayego|voliam|helix|lumiderm|prosper|cruiser|insure|rancona|raxil|vibrance|bayer|basf|corteva|syngenta|fmc|nufarm|adama|upl|gowan|sharda|fertilizer|urea|map|dap|potash|sulphate|sulfur|sulphur|nh3|anhydrous|uan|28-0-0|esn|nutrien|mosaic|microessentials|mesz|s15|aspire|koch|agrotain|superu|centuro|anvol|yara|amidas|alpine|tiger\s*90|bio[\s-]?sul|compass|seed[\s-]?placed|safe\s+rate|sbu|re[\s-]?crop|phi|pcp|group\s*\d+|weed|kochia|wild\s*oat|cleaver|thistle|sclerotinia|black\s*leg|club\s*root|fusarium|fhb|verticillium|ascochyta|aphanomyces|anthracnose|army\s*worm|flea\s*beetle|midge|grass\s*hopper|cut\s*worm|wire\s*worm|weevil|aphid)\b/i;
 
 function searchChemFertCatalog(message, catalog) {
   if (!catalog || typeof catalog !== 'object') return '';
@@ -1507,32 +1507,49 @@ function searchChemFertCatalog(message, catalog) {
   return blocks.join('\n\n');
 }
 
-const IMAGE_INTENT_RE = /\b(image|images|photo|photos|picture|pictures|pic|pics|visual|diagram|life\s*cycle|severity\s*scale|look\s*like|looks\s*like|show\s+me|identify|identification|how\s+to\s+spot|recognize|symptoms?\s+of|what\s+does\s+.{2,40}\s+look)\b/i;
+const IMAGE_INTENT_RE = /\b(imag\w*|phot\w*|pictur\w*|pics?|visual\w*|diagram\w*|life\s*cycle|severity\s*scale|looks?\s+like|show\s+(?:me|an?|the|us)|display|see\s+an?|view\s+an?|ident[iy]f\w*|how\s+to\s+spot|recogni[sz]e|sympt\w*|what\s+does\s+.{2,50}\s+look)\b/i;
 
 const SK_SPECIES_IMAGE_MAP = [
-  { re: /bertha\s*armyworm|armyworm/i, queries: ['Mamestra configurata', 'Mythimna unipuncta'], label: 'Bertha Armyworm & True Armyworm (Saskatchewan Field ID)' },
-  { re: /flea\s*beetle/i, queries: ['Phyllotreta cruciferae', 'Phyllotreta striolata'], label: 'Crucifer & Striped Flea Beetle' },
-  { re: /wheat\s*midge|orange\s*wheat\s*blossom\s*midge/i, queries: ['Sitodiplosis mosellana'], label: 'Orange Wheat Blossom Midge' },
-  { re: /diamondback\s*moth/i, queries: ['Plutella xylostella'], label: 'Diamondback Moth' },
-  { re: /grasshopper/i, queries: ['Melanoplus bivittatus', 'Camnula pellucida'], label: 'Prairie Grasshopper' },
-  { re: /cutworm/i, queries: ['Agrotis ipsilon', 'Euxoa auxiliaris'], label: 'Cutworm Larva' },
-  { re: /wireworm/i, queries: ['Agriotes obscurus', 'Wireworm'], label: 'Wireworm (Click Beetle Larva)' },
-  { re: /pea\s*leaf\s*weevil/i, queries: ['Sitona lineatus'], label: 'Pea Leaf Weevil' },
-  { re: /lygus\s*bug/i, queries: ['Lygus lineolaris'], label: 'Lygus Bug' },
-  { re: /cereal\s*aphid|pea\s*aphid|aphid/i, queries: ['Sitobion avenae', 'Acyrthosiphon pisum'], label: 'Prairie Cereal / Pea Aphid' },
+  { re: /bertha\s*army\s*worms?|army\s*worms?/i, queries: ['Mamestra configurata', 'Mythimna unipuncta'], label: 'Bertha Armyworm & True Armyworm (Saskatchewan Field ID)' },
+  { re: /flea\s*beetles?/i, queries: ['Phyllotreta cruciferae', 'Phyllotreta striolata'], label: 'Crucifer & Striped Flea Beetle' },
+  { re: /wheat\s*midge|orange\s*wheat\s*blossom\s*midge|blossom\s*midge/i, queries: ['Sitodiplosis mosellana'], label: 'Orange Wheat Blossom Midge' },
+  { re: /diamond\s*back\s*moths?|diamond\s*back/i, queries: ['Plutella xylostella'], label: 'Diamondback Moth' },
+  { re: /grass\s*hoppers?/i, queries: ['Melanoplus bivittatus', 'Camnula pellucida'], label: 'Prairie Grasshopper' },
+  { re: /cut\s*worms?/i, queries: ['Agrotis ipsilon', 'Euxoa auxiliaris'], label: 'Cutworm Larva' },
+  { re: /wire\s*worms?/i, queries: ['Agriotes obscurus', 'Wireworm'], label: 'Wireworm (Click Beetle Larva)' },
+  { re: /pea\s*leaf\s*weevils?/i, queries: ['Sitona lineatus'], label: 'Pea Leaf Weevil' },
+  { re: /lygus\s*bugs?|lygus/i, queries: ['Lygus lineolaris'], label: 'Lygus Bug' },
+  { re: /wheat\s*stem\s*sawfl(?:y|ies)|sawfl(?:y|ies)/i, queries: ['Cephus cinctus'], label: 'Wheat Stem Sawfly' },
+  { re: /root\s*maggots?/i, queries: ['Delia radicum'], label: 'Cabbage / Canola Root Maggot' },
+  { re: /swede\s*midge/i, queries: ['Contarinia nasturtii'], label: 'Swede Midge' },
+  { re: /alfalfa\s*weevils?/i, queries: ['Hypera postica'], label: 'Alfalfa Weevil' },
+  { re: /cereal\s*aphids?|pea\s*aphids?|aphids?/i, queries: ['Sitobion avenae', 'Acyrthosiphon pisum'], label: 'Prairie Cereal / Pea Aphid' },
   { re: /kochia/i, queries: ['Bassia scoparia'], label: 'Kochia (Bassia scoparia)' },
-  { re: /wild\s*oat/i, queries: ['Avena fatua'], label: 'Wild Oat (Avena fatua)' },
-  { re: /cleaver/i, queries: ['Galium aparine'], label: 'Cleavers (Galium aparine)' },
-  { re: /canada\s*thistle|thistle/i, queries: ['Cirsium arvense'], label: 'Canada Thistle (Cirsium arvense)' },
+  { re: /wild\s*oats?/i, queries: ['Avena fatua'], label: 'Wild Oat (Avena fatua)' },
+  { re: /cleavers?/i, queries: ['Galium aparine'], label: 'Cleavers (Galium aparine)' },
+  { re: /canada\s*thistles?|thistles?/i, queries: ['Cirsium arvense'], label: 'Canada Thistle (Cirsium arvense)' },
   { re: /green\s*foxtail|foxtail/i, queries: ['Setaria viridis'], label: 'Green Foxtail (Setaria viridis)' },
-  { re: /wild\s*buckwheat/i, queries: ['Fallopia convolvulus'], label: 'Wild Buckwheat' },
-  { re: /redroot\s*pigweed|pigweed/i, queries: ['Amaranthus retroflexus'], label: 'Redroot Pigweed' },
-  { re: /lamb'?s?\s*quarter/i, queries: ['Chenopodium album'], label: "Lamb's Quarters" },
+  { re: /wild\s*buck\s*wheat|buck\s*wheat/i, queries: ['Fallopia convolvulus'], label: 'Wild Buckwheat' },
+  { re: /redroot\s*pig\s*weed|pig\s*weed/i, queries: ['Amaranthus retroflexus'], label: 'Redroot Pigweed' },
+  { re: /lamb'?s?\s*quarters?/i, queries: ['Chenopodium album'], label: "Lamb's Quarters" },
+  { re: /wild\s*mustard/i, queries: ['Sinapis arvensis'], label: 'Wild Mustard' },
+  { re: /stink\s*weed/i, queries: ['Thlaspi arvense'], label: 'Stinkweed (Thlaspi arvense)' },
+  { re: /shepherd'?s?\s*purse/i, queries: ['Capsella bursa-pastoris'], label: "Shepherd's Purse" },
+  { re: /quack\s*grass/i, queries: ['Elymus repens'], label: 'Quackgrass (Elymus repens)' },
+  { re: /barnyard\s*grass/i, queries: ['Echinochloa crus-galli'], label: 'Barnyard Grass' },
+  { re: /chick\s*weed/i, queries: ['Stellaria media'], label: 'Chickweed' },
+  { re: /hemp[\s-]?nettle/i, queries: ['Galeopsis tetrahit'], label: 'Hemp-Nettle' },
   { re: /fusarium|fhb/i, queries: ['Fusarium graminearum', 'Fusarium head blight'], label: 'Fusarium Head Blight (FHB)' },
   { re: /ascochyta/i, queries: ['Ascochyta rabiei'], label: 'Ascochyta Blight' },
   { re: /aphanomyces/i, queries: ['Aphanomyces euteiches'], label: 'Aphanomyces Root Rot' },
-  { re: /stripe\s*rust|leaf\s*rust|stem\s*rust/i, queries: ['Puccinia striiformis', 'Puccinia triticina'], label: 'Cereal Rust' },
+  { re: /anthracnose/i, queries: ['Colletotrichum lentis', 'Anthracnose'], label: 'Anthracnose in Lentils' },
+  { re: /stripe\s*rust|leaf\s*rust|stem\s*rust|cereal\s*rust/i, queries: ['Puccinia striiformis', 'Puccinia triticina'], label: 'Cereal Rust' },
   { re: /ergot/i, queries: ['Claviceps purpurea'], label: 'Ergot in Cereals' },
+  { re: /septoria/i, queries: ['Zymoseptoria tritici'], label: 'Septoria Leaf Blotch' },
+  { re: /tan\s*spot/i, queries: ['Pyrenophora tritici-repentis'], label: 'Tan Spot in Wheat' },
+  { re: /net\s*blotch/i, queries: ['Pyrenophora teres'], label: 'Net Blotch in Barley' },
+  { re: /aster\s*yellows/i, queries: ['Aster yellows'], label: 'Aster Yellows in Canola' },
+  { re: /alternaria/i, queries: ['Alternaria brassicae'], label: 'Alternaria Black Spot' },
 ];
 
 async function fetchWikiAndCommonsImages(searchTerm, fallbackLabel) {
@@ -1594,41 +1611,96 @@ async function fetchWikiAndCommonsImages(searchTerm, fallbackLabel) {
   return results;
 }
 
-async function resolveReferenceImages(message, guideImagesJson) {
-  const qLower = cleanText(message, 500).toLowerCase();
-  const wantsVisual = IMAGE_INTENT_RE.test(qLower);
+function normalizeImageQueryText(raw) {
+  return cleanText(raw, 600)
+    .toLowerCase()
+    .replace(/\bwhite\s+mould\b/g, 'white mold')
+    .replace(/\bclub\s+root\b/g, 'clubroot')
+    .replace(/\bblack\s+leg\b/g, 'blackleg')
+    .replace(/\barmy\s+worms?\b/g, 'armyworm')
+    .replace(/\bcut\s+worms?\b/g, 'cutworm')
+    .replace(/\bwire\s+worms?\b/g, 'wireworm')
+    .replace(/\bflea\s+beetles?\b/g, 'flea beetle');
+}
+
+function extractVisualSearchCandidates(rawQuery) {
+  const truncated = cleanText(rawQuery, 300)
+    .toLowerCase()
+    .replace(/\b(and\s+how\s+to|how\s+to|how\s+do|ways?\s+to|to\s+ident[iy]f\w*|to\s+spot|to\s+control|to\s+manage|to\s+spray|for\s+my|in\s+my|on\s+my|in\s+saskatchewan|in\s+canada)\b.*$/i, ' ')
+    .replace(/\b(show|me|us|give|display|find|pull|up|see|view|an?|the|of|imag\w*|phot\w*|pictur\w*|pics?|diagram\w*|visual\w*|and|or|how|to|ident[iy]f\w*|it|them|this|that|what|does|do|looks?|like|please|can|could|would|you|in|on|at|for|my|still|wont|won't|not|no|why|cant|can't)\b/gi, ' ')
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+  if (!truncated || truncated.length < 3) return [];
+  const words = truncated.split(' ').filter((w) => w.length >= 2);
+  const cands = [truncated];
+  if (words.length > 2) {
+    cands.push(words.slice(0, 2).join(' '));
+    cands.push(words.slice(-2).join(' '));
+  }
+  return Array.from(new Set(cands)).filter((c) => c.length >= 3);
+}
+
+async function resolveReferenceImages(message, guideImagesJson, history = []) {
+  const qNorm = normalizeImageQueryText(message);
+  const wantsVisual = IMAGE_INTENT_RE.test(qNorm);
   const found = [];
   const seen = new Set();
 
-  // 1. Check our extracted official guide images (Canola Disease Field Guide, etc.)
-  const localImgs = Array.isArray(guideImagesJson?.images) ? guideImagesJson.images : [];
-  for (const img of localImgs) {
-    const kws = Array.isArray(img.keywords) ? img.keywords : [];
-    const hit = kws.some((k) => qLower.includes(k.toLowerCase()));
-    if (hit && !seen.has(img.url)) {
-      seen.add(img.url);
-      found.push({
-        url: img.url,
-        title: img.title,
-        caption: img.caption,
-        source: img.source,
-        pageUrl: '',
-        fromGuide: true,
-      });
-      if (found.length >= 3) return found;
+  const matchLocalGuides = (textNorm) => {
+    const localImgs = Array.isArray(guideImagesJson?.images) ? guideImagesJson.images : [];
+    for (const img of localImgs) {
+      const kws = Array.isArray(img.keywords) ? img.keywords : [];
+      const hit = kws.some((k) => textNorm.includes(normalizeImageQueryText(k)));
+      if (hit && !seen.has(img.url)) {
+        seen.add(img.url);
+        found.push({
+          url: img.url,
+          title: img.title,
+          caption: img.caption,
+          source: img.source,
+          pageUrl: '',
+          fromGuide: true,
+        });
+        if (found.length >= 3) return true;
+      }
+    }
+    return found.length > 0;
+  };
+
+  const matchSpecies = (textNorm) => {
+    for (const sp of SK_SPECIES_IMAGE_MAP) {
+      if (sp.re.test(textNorm)) return sp;
+    }
+    return null;
+  };
+
+  // 1. Check current message against extracted official guide images
+  matchLocalGuides(qNorm);
+  if (found.length >= 3) return found;
+
+  // 2. Check current message against curated Saskatchewan pest / weed / disease species
+  let matchedSpecies = matchSpecies(qNorm);
+  const hasPestTopic = /\b(ident[iy]f\w*|scout|sympt\w*|larva|caterpillar|pest|insect|weed|disease|control|threshold|damage)\b/i.test(qNorm);
+
+  // 3. If user asked for a visual/image in a follow-up (e.g. "show me an image of it"), inspect recent conversation turns
+  if (wantsVisual && found.length === 0 && !matchedSpecies && Array.isArray(history) && history.length) {
+    const recentTurns = history.slice(-4).reverse();
+    for (const turn of recentTurns) {
+      const hNorm = normalizeImageQueryText(turn && turn.content);
+      if (!hNorm) continue;
+      matchLocalGuides(hNorm);
+      if (found.length >= 2) return found;
+      const sp = matchSpecies(hNorm);
+      if (sp) {
+        matchedSpecies = sp;
+        break;
+      }
     }
   }
 
-  // 2. Match curated Saskatchewan pest / weed / disease species -> real verified photos
-  let matchedSpecies = null;
-  for (const sp of SK_SPECIES_IMAGE_MAP) {
-    if (sp.re.test(qLower)) {
-      matchedSpecies = sp;
-      break;
-    }
-  }
-
-  if (matchedSpecies && (wantsVisual || /\b(identify|scout|symptom|larva|caterpillar|pest|insect|weed|disease|control|threshold)\b/i.test(qLower))) {
+  if (matchedSpecies && (wantsVisual || hasPestTopic)) {
     for (const term of matchedSpecies.queries) {
       const imgs = await fetchWikiAndCommonsImages(term, matchedSpecies.label);
       for (const im of imgs) {
@@ -1640,22 +1712,18 @@ async function resolveReferenceImages(message, guideImagesJson) {
       }
     }
   } else if (wantsVisual && found.length === 0) {
-    // Generic visual request (e.g., "show me a photo of Highland cattle" or "show an image of canola staging")
-    const cleanedSubject = qLower
-      .replace(/\b(show|me|give|display|find|pull up|an?|the|of|image|images|photo|photos|picture|pictures|pic|pics|and|how|to|identify|it|them|what|does|look|like|please|can|you|in|saskatchewan)\b/gi, ' ')
-      .replace(/[^a-z0-9\s-]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 60);
-    if (cleanedSubject.length >= 3) {
-      const imgs = await fetchWikiAndCommonsImages(cleanedSubject, cleanedSubject);
+    // 4. Generic visual request with multi-pass subject extraction (handles typos & extra clauses cleanly)
+    const searchCands = extractVisualSearchCandidates(qNorm);
+    for (const cand of searchCands) {
+      const imgs = await fetchWikiAndCommonsImages(cand, cand);
       for (const im of imgs) {
         if (!seen.has(im.url)) {
           seen.add(im.url);
           found.push(im);
-          if (found.length >= 2) break;
+          if (found.length >= 2) return found;
         }
       }
+      if (found.length > 0) break;
     }
   }
 
@@ -2092,10 +2160,10 @@ export async function onRequestPost(context) {
     : runDeterministicTools(message, farmCtx, chunks, equipCtx, currentEdition, liveCostOpts);
   const fullDataContext = isSimpleGreeting ? '' : buildFullSiteDataContext(editions, marketsHistory, weatherHistory);
   const chemCatalogBlock = isSimpleGreeting ? '' : searchChemFertCatalog(message, chemCatalog);
-  const resolvedImages = isSimpleGreeting ? [] : await resolveReferenceImages(message, guideImagesJson);
+  const resolvedImages = isSimpleGreeting ? [] : await resolveReferenceImages(message, guideImagesJson, history);
 
   // Match relevant SK pest, disease, weed, crop protection & SaskSeed records
-  const pestKeywords = /\b(pest|insect|insecticide|fungicide|herbicide|pesticide|spray|flea\s*beetle|grasshopper|midge|bertha|armyworm|diamondback|cutworm|weevil|lygus|wireworm|sclerotinia|blackleg|clubroot|fusarium|fhb|ascochyta|aphanomyces|anthracnose|rust|septoria|kochia|wild\s*oat|cleaver|thistle|volunteer|seed\s*treatment|variety|varieties|saskseed|resistance|group\s*\d+)\b/i;
+  const pestKeywords = /\b(pest|insect|insecticide|fungicide|herbicide|pesticide|spray|flea\s*beetle|grass\s*hopper|midge|bertha|army\s*worm|diamond\s*back|cut\s*worm|weevil|lygus|wire\s*worm|sclerotinia|black\s*leg|club\s*root|fusarium|fhb|ascochyta|aphanomyces|anthracnose|rust|septoria|kochia|wild\s*oat|cleaver|thistle|volunteer|seed\s*treatment|variety|varieties|saskseed|resistance|group\s*\d+)\b/i;
   let pestContextBlock = '';
   if (pestDb && (pestKeywords.test(message) || attachments.some((a) => a.mimeType.startsWith('image/')))) {
     const qLower = message.toLowerCase();
@@ -2295,7 +2363,9 @@ export async function onRequestPost(context) {
         '7. If the farmer shared new plot acres, fertilizer blends, cattle herds, or off-farm income streams in chat, explicitly ask for their consent to save those changes using the confirmation card below — NEVER claim you already overwrote their portfolio without their click.',
         '8. CITATION STYLE (VANCOUVER): Reference retrieved sources inline with Vancouver-style numbered brackets (e.g., [1], [2]). NEVER print raw URLs or hyperlinks (http:// or https://) in your chat text — the interface renders the numbered Vancouver reference list automatically.',
         '',
-        resolvedImages.length ? `REFERENCE IMAGES AUTOMATICALLY DISPLAYED IN THIS CHAT REPLY (${resolvedImages.length} photo(s) rendered right inside your message bubble): ${resolvedImages.map((im) => `"${im.title}" (${im.source})`).join('; ')}. NEVER say you cannot display or show images — these verified reference images are already attached to your answer! Describe the key diagnostic visual markers clearly so the farmer can match them against the photos.` : '',
+        resolvedImages.length
+          ? `REFERENCE IMAGES AUTOMATICALLY DISPLAYED IN THIS CHAT REPLY (${resolvedImages.length} photo(s) rendered right inside your message bubble): ${resolvedImages.map((im) => `"${im.title}" (${im.source})`).join('; ')}. NEVER say you cannot display or show images — these verified reference images are already attached to your answer! Describe the key diagnostic visual markers clearly so the farmer can match them against the photos.`
+          : 'IN-CHAT IMAGE CAPABILITY: Baler AI automatically displays verified official 2026 Saskatchewan guide diagrams and field reference photos whenever a specific pest, weed, disease, or crop is named. Never claim you are incapable of displaying images; if the farmer asks to see a photo without specifying a subject, briefly invite them to name the specific pest, weed, disease, or crop.',
         isApplicationRateQuery ? 'IMPORTANT REMINDER FOR THIS TURN: Answer the farmer\'s application-rate question directly and helpfully (starting with their saved Farm Portfolio plot rates if relevant), and end with a clear **Verify with a Professional** note reminding them to confirm exact rates and directions with a licensed Saskatchewan Professional Agrologist (P.Ag.) / agronomist and the registered Canadian product label before applying.' : '',
         chemCatalogBlock,
         agroClimateBlock,
