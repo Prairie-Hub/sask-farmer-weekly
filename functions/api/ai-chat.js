@@ -807,6 +807,171 @@ function sanitizeAttachments(rawAttachments) {
   return out;
 }
 
+function sanitizeArchiveContext(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const recentYears = Array.isArray(raw.recentYears)
+    ? raw.recentYears.slice(0, 8).map((y) => ({
+        cropYear: Math.round(Number(y && y.cropYear) || 0),
+        locked: y && y.locked !== false,
+        totalAcres: Math.round(Number(y && y.totalAcres) || 0),
+        totalRevenue: Math.round(Number(y && y.totalRevenue) || 0),
+        totalOperatingCost: Math.round(Number(y && y.totalOperatingCost) || 0),
+        netMargin: Math.round(Number(y && y.netMargin) || 0),
+        crops: Array.isArray(y && y.crops)
+          ? y.crops.slice(0, 10).map((c) => ({
+              crop: cleanText(c && c.crop, 60),
+              acres: Math.round(Number(c && c.acres) || 0),
+              actualYield: Number(Number((c && c.actualYield) || 0).toFixed(2)),
+              yieldUnit: cleanText((c && c.yieldUnit) || 'bu', 8),
+              realizedPrice: Number(Number((c && c.realizedPrice) || 0).toFixed(2)),
+              totalCostPerAc: Number(Number((c && c.totalCostPerAc) || 0).toFixed(2)),
+              residualHerbicides: cleanText((c && c.residualHerbicides) || '', 120),
+            }))
+          : [],
+        notes: cleanText((y && y.notes) || '', 200),
+      })).filter((y) => y.cropYear >= 2010 && y.cropYear <= 2030)
+    : [];
+  const cropStats = Array.isArray(raw.cropStats) ? raw.cropStats.slice(0, 12) : [];
+  if (!recentYears.length && !cropStats.length) return null;
+  return {
+    yearsCount: Number(raw.yearsCount) || recentYears.length,
+    yearRange: cleanText(raw.yearRange || '', 30),
+    hasFiveYearBaseline: Boolean(raw.hasFiveYearBaseline),
+    olympicReferenceMargin: raw.olympicReferenceMargin != null ? Math.round(Number(raw.olympicReferenceMargin) || 0) : null,
+    agriStabilityTrigger70: raw.agriStabilityTrigger70 != null ? Math.round(Number(raw.agriStabilityTrigger70) || 0) : null,
+    worstYear: raw.worstYear && typeof raw.worstYear === 'object'
+      ? { cropYear: Math.round(Number(raw.worstYear.cropYear) || 0), netMargin: Math.round(Number(raw.worstYear.netMargin) || 0) }
+      : null,
+    cropStats,
+    watchouts: Array.isArray(raw.watchouts) ? raw.watchouts.slice(0, 6).map((w) => cleanText(w, 200)) : [],
+    recentYears,
+  };
+}
+
+function extractArchiveUpdateProposal(message, archiveCtx) {
+  const text = String(message || '');
+  const isDeleteIntent = /\b(delete|wipe|erase|remove|purge|clear)\b/i.test(text)
+    && /\b(archive|archived|historical|past\s+year|20(?:1\d|2[0-6]))\b/i.test(text);
+  if (isDeleteIntent) {
+    return { blockedDelete: true };
+  }
+
+  const yrMatch = text.match(/\b(201[0-9]|202[0-6])\b/);
+  const explicitArchiveWord = /\b(archive|historical|past\s+year|harvest\s+actuals?|actual\s+harvest|log\s+my\s+20\d{2}|record\s+my\s+20\d{2})\b/i.test(text);
+  const editVerb = /\b(archive|log|record|add|save|update|fix|correct|change|set|enter)\b/i.test(text);
+  if (!yrMatch || !editVerb) return null;
+  const cropYear = Number(yrMatch[1]);
+  // Require explicit archive/historical wording for 2026 so normal active 2026 profile updates go to Farm Portfolio
+  if (cropYear >= 2026 && !explicitArchiveWord) return null;
+  // Ignore hypotheticals/questions ("what if 2024 canola was...")
+  if (/^\s*(?:what\s+if|suppose|assuming|how\s+much|why\s+did|compare|show\s+me)\b/i.test(text)) return null;
+
+  const cropDefs = [
+    { key: 'canola', label: 'Canola', buPerT: 44.09245, re: /\bcanola\b/i },
+    { key: 'wheat', label: 'CWRS Spring Wheat', buPerT: 36.7437, re: /\b(?:cwrs|spring\s+wheat|wheat)\b/i },
+    { key: 'durum', label: 'CWAD Durum', buPerT: 36.7437, re: /\bdurum\b/i },
+    { key: 'peas', label: 'Yellow Peas', buPerT: 36.7437, re: /\b(?:yellow\s+peas?|green\s+peas?|field\s+peas?|peas?)\b/i },
+    { key: 'barley', label: 'Feed Barley', buPerT: 45.9296, re: /\b(?:feed\s+barley|malt\s+barley|barley)\b/i },
+    { key: 'oats', label: 'Milling Oats', buPerT: 64.8418, re: /\boats?\b/i },
+    { key: 'lentils', label: 'Red Lentils', buPerT: 36.7437, re: /\blentils?\b/i },
+    { key: 'flax', label: 'Flaxseed', buPerT: 39.3683, re: /\bflax(?:seed)?\b/i },
+  ];
+  const matchedCrop = cropDefs.find((c) => c.re.test(text));
+  if (!matchedCrop) return null;
+
+  const acM = text.match(/([0-9][0-9,]{1,6})\s*(?:acres?|ac\b)/i);
+  const yldM = text.match(/(\d{1,3}(?:\.\d{1,2})?)\s*bu\s*\/\s*ac/i)
+    || text.match(/\byield\s*(?:of|at|to|=|:)?\s*(\d{1,3}(?:\.\d{1,2})?)/i);
+  const priceM = text.match(/(?:sold\s+(?:for|at)|price\s+(?:of|at|to)|@|for)\s*\$?\s*(\d{1,4}(?:\.\d{1,2})?)\s*(?:cad\s*)?(?:\/\s*(bu|bushel|t|tonne|mt)\b)?/i)
+    || text.match(/\$\s*(\d{1,4}(?:\.\d{1,2})?)\s*(?:cad\s*)?\/\s*(bu|bushel|t|tonne|mt)\b/i);
+  const costM = text.match(/\$\s*(\d{2,4}(?:\.\d{1,2})?)\s*\/\s*ac(?:\s*(?:cost|expense|input))?/i)
+    || text.match(/(?:cost|expense)s?\s*(?:of|at|to|=|:)?\s*\$?\s*(\d{2,4}(?:\.\d{1,2})?)(?:\s*\/\s*ac)?/i);
+  const herbM = text.match(/(?:herbicide|sprayed|residual)\s*(?:was|were|:|=)?\s*([A-Za-z0-9 +\-/.]{3,60})/i);
+
+  const acres = acM ? Math.round(Number(acM[1].replace(/,/g, ''))) : null;
+  const actualYield = yldM ? Number(yldM[1]) : null;
+  let realizedPrice = null;
+  if (priceM) {
+    let rawP = Number(priceM[1]);
+    const unitRaw = String(priceM[2] || '').toLowerCase();
+    if (unitRaw === 't' || unitRaw === 'tonne' || unitRaw === 'mt' || rawP > 80) {
+      rawP = Number((rawP / matchedCrop.buPerT).toFixed(2));
+    }
+    if (Number.isFinite(rawP) && rawP > 0 && rawP < 120) realizedPrice = Number(rawP.toFixed(2));
+  }
+  const totalCostPerAc = costM ? Number(costM[1]) : null;
+  const residualHerbicides = herbM ? cleanText(herbM[1].replace(/[.,;]+$/, ''), 80) : '';
+
+  if (acres == null && actualYield == null && realizedPrice == null && totalCostPerAc == null && !residualHerbicides) {
+    return null;
+  }
+
+  const existingYears = archiveCtx && Array.isArray(archiveCtx.recentYears) ? archiveCtx.recentYears : [];
+  const existingYear = existingYears.find((y) => y.cropYear === cropYear) || null;
+  const isLockedEdit = Boolean(existingYear && existingYear.locked !== false);
+  const existingCrop = existingYear && Array.isArray(existingYear.crops)
+    ? existingYear.crops.find((c) => String(c.crop || '').toLowerCase().includes(matchedCrop.key))
+    : null;
+
+  const changes = [];
+  if (acres != null) {
+    changes.push({
+      label: `${cropYear} ${matchedCrop.label} · Acres`,
+      before: existingCrop ? `${existingCrop.acres.toLocaleString()} ac` : 'New',
+      after: `${acres.toLocaleString()} ac`,
+    });
+  }
+  if (actualYield != null) {
+    changes.push({
+      label: `${cropYear} ${matchedCrop.label} · Actual Yield`,
+      before: existingCrop ? `${existingCrop.actualYield} bu/ac` : 'New',
+      after: `${actualYield} bu/ac`,
+    });
+  }
+  if (realizedPrice != null) {
+    changes.push({
+      label: `${cropYear} ${matchedCrop.label} · Realized Price`,
+      before: existingCrop ? `$${Number(existingCrop.realizedPrice).toFixed(2)}/bu` : 'New',
+      after: `$${realizedPrice.toFixed(2)}/bu CAD`,
+    });
+  }
+  if (totalCostPerAc != null) {
+    changes.push({
+      label: `${cropYear} ${matchedCrop.label} · Total Cost`,
+      before: existingCrop ? `$${Math.round(existingCrop.totalCostPerAc)}/ac` : 'New',
+      after: `$${Math.round(totalCostPerAc)}/ac`,
+    });
+  }
+  if (residualHerbicides) {
+    changes.push({
+      label: `${cropYear} ${matchedCrop.label} · Residual Herbicides`,
+      before: (existingCrop && existingCrop.residualHerbicides) || 'None',
+      after: residualHerbicides,
+    });
+  }
+
+  return {
+    kind: 'archive_update',
+    cropYear,
+    isLockedEdit,
+    consentState: 'pending',
+    summary: `${cropYear} Historical Archive (${matchedCrop.label}): ${changes.map((c) => `${c.label.split('·')[1].trim()} ${c.after}`).join(', ')}`,
+    changes,
+    archivePatch: {
+      cropYear,
+      cropUpdate: {
+        cropKey: matchedCrop.key,
+        crop: matchedCrop.label,
+        ...(acres != null ? { acres } : {}),
+        ...(actualYield != null ? { actualYield } : {}),
+        ...(realizedPrice != null ? { realizedPrice } : {}),
+        ...(totalCostPerAc != null ? { totalCostPerAc } : {}),
+        ...(residualHerbicides ? { residualHerbicides } : {}),
+      },
+    },
+  };
+}
+
 
 async function loadStaticJson(request, env, path) {
   try {
@@ -2803,7 +2968,11 @@ export async function onRequestPost(context) {
     .map((ch, idx) => `[SOURCE ${idx + 1} | ${ch.isCurrent ? 'CURRENT' : 'HISTORICAL'} | ${ch.publishedDate} | ${ch.sourceName}]: ${cleanText(ch.text || ch.content, 500)}`)
     .join('\n');
 
-  const proposedProfileUpdate = extractProfileUpdateProposal(message, farmCtx, equipCtx);
+  const archiveCtx = sanitizeArchiveContext(body.farmArchive);
+  const archiveCheck = extractArchiveUpdateProposal(message, archiveCtx);
+  const archiveDeleteBlocked = Boolean(archiveCheck && archiveCheck.blockedDelete);
+  const proposedArchiveUpdate = (archiveCheck && !archiveCheck.blockedDelete) ? archiveCheck : null;
+  const proposedProfileUpdate = proposedArchiveUpdate || (archiveDeleteBlocked ? null : extractProfileUpdateProposal(message, farmCtx, equipCtx));
 
   const systemPrompt = isSimpleGreeting
     ? [
@@ -2891,8 +3060,14 @@ export async function onRequestPost(context) {
         pestContextBlock,
         userName ? `SIGNED-IN FARMER NAME: ${userName} (use their first name naturally like a neighbor when greeting or checking in — e.g. "Morning ${userName.split(/\s+/)[0]}, what are we working through on the farm today?")` : '',
         farmCtx ? `FARMER\'S SHARED PORTFOLIO CONTEXT:\n${JSON.stringify(farmCtx)}` : 'FARMER\'S SHARED PORTFOLIO CONTEXT: Not shared.',
+        archiveCtx ? `FARMER\'S LOCKED 5-YEAR HISTORICAL ARCHIVE VAULT (READ-ONLY — NEVER CLAIM SILENT EDIT OR DELETE; USE FOR OLYMPIC YIELDS, AGRISTABILITY 70% TRIGGER, DROUGHT FLOOR & RE-CROPPING CHECKS):\n${JSON.stringify(archiveCtx)}` : '',
         attachments.length ? `FARMER ATTACHED ${attachments.length} FILE(S) IN THIS MESSAGE: ${attachments.map((a) => `${a.name} (${a.mimeType})`).join(', ')}. Inspect the attached image/PDF directly.` : '',
-        proposedProfileUpdate ? `INTERACTIVE PROFILE APPROVAL CARD ALREADY ATTACHED RIGHT BELOW YOUR REPLY (AWAITING FARMER CLICK — NEVER CLAIM ALREADY SAVED): ${proposedProfileUpdate.summary}. Confirm the exact change clearly in 1–3 friendly sentences (mentioning any useful quick impact on their break-even or margin if relevant) and ask the farmer to click **Confirm & Save** in the approval card below to apply it to their Farm Portfolio (or **Cancel** to keep current values).` : '',
+        archiveDeleteBlocked ? 'ARCHIVE SAFETY GUARD TRIGGERED: The farmer asked to delete or erase archived historical farm data. Politely explain that Baler AI is strictly blocked from deleting archived seasons to protect their 5-year history, and guide them to open **My Farm Portfolios → Locked 5-Year Archive** where they can move a year to 30-day Recoverable Trash manually (or permanently purge by typing the year).' : '',
+        proposedArchiveUpdate
+          ? (proposedArchiveUpdate.isLockedEdit
+              ? `HIGH-CAUTION LOCKED ARCHIVE APPROVAL CARD ATTACHED BELOW (AWAITING FARMER CLICK — NEVER CLAIM ALREADY SAVED): ${proposedArchiveUpdate.summary}. Clearly note that **${proposedArchiveUpdate.cropYear} is a locked historical archive record**, confirm the exact Before → New change in 1–3 friendly sentences, reassure them that their previous ${proposedArchiveUpdate.cropYear} version will be saved automatically for 1-click Undo, and ask them to click **Confirm, Snapshot Undo & Re-Lock** below (or **Cancel**).`
+              : `HISTORICAL ARCHIVE APPROVAL CARD ATTACHED BELOW (AWAITING FARMER CLICK — NEVER CLAIM ALREADY SAVED): ${proposedArchiveUpdate.summary}. Confirm the exact ${proposedArchiveUpdate.cropYear} actuals in 1–3 friendly sentences and ask the farmer to click **Confirm & Lock to Archive** below to save and lock it into their separate 5-Year Archive vault (or **Cancel**).`)
+          : (proposedProfileUpdate ? `INTERACTIVE PROFILE APPROVAL CARD ALREADY ATTACHED RIGHT BELOW YOUR REPLY (AWAITING FARMER CLICK — NEVER CLAIM ALREADY SAVED): ${proposedProfileUpdate.summary}. Confirm the exact change clearly in 1–3 friendly sentences (mentioning any useful quick impact on their break-even or margin if relevant) and ask the farmer to click **Confirm & Save** in the approval card below to apply it to their Farm Portfolio (or **Cancel** to keep current values).` : ''),
       ].filter(Boolean).join('\n');
 
   const userPrompt = [

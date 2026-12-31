@@ -478,9 +478,14 @@ export async function onRequestGet(context) {
   try { scenarios = scenRaw ? JSON.parse(scenRaw) : []; } catch { scenarios = []; }
 
   if (url.searchParams.get('export') === '1') {
-    const convRaw = await env.SUBSCRIBERS_KV.get(`ai_convs:${auth.email}`);
+    const [convRaw, archRaw] = await Promise.all([
+      env.SUBSCRIBERS_KV.get(`ai_convs:${auth.email}`),
+      env.SUBSCRIBERS_KV.get(`farm_archive:${auth.email}`),
+    ]);
     let conversations = [];
+    let farmArchive = [];
     try { conversations = convRaw ? JSON.parse(convRaw) : []; } catch { conversations = []; }
+    try { farmArchive = archRaw ? JSON.parse(archRaw) : []; } catch { farmArchive = []; }
     return jsonResponse({
       ok: true,
       exportedAt: new Date().toISOString(),
@@ -488,6 +493,7 @@ export async function onRequestGet(context) {
       farms,
       scenarios,
       conversations,
+      farmArchive,
     });
   }
 
@@ -517,6 +523,7 @@ export async function onRequestPost(context) {
       env.SUBSCRIBERS_KV.put(`farms:${auth.email}`, '[]'),
       env.SUBSCRIBERS_KV.put(`scenarios:${auth.email}`, '[]'),
       env.SUBSCRIBERS_KV.put(`ai_convs:${auth.email}`, '[]'),
+      env.SUBSCRIBERS_KV.put(`farm_archive:${auth.email}`, '[]'),
     ]);
     return jsonResponse({ ok: true, deletedAll: true, owner: auth.email });
   }

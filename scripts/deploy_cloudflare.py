@@ -296,6 +296,7 @@ REQUIRED_API_ROUTES = (
     "/api/agro-climate",
     "/api/ai-chat",
     "/api/directory",
+    "/api/farm-archive",
     "/api/farms",
     "/api/google-auth",
     "/api/inputs",

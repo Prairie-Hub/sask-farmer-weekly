@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-cb679bc3" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-22e0dc32" />
   <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-f9051ce0" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -5276,24 +5276,45 @@
         </div>
       </section>
 
-      <!-- Page: Farm Portfolios & AI Data Privacy (V5.1 Multi-Portfolio) -->
+      <!-- Page: Farm Portfolios & AI Data Privacy (V5.1 Multi-Portfolio + Locked 5-Year Archive Vault) -->
       <section id="farm-profiles" class="section-block page-view" data-page="farm-profiles">
         <div class="container" style="display:flex;flex-direction:column;gap:18px;">
           <div class="panel">
-            <div class="bai-bento-head" style="margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+            <div class="bai-bento-head" style="margin-bottom:12px;gap:10px;flex-wrap:wrap;">
               <div>
-                <h2 style="margin:0;">My Farm Portfolios &amp; AI Privacy Controls</h2>
-                <p class="section-sub" style="margin:2px 0 0;">Create multiple Saskatchewan farm portfolios — each combining crop plots, cattle herds (cow-calf, backgrounding, feedlot), and off-farm income streams — and control exactly what Baler AI can access.</p>
+                <h2 style="margin:0;">My Farm Portfolios &amp; Locked 5-Year Archive</h2>
+                <p class="section-sub" style="margin:2px 0 0;">Keep active 2026/2027 planning portfolios strictly separate from your lock-protected 5+ year historical farm archive.</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="bai-btn-teal" data-open-farm-wizard data-wizard-mode="new">+ Create New Portfolio</button>
               </div>
             </div>
-            <div id="bai-portfolio-holistic-card" class="bai-holistic-card" aria-live="polite"></div>
-            <div id="bai-portfolio-composition-card" class="bai-note-box" style="margin:12px 0;" aria-live="polite"></div>
-            <div id="bai-farm-list" class="bai-compact-list"></div>
-            <div id="bai-portfolio-compare" class="bai-compare-card hidden" aria-live="polite"></div>
-            <div id="bai-fp-agro-climate" class="bai-fp-agro-climate" aria-live="polite"></div>
+
+            <div class="bai-vault-tabs" role="tablist" aria-label="Farm workspace vs locked historical archive">
+              <button type="button" class="bai-vault-tab is-active" id="bai-fp-tab-active" data-fp-vault-tab="active" role="tab" aria-selected="true">
+                <span>Active Planning Portfolios</span>
+                <span id="bai-fp-tab-active-count" class="bai-vault-count">0</span>
+              </button>
+              <button type="button" class="bai-vault-tab" id="bai-fp-tab-archive" data-fp-vault-tab="archive" role="tab" aria-selected="false">
+                <span aria-hidden="true">&#128274;</span>
+                <span>Locked 5-Year Archive</span>
+                <span id="bai-fp-tab-archive-count" class="bai-vault-count">0 yrs</span>
+              </button>
+            </div>
+
+            <div id="bai-fp-active-panel">
+              <div class="bai-vault-shield-note">
+                <span aria-hidden="true">&#128737;</span>
+                <span><strong>Archive Protected:</strong> Editing, duplicating, or deleting active planning portfolios here <strong>never touches</strong> your Locked 5-Year Historical Archive.</span>
+              </div>
+              <div id="bai-portfolio-holistic-card" class="bai-holistic-card" aria-live="polite"></div>
+              <div id="bai-portfolio-composition-card" class="bai-note-box" style="margin:12px 0;" aria-live="polite"></div>
+              <div id="bai-farm-list" class="bai-compact-list"></div>
+              <div id="bai-portfolio-compare" class="bai-compare-card hidden" aria-live="polite"></div>
+              <div id="bai-fp-agro-climate" class="bai-fp-agro-climate" aria-live="polite"></div>
+            </div>
+
+            <div id="bai-fp-archive-panel" class="hidden" aria-live="polite"></div>
           </div>
         </div>
       </section>
@@ -5841,7 +5862,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-5aace782"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-293eefca"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-c7bb02f4"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>

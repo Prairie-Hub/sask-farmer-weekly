@@ -2119,6 +2119,181 @@ class TestStripeBillingApi(unittest.TestCase):
         )
 
 
+class TestFarmArchiveVault(unittest.TestCase):
+    """11. Verify separate Locked 5-Year Historical Farm Archive vault, safety rails, and tiered AI approval cards."""
+
+    def test_farm_archive_isolation_locking_undo_trash_and_olympic_analytics(self) -> None:
+        out = run_api_steps(
+            [
+                # 0: Unauthenticated GET -> 401
+                {
+                    "handler": "farm-archive",
+                    "method": "GET",
+                    "url": "https://balertwine.ca/api/farm-archive?email=grower@saskfarm.ca",
+                },
+                # 1: Bulk import 5 historical seasons (2021-2025)
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {
+                        "action": "bulk_import",
+                        "email": "grower@saskfarm.ca",
+                        "entries": [
+                            {"cropYear": 2021, "crops": [{"crop": "Canola", "acres": 1000, "actualYield": 24, "realizedPrice": 21.0, "totalCostPerAc": 360}]},
+                            {"cropYear": 2022, "crops": [{"crop": "Canola", "acres": 1000, "actualYield": 45, "realizedPrice": 19.0, "totalCostPerAc": 430}]},
+                            {"cropYear": 2023, "crops": [{"crop": "Canola", "acres": 1000, "actualYield": 40, "realizedPrice": 15.0, "totalCostPerAc": 400}]},
+                            {"cropYear": 2024, "crops": [{"crop": "Canola", "acres": 1000, "actualYield": 38, "realizedPrice": 14.0, "totalCostPerAc": 395, "residualHerbicides": "Edge + Heat"}]},
+                            {"cropYear": 2025, "crops": [{"crop": "Canola", "acres": 1000, "actualYield": 48, "realizedPrice": 15.5, "totalCostPerAc": 410}]},
+                        ],
+                    },
+                },
+                # 2: Cross-user GET -> 403
+                {
+                    "handler": "farm-archive",
+                    "method": "GET",
+                    "asSessionEmail": "other@saskfarm.ca",
+                    "url": "https://balertwine.ca/api/farm-archive?email=grower@saskfarm.ca",
+                },
+                # 3: Attempt to overwrite locked 2024 without allowLockedEdit -> 409
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {
+                        "action": "save_year",
+                        "email": "grower@saskfarm.ca",
+                        "entry": {"cropYear": 2024, "crops": [{"crop": "Canola", "acres": 1000, "actualYield": 55, "realizedPrice": 14.0, "totalCostPerAc": 395}]},
+                    },
+                },
+                # 4: Explicit confirmed edit on locked 2024 -> 200 + previousVersions snapshot
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {
+                        "action": "save_year",
+                        "email": "grower@saskfarm.ca",
+                        "allowLockedEdit": True,
+                        "entry": {"cropYear": 2024, "source": "ai_confirmed", "crops": [{"crop": "Canola", "acres": 1000, "actualYield": 41, "realizedPrice": 14.25, "totalCostPerAc": 395}]},
+                    },
+                },
+                # 5: Deleting an active farm portfolio in /api/farms NEVER touches farm_archive
+                {
+                    "handler": "farms",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {"action": "delete_farm", "email": "grower@saskfarm.ca", "farmId": "farm_temp"},
+                },
+                # 6: Verify archive still has all 5 years intact after active farm deletion
+                {
+                    "handler": "farm-archive",
+                    "method": "GET",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "url": "https://balertwine.ca/api/farm-archive?email=grower@saskfarm.ca",
+                },
+            ]
+        )
+        r = out["results"]
+        self.assertEqual(r[0]["status"], 401)
+        self.assertEqual(r[1]["status"], 200)
+        self.assertEqual(r[1]["body"]["importedCount"], 5)
+        self.assertTrue(r[1]["body"]["analytics"]["hasFiveYearBaseline"])
+        # Olympic avg of [24, 38, 40, 45, 48] drops 24 & 48 -> avg(38, 40, 45) = 41.0
+        canola_stat = r[1]["body"]["analytics"]["cropStats"][0]
+        self.assertAlmostEqual(canola_stat["olympicAvgYield"], 41.0, places=1)
+        self.assertEqual(r[2]["status"], 403)
+        self.assertEqual(r[3]["status"], 409)
+        self.assertEqual(r[3]["body"]["code"], "ARCHIVE_YEAR_LOCKED")
+        self.assertEqual(r[4]["status"], 200)
+        saved_2024 = r[4]["body"]["savedEntry"]
+        self.assertEqual(saved_2024["crops"][0]["actualYield"], 41)
+        self.assertEqual(len(saved_2024["previousVersions"]), 1)
+        self.assertEqual(saved_2024["previousVersions"][0]["crops"][0]["actualYield"], 38)
+        self.assertEqual(r[5]["status"], 200)
+        self.assertEqual(r[6]["status"], 200)
+        self.assertEqual(len(r[6]["body"]["entries"]), 5)
+
+        # Now verify 1-click Undo, 30-day Recoverable Trash, Restore, and typed-year Permanent Delete
+        entry_2024_id = saved_2024["id"]
+        out2 = run_api_steps(
+            [
+                # 0: Undo 2024 back to 38 bu/ac
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {"action": "undo_version", "email": "grower@saskfarm.ca", "entryId": entry_2024_id},
+                },
+                # 1: Soft-delete 2024 to Recoverable Trash
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {"action": "soft_delete", "email": "grower@saskfarm.ca", "entryId": entry_2024_id},
+                },
+                # 2: Wrong confirmYear on permanent_delete -> 400
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {"action": "permanent_delete", "email": "grower@saskfarm.ca", "entryId": entry_2024_id, "confirmYear": "9999"},
+                },
+                # 3: Restore from Trash -> back in locked entries
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {"action": "restore_year", "email": "grower@saskfarm.ca", "entryId": entry_2024_id},
+                },
+            ],
+            kv_initial=out["kv"],
+        )
+        r2 = out2["results"]
+        self.assertEqual(r2[0]["status"], 200)
+        self.assertEqual(r2[0]["body"]["restoredEntry"]["crops"][0]["actualYield"], 38)
+        self.assertEqual(r2[1]["status"], 200)
+        self.assertEqual(len(r2[1]["body"]["entries"]), 4)
+        self.assertEqual(len(r2[1]["body"]["trash"]), 1)
+        self.assertEqual(r2[2]["status"], 400)
+        self.assertEqual(r2[3]["status"], 200)
+        self.assertEqual(len(r2[3]["body"]["entries"]), 5)
+        self.assertEqual(len(r2[3]["body"]["trash"]), 0)
+
+    def test_ai_chat_archive_approval_cards_and_delete_refusal(self) -> None:
+        probe = r"""
+        const fs = require('fs');
+        let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
+        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        const mod = new Function(src + '\nreturn { extractArchiveUpdateProposal, sanitizeArchiveContext };')();
+        const archiveCtx = mod.sanitizeArchiveContext({
+          yearsCount: 1,
+          recentYears: [{
+            cropYear: 2024,
+            locked: true,
+            crops: [{ crop: 'Canola', acres: 1000, actualYield: 38, realizedPrice: 14.1, totalCostPerAc: 395 }]
+          }]
+        });
+        const newYr = mod.extractArchiveUpdateProposal('Archive my 2023 harvest: 1,100 ac wheat at 46 bu/ac sold for $9.20/bu, $340/ac cost', archiveCtx);
+        const lockedEdit = mod.extractArchiveUpdateProposal('Fix my 2024 canola yield in the archive to 41 bu/ac', archiveCtx);
+        const delTry = mod.extractArchiveUpdateProposal('Delete my 2024 historical archive record', archiveCtx);
+        console.log(JSON.stringify({ newYr, lockedEdit, delTry }));
+        """
+        res = subprocess.run(["node", "-e", probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout)
+        self.assertEqual(out["newYr"]["kind"], "archive_update")
+        self.assertEqual(out["newYr"]["cropYear"], 2023)
+        self.assertFalse(out["newYr"]["isLockedEdit"])
+        self.assertEqual(out["newYr"]["archivePatch"]["cropUpdate"]["actualYield"], 46)
+        self.assertEqual(out["newYr"]["archivePatch"]["cropUpdate"]["realizedPrice"], 9.2)
+        self.assertEqual(out["lockedEdit"]["kind"], "archive_update")
+        self.assertEqual(out["lockedEdit"]["cropYear"], 2024)
+        self.assertTrue(out["lockedEdit"]["isLockedEdit"])
+        self.assertEqual(out["lockedEdit"]["changes"][0]["before"], "38 bu/ac")
+        self.assertEqual(out["lockedEdit"]["changes"][0]["after"], "41 bu/ac")
+        self.assertTrue(out["delTry"]["blockedDelete"])
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
     runner = unittest.TextTestRunner(verbosity=2)
