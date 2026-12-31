@@ -192,14 +192,17 @@ for (const step of spec.steps) {
   }
 
   const env = {
+    SESSION_SECRET: 'unit-test-session-secret-0123456789abcdef',
     SUBSCRIBERS_KV: mockKv,
     ASSETS: mockAssets,
     ...(spec.env || {}),
     ...(step.env || {}),
   };
-  if (step.asSessionEmail && globalThis.BalerSession?.issueSessionToken) {
-    const tok = await globalThis.BalerSession.issueSessionToken(step.asSessionEmail, env, step.asSessionRole || 'producer');
-    headers.set('X-Baler-Session', tok);
+  const autoSignHandlers = new Set(['farms', 'ai-chat']);
+  const sessionSubject = step.asSessionEmail || (!step.unauthenticated && autoSignHandlers.has(step.handler) && !headers.has('X-Baler-Session') && headers.get('X-Baler-User') ? headers.get('X-Baler-User') : '');
+  if (sessionSubject && !headers.has('X-Baler-Session') && globalThis.BalerSession?.issueSessionToken) {
+    const tok = await globalThis.BalerSession.issueSessionToken(sessionSubject, env, step.asSessionRole || 'producer');
+    if (tok) headers.set('X-Baler-Session', tok);
   }
   const request = new Request(step.url || `https://balertwine.ca/api/${step.handler}`, init);
 
@@ -496,11 +499,51 @@ class TestAiChatApi(unittest.TestCase):
         self.assertEqual(res["status"], 200)
         body = res["body"]
         self.assertTrue(body["ok"])
-        self.assertEqual(body["provider"], "pmra_safety_guard")
-        self.assertIn("Health Canada PMRA", body["answer"])
-        self.assertIn("does not generate or invent chemical application rates", body["answer"])
+        self.assertFalse(body.get("safetyBlocked"))
         urls = [c["url"] for c in body["citations"]]
         self.assertTrue(any("pr-rp.hc-sc.gc.ca" in u for u in urls), "Must cite official Health Canada PMRA URL")
+        self.assertTrue(any("guide-to-crop-protection" in u for u in urls), "Must cite official 2026 SK Guide to Crop Protection")
+
+    def test_security_signed_session_and_no_password_overwrite(self) -> None:
+        out = run_api_steps(
+            [
+                # Spoofed unsigned header on /api/farms -> 401
+                {
+                    "handler": "farms",
+                    "method": "GET",
+                    "url": "https://balertwine.ca/api/farms?email=victim@saskfarm.ca",
+                    "headers": {"X-Baler-User": "victim@saskfarm.ca"},
+                    "unauthenticated": True,
+                },
+                # Spoofed unsigned header on /api/ai-chat GET -> 401
+                {
+                    "handler": "ai-chat",
+                    "method": "GET",
+                    "url": "https://balertwine.ca/api/ai-chat?email=victim@saskfarm.ca",
+                    "headers": {"X-Baler-User": "victim@saskfarm.ca"},
+                    "unauthenticated": True,
+                },
+                # First signup creates account + issues sessionToken
+                {
+                    "handler": "subscribe",
+                    "method": "POST",
+                    "body": {"email": "newfarm@saskfarm.ca", "password": "secretpassword1", "authMethod": "account", "consent": True},
+                    "unauthenticated": True,
+                },
+                # Second unauthenticated signup attempt on same email -> 409 Conflict (no password overwrite)
+                {
+                    "handler": "subscribe",
+                    "method": "POST",
+                    "body": {"email": "newfarm@saskfarm.ca", "password": "attackerpassword2", "authMethod": "account", "consent": True},
+                    "unauthenticated": True,
+                },
+            ]
+        )
+        self.assertEqual(out["results"][0]["status"], 401)
+        self.assertEqual(out["results"][1]["status"], 401)
+        self.assertEqual(out["results"][2]["status"], 200)
+        self.assertTrue(out["results"][2]["body"].get("sessionToken"))
+        self.assertEqual(out["results"][3]["status"], 409)
 
     def test_rate_limit_429_enforcement(self) -> None:
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -2051,11 +2094,12 @@ class TestStripeBillingApi(unittest.TestCase):
         self.assertTrue(r[4]["body"]["duplicate"])
         self.assertEqual(r[5]["status"], 200)
 
-        # Unauthenticated GET hides private invoice links; verified session reveals them
+        # Unauthenticated GET hides user plan tier and private invoice links; verified session reveals both
         self.assertEqual(r[6]["status"], 200)
-        self.assertEqual(r[6]["body"]["subscription"]["planId"], "pro")
+        self.assertEqual(r[6]["body"]["subscription"]["planId"], "free")
         self.assertNotIn("latestInvoicePdf", r[6]["body"]["subscription"])
         self.assertEqual(r[7]["status"], 200)
+        self.assertEqual(r[7]["body"]["subscription"]["planId"], "pro")
         self.assertEqual(
             r[7]["body"]["subscription"]["latestInvoicePdf"],
             "https://pay.stripe.com/invoice/acct_test/in_test_001/pdf",

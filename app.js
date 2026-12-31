@@ -5195,11 +5195,14 @@
 
   function getSavedFarmProfile() {
     try {
-      const rawFarms = localStorage.getItem('baler_ai_farms_v1');
+      const hasSub = Boolean(localStorage.getItem('bt_subscriber_v1'));
+      const owner = localStorage.getItem('baler_ai_owner_v2') || '';
+      if (!hasSub && owner) return null;
+      const rawFarms = localStorage.getItem('baler_ai_farms_v2');
       if (!rawFarms) return null;
       const farms = JSON.parse(rawFarms);
       if (!Array.isArray(farms) || !farms.length) return null;
-      const activeId = localStorage.getItem('baler_ai_active_farm_v1') || '';
+      const activeId = localStorage.getItem('baler_ai_active_farm_v2') || '';
       const active = farms.find((f) => f && f.id === activeId && f.isCustom) || farms.find((f) => f && f.isCustom);
       if (!active || !String(active.location || '').trim()) return null;
       return active;
@@ -8979,11 +8982,12 @@
       signOutBtn.addEventListener('click', () => {
         currentMember = null;
         try {
-          localStorage.removeItem(STORAGE_KEY);
-          localStorage.removeItem('baler_ai_farms_v1');
-          localStorage.removeItem('baler_ai_active_farm_v1');
-          localStorage.removeItem('baler_ai_scenarios_v1');
-          localStorage.removeItem('baler_ai_conversations_v1');
+          [
+            STORAGE_KEY,
+            'baler_ai_farms_v1', 'baler_ai_active_farm_v1', 'baler_ai_scenarios_v1', 'baler_ai_conversations_v1',
+            'baler_ai_farms_v2', 'baler_ai_active_farm_v2', 'baler_ai_scenarios_v2', 'baler_ai_conversations_v2',
+            'baler_ai_owner_v2',
+          ].forEach((k) => localStorage.removeItem(k));
         } catch { /* ignore */ }
         clearFeedback(memberFeedback);
         renderState();

@@ -337,15 +337,15 @@ def build_report_html(
         <table class="data-tbl">
           <thead><tr><th>Route</th><th>Source Module</th><th>Access Level</th><th>Core Function</th></tr></thead>
           <tbody>
-            <tr><td><code>/api/ai-chat</code></td><td><code>functions/api/ai-chat.js</code></td><td>Public / Auth</td><td>Llama 3.3 70B + RAG + marginal N-ROI + consent profile parser</td></tr>
+            <tr><td><code>/api/ai-chat</code></td><td><code>functions/api/ai-chat.js</code></td><td>Public / Signed Auth</td><td>Vertex AI Gemini (3.5 Flash-Lite / 3.8 Flash, Smart Auto-Web, 370-product 2026 SK Guide catalog, in-chat photos/charts) + Llama 3.3 fallback</td></tr>
             <tr><td><code>/api/agro-climate</code></td><td><code>functions/api/agro-climate.js</code></td><td>Public</td><td>ERA5-Land + ECCC GEM 100% SK coverage + 10-yr High/Low/Avg</td></tr>
-            <tr><td><code>/api/farms</code></td><td><code>functions/api/farms.js</code></td><td>User Session</td><td>Farm CRUD, <code>plots[]</code>, soil tests, <code>?export=1</code>, erasure</td></tr>
+            <tr><td><code>/api/farms</code></td><td><code>functions/api/farms.js</code></td><td>Signed Session</td><td>Strict HMAC-SHA256 <code>BalerSession</code>; Farm CRUD, <code>plots[]</code>, soil tests, <code>?export=1</code>, erasure</td></tr>
             <tr><td><code>/api/inputs</code></td><td><code>functions/api/inputs.js</code></td><td>Public / Admin</td><td>4-tier input pricing separating proxy vs. verified SK quotes</td></tr>
             <tr><td><code>/api/directory</code></td><td><code>functions/api/directory.js</code></td><td>Public</td><td>Saskatchewan dealer/auction directory listings</td></tr>
             <tr><td><code>/api/pests</code></td><td><code>functions/api/pests.js</code></td><td>Public</td><td>Crop protection &amp; pest reference data</td></tr>
-            <tr><td><code>/api/subscriptions</code></td><td><code>functions/api/subscriptions.js</code></td><td>Dormant</td><td>Billing disabled (<code>LIVE_PAYMENTS_ENABLED=false</code>)</td></tr>
-            <tr><td><code>/api/admin</code></td><td><code>functions/api/admin.js</code></td><td>Signed Admin</td><td>Strict HMAC-SHA256 <code>BalerSession</code>; 7d KV metrics &amp; config</td></tr>
-            <tr><td><code>/api/login</code> / <code>/logout</code></td><td><code>functions/api/login.js</code> / <code>logout.js</code></td><td>Auth</td><td>Credential/Google auth + <code>HttpOnly</code> cookie clear</td></tr>
+            <tr><td><code>/api/subscriptions</code></td><td><code>functions/api/subscriptions.js</code></td><td>Signed / Dormant</td><td>Signed-session plan lookup; billing disabled (<code>LIVE_PAYMENTS_ENABLED=false</code>)</td></tr>
+            <tr><td><code>/api/admin</code></td><td><code>functions/api/admin.js</code></td><td>Signed Admin</td><td>Strict fail-closed HMAC-SHA256 <code>BalerSession</code>; 7d KV metrics &amp; config</td></tr>
+            <tr><td><code>/api/login</code> / <code>/subscribe</code> / <code>/logout</code></td><td><code>functions/api/login.js</code> / <code>subscribe.js</code> / <code>logout.js</code></td><td>Auth</td><td>PBKDF2-SHA256 / Google OAuth, anti-overwrite 409 guard &amp; <code>HttpOnly</code> cookie clear</td></tr>
             <tr><td><code>/api/track</code></td><td><code>functions/api/track.js</code></td><td>Public Beacon</td><td>Privacy-preserving daily aggregate <code>beh:day:*</code> KV counters</td></tr>
           </tbody>
         </table>
@@ -432,11 +432,11 @@ def build_report_html(
           </div>
           <div class="card">
             <h4>Baler AI Safety &amp; Grounding Guardrails</h4>
-            <p><code>functions/api/ai-chat.js</code> enforces deterministic safety checks before and after calling Llama 3.3 70B:</p>
+            <p><code>functions/api/ai-chat.js</code> runs Google Cloud Vertex AI Gemini (3.5 Flash-Lite / 3.8 Flash, zero training on farm data, Llama 3.3 70B backup) with deterministic checks:</p>
             <ul>
-              <li><strong>Citation Grounding:</strong> Compact clickable Vancouver superscript citations with source popover.</li>
-              <li><strong>PMRA Refusal:</strong> Blocks chemical tank-mix/rate prescriptions; directs to official PMRA label / P.Ag.</li>
-              <li><strong>Prompt Injection Filter:</strong> Detects and blocks override attempts while logging security events.</li>
+              <li><strong>Citation Grounding &amp; 2026 SK Guides:</strong> Vancouver superscript citations, 370-product 2026 SK Crop Protection catalog, Auto Live Web, and clickable official guide &amp; field ID photos.</li>
+              <li><strong>PMRA &amp; P.Ag. Verification Reminder:</strong> Answers crop-protection &amp; application-rate questions using Canadian SK guidance while attaching Health Canada PMRA + 2026 SK Guide links and requiring licensed P.Ag. / physical label verification.</li>
+              <li><strong>Prompt Injection &amp; Auth Guards:</strong> Blocks override attempts, enforces fail-closed HMAC <code>BalerSession</code> on private farms/chats, and attaches HSTS/nosniff/X-Frame-Options headers.</li>
               <li><strong>Consent-Gated Updates:</strong> Chat-parsed plot/blend AND <code>equipmentPatch</code> edits require explicit user click on <code>.bai-consent-card</code>.</li>
             </ul>
           </div>
@@ -445,8 +445,8 @@ def build_report_html(
         <table class="data-tbl">
           <thead><tr><th>Test Harness</th><th>Focus Area</th><th>Assertions</th></tr></thead>
           <tbody>
-            <tr><td><code>tests/test_economics.mjs</code></td><td>Crop margin, fertilizer, wage, cashflow, SCIC/CGC units &amp; Equipment NPV</td><td>14/14 deterministic suites</td></tr>
-            <tr><td><code>tests/test_baler_ai.py</code></td><td>AI chat, Tool 4 NPV, <code>equipmentPatch</code>, HMAC auth, RAG, dual emails, worker build</td><td>25+ unittest cases</td></tr>
+            <tr><td><code>tests/test_economics.mjs</code></td><td>Crop margin, fertilizer, wage, cashflow, SCIC/CGC units &amp; Equipment NPV</td><td>15/15 deterministic suites</td></tr>
+            <tr><td><code>tests/test_baler_ai.py</code></td><td>AI chat, Tool 4 NPV, <code>equipmentPatch</code>, fail-closed HMAC auth, Stripe safe-mode, RAG, dual emails, worker build</td><td>36/36 unittest cases</td></tr>
             <tr><td><code>audit_consistency.py</code></td><td>Single-calculator consolidation, zero stale contradictory prices, canonical resolver</td><td>Strict cross-page gate</td></tr>
             <tr><td><code>scripts/qa_layout.py</code></td><td>18 views × Desktop/Mobile/No-JS, X-axis non-overlap, badge wrap, unit switcher, 4 NPV presets</td><td>0 overlaps, 0 overflows, 0 console errors</td></tr>
           </tbody>
