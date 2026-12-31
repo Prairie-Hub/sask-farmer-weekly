@@ -532,6 +532,15 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: true, deletedAll: true, owner: auth.email });
   }
 
+  if (action === 'delete_farm') {
+    const farmId = cleanStr(body.farmId || (body.farm && body.farm.id) || '', 64);
+    if (!farmId) return jsonResponse({ ok: false, error: 'Missing farmId.' }, 400);
+    const raw = await env.SUBSCRIBERS_KV.get(`farms:${auth.email}`);
+    const list = (raw ? JSON.parse(raw) : []).filter((f) => f && f.id !== farmId);
+    await env.SUBSCRIBERS_KV.put(`farms:${auth.email}`, JSON.stringify(list));
+    return jsonResponse({ ok: true, deleted: true, farmId, farms: list });
+  }
+
   if (action === 'save_scenario') {
     const raw = await env.SUBSCRIBERS_KV.get(`scenarios:${auth.email}`);
     const list = raw ? JSON.parse(raw) : [];

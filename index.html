@@ -76,8 +76,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-5f0f45c2" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-f00dbf73" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-a9fd96ed" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-eef28de2" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -1161,7 +1161,7 @@
               <div id="weather-daily-strip" class="aw-daily-grid">
             <article class="aw-day-card is-today">
               <div class="aw-day-head">
-                <span class="aw-day-name">Today</span>
+                <span class="aw-day-name">Tonight</span>
                 <span class="aw-day-date">Dec 28</span>
               </div>
               <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="6.8" fill="#F59E0B" stroke="#E46B17" stroke-width="1.6"></circle><path d="M18 4.2v3.2M18 28.6v3.2M4.2 18h3.2M28.6 18h3.2M8.2 8.2l2.3 2.3M25.5 25.5l2.3 2.3M27.8 8.2l-2.3 2.3M10.5 25.5l-2.3 2.3" stroke="#F59E0B" stroke-width="2.1" stroke-linecap="round"></path></svg></div>
@@ -1170,8 +1170,8 @@
                 <span>10%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">+1°</span>
-                <span class="aw-temp-lo">-6°</span>
+                <span class="aw-temp-hi is-secondary-period" title="Daytime high">+1°</span>
+                <span class="aw-temp-lo is-active-period" title="Active overnight low (SK CST)">-6°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
                 <span class="aw-temp-bar-fill" style="left:46.2%;width:53.8%;"></span>
@@ -1190,8 +1190,8 @@
                 <span>10%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">-2°</span>
-                <span class="aw-temp-lo">-8°</span>
+                <span class="aw-temp-hi" title="Daytime high">-2°</span>
+                <span class="aw-temp-lo" title="Overnight low">-8°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
                 <span class="aw-temp-bar-fill" style="left:30.8%;width:46.2%;"></span>
@@ -1210,8 +1210,8 @@
                 <span>10%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">-3°</span>
-                <span class="aw-temp-lo">-10°</span>
+                <span class="aw-temp-hi" title="Daytime high">-3°</span>
+                <span class="aw-temp-lo" title="Overnight low">-10°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
                 <span class="aw-temp-bar-fill" style="left:15.4%;width:53.8%;"></span>
@@ -1230,8 +1230,8 @@
                 <span>10%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">-7°</span>
-                <span class="aw-temp-lo">-12°</span>
+                <span class="aw-temp-hi" title="Daytime high">-7°</span>
+                <span class="aw-temp-lo" title="Overnight low">-12°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
                 <span class="aw-temp-bar-fill" style="left:0.0%;width:38.5%;"></span>
@@ -1250,8 +1250,8 @@
                 <span>60%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">-3°</span>
-                <span class="aw-temp-lo">-9°</span>
+                <span class="aw-temp-hi" title="Daytime high">-3°</span>
+                <span class="aw-temp-lo" title="Overnight low">-9°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
                 <span class="aw-temp-bar-fill" style="left:23.1%;width:46.2%;"></span>
@@ -1296,11 +1296,11 @@
                     </div>
                   </div>
 
-                  <div class="radar-hud-legend" aria-label="Radar intensity legend">
-                    <span class="radar-leg-item"><i class="radar-bar bar-rain"></i>Rain</span>
-                    <span class="radar-leg-item"><i class="radar-bar bar-mix"></i>Mix</span>
-                    <span class="radar-leg-item"><i class="radar-bar bar-snow"></i>Snow</span>
-                    <span class="radar-leg-src">ECCC GeoMet HD</span>
+                  <div id="radar-hud-legend" class="radar-hud-legend" aria-label="Radar intensity legend">
+                    <span class="radar-leg-item leg-rain"><i class="radar-bar bar-rain"></i>Rain</span>
+                    <span class="radar-leg-item leg-mix"><i class="radar-bar bar-mix"></i>Mix</span>
+                    <span class="radar-leg-item leg-snow"><i class="radar-bar bar-snow"></i>Snow</span>
+                    <span id="radar-leg-src" class="radar-leg-src">ECCC GeoMet HD</span>
                   </div>
                 </div>
 
@@ -1438,7 +1438,7 @@
       </div>
       <footer class="wr-foot">
         <a class="source-pill" href="https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659" target="_blank" rel="noopener noreferrer">Env. Canada Saskatoon ↗</a>
-        <span class="wr-foot-note">Point forecast · Saskatoon, SK</span>
+        <span class="wr-foot-note">Soil Zone default · <a href="#farm-profiles" style="color:inherit;text-decoration:underline;">Set Farm Profile location</a></span>
       </footer>
     </div>
               </div>
@@ -5801,8 +5801,8 @@
   <script src="./lib/market-adapters.js?v=2026-12-28-d4677691"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
-  <script src="./app.js?v=2026-12-28-0fc275bd"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-91ddbdad"></script>
+  <script src="./app.js?v=2026-12-28-8884d3f3"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-a7d4c0c4"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>

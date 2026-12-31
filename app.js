@@ -5164,8 +5164,68 @@
     south_central: 'regina',
     ne_east: 'yorkton',
     nw: 'north_battleford',
-    se: 'weyburn'
+    se: 'weyburn',
+    brown: 'swift_current',
+    dark_brown: 'saskatoon',
+    black: 'yorkton'
   };
+
+  const SK_TOWN_TO_STATION_ALIASES = [
+    [/kindersley|eatonia|estonia|kerrobert|coleville|marengo|alsask|leader/i, 'kindersley'],
+    [/rosetown|biggar|elrose|kyle|estonia|dinsmore|zealandia/i, 'rosetown'],
+    [/outlook|davidson|kenaston|central\s*butte|elbow|loreburn|broderick/i, 'outlook'],
+    [/swift\s*current|shaunavon|gull\s*lake|cabri|herbert|morse|hodgeville|vanguard|ponteix/i, 'swift_current'],
+    [/maple\s*creek|eastend|consul|frontier|climax|foxhills/i, 'maple_creek'],
+    [/assiniboia|gravelbourg|mossbank|lafleche|rockglen|coronach|willow\s*bunch|bengough/i, 'assiniboia'],
+    [/moose\s*jaw|caronport|rouleau|avonlea|tuxford|craik/i, 'moose_jaw'],
+    [/estevan|oxbow|carlyle|redvers|bienfait|lampman|midale|alameda|carnduff|gainsborough/i, 'estevan'],
+    [/weyburn|radville|fillmore|stoughton|yellow\s*grass|milestone|ogema|pangman/i, 'weyburn'],
+    [/regina|indian\s*head|balgonie|lumsden|white\s*city|pilot\s*butte|emerald\s*park|southey|cupar|fort\s*qu|qu'appelle|montmartre|wolseley/i, 'regina'],
+    [/melville|esterhazy|moosomin|balcarres|grenfell|broadview|whitewood|kipling|langen?burg/i, 'melville'],
+    [/yorkton|canora|kamsack|foam\s*lake|wynyard|preeceville|sturgis|saltcoats|churchbridge|bredenburg|ituna/i, 'yorkton'],
+    [/nipawin|carrot\s*river|choiceland|hudson\s*bay|arborfield|porcupine\s*plain/i, 'nipawin'],
+    [/melfort|tisdale|star\s*city|naicam|kelvington|kinistino|st\.?\s*brieux|birch\s*hills/i, 'melfort'],
+    [/prince\s*albert|shellbrook|spiritwood|wakaw|duck\s*lake|big\s*river|smeaton|rosthern/i, 'prince_albert'],
+    [/humboldt|watrous|lanigan|watson|quill\s*lake|raymore|wadena|cudworth|bruno|vonda/i, 'humboldt'],
+    [/meadow\s*lake|goodsoil|pierceland|st\.?\s*walburg|loon\s*lake|glaslyn/i, 'meadow_lake'],
+    [/lloydminster|lashburn|maidstone|marshall|neilburg|paradise\s*hill|turtleford/i, 'lloydminster'],
+    [/north\s*battleford|battleford|unity|wilkie|macklin|cut\s*knife|radisson|blaine\s*lake|hafford/i, 'north_battleford'],
+    [/saskatoon|warman|martensville|langham|dalmeny|dundurn|delisle|allan|colonsay|perdue|asquith|osler|hague/i, 'saskatoon']
+  ];
+
+  function getSavedFarmProfile() {
+    try {
+      const rawFarms = localStorage.getItem('baler_ai_farms_v1');
+      if (!rawFarms) return null;
+      const farms = JSON.parse(rawFarms);
+      if (!Array.isArray(farms) || !farms.length) return null;
+      const activeId = localStorage.getItem('baler_ai_active_farm_v1') || '';
+      const active = farms.find((f) => f && f.id === activeId && f.isCustom) || farms.find((f) => f && f.isCustom);
+      if (!active || !String(active.location || '').trim()) return null;
+      return active;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function matchFarmLocationToStation(locationText) {
+    const txt = String(locationText || '').trim();
+    if (!txt) return null;
+    const direct = Object.values(AW_SK_HUBS).find((st) => new RegExp(`\\b${st.town.replace(/\s+/g, '\\s+')}\\b`, 'i').test(txt));
+    if (direct) return direct.key;
+    for (let i = 0; i < SK_TOWN_TO_STATION_ALIASES.length; i += 1) {
+      if (SK_TOWN_TO_STATION_ALIASES[i][0].test(txt)) return SK_TOWN_TO_STATION_ALIASES[i][1];
+    }
+    if (/southwest|\bsw\b/i.test(txt)) return 'swift_current';
+    if (/southeast|\bse\b/i.test(txt)) return 'weyburn';
+    if (/west[\s-]*central|\bwc\b/i.test(txt)) return 'kindersley';
+    if (/northwest|\bnw\b/i.test(txt)) return 'north_battleford';
+    if (/northeast|\bne\b/i.test(txt)) return 'melfort';
+    if (/east[\s-]*central|\beast\b/i.test(txt)) return 'yorkton';
+    if (/south[\s-]*central/i.test(txt)) return 'regina';
+    if (/central/i.test(txt)) return 'saskatoon';
+    return null;
+  }
 
   function findNearestSkStation(lat, lng) {
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return 'saskatoon';
@@ -5183,20 +5243,62 @@
     return bestKey;
   }
 
-  function resolveWeatherStationKey(rawKey) {
-    const mapped = LEGACY_WEATHER_STATION_MAP[rawKey] || rawKey;
-    if (mapped && AW_SK_HUBS[mapped]) return mapped;
+  function resolveWeatherStationContext(rawKey) {
+    const mappedRaw = LEGACY_WEATHER_STATION_MAP[rawKey] || rawKey;
+    if (mappedRaw && AW_SK_HUBS[mappedRaw]) {
+      return { key: mappedRaw, source: 'manual', farmName: '', farmLocation: '' };
+    }
     try {
       const saved = localStorage.getItem('sk_weather_station_v1');
-      if (saved && AW_SK_HUBS[saved]) return saved;
+      if (saved && AW_SK_HUBS[saved]) {
+        return { key: saved, source: 'manual', farmName: '', farmLocation: '' };
+      }
     } catch (_) {}
-    if (profile.pinLatLng && Number.isFinite(profile.pinLatLng.lat) && Number.isFinite(profile.pinLatLng.lng)) {
-      return findNearestSkStation(profile.pinLatLng.lat, profile.pinLatLng.lng);
+
+    // Priority 2: Hook to the Farm Location in the user's saved Farm Profile (decoupled from Soil Zone!)
+    const farmProfile = getSavedFarmProfile();
+    if (farmProfile) {
+      const matchedFromFarm = matchFarmLocationToStation(farmProfile.location);
+      if (matchedFromFarm && AW_SK_HUBS[matchedFromFarm]) {
+        return {
+          key: matchedFromFarm,
+          source: 'farm_profile',
+          farmName: farmProfile.farmName || 'Farm Profile',
+          farmLocation: farmProfile.location || ''
+        };
+      }
+      if (farmProfile.soilZone && LEGACY_WEATHER_STATION_MAP[farmProfile.soilZone]) {
+        return {
+          key: LEGACY_WEATHER_STATION_MAP[farmProfile.soilZone],
+          source: 'farm_profile',
+          farmName: farmProfile.farmName || 'Farm Profile',
+          farmLocation: farmProfile.location || ''
+        };
+      }
     }
-    return LEGACY_WEATHER_STATION_MAP[profile.region] || 'saskatoon';
+
+    // Priority 3: No Farm Profile -> default to Farm Map pin or Soil Zone
+    if (profile.pinLatLng && Number.isFinite(profile.pinLatLng.lat) && Number.isFinite(profile.pinLatLng.lng)) {
+      return {
+        key: findNearestSkStation(profile.pinLatLng.lat, profile.pinLatLng.lng),
+        source: 'soil_zone',
+        farmName: '',
+        farmLocation: ''
+      };
+    }
+    const zoneFallback =
+      LEGACY_WEATHER_STATION_MAP[profile.region] ||
+      LEGACY_WEATHER_STATION_MAP[profile.zone] ||
+      'saskatoon';
+    return { key: zoneFallback, source: 'soil_zone', farmName: '', farmLocation: '' };
+  }
+
+  function resolveWeatherStationKey(rawKey) {
+    return resolveWeatherStationContext(rawKey).key;
   }
 
   let activeWeatherHub = null;
+  let activeWeatherSource = 'soil_zone';
   const liveWeatherCache = {};
   const liveWeatherPending = {};
 
@@ -5899,14 +6001,29 @@
       const weekMin = Math.min(...days.map((d) => d.low));
       const weekMax = Math.max(...days.map((d) => d.high));
       const span = Math.max(1, weekMax - weekMin);
+      let skHour = 12;
+      try {
+        const hStr = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Regina',
+          hour: '2-digit',
+          hour12: false
+        }).format(new Date());
+        const parsedH = parseInt(hStr, 10);
+        if (Number.isFinite(parsedH)) skHour = parsedH % 24;
+      } catch (_) {
+        skHour = new Date().getHours();
+      }
+      const isNightSk = skHour >= 19 || skHour < 7;
       stripEl.innerHTML = days
         .map((d, i) => {
           const leftPct = Math.max(0, Math.min(82, ((d.low - weekMin) / span) * 100));
           const widthPct = Math.max(18, Math.min(100 - leftPct, ((d.high - d.low) / span) * 100));
+          const hiCls = i === 0 ? (isNightSk ? 'aw-temp-hi is-secondary-period' : 'aw-temp-hi is-active-period') : 'aw-temp-hi';
+          const loCls = i === 0 ? (isNightSk ? 'aw-temp-lo is-active-period' : 'aw-temp-lo is-secondary-period') : 'aw-temp-lo';
           return `
             <article class="aw-day-card${i === 0 ? ' is-today' : ''}">
               <div class="aw-day-head">
-                <span class="aw-day-name">${i === 0 ? 'Today' : escHtml(d.day)}</span>
+                <span class="aw-day-name">${i === 0 ? (isNightSk ? 'Tonight' : 'Today') : escHtml(d.day)}</span>
                 <span class="aw-day-date">${escHtml(d.dateLabel || '')}</span>
               </div>
               <div class="aw-day-icon">${weatherIconSvg(d.icon, 36)}</div>
@@ -5915,8 +6032,8 @@
                 <span>${Math.round(d.precipPct || 0)}%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi">${fmtShortT(d.high)}</span>
-                <span class="aw-temp-lo">${fmtShortT(d.low)}</span>
+                <span class="${hiCls}" title="${i === 0 && !isNightSk ? 'Active daytime high (SK CST)' : 'Daytime high'}">${fmtShortT(d.high)}</span>
+                <span class="${loCls}" title="${i === 0 && isNightSk ? 'Active overnight low (SK CST)' : 'Overnight low'}">${fmtShortT(d.low)}</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
                 <span class="aw-temp-bar-fill" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%;"></span>
@@ -5989,7 +6106,8 @@
   function renderWeatherRegionsGrid(ed) {
     const w = (ed && ed.weather) || {};
     const allRegions = w.regions || [];
-    const activeHubKey = resolveWeatherStationKey(activeWeatherHub);
+    const stationCtx = resolveWeatherStationContext(activeWeatherHub);
+    const activeHubKey = stationCtx.key;
     const activeHub = AW_SK_HUBS[activeHubKey] || AW_SK_HUBS.saskatoon;
 
     const localBody = document.getElementById('weather-local-region-body');
@@ -6075,11 +6193,22 @@
     const srcHtml = renderSourceLink(activeHub.ecccUrl || fallbackRegion.sourceUrl, `Env. Canada ${activeHub.town}`, true);
     const impactText = fallbackRegion.impact || `Monitor Environment Canada ${activeHub.town} alerts and local RM road conditions.`;
 
+    const sourceBadgeText =
+      stationCtx.source === 'farm_profile'
+        ? `Farm Profile · ${stationCtx.farmLocation || activeHub.town}`
+        : `ECCC Station · ${activeHub.corridor}`;
+    const footNoteHtml =
+      stationCtx.source === 'farm_profile'
+        ? `<span class="wr-foot-note">Hooked to Farm Profile: ${escHtml(stationCtx.farmName || stationCtx.farmLocation)}</span>`
+        : stationCtx.source === 'manual'
+          ? `<span class="wr-foot-note">Point forecast · ${escHtml(activeHub.city)}</span>`
+          : `<span class="wr-foot-note">Soil Zone default · <a href="#farm-profiles" style="color:inherit;text-decoration:underline;">Set Farm Profile location</a></span>`;
+
     localBody.innerHTML = `
       <div class="wr-local-hero">
         <div class="wr-badges">
           ${weatherIconSvg(cond.icon, 22)}
-          <span class="badge badge-primary">ECCC Station · ${escHtml(activeHub.corridor)}</span>
+          <span class="badge badge-primary">${escHtml(sourceBadgeText)}</span>
           <span class="badge badge-neutral">${escHtml(cond.label)}</span>
           ${weekSpanPill}
         </div>
@@ -6108,7 +6237,7 @@
       </div>
       <footer class="wr-foot">
         ${srcHtml || ''}
-        <span class="wr-foot-note">Point forecast · ${escHtml(activeHub.city)}</span>
+        ${footNoteHtml}
       </footer>
     `;
   }
@@ -6207,8 +6336,9 @@
     const seasonalEl = document.getElementById('weather-seasonal-grid');
     const alertBox = document.getElementById('weather-alert-box');
 
-    const hubKey = resolveWeatherStationKey(activeWeatherHub);
-    activeWeatherHub = hubKey;
+    const stationCtx = resolveWeatherStationContext(activeWeatherHub);
+    const hubKey = stationCtx.key;
+    activeWeatherSource = stationCtx.source;
     const fallbackModel = buildWeeklyForecastModel(hubKey, ed);
     renderWeatherForecastHub(liveWeatherCache[hubKey]?.model || fallbackModel);
     if (!(Array.isArray(window.__EMBEDDED_EDITIONS__) && window.__EMBEDDED_EDITIONS__.length)) {
@@ -7883,7 +8013,11 @@
         profile.region = mappedRegion;
         profile.zone = (SK_REGIONS[mappedRegion] || SK_REGIONS.central).zone;
         profile.pinLatLng = null;
-        activeWeatherHub = null;
+        // Only follow Soil Zone on Weather when user has NO saved Farm Profile
+        if (!getSavedFarmProfile()) {
+          activeWeatherHub = null;
+          try { localStorage.removeItem('sk_weather_station_v1'); } catch (_) {}
+        }
         applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
       });
     }
@@ -7910,6 +8044,13 @@
     if (stationSelectEl) {
       stationSelectEl.addEventListener('change', () => selectWeatherStation(stationSelectEl.value));
     }
+
+    // Live-sync Weather station whenever user saves/switches their Farm Profile location
+    window.addEventListener('baler:farm-profile-changed', () => {
+      activeWeatherHub = null;
+      try { localStorage.removeItem('sk_weather_station_v1'); } catch (_) {}
+      renderWeather(getActiveEdition());
+    });
 
     els.mobileMenuBtn.addEventListener('click', () => {
       const open = els.mobileDrawer.classList.toggle('open');
@@ -9282,11 +9423,17 @@
       if (radarProvider === 'rainviewer') {
         const rvFrame = pickRainViewerFrame(frame);
         if (!rvFrame) return null;
-        const cacheKey = `rv:${rvFrame.path}`;
+        const rvSpec =
+          mode === 'eccc_snow'
+            ? { scheme: 4, smoothSnow: '1_1', tag: 'snow' }
+            : mode === 'eccc_rain'
+              ? { scheme: 6, smoothSnow: '1_0', tag: 'rain' }
+              : { scheme: 2, smoothSnow: '1_1', tag: 'comp' };
+        const cacheKey = `rv:${rvSpec.tag}:${rvFrame.path}`;
         if (layerCache.has(cacheKey)) {
           return { key: cacheKey, layer: layerCache.get(cacheKey) };
         }
-        const tileUrl = `${rainViewerHost}${rvFrame.path}/256/{z}/{x}/{y}/2/1_1.png`;
+        const tileUrl = `${rainViewerHost}${rvFrame.path}/256/{z}/{x}/{y}/${rvSpec.scheme}/${rvSpec.smoothSnow}.png`;
         const layer = window.L.tileLayer(tileUrl, {
           tileSize: 256,
           maxNativeZoom: 7,
@@ -9316,7 +9463,7 @@
         INTERPOLATION: 'TRUE',
         attribution: 'Radar &amp; Forecast &copy; ECCC GeoMet',
       };
-      // Include explicit ISO-8601 UTC TIME dimension for forecast & historical frames
+      // Omit TIME on LIVE when GetCapabilities bounds weren't fetched so ECCC returns latest 6-min scan
       if (frame.key !== 'now' || capBounds.obs) {
         wmsParams.time = wmsTime;
       }
@@ -9324,7 +9471,7 @@
       layer.on('tileerror', () => {
         if (radarProvider !== 'geomet') return;
         geometTileErrors += 1;
-        if (geometTileErrors >= 2) {
+        if (geometTileErrors >= 3) {
           activateRainViewerFallback();
         }
       });
@@ -9559,6 +9706,7 @@
       }
 
       updateStepButtons(frame.offsetMin);
+      updateRadarLegendForMode();
 
       if (tsPill) {
         tsPill.classList.toggle('is-live', frame.kind === 'live');
@@ -9615,9 +9763,45 @@
       playTimer = setInterval(() => showFrame(frameIdx + 1), 850);
     }
 
+    function updateRadarLegendForMode() {
+      const legendEl = document.getElementById('radar-hud-legend');
+      const srcEl = document.getElementById('radar-leg-src');
+      if (legendEl) {
+        legendEl.classList.toggle('mode-snow', currentMode === 'eccc_snow');
+        legendEl.classList.toggle('mode-rain', currentMode === 'eccc_rain');
+      }
+      if (srcEl) {
+        if (radarProvider === 'rainviewer') {
+          srcEl.textContent =
+            currentMode === 'eccc_snow'
+              ? 'RainViewer · Snow'
+              : currentMode === 'eccc_rain'
+                ? 'RainViewer · Rain'
+                : 'RainViewer Live';
+        } else {
+          srcEl.textContent =
+            currentMode === 'eccc_snow'
+              ? 'ECCC 1 km Snow'
+              : currentMode === 'eccc_rain'
+                ? 'ECCC 1 km Rain'
+                : 'ECCC GeoMet HD';
+        }
+      }
+    }
+
     function setRadarMode(nextMode) {
       currentMode = nextMode || 'futurecast';
       modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.radarMode === currentMode)));
+      updateRadarLegendForMode();
+      // Dedicated Snow / Rain layers apply to LIVE / past / +30m extrapolation (not HRDPS +1h..+4h precip prob)
+      const curFrame = frames[frameIdx];
+      if ((currentMode === 'eccc_snow' || currentMode === 'eccc_rain') && curFrame && curFrame.source === 'hrdps') {
+        const liveIdx = frames.findIndex((f) => f.offsetMin === 0);
+        if (liveIdx >= 0) {
+          showFrame(liveIdx);
+          return;
+        }
+      }
       showFrame(frameIdx);
     }
 
@@ -9669,9 +9853,9 @@
         setRadarStatusBadge('', false);
         frames = buildTimeline();
         showFrame(frameIdx);
-      } else if (radarProvider === 'geomet') {
-        activateRainViewerFallback();
       }
+      // Note: Do NOT switch to RainViewer solely because GetCapabilities XML failed (e.g. CORS).
+      // Leaflet WMS <img> tiles load without CORS and fall back automatically via tileerror if ECCC is actually down.
     }
 
     if (playBtn) {
