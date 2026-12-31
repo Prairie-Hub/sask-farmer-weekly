@@ -10361,6 +10361,70 @@ abbr.bai-abbr {
   }
 }
 
+/* Recent Chats Delete & Clear All Controls + Markdown Divider */
+.bai-ai-clear-btn {
+  border: none;
+  background: transparent;
+  color: #6B7C71;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  min-height: 0 !important;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.bai-ai-clear-btn:hover {
+  color: #DC2626;
+  background: #FEF2F2;
+}
+.bai-ai-clear-btn.hidden {
+  display: none;
+}
+.bai-ai-hist-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+.bai-ai-hist-row .bai-ai-hist-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+}
+.bai-ai-hist-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.bai-ai-hist-del {
+  flex: 0 0 auto;
+  width: 28px;
+  min-height: 28px !important;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #7D8D83;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.bai-ai-hist-del:hover {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #DC2626;
+}
+.bai-ai-hr {
+  border: none;
+  border-top: 1px solid #E2EAE3;
+  margin: 12px 0;
+}
+
+
 
 
 

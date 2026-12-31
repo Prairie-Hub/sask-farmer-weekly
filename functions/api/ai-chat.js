@@ -1711,6 +1711,46 @@ export async function onRequestGet(context) {
   });
 }
 
+async function deleteUserConversations(env, activeEmail, conversationId, clearAll) {
+  if (!env.SUBSCRIBERS_KV || !activeEmail || !EMAIL_RE.test(activeEmail)) {
+    return [];
+  }
+  const key = `conv:${activeEmail}`;
+  if (clearAll) {
+    await env.SUBSCRIBERS_KV.put(key, JSON.stringify([]));
+    return [];
+  }
+  const raw = await env.SUBSCRIBERS_KV.get(key);
+  let list = [];
+  if (raw) {
+    try { list = JSON.parse(raw); } catch { list = []; }
+  }
+  const next = Array.isArray(list) ? list.filter((c) => c && c.id !== conversationId) : [];
+  await env.SUBSCRIBERS_KV.put(key, JSON.stringify(next));
+  return next;
+}
+
+export async function onRequestDelete(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  const email = cleanText(url.searchParams.get('email') || '', 160).toLowerCase();
+  const headerEmail = cleanText(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
+  if (email && headerEmail && email !== headerEmail) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cannot modify another user\'s conversations.' }, 403);
+  }
+  const activeEmail = email || headerEmail;
+  if (!activeEmail || !EMAIL_RE.test(activeEmail)) {
+    return jsonResponse({ ok: true, conversations: [] });
+  }
+  const clearAll = url.searchParams.get('all') === '1' || url.searchParams.get('all') === 'true';
+  const conversationId = cleanText(url.searchParams.get('conversationId') || '', 80);
+  if (!clearAll && !conversationId) {
+    return jsonResponse({ ok: false, error: 'Provide conversationId or all=1.' }, 400);
+  }
+  const conversations = await deleteUserConversations(env, activeEmail, conversationId, clearAll);
+  return jsonResponse({ ok: true, conversations });
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const retrievedAt = new Date().toISOString();
@@ -1720,6 +1760,20 @@ export async function onRequestPost(context) {
     body = await request.json();
   } catch {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+
+  // Fallback POST actions for deleting one or all past chats (in case DELETE is blocked by a proxy)
+  if (body && (body.action === 'delete_conversation' || body.action === 'clear_conversations')) {
+    const reqEmail = cleanText(body.email || request.headers.get('X-Baler-User') || '', 160).toLowerCase();
+    const hdrEmail = cleanText(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
+    if (reqEmail && hdrEmail && reqEmail !== hdrEmail) {
+      return jsonResponse({ ok: false, error: 'Forbidden: user identity mismatch.' }, 403);
+    }
+    const activeEmail = reqEmail || hdrEmail;
+    const clearAll = body.action === 'clear_conversations';
+    const convId = cleanText(body.conversationId || '', 80);
+    const conversations = await deleteUserConversations(env, activeEmail, convId, clearAll);
+    return jsonResponse({ ok: true, conversations });
   }
 
   const attachments = sanitizeAttachments(body.attachments);

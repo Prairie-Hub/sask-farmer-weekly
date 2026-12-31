@@ -3227,5 +3227,26 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   border-color: rgba(245, 245, 244, 0.14) !important;
   color: #E2ECE5 !important;
 }
+:root[data-theme="dark"] .bai-ai-clear-btn {
+  color: #9FB0A5 !important;
+}
+:root[data-theme="dark"] .bai-ai-clear-btn:hover {
+  color: #FCA5A5 !important;
+  background: rgba(220, 38, 38, 0.18) !important;
+}
+:root[data-theme="dark"] #bai-ai-history-list .bai-ai-hist-del {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #9CA3AF !important;
+}
+:root[data-theme="dark"] #bai-ai-history-list .bai-ai-hist-del:hover {
+  background: rgba(220, 38, 38, 0.2) !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  color: #FCA5A5 !important;
+}
+:root[data-theme="dark"] .bai-ai-hr {
+  border-top-color: rgba(245, 245, 244, 0.14) !important;
+}
+
 
 
