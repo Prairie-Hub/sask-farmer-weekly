@@ -2298,7 +2298,7 @@ class TestFarmArchiveVault(unittest.TestCase):
         const fs = require('fs');
         let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
         src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
-        const mod = new Function(src + '\nreturn { sanitizeAiLatexReply, extractProfileUpdateProposal };')();
+        const mod = new Function(src + '\nreturn { sanitizeAiLatexReply, sanitizeHistory, extractProfileUpdateProposal, resolveProposalsWithHistory };')();
         const rawWithCard = [
           'Here is your **200-goat** breakdown ready for Prairie View Acres (soil pH < 6.5 is fine for forage):',
           '',
@@ -2320,7 +2320,24 @@ class TestFarmArchiveVault(unittest.TestCase):
           { soilZone: 'dark_brown', plots: [] },
           null
         );
-        console.log(JSON.stringify({ cleaned, proposal }));
+        const cleanHist = mod.sanitizeHistory([
+          { role: 'user', content: 'I have 200 goats alongside my cattle enterprise' },
+          {
+            role: 'assistant',
+            content: [
+              'Here is the goat breakdown I can save to Prairie View Acres:',
+              '- **Breeding Bucks:** 4 head (160 lb)',
+              '- **Adult Does:** 116 head (120 lb)',
+              '- **Teen Does:** 42 head (75 lb)',
+              '- **Teen Bucks/Wethers:** 18 head (75 lb)',
+              '- **Bottle Babies:** 20 head (35 lb)',
+              '<div class="baler-action-card"><button onclick="x()">Old Fake</button></div>',
+              'Would you like me to save these 200 goats to your portfolio?'
+            ].join('\n')
+          }
+        ]);
+        const yesRes = mod.resolveProposalsWithHistory('yes', cleanHist, { soilZone: 'dark_brown', plots: [] }, null, null);
+        console.log(JSON.stringify({ cleaned, proposal, cleanHist, yesProp: yesRes.proposedProfileUpdate }));
         """
         res = subprocess.run(["node", "-e", probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
         out = json.loads(res.stdout)
@@ -2341,6 +2358,14 @@ class TestFarmArchiveVault(unittest.TestCase):
         self.assertEqual(sum(g["headCount"] for g in groups), 200)
         self.assertTrue(all(g["species"] == "Goat" and g["animalClass"] == "custom" for g in groups))
         self.assertEqual(len(prop["changes"]), 5)
+
+        # Verify history scrubbing AND multi-turn "yes" recovery from bulleted summary
+        self.assertNotIn("baler-action-card", out["cleanHist"][1]["content"].lower())
+        yes_prop = out["yesProp"]
+        self.assertIsNotNone(yes_prop)
+        yes_groups = yes_prop["livestockPatch"]["addHerdGroups"]
+        self.assertEqual(len(yes_groups), 5)
+        self.assertEqual(sum(g["headCount"] for g in yes_groups), 200)
 
 
 if __name__ == "__main__":
