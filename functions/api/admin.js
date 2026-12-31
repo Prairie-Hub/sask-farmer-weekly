@@ -191,7 +191,7 @@ export async function onRequestGet(context) {
       ok: true,
       actor: auth.actor,
       storageConnected: false,
-      stats: { pendingQuotes: 0, pendingListings: 0, openReports: 0, aiEvents: 0 },
+      stats: { pendingQuotes: 0, pendingListings: 0, openReports: 0, aiEvents: 0, openFeedback: 0 },
       siteAnalytics: {
         todayDate: new Date().toISOString().slice(0, 10),
         todayEvents: 0,
@@ -211,16 +211,18 @@ export async function onRequestGet(context) {
       pendingListings: [],
       reports: [],
       aiEvents: [],
+      feedbackItems: [],
       auditLog: [],
     });
   }
 
-  const [qRaw, lRaw, rRaw, aiRaw, auRaw, siteAnalytics] = await Promise.all([
+  const [qRaw, lRaw, rRaw, aiRaw, auRaw, fbRaw, siteAnalytics] = await Promise.all([
     env.SUBSCRIBERS_KV.get('inputs:user_quotes'),
     env.SUBSCRIBERS_KV.get('directory:listings'),
     env.SUBSCRIBERS_KV.get('directory:reports'),
     env.SUBSCRIBERS_KV.get('logs:ai_events'),
     env.SUBSCRIBERS_KV.get('audit:admin_log'),
+    env.SUBSCRIBERS_KV.get('feedback:items'),
     buildSiteAnalytics(env.SUBSCRIBERS_KV),
   ]);
 
@@ -229,6 +231,7 @@ export async function onRequestGet(context) {
   const reports = rRaw ? JSON.parse(rRaw) : [];
   const aiEvents = aiRaw ? JSON.parse(aiRaw) : [];
   const auditLog = auRaw ? JSON.parse(auRaw) : [];
+  const feedbackItems = fbRaw ? JSON.parse(fbRaw) : [];
 
   return jsonResponse({
     ok: true,
@@ -239,6 +242,7 @@ export async function onRequestGet(context) {
       pendingListings: listings.filter((x) => x.moderationStatus === 'pending_review').length,
       openReports: reports.length,
       aiEvents: aiEvents.length,
+      openFeedback: feedbackItems.filter((x) => !x.status || x.status === 'new').length,
     },
     siteAnalytics,
     subscriptionConfig,
@@ -246,6 +250,7 @@ export async function onRequestGet(context) {
     pendingListings: listings.slice(0, 50),
     reports: reports.slice(0, 50),
     aiEvents: aiEvents.slice(0, 50),
+    feedbackItems: feedbackItems.slice(0, 50),
     auditLog: auditLog.slice(0, 50),
   });
 }
@@ -294,6 +299,19 @@ export async function onRequestPost(context) {
     await env.SUBSCRIBERS_KV.put('inputs:user_quotes', JSON.stringify(list));
     await appendAuditLog(env, auth.actor, 'moderate_quote', targetId, `Decision: ${decision}`);
     return jsonResponse({ ok: true, quote: item });
+  }
+
+  if (action === 'moderate_feedback' && targetId && ['reviewed', 'planned', 'resolved', 'archived'].includes(decision)) {
+    const raw = await env.SUBSCRIBERS_KV.get('feedback:items');
+    const list = raw ? JSON.parse(raw) : [];
+    const item = list.find((x) => x.id === targetId);
+    if (!item) return jsonResponse({ ok: false, error: 'Feedback item not found.' }, 404);
+    item.status = decision;
+    item.reviewedBy = auth.actor;
+    item.reviewedAt = new Date().toISOString();
+    await env.SUBSCRIBERS_KV.put('feedback:items', JSON.stringify(list));
+    await appendAuditLog(env, auth.actor, 'moderate_feedback', targetId, `Status: ${decision}`);
+    return jsonResponse({ ok: true, feedback: item });
   }
 
   if (action === 'set_user_plan' && body.userEmail && ['free', 'pro', 'business'].includes(body.planId)) {

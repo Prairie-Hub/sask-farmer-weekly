@@ -2367,6 +2367,69 @@ class TestFarmArchiveVault(unittest.TestCase):
         self.assertEqual(len(yes_groups), 5)
         self.assertEqual(sum(g["headCount"] for g in yes_groups), 200)
 
+    def test_farmer_feedback_submit_member_history_and_admin_moderation(self) -> None:
+        out = run_api_steps(
+            [
+                # 0: Unauthenticated GET /api/feedback -> 401
+                {"handler": "feedback", "method": "GET"},
+                # 1: Too short message -> 400
+                {"handler": "feedback", "method": "POST", "body": {"rating": 5, "category": "feature_idea", "message": "hi"}},
+                # 2: Signed-in farmer submits feedback -> 201
+                {
+                    "handler": "feedback",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {
+                        "rating": 5,
+                        "category": "farm_portfolio",
+                        "name": "Prairie View Acres",
+                        "message": "Love the new livestock breakdown and live profile panel beside Baler AI chat!",
+                    },
+                },
+                # 3: Signed-in farmer fetches own feedback history -> sees 1 item
+                {"handler": "feedback", "method": "GET", "asSessionEmail": "grower@saskfarm.ca"},
+                # 4: Different signed-in farmer fetches own history -> sees 0 items (isolated)
+                {"handler": "feedback", "method": "GET", "asSessionEmail": "other@saskfarm.ca"},
+                # 5: Admin GET /api/admin -> sees openFeedback=1 & feedbackItems
+                {"handler": "admin", "method": "GET", "asSessionEmail": "admin@balertwine.ca"},
+            ],
+            env={"ADMIN_EMAILS": "admin@balertwine.ca"},
+        )
+        r = out["results"]
+        self.assertEqual(r[0]["status"], 401)
+        self.assertEqual(r[1]["status"], 400)
+        self.assertEqual(r[2]["status"], 201)
+        fb = r[2]["body"]["feedback"]
+        self.assertTrue(fb["verifiedMember"])
+        self.assertEqual(fb["email"], "grower@saskfarm.ca")
+        self.assertEqual(fb["status"], "new")
+        self.assertEqual(r[3]["status"], 200)
+        self.assertEqual(len(r[3]["body"]["items"]), 1)
+        self.assertEqual(r[4]["status"], 200)
+        self.assertEqual(len(r[4]["body"]["items"]), 0)
+        self.assertEqual(r[5]["status"], 200)
+        self.assertEqual(r[5]["body"]["stats"]["openFeedback"], 1)
+        self.assertEqual(len(r[5]["body"]["feedbackItems"]), 1)
+
+        # Admin marks feedback as "planned" -> 200 & reflected in farmer's history
+        out2 = run_api_steps(
+            [
+                {
+                    "handler": "admin",
+                    "method": "POST",
+                    "asSessionEmail": "admin@balertwine.ca",
+                    "body": {"action": "moderate_feedback", "targetId": fb["id"], "decision": "planned"},
+                },
+                {"handler": "feedback", "method": "GET", "asSessionEmail": "grower@saskfarm.ca"},
+            ],
+            kv_initial=out["kv"],
+            env={"ADMIN_EMAILS": "admin@balertwine.ca"},
+        )
+        r2 = out2["results"]
+        self.assertEqual(r2[0]["status"], 200)
+        self.assertEqual(r2[0]["body"]["feedback"]["status"], "planned")
+        self.assertEqual(r2[1]["body"]["items"][0]["status"], "planned")
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])

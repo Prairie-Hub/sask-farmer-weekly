@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-22e0dc32" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-08042cad" />
   <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-f9051ce0" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -4755,6 +4755,64 @@
               </div>
             </aside>
           </div>
+
+          <div class="sub-card bai-feedback-card" id="bai-feedback-panel" style="margin-top:20px;">
+            <div class="bai-feedback-head">
+              <div>
+                <span class="badge badge-primary">Built with Saskatchewan Farmers</span>
+                <h3 style="margin:8px 0 4px;font-family:var(--font-serif);color:var(--pine);">Share Feedback, Bug Reports &amp; Feature Ideas</h3>
+                <p style="margin:0;color:var(--muted);font-size:0.9rem;line-height:1.45;">Spot a missing crop bid, calculator tweak, or idea that would save time in the shop or tractor cab? Send it straight to the Baler Twine team.</p>
+              </div>
+            </div>
+            <form id="bai-feedback-form" class="sub-form" style="margin-top:14px;">
+              <div class="bai-fb-top-row">
+                <div class="sub-field">
+                  <label>Overall Experience</label>
+                  <div class="bai-star-row" id="bai-fb-stars" role="radiogroup" aria-label="Experience rating">
+                    <button type="button" class="bai-star-btn" data-fb-rating="1" aria-label="1 star" aria-checked="false" role="radio">&#9733;</button>
+                    <button type="button" class="bai-star-btn" data-fb-rating="2" aria-label="2 stars" aria-checked="false" role="radio">&#9733;</button>
+                    <button type="button" class="bai-star-btn" data-fb-rating="3" aria-label="3 stars" aria-checked="false" role="radio">&#9733;</button>
+                    <button type="button" class="bai-star-btn" data-fb-rating="4" aria-label="4 stars" aria-checked="false" role="radio">&#9733;</button>
+                    <button type="button" class="bai-star-btn is-active" data-fb-rating="5" aria-label="5 stars" aria-checked="true" role="radio">&#9733;</button>
+                    <span id="bai-fb-rating-lbl" class="bai-fb-rating-lbl">5 / 5 &middot; Great</span>
+                  </div>
+                </div>
+                <div class="sub-field">
+                  <label for="bai-fb-category">Topic</label>
+                  <select id="bai-fb-category" name="category">
+                    <option value="feature_idea" selected>New Feature Idea</option>
+                    <option value="baler_ai">Baler AI Chat</option>
+                    <option value="farm_portfolio">Farm Portfolio &amp; 5-Year Archive</option>
+                    <option value="markets">Grain &amp; Cattle Markets</option>
+                    <option value="weather">Weather &amp; Radar</option>
+                    <option value="calculators">Economics &amp; Calculators</option>
+                    <option value="bug_report">Bug or Data Issue</option>
+                    <option value="general">General Feedback</option>
+                  </select>
+                </div>
+              </div>
+              <div class="sub-field">
+                <label for="bai-fb-message">Your Feedback <span style="color:var(--muted);font-weight:400;">(min 5 characters)</span></label>
+                <textarea id="bai-fb-message" rows="3" maxlength="1500" required placeholder="Tell us what's working well, what felt clunky, or what feature you want next on Baler Twine..."></textarea>
+              </div>
+              <div class="sub-field-row">
+                <div class="sub-field">
+                  <label for="bai-fb-name">Your Name / Farm <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+                  <input id="bai-fb-name" type="text" maxlength="80" placeholder="e.g. Prairie View Acres" />
+                </div>
+                <div class="sub-field">
+                  <label for="bai-fb-email">Email for Follow-Up <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+                  <input id="bai-fb-email" type="email" maxlength="120" placeholder="Auto-filled when signed in" />
+                </div>
+              </div>
+              <div id="bai-fb-status" class="sub-feedback hidden" role="status" aria-live="polite"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <span style="font-size:12px;color:var(--muted);">Reviewed directly by the Baler Twine team &mdash; never shared publicly.</span>
+                <button type="submit" id="bai-fb-submit" class="btn btn-primary" style="padding:10px 20px;">Send Feedback</button>
+              </div>
+            </form>
+            <div id="bai-fb-history-wrap" class="bai-fb-history-wrap hidden"></div>
+          </div>
         </div>
       </section>
       <!-- Page: Ask Baler AI (Gemini-Powered Saskatchewan Farm Assistant) -->
@@ -4838,6 +4896,9 @@
                 </form>
               </div>
             </div>
+
+            <div id="bai-ai-peek-backdrop" class="bai-ai-peek-backdrop hidden" aria-hidden="true"></div>
+            <aside id="bai-ai-profile-peek" class="bai-ai-profile-peek hidden" aria-label="Live Farm Profile Panel"></aside>
           </div>
         </div>
       </section>
@@ -5862,7 +5923,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-5aace782"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-973e4552"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-bef15ed8"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>

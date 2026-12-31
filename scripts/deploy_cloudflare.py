@@ -298,6 +298,7 @@ REQUIRED_API_ROUTES = (
     "/api/directory",
     "/api/farm-archive",
     "/api/farms",
+    "/api/feedback",
     "/api/google-auth",
     "/api/inputs",
     "/api/login",
