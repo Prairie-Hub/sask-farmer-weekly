@@ -8976,6 +8976,10 @@
         currentMember = null;
         try {
           localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem('baler_ai_farms_v1');
+          localStorage.removeItem('baler_ai_active_farm_v1');
+          localStorage.removeItem('baler_ai_scenarios_v1');
+          localStorage.removeItem('baler_ai_conversations_v1');
         } catch { /* ignore */ }
         clearFeedback(memberFeedback);
         renderState();
