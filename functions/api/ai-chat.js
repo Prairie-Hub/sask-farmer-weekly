@@ -870,7 +870,16 @@ function sanitizeHistory(rawHistory) {
     if (!item || typeof item !== 'object') continue;
     const role = item.role === 'assistant' ? 'assistant' : (item.role === 'user' ? 'user' : null);
     if (!role) continue;
-    const rawContent = role === 'assistant' ? stripHallucinatedRawHtml(item.content || '') : String(item.content || '');
+    let rawContent = role === 'assistant' ? stripHallucinatedRawHtml(item.content || '') : String(item.content || '');
+    if (role === 'assistant') {
+      // Remove stale deflection sentences from older turns so Gemini doesn't keep repeating "I lack permissions"
+      rawContent = rawContent
+        .replace(/[^.\n]*(?:don['’]?t|do not|lack)\s+(?:have\s+)?(?:direct\s+)?(?:backend\s+)?(?:database\s+)?permissions?[^.\n]*\.?/gi, '')
+        .replace(/[^.\n]*didn['’]?t\s+automatically\s+change\s+your\s+profile\s+database[^.\n]*\.?/gi, '')
+        .replace(/[^.\n]*head\s+(?:right\s+)?into\s+your\s+\*{0,2}farm\s+portfolio\*{0,2}\s+settings[^.\n]*\.?/gi, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
     const content = cleanText(rawContent, 1400);
     if (!content) continue;
     out.push({ role, content });
@@ -880,8 +889,8 @@ function sanitizeHistory(rawHistory) {
 
 function isAffirmativeFollowUp(message) {
   const t = String(message || '').trim().replace(/[.!?]+$/g, '');
-  if (!t || t.length > 110) return false;
-  return /^(?:(?:yes|yeah|yep|yup|sure|ok|okay|please)[,\s]+)?(?:yes|yeah|yep|yup|sure|ok|okay|please|go\s+ahead|do\s+it|do\s+that|apply(?:\s+(?:it|that|this|them|those|the\s+changes?|to\s+(?:my|the)\s+(?:profile|portfolio|archive)))?|make\s+(?:that|this|the)\s+(?:change|update)|try\s+again|send(?:\s+(?:it|the\s+card|again))?|show(?:\s+(?:me\s+)?the\s+card)?|resend|save(?:\s+(?:it|them|that|this|those|changes?|to\s+(?:my|the)\s+(?:profile|portfolio|archive)))?|add(?:\s+(?:it|them|that|this|those|to\s+(?:my|the)\s+(?:profile|portfolio|archive)))?|put\s+(?:it|them|that|those)\s+(?:in|into)\s+(?:my|the)\s+(?:profile|portfolio)|update(?:\s+(?:it|them|that|this|profile|portfolio|archive|(?:my|the)\s+(?:farm\s+)?(?:profile|portfolio|archive|livestock|herd|goats?|cattle|plots?)))?|fix(?:\s+(?:it|that|(?:my|the)\s+(?:profile|portfolio|livestock|herd|goats?)))?|confirm|sounds\s+good|looks\s+good|that\s+looks\s+(?:good|right)|let'?s\s+do\s+it|please\s+do|yes\s+please|yeah\s+please)(?:\s+(?:now|please|for\s+me|right\s+now|in\s+(?:my|the)\s+(?:profile|portfolio)))?$/i.test(t);
+  if (!t || t.length > 115) return false;
+  return /^(?:(?:yes|yeah|yep|yup|sure|ok|okay|please|can\s+you|could\s+you|go\s+ahead\s+and|try)[,\s]+)?(?:yes|yeah|yep|yup|sure|ok|okay|please|go\s+ahead|do\s+it|do\s+that|apply(?:\s+(?:it|that|this|them|those|the\s+changes?|to\s+(?:my|the)\s+(?:profile|portfolio|archive)))?|make\s+(?:that|this|the)\s+(?:change|update|edit)|try\s+again|send(?:\s+(?:it|the\s+card|again))?|show(?:\s+(?:me\s+)?the\s+card)?|resend|save(?:\s+(?:it|them|that|this|those|changes?|to\s+(?:my|the)\s+(?:profile|portfolio|archive)))?|add(?:\s+(?:it|them|that|this|those|to\s+(?:my|the)\s+(?:profile|portfolio|archive)))?|put\s+(?:it|them|that|those)\s+(?:in|into)\s+(?:my|the)\s+(?:profile|portfolio)|swap(?:\s+(?:it|them|that|those)(?:\s+in)?)?|edit(?:ing)?(?:\s+(?:it|them|that|this|profile|portfolio|(?:my|the)\s+(?:farm\s+)?(?:profile|portfolio|livestock|herd|goats?|cattle|plots?)))?|chang(?:e|ing)(?:\s+(?:it|them|that|this|(?:my|the)\s+(?:farm\s+)?(?:profile|portfolio|livestock|herd|goats?|cattle|plots?)))?|updat(?:e|ing)(?:\s+(?:it|them|that|this|profile|portfolio|archive|(?:my|the)\s+(?:farm\s+)?(?:profile|portfolio|archive|livestock|herd|goats?|cattle|plots?)))?|fix(?:ing)?(?:\s+(?:it|that|(?:my|the)\s+(?:profile|portfolio|livestock|herd|goats?)))?|confirm|sounds\s+good|looks\s+good|that\s+looks\s+(?:good|right)|let'?s\s+do\s+it|please\s+do|yes\s+please|yeah\s+please)(?:\s+(?:now|please|for\s+me|right\s+now|again|in\s+(?:my|the)\s+(?:profile|portfolio)))?$/i.test(t);
 }
 
 function resolveProposalsWithHistory(message, history, farmCtx, equipCtx, archiveCtx) {
@@ -890,7 +899,7 @@ function resolveProposalsWithHistory(message, history, farmCtx, equipCtx, archiv
   let proposedArchiveUpdate = (archiveCheck && !archiveCheck.blockedDelete) ? archiveCheck : null;
   let proposedProfileUpdate = proposedArchiveUpdate || (archiveDeleteBlocked ? null : extractProfileUpdateProposal(message, farmCtx, equipCtx));
 
-  const recentHist = Array.isArray(history) ? history.slice(-8) : [];
+  const recentHist = Array.isArray(history) ? history.slice(-10) : [];
 
   // If the current turn produced a single generic livestock group (e.g. "add those 200 goats"),
   // upgrade it if recent history already contains the detailed multi-subgroup breakdown for the same species.
@@ -3049,6 +3058,394 @@ function extractChoicePromptFromReply(rawText) {
   return { cleanedText, choicePrompt };
 }
 
+function extractProfileUpdateBlockFromReply(rawText, farmCtx) {
+  let proposal = null;
+  const activeCropYear = Math.round(Number(farmCtx && farmCtx.cropYear) || 2026);
+  const cleanedText = String(rawText || '').replace(/```(?:baler-profile-update|profile-update)\s*\n([\s\S]*?)```/gi, (_, jsonBody) => {
+    try {
+      const parsed = JSON.parse(String(jsonBody || '').trim());
+      if (!parsed || typeof parsed !== 'object') return '';
+      // HARD ARCHIVE FIREWALL: Never allow archive mutations through active-year profile updates
+      delete parsed.archive;
+      delete parsed.archiveUpdate;
+      delete parsed.deleteArchive;
+      delete parsed.farmArchive;
+
+      const changes = [];
+      let livestockPatch = null;
+      let offFarmPatch = null;
+      const patch = {};
+      if (parsed.patch && typeof parsed.patch === 'object') {
+        delete parsed.patch.archive;
+        delete parsed.patch.archiveUpdate;
+        delete parsed.patch.deleteArchive;
+        delete parsed.patch.farmArchive;
+      }
+
+      // --- SECTION 3: Livestock Herd (add/replace/remove ANY species/group) ---
+      if (parsed.livestockPatch && typeof parsed.livestockPatch === 'object') {
+        const lpIn = parsed.livestockPatch;
+        const lp = {};
+        if (lpIn.enabled === false) {
+          lp.enabled = false;
+          changes.push({ label: 'Livestock Sleeve', before: 'Enabled', after: 'Disabled' });
+        } else {
+          lp.enabled = true;
+          if (lpIn.premisesId != null && cleanText(lpIn.premisesId, 40)) {
+            lp.premisesId = cleanText(lpIn.premisesId, 40);
+            changes.push({ label: 'SK Premises ID', before: 'Current', after: lp.premisesId });
+          }
+          if (lpIn.pastureAcres != null && Number.isFinite(Number(lpIn.pastureAcres)) && Number(lpIn.pastureAcres) >= 0) {
+            lp.pastureAcres = Math.min(500000, Math.round(Number(lpIn.pastureAcres)));
+            changes.push({ label: 'Pasture Acres', before: 'Current', after: `${lp.pastureAcres.toLocaleString()} ac` });
+          }
+          if (lpIn.hayAcres != null && Number.isFinite(Number(lpIn.hayAcres)) && Number(lpIn.hayAcres) >= 0) {
+            lp.hayAcres = Math.min(500000, Math.round(Number(lpIn.hayAcres)));
+            changes.push({ label: 'Hay Acres', before: 'Current', after: `${lp.hayAcres.toLocaleString()} ac` });
+          }
+          if (lpIn.winterFeedDays != null && Number.isFinite(Number(lpIn.winterFeedDays))) {
+            lp.winterFeedDays = Math.min(365, Math.max(30, Math.round(Number(lpIn.winterFeedDays))));
+            changes.push({ label: 'Winter Feed Days', before: 'Current', after: `${lp.winterFeedDays} days` });
+          }
+          if (lpIn.replaceSpecies) {
+            const rs = cleanText(lpIn.replaceSpecies, 40);
+            if (rs) lp.replaceSpecies = rs;
+          }
+          if (Array.isArray(lpIn.removeGroups) && lpIn.removeGroups.length) {
+            const remList = lpIn.removeGroups.map((x) => cleanText(x, 60)).filter(Boolean).slice(0, 12);
+            if (remList.length) {
+              lp.removeGroups = remList;
+              remList.forEach((rn) => {
+                changes.push({ label: `Livestock · ${rn}`, before: 'Active Group', after: 'Remove Group' });
+              });
+            }
+          }
+          const rawGroups = Array.isArray(lpIn.addHerdGroups)
+            ? lpIn.addHerdGroups
+            : (lpIn.addHerdGroup && typeof lpIn.addHerdGroup === 'object' ? [lpIn.addHerdGroup] : []);
+          const cleanGroups = [];
+          const validClasses = new Set(['cow', 'bull', 'calf', 'replacement_heifer', 'cull_cow', 'backgrounder', 'fed_cattle', 'custom']);
+          for (const g of rawGroups.slice(0, 16)) {
+            if (!g || typeof g !== 'object') continue;
+            const hd = Math.min(50000, Math.max(1, Math.round(Number(g.headCount) || 0)));
+            if (!Number.isFinite(hd) || hd <= 0) continue;
+            const rawCls = String(g.animalClass || '').toLowerCase();
+            const cls = rawCls === 'feedlot' ? 'fed_cattle' : (validClasses.has(rawCls) ? rawCls : 'custom');
+            const sp = cleanText(g.species || (cls === 'custom' ? (lp.replaceSpecies || 'Livestock') : 'Cattle'), 40) || 'Cattle';
+            const nm = cleanText(g.name || sp, 60) || sp;
+            const sexRaw = String(g.sex || '').toLowerCase();
+            const sex = ['cow', 'bull', 'steer', 'heifer', 'mixed', 'other'].includes(sexRaw)
+              ? sexRaw
+              : (/\b(?:does?|doelings?|nannies|ewes?|sows?|gilts?|hens?|cows?|heifers?|mares?)\b/i.test(nm) ? 'cow' : (/\b(?:bucks?|bucklings?|wethers?|billies|rams?|boars?|bulls?|steers?|geldings?)\b/i.test(nm) ? 'bull' : 'other'));
+            const wt = Math.min(3200, Math.max(1, Math.round(Number(g.weightLb) || (/kid|lamb|bab|calf/i.test(nm) ? 45 : 120))));
+            const role = String(g.role || '').toLowerCase() === 'breeding' ? 'breeding' : 'market';
+            const ageMo = Math.min(240, Math.max(1, Math.round(Number(g.ageMonths) || (/kid|lamb|bab|calf/i.test(nm) ? 4 : 24))));
+            const saleMo = Math.min(12, Math.max(1, Math.round(Number(g.saleMonth) || 10)));
+            const priceUnit = String(g.priceUnit || '').toLowerCase() === 'lb' ? 'lb' : 'head';
+            const grpObj = {
+              animalClass: cls,
+              species: sp,
+              name: nm,
+              headCount: hd,
+              sex,
+              sexSplits: null,
+              priceUnit,
+              weightLb: wt,
+              ageMonths: ageMo,
+              role,
+              saleMonth: saleMo,
+              registrationNumber: cleanText(g.registrationNumber || '', 48),
+              appendNew: true,
+            };
+            if (g.pricePerHead != null && Number.isFinite(Number(g.pricePerHead)) && Number(g.pricePerHead) > 0) {
+              grpObj.pricePerHead = Math.min(100000, Math.round(Number(g.pricePerHead) * 100) / 100);
+              grpObj.priceUnit = 'head';
+            }
+            if (g.pricePerLb != null && Number.isFinite(Number(g.pricePerLb)) && Number(g.pricePerLb) > 0) {
+              grpObj.pricePerLb = Math.min(25, Math.round(Number(g.pricePerLb) * 100) / 100);
+              grpObj.priceUnit = 'lb';
+            }
+            cleanGroups.push(grpObj);
+            changes.push({
+              label: `${sp} · ${nm}`,
+              before: lp.replaceSpecies ? `Replace ${lp.replaceSpecies}` : 'Add / Update Group',
+              after: `${hd.toLocaleString()} head (~${wt} lb)${grpObj.pricePerHead ? ` · $${grpObj.pricePerHead}/hd` : (grpObj.pricePerLb ? ` · $${grpObj.pricePerLb}/lb` : '')}`,
+            });
+          }
+          if (cleanGroups.length) {
+            lp.addHerdGroups = cleanGroups;
+          }
+        }
+        if (
+          lp.enabled === false
+          || lp.addHerdGroups
+          || lp.removeGroups
+          || lp.pastureAcres != null
+          || lp.hayAcres != null
+          || lp.winterFeedDays != null
+          || lp.premisesId != null
+        ) {
+          livestockPatch = lp;
+        }
+      }
+
+      // --- SECTIONS 1, 2, 4, 6: Identity, Crops/Plots, Grain Bins, Costs/Machinery/Balance Sheet ---
+      if (parsed.patch && typeof parsed.patch === 'object') {
+        const pIn = parsed.patch;
+        // Section 1: Identity & Soil
+        if (pIn.farmName && cleanText(pIn.farmName, 90)) {
+          patch.farmName = cleanText(pIn.farmName, 90);
+          changes.push({ label: 'Farm Name', before: (farmCtx && farmCtx.farmName) || 'Current', after: patch.farmName });
+        }
+        if (pIn.cropYear != null && Number.isFinite(Number(pIn.cropYear))) {
+          const cy = Math.min(2030, Math.max(2025, Math.round(Number(pIn.cropYear))));
+          patch.cropYear = cy;
+          changes.push({ label: 'Active Crop Year', before: `${activeCropYear}`, after: `${cy}` });
+        }
+        if (pIn.soilZone && ['brown', 'dark_brown', 'black', 'grey', 'gray'].includes(String(pIn.soilZone).toLowerCase())) {
+          const z = String(pIn.soilZone).toLowerCase() === 'gray' ? 'grey' : String(pIn.soilZone).toLowerCase();
+          patch.soilZone = z;
+          changes.push({ label: 'Soil Zone', before: (farmCtx && farmCtx.soilZone) || 'Current', after: z });
+        }
+        if (pIn.location && cleanText(pIn.location, 90)) {
+          patch.location = cleanText(pIn.location, 90);
+          changes.push({ label: 'Location', before: (farmCtx && farmCtx.location) || 'Current', after: patch.location });
+        }
+        if (pIn.landRentPerAcre != null && Number.isFinite(Number(pIn.landRentPerAcre)) && Number(pIn.landRentPerAcre) >= 0) {
+          patch.landRentPerAcre = Math.min(1000, Math.round(Number(pIn.landRentPerAcre) * 100) / 100);
+          changes.push({ label: 'Cash Land Rent', before: 'Current', after: `$${patch.landRentPerAcre}/ac` });
+        }
+        if (pIn.otherExpensesPerAcre != null && Number.isFinite(Number(pIn.otherExpensesPerAcre)) && Number(pIn.otherExpensesPerAcre) >= 0) {
+          patch.otherExpensesPerAcre = Math.min(1000, Math.round(Number(pIn.otherExpensesPerAcre) * 100) / 100);
+          changes.push({ label: 'Other Operating Expenses', before: 'Current', after: `$${patch.otherExpensesPerAcre}/ac` });
+        }
+        if (pIn.machinery != null && cleanText(pIn.machinery, 180)) {
+          patch.machinery = cleanText(pIn.machinery, 180);
+          changes.push({ label: 'Machinery Fleet', before: 'Current', after: patch.machinery });
+        }
+        if (pIn.locAprPct != null && Number.isFinite(Number(pIn.locAprPct)) && Number(pIn.locAprPct) >= 0 && Number(pIn.locAprPct) <= 30) {
+          patch.locAprPct = Math.round(Number(pIn.locAprPct) * 100) / 100;
+          changes.push({ label: 'Operating LOC APR', before: 'Current', after: `${patch.locAprPct}%` });
+        }
+
+        // Whole-farm Soil Test baseline
+        if (pIn.soilTest && typeof pIn.soilTest === 'object') {
+          const stOut = {};
+          const validLvl = new Set(['low', 'medium', 'high']);
+          const validMoist = new Set(['dry', 'adequate', 'wet']);
+          if (pIn.soilTest.residualNLbAc != null && Number.isFinite(Number(pIn.soilTest.residualNLbAc)) && Number(pIn.soilTest.residualNLbAc) >= 0) {
+            stOut.residualNLbAc = Math.min(250, Math.round(Number(pIn.soilTest.residualNLbAc)));
+          }
+          if (validLvl.has(String(pIn.soilTest.phosphorusLevel || '').toLowerCase())) {
+            stOut.phosphorusLevel = String(pIn.soilTest.phosphorusLevel).toLowerCase();
+          }
+          if (validLvl.has(String(pIn.soilTest.sulphurLevel || '').toLowerCase())) {
+            stOut.sulphurLevel = String(pIn.soilTest.sulphurLevel).toLowerCase();
+          }
+          if (validMoist.has(String(pIn.soilTest.fieldMoisture || '').toLowerCase())) {
+            stOut.fieldMoisture = String(pIn.soilTest.fieldMoisture).toLowerCase();
+          }
+          if (Object.keys(stOut).length) {
+            patch.soilTest = stOut;
+            changes.push({
+              label: 'Soil Test Baseline',
+              before: 'Current',
+              after: Object.entries(stOut).map(([k, v]) => `${k}: ${v}`).join(' · '),
+            });
+          }
+        }
+
+        // Balance Sheet & Debt Service
+        if (pIn.balanceSheet && typeof pIn.balanceSheet === 'object') {
+          const bsIn = pIn.balanceSheet;
+          const bsOut = {};
+          const bsCaps = {
+            ownedLandValuePerAc: [25000, '$/ac'],
+            machineryValue: [25000000, '$'],
+            operatingLocLimit: [10000000, '$'],
+            locAprPct: [30, '%'],
+            termDebtTotal: [50000000, '$'],
+            annualDebtService: [5000000, '$/yr'],
+          };
+          const bsLabels = {
+            ownedLandValuePerAc: 'Owned Land Value',
+            machineryValue: 'Machinery Value',
+            operatingLocLimit: 'Operating LOC Limit',
+            locAprPct: 'Operating LOC APR',
+            termDebtTotal: 'Total Term Debt',
+            annualDebtService: 'Annual Debt Service',
+          };
+          for (const [key, [cap, unit]] of Object.entries(bsCaps)) {
+            if (bsIn[key] != null && Number.isFinite(Number(bsIn[key])) && Number(bsIn[key]) >= 0) {
+              const v = key === 'locAprPct'
+                ? Math.min(cap, Math.round(Number(bsIn[key]) * 100) / 100)
+                : Math.min(cap, Math.round(Number(bsIn[key])));
+              bsOut[key] = v;
+              const fmtVal = unit === '%' ? `${v}%` : (unit === '$/ac' ? `$${v.toLocaleString()}/ac` : (unit === '$/yr' ? `$${v.toLocaleString()}/yr` : `$${v.toLocaleString()}`));
+              changes.push({ label: bsLabels[key], before: 'Current', after: fmtVal });
+            }
+          }
+          if (Object.keys(bsOut).length) patch.balanceSheet = bsOut;
+        }
+
+        // Section 2: Crops & Land Plots (removePlots + plotUpdates)
+        if (Array.isArray(pIn.removePlots) && pIn.removePlots.length) {
+          const remPlots = pIn.removePlots
+            .map((x) => (typeof x === 'number' && Number.isInteger(x) && x >= 0 ? x : cleanText(x, 80)))
+            .filter((x) => x !== '' && x != null)
+            .slice(0, 12);
+          if (remPlots.length) {
+            patch.removePlots = remPlots;
+            remPlots.forEach((rp) => {
+              changes.push({ label: `Plot · ${typeof rp === 'number' ? `Plot ${rp + 1}` : rp}`, before: 'Active Plot', after: 'Remove Plot' });
+            });
+          }
+        }
+        if (Array.isArray(pIn.plotUpdates) && pIn.plotUpdates.length) {
+          const cleanUps = [];
+          const existingPlots = Array.isArray(farmCtx && farmCtx.plots) ? farmCtx.plots : [];
+          const validOwn = new Set(['owned', 'rented', 'split']);
+          const validMoist = new Set(['dry', 'adequate', 'wet']);
+          const validMethods = new Set(['side_band', 'mid_row', 'seed_placed', 'broadcast', 'anhydrous', 'fall_nh3', 'split_n']);
+          for (const u of pIn.plotUpdates.slice(0, 16)) {
+            if (!u || typeof u !== 'object') continue;
+            const cu = {};
+            if (u.plotIndex != null && Number.isInteger(Number(u.plotIndex)) && Number(u.plotIndex) >= 0) cu.plotIndex = Number(u.plotIndex);
+            if (u.crop) cu.crop = cleanText(u.crop, 60);
+            if (u.plotName) cu.plotName = cleanText(u.plotName, 80);
+            if (u.acres != null && Number.isFinite(Number(u.acres)) && Number(u.acres) > 0) cu.acres = Math.min(500000, Math.round(Number(u.acres)));
+            if (u.ownershipType && validOwn.has(String(u.ownershipType).toLowerCase())) cu.ownershipType = String(u.ownershipType).toLowerCase();
+            if (u.ownedAcres != null && Number.isFinite(Number(u.ownedAcres)) && Number(u.ownedAcres) >= 0) cu.ownedAcres = Math.min(500000, Math.round(Number(u.ownedAcres)));
+            if (u.rentedAcres != null && Number.isFinite(Number(u.rentedAcres)) && Number(u.rentedAcres) >= 0) cu.rentedAcres = Math.min(500000, Math.round(Number(u.rentedAcres)));
+            if (u.rentPerAcre != null && Number.isFinite(Number(u.rentPerAcre)) && Number(u.rentPerAcre) >= 0) cu.rentPerAcre = Math.min(1000, Math.round(Number(u.rentPerAcre) * 100) / 100);
+            if (u.expectedYield != null && Number.isFinite(Number(u.expectedYield)) && Number(u.expectedYield) > 0) cu.expectedYield = Math.min(5000, Math.round(Number(u.expectedYield) * 100) / 100);
+            if (u.targetPrice != null && Number.isFinite(Number(u.targetPrice)) && Number(u.targetPrice) > 0) cu.targetPrice = Math.min(5000, Math.round(Number(u.targetPrice) * 100) / 100);
+            if (u.residualNLbAc != null && Number.isFinite(Number(u.residualNLbAc)) && Number(u.residualNLbAc) >= 0) cu.residualNLbAc = Math.min(250, Math.round(Number(u.residualNLbAc)));
+            if (u.fieldMoisture && validMoist.has(String(u.fieldMoisture).toLowerCase())) cu.fieldMoisture = String(u.fieldMoisture).toLowerCase();
+            if (u.applicationMethod && validMethods.has(String(u.applicationMethod).toLowerCase())) {
+              const am = String(u.applicationMethod).toLowerCase();
+              cu.applicationMethod = am === 'anhydrous' ? 'fall_nh3' : (am === 'mid_row' ? 'side_band' : am);
+            }
+            if (Object.keys(cu).length >= 2 || cu.targetPrice != null || cu.expectedYield != null || cu.acres != null || cu.rentPerAcre != null || cu.residualNLbAc != null) {
+              cleanUps.push(cu);
+              const prevP = cu.plotIndex != null
+                ? existingPlots[cu.plotIndex]
+                : existingPlots.find((ep) => (cu.plotName && String(ep.plotName || '').toLowerCase().includes(cu.plotName.toLowerCase())) || (cu.crop && String(ep.crop || '').toLowerCase().includes(cu.crop.toLowerCase())));
+              const lbl = cu.plotName || (prevP && prevP.plotName) || cu.crop || `Plot ${(cu.plotIndex || 0) + 1}`;
+              const descParts = [];
+              if (cu.acres != null) descParts.push(`${cu.acres.toLocaleString()} ac`);
+              if (cu.ownershipType) descParts.push(cu.ownershipType);
+              if (cu.rentPerAcre != null) descParts.push(`$${cu.rentPerAcre}/ac rent`);
+              if (cu.expectedYield != null) descParts.push(`${cu.expectedYield} bu/ac`);
+              if (cu.targetPrice != null) descParts.push(`$${cu.targetPrice}/bu`);
+              if (cu.residualNLbAc != null) descParts.push(`${cu.residualNLbAc} lb res N`);
+              if (cu.fieldMoisture) descParts.push(`${cu.fieldMoisture} moisture`);
+              changes.push({ label: `Plot · ${lbl}`, before: prevP ? `${prevP.crop || ''} (${prevP.acres || 0} ac)` : 'Add / Update Plot', after: descParts.join(' · ') || cu.crop || 'Updated' });
+            }
+          }
+          if (cleanUps.length) patch.plotUpdates = cleanUps;
+        }
+
+        // Section 4: Grain Bins & % Sold (inventoryUpdates + removeInventory)
+        if (Array.isArray(pIn.removeInventory) && pIn.removeInventory.length) {
+          const remInv = pIn.removeInventory.map((x) => cleanText(x, 60)).filter(Boolean).slice(0, 12);
+          if (remInv.length) {
+            patch.removeInventory = remInv;
+            remInv.forEach((cn) => {
+              changes.push({ label: `Grain Bin · ${cn}`, before: 'In Bins', after: 'Remove Bin Entry' });
+            });
+          }
+        }
+        if (Array.isArray(pIn.inventoryUpdates) && pIn.inventoryUpdates.length) {
+          const cleanBins = [];
+          for (const b of pIn.inventoryUpdates.slice(0, 16)) {
+            if (!b || typeof b !== 'object') continue;
+            const crop = cleanText(b.crop || '', 60);
+            if (!crop) continue;
+            const cb = { crop };
+            const desc = [];
+            if (b.bushelsInBin != null && Number.isFinite(Number(b.bushelsInBin)) && Number(b.bushelsInBin) >= 0) {
+              cb.bushelsInBin = Math.min(5000000, Math.round(Number(b.bushelsInBin)));
+              desc.push(`${cb.bushelsInBin.toLocaleString()} bu`);
+            }
+            if (b.contractedPct != null && Number.isFinite(Number(b.contractedPct))) {
+              cb.contractedPct = Math.min(100, Math.max(0, Math.round(Number(b.contractedPct) * 10) / 10));
+              desc.push(`${cb.contractedPct}% sold`);
+            }
+            if (b.avgContractedPrice != null && Number.isFinite(Number(b.avgContractedPrice)) && Number(b.avgContractedPrice) >= 0) {
+              cb.avgContractedPrice = Math.min(500, Math.round(Number(b.avgContractedPrice) * 100) / 100);
+              desc.push(`$${cb.avgContractedPrice}/bu`);
+            }
+            if (b.storageCapacityBu != null && Number.isFinite(Number(b.storageCapacityBu)) && Number(b.storageCapacityBu) >= 0) {
+              cb.storageCapacityBu = Math.min(10000000, Math.round(Number(b.storageCapacityBu)));
+            }
+            if (b.binLocation != null && cleanText(b.binLocation, 60)) {
+              cb.binLocation = cleanText(b.binLocation, 60);
+            }
+            cleanBins.push(cb);
+            changes.push({ label: `Grain Bin · ${crop}`, before: 'Current', after: desc.join(' · ') || 'Updated' });
+          }
+          if (cleanBins.length) patch.inventoryUpdates = cleanBins;
+        }
+      }
+
+      // --- SECTION 5: Off-Farm Income (addStream / addStreams / removeStreams) ---
+      if (parsed.offFarmPatch && typeof parsed.offFarmPatch === 'object') {
+        const opIn = parsed.offFarmPatch;
+        const op = {};
+        const validCats = new Set(['employment', 'custom_work', 'surface_lease', 'land_rent_in', 'other_off_farm']);
+        if (Array.isArray(opIn.removeStreams) && opIn.removeStreams.length) {
+          const remStr = opIn.removeStreams.map((x) => cleanText(x, 80)).filter(Boolean).slice(0, 12);
+          if (remStr.length) {
+            op.removeStreams = remStr;
+            remStr.forEach((sn) => {
+              changes.push({ label: `Off-Farm · ${sn}`, before: 'Active Stream', after: 'Remove Stream' });
+            });
+          }
+        }
+        const rawStreams = [
+          ...(Array.isArray(opIn.addStreams) ? opIn.addStreams : []),
+          ...(opIn.addStream && typeof opIn.addStream === 'object' ? [opIn.addStream] : []),
+        ];
+        const cleanStreams = [];
+        for (const s of rawStreams.slice(0, 12)) {
+          if (!s || typeof s !== 'object') continue;
+          const amt = Math.min(10000000, Math.max(1, Math.round(Number(s.annualAmount) || 0)));
+          if (!Number.isFinite(amt) || amt <= 0) continue;
+          const nm = cleanText(s.name || 'Off-Farm Income', 60) || 'Off-Farm Income';
+          cleanStreams.push({
+            name: nm,
+            category: validCats.has(String(s.category || '')) ? String(s.category) : 'other_off_farm',
+            annualAmount: amt,
+            frequency: cleanText(s.frequency || 'annual', 24) || 'annual',
+            primaryMonth: Math.min(12, Math.max(1, Math.round(Number(s.primaryMonth) || 1))),
+          });
+          changes.push({ label: `Off-Farm · ${nm}`, before: 'Add / Update Stream', after: `$${amt.toLocaleString()}/yr` });
+        }
+        if (cleanStreams.length) op.addStreams = cleanStreams;
+        if (op.addStreams || op.removeStreams) offFarmPatch = op;
+      }
+
+      if (livestockPatch || offFarmPatch || Object.keys(patch).length) {
+        proposal = {
+          requiresConsent: true,
+          mode: 'merge',
+          activeCropYear,
+          summary: cleanText(parsed.summary || `Update ${activeCropYear} Active Farm Portfolio`, 140),
+          changes,
+          livestockPatch,
+          offFarmPatch,
+          patch,
+        };
+      }
+    } catch {
+      // Strip malformed block cleanly so raw JSON never leaks into chat
+    }
+    return '';
+  }).replace(/\n{3,}/g, '\n\n').trim();
+  return { cleanedText, proposal };
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const retrievedAt = new Date().toISOString();
@@ -3434,7 +3831,7 @@ export async function onRequestPost(context) {
               : `HISTORICAL ARCHIVE APPROVAL CARD ATTACHED BELOW (AWAITING FARMER CLICK — NEVER CLAIM ALREADY SAVED): ${proposedArchiveUpdate.summary}. Confirm the exact ${proposedArchiveUpdate.cropYear} actuals in 1–3 friendly sentences and ask the farmer to click **Confirm & Lock to Archive** below to save and lock it into their separate 5-Year Archive vault (or **Cancel**).`)
           : (proposedProfileUpdate
               ? `INTERACTIVE PROFILE APPROVAL CARD ALREADY ATTACHED RIGHT BELOW YOUR REPLY (AWAITING FARMER CLICK — NEVER CLAIM ALREADY SAVED): ${proposedProfileUpdate.summary}. Confirm the exact change clearly in 1–3 friendly sentences (mentioning any useful quick impact on their break-even or margin if relevant) and ask the farmer to click **Confirm & Save** in the approval card below to apply it to their Farm Portfolio (or **Cancel** to keep current values).`
-              : 'NO INTERACTIVE APPROVAL CARD IS ATTACHED TO THIS REPLY: NEVER tell the farmer "here is the update card", "click below to save", or "click Confirm & Save below" because NO card widget will appear under this message! Also NEVER claim you "lack database permissions" or "cannot update their profile" — Baler AI CAN update their Farm Portfolio via a 1-click Approval Card as soon as the exact numbers are confirmed. If the farmer wants to save portfolio or archive numbers that were not auto-detected, give them a clean 1-line reply (or a `baler-choices` option starting with "Update my ...") containing the exact numbers (e.g., "Update my goats: 5 breeding does, 130 commercial does, 15 bucks, 50 kids/growers") so clicking it triggers the 1-click Approval Card immediately.'),
+              : `ACTIVE-YEAR PROFILE EDITING ENABLED (${(farmCtx && farmCtx.cropYear) || 2026} CROP YEAR ONLY — HARD FIREWALL AROUND LOCKED 5-YEAR ARCHIVE): Whenever the farmer asks you to update, edit, fix, swap, add, remove, or change anything in their active **${(farmCtx && farmCtx.cropYear) || 2026} Farm Portfolio** across ALL 6 sections — (1) Identity & Soil, (2) Crops/Plots/Ownership/Fert, (3) Livestock Herd (any species/group), (4) Grain Bins & % Sold, (5) Off-Farm Income, (6) Operating Costs, Machinery & Balance Sheet — and the numbers are clear from this turn or earlier in the chat, DO NOT tell them to go edit Farm Portfolio settings manually and NEVER claim you lack database permissions! Confirm the exact changes in 1–3 friendly sentences and end your reply with a fenced block tagged \`baler-profile-update\` containing STRICT single-object JSON so the app attaches a real 1-click **Confirm & Save** Approval Card (nothing changes until they click Confirm & Save):\n\`\`\`baler-profile-update\n{"summary":"Replace Goats with 4 groups (200 head)","livestockPatch":{"enabled":true,"replaceSpecies":"Goats","addHerdGroups":[{"species":"Goats","name":"Breeding Does","headCount":5,"sex":"cow","weightLb":120,"role":"breeding"},{"species":"Goats","name":"Commercial Does","headCount":130,"sex":"cow","weightLb":120,"role":"breeding"},{"species":"Goats","name":"Bucks","headCount":15,"sex":"bull","weightLb":160,"role":"breeding"},{"species":"Goats","name":"Kids/Growers","headCount":50,"sex":"other","weightLb":40,"role":"market"}]}}\n\`\`\`\nSupported keys: \`summary\`, \`livestockPatch\` (\`enabled\`, \`replaceSpecies\`, \`removeGroups[]\`, \`addHerdGroups[]\` with \`species\`, \`name\`, \`headCount\`, \`sex\`, \`weightLb\`, \`role\`, optional \`pricePerHead\`/\`pricePerLb\`, \`pastureAcres\`, \`hayAcres\`, \`winterFeedDays\`, \`premisesId\`), \`patch\` (\`farmName\`, \`cropYear\`, \`soilZone\`, \`location\`, \`landRentPerAcre\`, \`otherExpensesPerAcre\`, \`machinery\`, \`soilTest\`, \`balanceSheet\`, \`removePlots[]\`, \`plotUpdates[]\`, \`removeInventory[]\`, \`inventoryUpdates[]\`), \`offFarmPatch\` (\`addStreams[]\`, \`removeStreams[]\`). NEVER emit \`baler-profile-update\` for general Q&A or to edit/delete the **Locked 5-Year Historical Archive**.`),
       ].filter(Boolean).join('\n');
 
   const userPrompt = [
@@ -3447,9 +3844,12 @@ export async function onRequestPost(context) {
   const disclaimerText = 'AI can make mistakes. Informational use only — not professional agronomic, financial, or legal advice. Always verify information independently and consult a licensed Professional Agrologist (P.Ag.) / agronomist or qualified advisor before acting. No warranty or liability assumed.';
 
   const persistAndBuildFinalPayload = async (rawAnswerText, providerUsed, modelLabel, webCitations = [], webSearchUsed = false) => {
-    const choiceRes = extractChoicePromptFromReply(rawAnswerText);
+    const aiProfRes = extractProfileUpdateBlockFromReply(rawAnswerText, farmCtx);
+    const choiceRes = extractChoicePromptFromReply(aiProfRes.cleanedText);
     const answerText = sanitizeAiLatexReply(choiceRes.cleanedText);
-    const choicePrompt = proposedProfileUpdate ? null : choiceRes.choicePrompt;
+    const finalProposedProfileUpdate = proposedProfileUpdate
+      || (!proposedArchiveUpdate && !archiveDeleteBlocked && aiProfRes.proposal ? aiProfRes.proposal : null);
+    const choicePrompt = finalProposedProfileUpdate ? null : choiceRes.choicePrompt;
     const mergedCitations = [...(webCitations || []), ...citations];
     // Persist user-isolated conversation history if authenticated email is present
     if (env.SUBSCRIBERS_KV && EMAIL_RE.test(email)) {
@@ -3534,7 +3934,7 @@ export async function onRequestPost(context) {
       actionLinks,
       toolResults: toolRun.toolResults,
       followUps,
-      proposedProfileUpdate,
+      proposedProfileUpdate: finalProposedProfileUpdate,
       choicePrompt,
       usage: quota,
       disclaimer: disclaimerText,

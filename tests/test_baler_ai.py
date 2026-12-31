@@ -2415,6 +2415,99 @@ class TestFarmArchiveVault(unittest.TestCase):
         # Ensure prose "does" / "15 bucks/bu" does NOT false-trigger goat extraction
         self.assertIsNone(out["falsePos"])
 
+    def test_gemini_native_6section_profile_update_and_archive_firewall(self) -> None:
+        probe = r"""
+        const fs = require('fs');
+        let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
+        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        const mod = new Function(src + '\nreturn { extractProfileUpdateBlockFromReply, resolveProposalsWithHistory, sanitizeHistory };')();
+
+        // 1. Stale deflection scrubbing
+        const dirtyHist = [
+          { role: 'user', content: '(Recommended) Split into 5 breeding does, 130 commercial does, 15 bucks, 50 kids/growers' },
+          { role: 'assistant', content: "I don't have direct backend database permissions to update your profile tables automatically from here. Just head into your Farm Portfolio settings manually.\nYour breakdown is:\n* **Breeding Does:** 5 head\n* **Commercial Does:** 130 head\n* **Bucks:** 15 head\n* **Kids/Growers:** 50 head" }
+        ];
+        const cleanHist = mod.sanitizeHistory(dirtyHist);
+
+        // 2. "try editing it now" follow-up recovery
+        const retryRes = mod.resolveProposalsWithHistory('try editing it now', cleanHist, { soilZone: 'dark_brown', cropYear: 2026, plots: [] }, null, null);
+
+        // 3. Full 6-section baler-profile-update JSON + attempted archive injection (must be stripped!)
+        const rawReply = [
+          'Got it — I prepared your 2026 Farm Portfolio updates below.',
+          '```baler-profile-update',
+          JSON.stringify({
+            summary: 'Update goats, remove ostriches, canola yield, bins, off-farm & balance sheet',
+            archiveUpdate: { cropYear: 2023, deleteAll: true },
+            deleteArchive: true,
+            livestockPatch: {
+              enabled: true,
+              replaceSpecies: 'Goats',
+              removeGroups: ['Ostrich'],
+              addHerdGroups: [
+                { species: 'Goats', name: 'Breeding Does', headCount: 5, sex: 'cow', weightLb: 120, role: 'breeding', pricePerHead: 320 },
+                { species: 'Goats', name: 'Commercial Does', headCount: 130, sex: 'cow', weightLb: 120, role: 'breeding' },
+                { species: 'Goats', name: 'Bucks', headCount: 15, sex: 'bull', weightLb: 160, role: 'breeding' },
+                { species: 'Goats', name: 'Kids/Growers', headCount: 50, sex: 'other', weightLb: 40, role: 'market' }
+              ]
+            },
+            patch: {
+              cropYear: 2026,
+              farmName: 'Prairie View Acres',
+              otherExpensesPerAcre: 24,
+              machinery: '60 ft Air Drill, Class 8 Combine',
+              archive: { wipe: true },
+              plotUpdates: [{ plotIndex: 0, crop: 'Canola', expectedYield: 48, targetPrice: 15.25, residualNLbAc: 40, fieldMoisture: 'adequate' }],
+              inventoryUpdates: [{ crop: 'Canola', bushelsInBin: 22000, contractedPct: 35, avgContractedPrice: 14.90 }],
+              balanceSheet: { operatingLocLimit: 750000, locAprPct: 6.25, termDebtTotal: 1200000 }
+            },
+            offFarmPatch: {
+              addStreams: [{ name: 'Oil Lease', category: 'surface_lease', annualAmount: 12000, frequency: 'annual', primaryMonth: 3 }],
+              removeStreams: ['Old Job']
+            }
+          }),
+          '```'
+        ].join('\n');
+        const extracted = mod.extractProfileUpdateBlockFromReply(rawReply, { farmName: 'Prairie View Acres', cropYear: 2026, soilZone: 'dark_brown', plots: [{ plotName: 'Home Quarter', crop: 'Canola', acres: 2000 }] });
+        console.log(JSON.stringify({ cleanHist, retryProp: retryRes.proposedProfileUpdate, extracted }));
+        """
+        res = subprocess.run(["node", "-e", probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout)
+
+        # History scrubbing verified
+        asst_clean = out["cleanHist"][1]["content"].lower()
+        self.assertNotIn("database permissions", asst_clean)
+        self.assertNotIn("farm portfolio settings manually", asst_clean)
+
+        # "try editing it now" recovered the 4-group goat proposal (200 head)
+        retry_prop = out["retryProp"]
+        self.assertIsNotNone(retry_prop)
+        self.assertEqual(len(retry_prop["livestockPatch"]["addHerdGroups"]), 4)
+        self.assertEqual(sum(g["headCount"] for g in retry_prop["livestockPatch"]["addHerdGroups"]), 200)
+
+        # 6-section baler-profile-update extracted & stripped cleanly + archive firewalled
+        ext = out["extracted"]
+        self.assertNotIn("baler-profile-update", ext["cleanedText"].lower())
+        self.assertNotIn("deleteArchive", ext["cleanedText"])
+        prop = ext["proposal"]
+        self.assertIsNotNone(prop)
+        self.assertEqual(prop["activeCropYear"], 2026)
+        self.assertNotIn("archive", prop)
+        self.assertNotIn("archiveUpdate", prop)
+        self.assertNotIn("deleteArchive", prop)
+        self.assertNotIn("archive", prop["patch"])
+        self.assertEqual(prop["livestockPatch"]["replaceSpecies"], "Goats")
+        self.assertEqual(prop["livestockPatch"]["removeGroups"], ["Ostrich"])
+        self.assertEqual(sum(g["headCount"] for g in prop["livestockPatch"]["addHerdGroups"]), 200)
+        self.assertEqual(prop["livestockPatch"]["addHerdGroups"][0]["pricePerHead"], 320)
+        self.assertEqual(prop["patch"]["otherExpensesPerAcre"], 24)
+        self.assertEqual(prop["patch"]["machinery"], "60 ft Air Drill, Class 8 Combine")
+        self.assertEqual(prop["patch"]["inventoryUpdates"][0]["bushelsInBin"], 22000)
+        self.assertEqual(prop["patch"]["balanceSheet"]["locAprPct"], 6.25)
+        self.assertEqual(prop["patch"]["plotUpdates"][0]["expectedYield"], 48)
+        self.assertEqual(prop["offFarmPatch"]["addStreams"][0]["annualAmount"], 12000)
+        self.assertEqual(prop["offFarmPatch"]["removeStreams"], ["Old Job"])
+
     def test_farmer_feedback_submit_member_history_and_admin_moderation(self) -> None:
         out = run_api_steps(
             [
