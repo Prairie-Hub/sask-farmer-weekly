@@ -3165,6 +3165,43 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   background: #26382D !important;
   color: #86EFAC !important;
 }
+:root[data-theme="dark"] .bai-ai-auto-chip {
+  background: rgba(34, 197, 94, 0.14) !important;
+  border-color: rgba(74, 222, 128, 0.34) !important;
+  color: #86EFAC !important;
+}
+:root[data-theme="dark"] .bai-ai-img-card {
+  background: #171F1A !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
+}
+:root[data-theme="dark"] .bai-ai-img-card:hover {
+  border-color: rgba(74, 222, 128, 0.55) !important;
+}
+:root[data-theme="dark"] .bai-ai-img-card img {
+  background: #101612 !important;
+}
+:root[data-theme="dark"] .bai-ai-img-cap strong {
+  color: #F2F7F3 !important;
+}
+:root[data-theme="dark"] .bai-ai-img-cap span {
+  color: #A7B9AE !important;
+}
+:root[data-theme="dark"] .bai-ai-lightbox-card {
+  background: #18201B !important;
+  border: 1px solid rgba(245, 245, 244, 0.18) !important;
+}
+:root[data-theme="dark"] .bai-ai-lightbox-meta {
+  border-top-color: rgba(245, 245, 244, 0.12) !important;
+}
+:root[data-theme="dark"] .bai-ai-lightbox-meta strong {
+  color: #F2F7F3 !important;
+}
+:root[data-theme="dark"] .bai-ai-lightbox-meta p {
+  color: #B4C6BB !important;
+}
+:root[data-theme="dark"] .bai-ai-lightbox-meta a {
+  color: #86EFAC !important;
+}
 :root[data-theme="dark"] .bai-ai-att-chip,
 :root[data-theme="dark"] .bai-msg-att-pill {
   background: #222C26 !important;

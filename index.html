@@ -76,8 +76,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-15f385f9" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-477eb23c" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-63088fbc" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-a3e4928f" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -4774,8 +4774,8 @@
                 <div id="bai-ai-history-list" class="bai-ai-hist-list"></div>
               </div>
               <div class="bai-ai-memory-card">
-                <h4>Powered by Gemini + SK Farm Data</h4>
-                <p>Drop soil test PDFs, fertilizer quotes, grain tickets, or field photos — or ask for interactive cash-flow &amp; crop margin graphs grounded in your farm profile.</p>
+                <h4>Gemini + 2026 SK Crop Guides</h4>
+                <p>Drop soil test PDFs, dealer quotes, grain tickets, or field photos — or ask for chemical &amp; fertilizer comparisons, pest/disease ID photos, and interactive cash-flow graphs.</p>
               </div>
             </aside>
 
@@ -4805,7 +4805,7 @@
                 <form id="bai-ai-form" class="bai-ai-composer bai-ai-pill-composer">
                   <div id="bai-ai-attach-tray" class="bai-ai-attach-tray hidden"></div>
                   <div class="bai-ai-input-row">
-                    <textarea id="bai-ai-input" rows="1" placeholder="Ask Baler AI — compare crops, graph cash flow, or drop a soil test PDF, quote, or field photo..." aria-label="Ask Baler AI"></textarea>
+                    <textarea id="bai-ai-input" rows="1" placeholder="Ask Baler AI — compare chemicals/fertilizers, identify pests with photos, graph cash flow, or drop a soil test PDF..." aria-label="Ask Baler AI"></textarea>
                   </div>
                   <div class="bai-ai-composer-bar">
                     <div class="bai-ai-bar-left">
@@ -4814,14 +4814,9 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                         <span>Attach</span>
                       </button>
-                      <div class="bai-ai-mode-group" role="group" aria-label="AI reasoning mode">
-                        <button type="button" id="bai-ai-mode-fast" class="bai-ai-mode-btn is-active" data-ai-mode="fast" aria-pressed="true" title="Gemini 3.5 Flash — fast everyday farm answers">Fast</button>
-                        <button type="button" id="bai-ai-mode-deep" class="bai-ai-mode-btn" data-ai-mode="deep" aria-pressed="false" title="Gemini 3.8 Flash — deeper step-by-step reasoning for complex math">Deep</button>
-                      </div>
-                      <button type="button" id="bai-ai-web-toggle" class="bai-ai-tool-btn bai-ai-web-btn" aria-pressed="false" title="Search live web for breaking mid-week grain, tariff, or SCIC updates">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                        <span>Live Web</span>
-                      </button>
+                      <span class="bai-ai-auto-chip" title="Live internet grounding triggers automatically for chemical, fertilizer, market, and news queries — paired with the 2026 Saskatchewan Guide to Crop Protection">
+                        <span aria-hidden="true">✦</span> Auto Live Web &middot; 2026 SK Guides
+                      </span>
                     </div>
                     <div class="bai-ai-bar-right">
                       <button type="button" id="bai-ai-mic-btn" class="bai-ai-icon-btn" title="Voice input" aria-label="Voice dictation">
@@ -5839,7 +5834,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-8884d3f3"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-a97866d0"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-75f669a0"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>

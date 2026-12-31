@@ -1,0 +1,143 @@
+{
+  "updatedAt": "2026-12-31",
+  "images": [
+    {
+      "id": "sclerotinia_stem_rot",
+      "title": "Sclerotinia Stem Rot (White Mold) in Canola",
+      "caption": "Bleached stem lesions & white fungal mycelium \u2014 Canola Disease Field Guide (p. 4)",
+      "url": "/assets/guide-images/sclerotinia_stem_rot.jpg",
+      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
+      "page": 4,
+      "keywords": [
+        "sclerotinia",
+        "white mold",
+        "stem rot",
+        "canola disease"
+      ],
+      "width": 900,
+      "height": 599
+    },
+    {
+      "id": "blackleg_canola",
+      "title": "Blackleg in Canola",
+      "caption": "Basal stem canker & leaf lesion pycnidia \u2014 Canola Disease Field Guide (p. 9)",
+      "url": "/assets/guide-images/blackleg_canola.jpg",
+      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
+      "page": 9,
+      "keywords": [
+        "blackleg",
+        "leptosphaeria",
+        "stem canker",
+        "canola disease"
+      ],
+      "width": 900,
+      "height": 779
+    },
+    {
+      "id": "blackleg_id",
+      "title": "Blackleg Leaf & Stem Symptoms",
+      "caption": "Blackleg lesions with black pycnidia dots \u2014 Canola Disease Field Guide (p. 11)",
+      "url": "/assets/guide-images/blackleg_id.jpg",
+      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
+      "page": 11,
+      "keywords": [
+        "blackleg",
+        "pycnidia",
+        "canker"
+      ],
+      "width": 298,
+      "height": 269
+    },
+    {
+      "id": "blackleg_severity_scale",
+      "title": "Blackleg Severity Assessment (0\u20135 Scale)",
+      "caption": "Stem cross-section blackening assessment at 60% seed colour change \u2014 Canola Disease Field Guide (p. 12)",
+      "url": "/assets/guide-images/blackleg_severity_scale.jpg",
+      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
+      "page": 12,
+      "keywords": [
+        "blackleg",
+        "severity",
+        "stem cross section"
+      ],
+      "width": 900,
+      "height": 932
+    },
+    {
+      "id": "verticillium_stripe",
+      "title": "Verticillium Stripe in Canola",
+      "caption": "Half-stem striping & microsclerotia under peeled epidermis \u2014 Canola Disease Field Guide (p. 16)",
+      "url": "/assets/guide-images/verticillium_stripe.jpg",
+      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
+      "page": 16,
+      "keywords": [
+        "verticillium",
+        "verticillium stripe",
+        "canola disease"
+      ],
+      "width": 900,
+      "height": 688
+    },
+    {
+      "id": "verticillium_id",
+      "title": "Verticillium Stripe Field Identification",
+      "caption": "Distinguishing Verticillium microsclerotia from Blackleg \u2014 Canola Disease Field Guide (p. 19)",
+      "url": "/assets/guide-images/verticillium_id.jpg",
+      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
+      "page": 19,
+      "keywords": [
+        "verticillium",
+        "microsclerotia",
+        "stripe"
+      ],
+      "width": 324,
+      "height": 276
+    },
+    {
+      "id": "clubroot_canola",
+      "title": "Clubroot Galls on Canola Roots",
+      "caption": "Swollen, club-shaped root galls causing premature ripening \u2014 Canola Disease Field Guide (p. 21)",
+      "url": "/assets/guide-images/clubroot_canola.jpg",
+      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
+      "page": 21,
+      "keywords": [
+        "clubroot",
+        "plasmodiophora",
+        "root gall",
+        "canola disease"
+      ],
+      "width": 900,
+      "height": 808
+    },
+    {
+      "id": "clubroot_field_patches",
+      "title": "Clubroot Field Identification",
+      "caption": "Premature yellowing/wilting patches near field approaches & low spots \u2014 Canola Disease Field Guide (p. 23)",
+      "url": "/assets/guide-images/clubroot_field_patches.jpg",
+      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
+      "page": 23,
+      "keywords": [
+        "clubroot",
+        "clubroot scouting"
+      ],
+      "width": 541,
+      "height": 305
+    },
+    {
+      "id": "canola_minor_diseases",
+      "title": "Alternaria Black Spot, Aster Yellows & Root Rot",
+      "caption": "Common minor canola field diseases \u2014 Canola Disease Field Guide (p. 25)",
+      "url": "/assets/guide-images/canola_minor_diseases.jpg",
+      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
+      "page": 25,
+      "keywords": [
+        "alternaria",
+        "aster yellows",
+        "black spot",
+        "root rot"
+      ],
+      "width": 900,
+      "height": 1350
+    }
+  ]
+}
