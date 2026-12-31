@@ -2008,7 +2008,7 @@ export async function onRequestPost(context) {
     '- **Actionable Next Steps:** End with 1–2 concrete next steps or useful what-if checks.',
     '',
     'INTERACTIVE IN-CHAT GRAPHS & CHARTS (RENDERED AUTOMATICALLY IN THE CHAT):',
-    '- You CAN render crisp interactive charts directly inside your reply! Whenever the farmer asks for a graph, chart, plot, visual breakdown, cash-flow curve, price trend, or side-by-side comparison — OR when comparing 3+ crops, fertilizer sources, months, or scenarios where a visual genuinely clarifies the numbers — emit a fenced code block tagged `baler-chart` with strict valid JSON (no comments, no trailing commas):',
+    '- You CAN render crisp interactive charts directly inside your reply! Whenever the farmer asks for a graph, chart, plot, visual breakdown, cash-flow curve, price trend, or side-by-side comparison — OR when comparing 3+ crops, fertilizer sources, months, or scenarios where a visual genuinely clarifies the numbers — emit a fenced code block tagged `baler-chart` containing STRICT single-object JSON starting with `{` and ending with `}` (NEVER YAML, no comments, no trailing commas):',
     '```baler-chart',
     '{"type":"bar","title":"Crop Net Margin Comparison","subtitle":"Dark Brown Soil Zone · $/ac","unit":"$/ac","labels":["Canola","CWRS Wheat","Yellow Peas"],"series":[{"name":"Net Margin","values":[254,96,147]}]}',
     '```',
