@@ -565,10 +565,47 @@ function extractProfileUpdateProposal(message, farmCtx, equipCtx) {
 
   const patch = {};
   const summaryParts = [];
-  if (liveRes && liveRes.summary) summaryParts.push(liveRes.summary);
-  if (offRes && offRes.summary) summaryParts.push(offRes.summary);
+  const changes = [];
+  const existingPlots = Array.isArray(farmCtx && farmCtx.plots) ? farmCtx.plots : [];
+  const findExistingPlot = (cropName) => {
+    const low = String(cropName || '').toLowerCase();
+    const keyWord = low.includes('wheat') ? 'wheat' : (low.includes('durum') ? 'durum' : (low.includes('barley') ? 'barley' : (low.includes('pea') ? 'pea' : (low.includes('lentil') ? 'lentil' : low.split(/\s+/)[0]))));
+    return existingPlots.find((p) => {
+      const pc = String(p && p.crop || '').toLowerCase();
+      return pc === low || (keyWord && pc.includes(keyWord));
+    }) || null;
+  };
+  const buLbForCrop = (cropName) => {
+    const c = String(cropName || '').toLowerCase();
+    if (c.includes('canola')) return 50;
+    if (c.includes('barley')) return 48;
+    if (c.includes('oat')) return 34;
+    if (c.includes('flax')) return 56;
+    return 60;
+  };
+
+  if (liveRes && liveRes.summary) {
+    summaryParts.push(liveRes.summary);
+    changes.push({ label: 'Livestock Sleeve', before: 'Current', after: liveRes.summary });
+  }
+  if (offRes && offRes.summary) {
+    summaryParts.push(offRes.summary);
+    changes.push({ label: 'Off-Farm Income', before: 'Current', after: offRes.summary });
+  }
   if (plots.length) {
     patch.plots = plots;
+    plots.forEach((p) => {
+      const blendDesc = p.blendMode === 'old_school'
+        ? (p.oldSchoolNpks ? `old-school ${p.oldSchoolNpks}` : 'old-school blend')
+        : (p.blendMode === 'exact_lb'
+            ? p.blendItems.map((b) => `${b.productLabel.split(' ')[0]} ${b.rateLbAc} lb/ac`).join(' + ')
+            : p.blendItems.map((b) => `${b.productLabel.split(' ')[0]} ${b.pct}%`).join(' + '));
+      changes.push({
+        label: `${p.plotName} (${p.crop})`,
+        before: 'New / Merge',
+        after: `${p.acres.toLocaleString()} ac · ${blendDesc}`,
+      });
+    });
     summaryParts.push(
       plots.map((p) => {
         const blendDesc = p.blendMode === 'old_school'
@@ -581,14 +618,122 @@ function extractProfileUpdateProposal(message, farmCtx, equipCtx) {
     );
   }
 
+  // Targeted per-crop updates WITHOUT requiring acres (e.g. "update my profile with 15.45 CAD for wheat", "set canola price to $17.25/bu", "change wheat yield to 58 bu/ac")
+  const hasExplicitEditVerb = /\b(update|set|save|change|put|record|log|edit|adjust|make|switch)\b/i.test(text)
+    || /\b(?:my|the)\s+(?:farm|profile|portfolio)\b/i.test(text);
+  const isHypotheticalShock = /\b(what\s+(?:if|happens)|if\s+.{0,40}\s+(?:drop|drops|fall|falls|rise|rises|jump|jumps|increase|decrease)|should\s+i\s+hold|convert)\b/i.test(text);
+
+  if (!plots.length && hasExplicitEditVerb && !isHypotheticalShock) {
+    const plotUpdates = [];
+    for (const seg of segments) {
+      const alias = CHAT_CROP_ALIASES.find((a) => a.re.test(seg));
+      if (!alias) continue;
+      const upd = { crop: alias.crop };
+      const curPlot = findExistingPlot(alias.crop);
+      const isLentil = /lentil/i.test(alias.crop);
+
+      // 1. Target price (supports "$15.45", "15.45 CAD", "$15.45/bu", "$680/t", "0.28/lb" — never matches $/ac rent or fertilizer cost)
+      const segNoRent = seg.replace(/(?:land\s*rent|cash\s*rent)[^,;.\n]{0,24}/gi, '');
+      const isFertCostSeg = /\b(fertilizer|fert\b|urea|map\b|seed\s+cost|chem\w*\s+cost)\b/i.test(segNoRent);
+      const priceM = segNoRent.match(/(?:\$\s*([0-9]+(?:\.[0-9]{1,4})?)(?!\s*\/\s*ac\b)\s*(?:cad\b)?(?:\s*\/\s*(bu|bushel|t|tonne|mt|lb|lbs))?|([0-9]+(?:\.[0-9]{1,4})?)\s*(?:cad\b|dollars?\b)\s*(?:\/\s*(bu|bushel|t|tonne|mt|lb|lbs))?|([0-9]+(?:\.[0-9]{1,4})?)\s*\/\s*(bu|bushel|t|tonne|mt|lb|lbs)|(?:price|bid|target)\s*(?:to|at|of|=|:)?\s*\$?\s*([0-9]+(?:\.[0-9]{1,4})?)(?!\s*\/\s*ac\b)\s*(?:cad\b)?(?:\s*\/\s*(bu|bushel|t|tonne|mt|lb|lbs))?)/i);
+      if (priceM && !isFertCostSeg) {
+        const rawNum = Number(priceM[1] || priceM[3] || priceM[5] || priceM[7]);
+        const rawUnit = String(priceM[2] || priceM[4] || priceM[6] || priceM[8] || '').toLowerCase();
+        if (Number.isFinite(rawNum) && rawNum > 0) {
+          let finalPrice = rawNum;
+          let noteExtra = '';
+          if (rawUnit === 't' || rawUnit === 'tonne' || rawUnit === 'mt' || (!rawUnit && !isLentil && rawNum >= 120)) {
+            const lbBu = buLbForCrop(alias.crop);
+            finalPrice = isLentil ? Number((rawNum / 2204.62262).toFixed(4)) : Number((rawNum * (lbBu / 2204.62262)).toFixed(2));
+            noteExtra = ` (from $${rawNum.toFixed(0)}/t)`;
+          } else {
+            finalPrice = isLentil && rawNum < 5 ? Number(rawNum.toFixed(4)) : Number(rawNum.toFixed(2));
+          }
+          upd.targetPrice = finalPrice;
+          const prevStr = curPlot && curPlot.targetPrice != null
+            ? `$${Number(curPlot.targetPrice).toFixed(isLentil && Number(curPlot.targetPrice) < 5 ? 3 : 2)}/${isLentil ? 'lb' : 'bu'}`
+            : `Benchmark ($${alias.price.toFixed(2)})`;
+          changes.push({
+            label: `${curPlot ? curPlot.plotName : alias.crop} · Target Price`,
+            before: prevStr,
+            after: `$${finalPrice.toFixed(isLentil && finalPrice < 5 ? 3 : 2)}/${isLentil ? 'lb' : 'bu'} CAD${noteExtra}`,
+          });
+          summaryParts.push(`${alias.crop} Target Price -> $${finalPrice.toFixed(isLentil && finalPrice < 5 ? 3 : 2)}/${isLentil ? 'lb' : 'bu'} CAD${noteExtra}`);
+        }
+      }
+
+      // 2. Expected yield (e.g. "58 bu/ac" or "yield to 58")
+      const yldM = segNoRent.match(/(\d{1,4}(?:\.\d+)?)\s*(?:bu\/ac|bushels?\/ac|lb\/ac|lbs?\/ac)/i)
+        || segNoRent.match(/\byield\s*(?:to|at|of|=|:)?\s*(\d{1,4}(?:\.\d+)?)/i);
+      if (yldM) {
+        const yv = Number(yldM[1]);
+        if (Number.isFinite(yv) && yv > 0) {
+          upd.expectedYield = yv;
+          const unitStr = isLentil && yv > 200 ? 'lb/ac' : 'bu/ac';
+          const prevY = curPlot && curPlot.expectedYield != null ? `${curPlot.expectedYield} ${unitStr}` : `Benchmark (${alias.yield})`;
+          changes.push({ label: `${curPlot ? curPlot.plotName : alias.crop} · Expected Yield`, before: prevY, after: `${yv} ${unitStr}` });
+          summaryParts.push(`${alias.crop} Yield -> ${yv} ${unitStr}`);
+        }
+      }
+
+      // 3. Per-crop fertilizer cost $/ac (e.g. "update canola fertilizer cost to $145/ac")
+      const fertCostM = isFertCostSeg && seg.match(/(?:fertilizer|fert)\s*(?:cost|budget|expense)?[^0-9$]{0,14}\$?([0-9]+(?:\.[0-9]+)?)\s*(?:\/ac|per\s*ac)?/i);
+      if (fertCostM) {
+        const fc = Number(fertCostM[1]);
+        if (Number.isFinite(fc) && fc >= 0 && fc <= 600) {
+          upd.estFertCostPerAc = Number(fc.toFixed(2));
+          const prevF = curPlot && curPlot.estFertCostPerAc != null ? `$${curPlot.estFertCostPerAc}/ac` : 'Current';
+          changes.push({ label: `${curPlot ? curPlot.plotName : alias.crop} · Est. Fertilizer Cost`, before: prevF, after: `$${upd.estFertCostPerAc}/ac` });
+          summaryParts.push(`${alias.crop} Fertilizer Cost -> $${upd.estFertCostPerAc}/ac`);
+        }
+      }
+
+      if (upd.targetPrice != null || upd.expectedYield != null || upd.estFertCostPerAc != null) {
+        plotUpdates.push(upd);
+      }
+    }
+    if (plotUpdates.length) {
+      patch.plotUpdates = plotUpdates;
+    }
+  }
+
+  // Farm-wide fields: Soil Zone, Location, LOC APR, Residual N, Land Rent, Owned/Rented Split
+  const soilM = hasExplicitEditVerb && text.match(/\b(?:soil\s*zone|zone)\s*(?:to|as|=|:)?\s*(dark[\s-]?brown|brown|black|grey|gray)\b/i);
+  if (soilM) {
+    const normZ = soilM[1].toLowerCase().replace(/[\s-]+/g, '_').replace('gray', 'grey');
+    const prettyZ = { brown: 'Brown', dark_brown: 'Dark Brown', black: 'Black', grey: 'Grey' }[normZ] || normZ;
+    patch.soilZone = normZ;
+    changes.push({ label: 'Soil Zone', before: (farmCtx && farmCtx.soilZone) || 'Current', after: prettyZ });
+    summaryParts.push(`Soil Zone -> ${prettyZ}`);
+  }
+  const locM = hasExplicitEditVerb && text.match(/\b(?:location|town|city|based\s+in)\s*(?:to|as|in|=|:)?\s*([A-Z][a-zA-Z.'-]+(?:\s+[A-Z][a-zA-Z.'-]+)?)(?:,?\s*(?:SK|Saskatchewan))?/);
+  if (locM && locM[1] && !/^(My|The|Profile|Portfolio|Farm|Wheat|Canola|Barley|Peas|Lentils)$/i.test(locM[1].trim())) {
+    const locVal = cleanText(locM[1], 50);
+    patch.location = locVal;
+    changes.push({ label: 'Farm Location', before: (farmCtx && farmCtx.location) || 'Current', after: locVal });
+    summaryParts.push(`Location -> ${locVal}`);
+  }
+  const locAprM = hasExplicitEditVerb && text.match(/\b(?:loc|operating\s+line|credit\s+line|interest)\s*(?:rate|apr)?[^0-9]{0,12}(\d{1,2}(?:\.\d{1,2})?)\s*%/i);
+  if (locAprM) {
+    const apr = Number(locAprM[1]);
+    if (Number.isFinite(apr) && apr > 0 && apr <= 25) {
+      patch.locAprPct = apr;
+      const prevApr = farmCtx && farmCtx.balanceSheet && farmCtx.balanceSheet.locAprPct != null ? `${farmCtx.balanceSheet.locAprPct}%` : 'Current';
+      changes.push({ label: 'Operating LOC APR', before: prevApr, after: `${apr}%` });
+      summaryParts.push(`LOC APR -> ${apr}%`);
+    }
+  }
+
   const resNM = text.match(/(?:residual\s*(?:n|nitrate)|soil[\s-]?test\s*(?:n|nitrate))[^0-9]{0,16}(\d{1,3})\s*(?:lb|lbs)?/i);
   if (resNM) {
     patch.soilTest = { ...(patch.soilTest || {}), residualNLbAc: Number(resNM[1]) };
+    changes.push({ label: 'Residual Soil Nitrate', before: (farmCtx && farmCtx.soilTest && farmCtx.soilTest.residualNLbAc != null) ? `${farmCtx.soilTest.residualNLbAc} lb N/ac` : 'Current', after: `${resNM[1]} lb N/ac` });
     summaryParts.push(`Residual Nitrate: ${resNM[1]} lb N/ac`);
   }
   const rentM = text.match(/(?:land\s*rent|cash\s*rent)[^0-9$]{0,12}\$?(\d{2,3})(?:\s*\/ac)?/i);
   if (rentM) {
     patch.landRentPerAcre = Number(rentM[1]);
+    changes.push({ label: 'Land Rent', before: (farmCtx && farmCtx.landRentPerAcre != null) ? `$${farmCtx.landRentPerAcre}/ac` : 'Current', after: `$${rentM[1]}/ac` });
     summaryParts.push(`Land Rent: $${rentM[1]}/ac`);
   }
   const mOwned = text.match(/\bown(?:ed)?\s+(?:land\s+)?(?:to\s+)?([0-9][0-9,]*)\s*(?:acres?|ac\b)/i) || text.match(/([0-9][0-9,]*)\s*(?:acres?|ac\b)\s*owned\b/i);
@@ -601,6 +746,7 @@ function extractProfileUpdateProposal(message, farmCtx, equipCtx) {
       patch.rentedAcres = Math.round(rentedAc);
       patch.totalAcres = patch.ownedAcres + patch.rentedAcres;
       patch.ownedPct = Math.round((patch.ownedAcres / patch.totalAcres) * 100);
+      changes.push({ label: 'Owned / Rented Acres', before: (farmCtx && farmCtx.totalAcres) ? `${farmCtx.totalAcres.toLocaleString()} ac` : 'Current', after: `${patch.ownedAcres.toLocaleString()} ac owned + ${patch.rentedAcres.toLocaleString()} ac rented` });
       summaryParts.push(`Land Split: ${patch.ownedAcres.toLocaleString()} ac owned (${patch.ownedPct}%) + ${patch.rentedAcres.toLocaleString()} ac rented = ${patch.totalAcres.toLocaleString()} ac`);
     }
   }
@@ -610,6 +756,7 @@ function extractProfileUpdateProposal(message, farmCtx, equipCtx) {
     requiresConsent: true,
     mode: 'merge',
     summary: summaryParts.join(' · '),
+    changes,
     livestockPatch: liveRes ? liveRes.livestockPatch : null,
     offFarmPatch: offRes ? offRes.offFarmPatch : null,
     patch,
@@ -2745,7 +2892,7 @@ export async function onRequestPost(context) {
         userName ? `SIGNED-IN FARMER NAME: ${userName} (use their first name naturally like a neighbor when greeting or checking in — e.g. "Morning ${userName.split(/\s+/)[0]}, what are we working through on the farm today?")` : '',
         farmCtx ? `FARMER\'S SHARED PORTFOLIO CONTEXT:\n${JSON.stringify(farmCtx)}` : 'FARMER\'S SHARED PORTFOLIO CONTEXT: Not shared.',
         attachments.length ? `FARMER ATTACHED ${attachments.length} FILE(S) IN THIS MESSAGE: ${attachments.map((a) => `${a.name} (${a.mimeType})`).join(', ')}. Inspect the attached image/PDF directly.` : '',
-        proposedProfileUpdate ? `DETECTED FARM PORTFOLIO UPDATE PROPOSAL (AWAITING FARMER CONSENT — DO NOT CLAIM ALREADY SAVED): ${proposedProfileUpdate.summary}` : '',
+        proposedProfileUpdate ? `INTERACTIVE PROFILE APPROVAL CARD ALREADY ATTACHED RIGHT BELOW YOUR REPLY (AWAITING FARMER CLICK — NEVER CLAIM ALREADY SAVED): ${proposedProfileUpdate.summary}. Confirm the exact change clearly in 1–3 friendly sentences (mentioning any useful quick impact on their break-even or margin if relevant) and ask the farmer to click **Confirm & Save** in the approval card below to apply it to their Farm Portfolio (or **Cancel** to keep current values).` : '',
       ].filter(Boolean).join('\n');
 
   const userPrompt = [
@@ -2757,7 +2904,118 @@ export async function onRequestPost(context) {
   const followUps = buildFollowUps(message);
   const disclaimerText = 'AI can make mistakes. Informational use only — not professional agronomic, financial, or legal advice. Always verify information independently and consult a licensed Professional Agrologist (P.Ag.) / agronomist or qualified advisor before acting. No warranty or liability assumed.';
 
-  const persistAndBuildFinalPayload = async (answerText, providerUsed, modelLabel, webCitations = [], webSearchUsed = false) => {
+  const sanitizeAiLatexReply = (rawText) => {
+    const fenced = [];
+    let working = String(rawText || '').replace(/```[\s\S]*?```/g, (block) => {
+      const tok = `@@FENCE_${fenced.length}@@`;
+      fenced.push(block);
+      return tok;
+    });
+    const subMap = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋' };
+    const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻' };
+    const fmtExpr = (expr) => {
+      let s = String(expr || '')
+        .replace(/\\begin\{(?:aligned|align\*?|equation\*?|gather\*?|cases|array|matrix|pmatrix|bmatrix)\}(?:\[[^\]]*\]|\{[^}]*\})?/gi, '')
+        .replace(/\\end\{(?:aligned|align\*?|equation\*?|gather\*?|cases|array|matrix|pmatrix|bmatrix)\}/gi, '')
+        .replace(/\\(?:left|right)(?=[()[\]|.\\{}])/g, '')
+        .replace(/\\(?:displaystyle|textstyle|scriptstyle|limits|nolimits)\b/g, '')
+        .replace(/\\color\{[^}]*\}/g, '')
+        .replace(/\\\$/g, '$')
+        .replace(/\\%/g, '%')
+        .replace(/\\&/g, '&')
+        .replace(/\\\\/g, '\n')
+        .replace(/\s*&\s*([=<>≤≥≈])/g, ' $1')
+        .replace(/(^|\s)&(\s|$)/g, ' ')
+        .replace(/\\(?:quad|qquad|enspace|thinspace)\b/g, ' ')
+        .replace(/\\[,;:!]/g, ' ')
+        .replace(/\^\s*\\circ\b/g, '°')
+        .replace(/\\(?:degree|circ)\b/g, '°')
+        .replace(/\\(?:longrightarrow|rightarrow|Rightarrow|implies|to)\b/g, '→')
+        .replace(/\\(?:longleftarrow|leftarrow|Leftarrow)\b/g, '←')
+        .replace(/\\(?:leftrightarrow|Leftrightarrow|iff)\b/g, '↔')
+        .replace(/\\(?:times|cdot|ast)\b/g, '×')
+        .replace(/\\div\b/g, '÷')
+        .replace(/\\pm\b/g, '±')
+        .replace(/\\mp\b/g, '∓')
+        .replace(/\\(?:approx|simeq|cong)\b/g, '≈')
+        .replace(/\\sim\b/g, '~')
+        .replace(/\\(?:leqslant|leq|le)\b/g, '≤')
+        .replace(/\\(?:geqslant|geq|ge)\b/g, '≥')
+        .replace(/\\(?:neq|ne)\b/g, '≠')
+        .replace(/\\lt\b/g, '<')
+        .replace(/\\gt\b/g, '>')
+        .replace(/\\infty\b/g, '∞')
+        .replace(/\\mu\b/g, 'µ')
+        .replace(/\\alpha\b/g, 'α')
+        .replace(/\\beta\b/g, 'β')
+        .replace(/\\Delta\b/g, 'Δ')
+        .replace(/\\delta\b/g, 'δ')
+        .replace(/\\sigma\b/g, 'σ')
+        .replace(/\\(?:Sigma|sum)\b/g, 'Σ')
+        .replace(/\\pi\b/g, 'π');
+      for (let pass = 0; pass < 4; pass++) {
+        const prev = s;
+        s = s
+          .replace(/\\(?:text|textbf|textit|textrm|mathrm|mathbf|mathit|mathsf|operatorname|boldsymbol|mbox|hbox|bf|rm)\{([^{}]*)\}/g, '$1')
+          .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
+          .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1 ÷ $2)');
+        if (s === prev) break;
+      }
+      return s
+        .replace(/_\{([0-9+\-]+)\}/g, (_, d) => d.split('').map((c) => subMap[c] || c).join(''))
+        .replace(/_([0-9])/g, (_, d) => subMap[d] || d)
+        .replace(/\^\{([0-9+\-]+)\}/g, (_, d) => d.split('').map((c) => supMap[c] || c).join(''))
+        .replace(/\^([0-9+\-])/g, (_, d) => supMap[d] || d)
+        .replace(/[{}]/g, '')
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    };
+    working = working.replace(/\$\$([\s\S]*?)\$\$/g, (_, inner) => fmtExpr(inner));
+    working = working.replace(/\\\[([\s\S]*?)\\\]/g, (_, inner) => fmtExpr(inner));
+    working = working.replace(/\\\(([\s\S]*?)\\\)/g, (_, inner) => fmtExpr(inner));
+    working = working.replace(/\$(?!\d[\d.,]*(?:\s*\/[a-zA-Z]+|\s+(?:CAD|USD|per|to|and|or|vs|for|in|at|by|of|on|is|was|are|a|the)\b))((?:\\\$|[^$\n]){1,180}?)\$(?!\d)/g, (full, inner) => {
+      const trimmed = inner.trim();
+      if (!trimmed) return full;
+      if (/(?<!\^)[+\-*/=<>]\s*$/.test(trimmed)) return full;
+      const hasLatexCmd = /\\[a-zA-Z%$&,;!]/.test(trimmed);
+      const hasSubSup = /[_^]\{?[0-9a-zA-Z+\-]+\}?/.test(trimmed);
+      const isChem = /^[A-Z][a-z]?\d*(?:[A-Z][a-z]?\d*)+[+\-]?$/.test(trimmed);
+      const isShortFormula = /^[A-Za-z0-9.,%+\-*/=<>()^_\s]{1,60}$/.test(trimmed)
+        && /[=<>+\-*/^_]/.test(trimmed)
+        && !/\b(?:and|or|for|the|per|with|from|into|than|that|this|your|crop|canola|wheat|peas|barley|acre|acres|bushel|tonne)\b/i.test(trimmed);
+      if (hasLatexCmd || hasSubSup || isChem || isShortFormula) {
+        return fmtExpr(trimmed);
+      }
+      return full;
+    });
+    for (let pass = 0; pass < 3; pass++) {
+      const prev = working;
+      working = working
+        .replace(/\\(?:text|textbf|textit|textrm|mathrm|mathbf|operatorname|mbox)\{([^{}]*)\}/g, '$1')
+        .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1 ÷ $2)');
+      if (working === prev) break;
+    }
+    working = working
+      .replace(/\\\$/g, '$')
+      .replace(/\\%/g, '%')
+      .replace(/\\(?:longrightarrow|rightarrow|Rightarrow|implies|to)\b/g, '→')
+      .replace(/\\(?:longleftarrow|leftarrow|Leftarrow)\b/g, '←')
+      .replace(/\\(?:times|cdot)\b/g, '×')
+      .replace(/\\div\b/g, '÷')
+      .replace(/\\pm\b/g, '±')
+      .replace(/\\(?:approx|simeq)\b/g, '≈')
+      .replace(/\\(?:leqslant|leq|le)\b/g, '≤')
+      .replace(/\\(?:geqslant|geq|ge)\b/g, '≥')
+      .replace(/\\(?:neq|ne)\b/g, '≠')
+      .replace(/\\sim\b/g, '~')
+      .replace(/\\(?:left|right)(?=[()[\]|])/g, '')
+      .replace(/\s*\[(?:plots|soilZone|farmProfile|balanceSheet|livestockProfile|offFarmIncomes)\]/gi, '');
+    return working.replace(/@@FENCE_(\d+)@@/g, (_, idx) => fenced[Number(idx)] || '');
+  };
+
+  const persistAndBuildFinalPayload = async (rawAnswerText, providerUsed, modelLabel, webCitations = [], webSearchUsed = false) => {
+    const answerText = sanitizeAiLatexReply(rawAnswerText);
     const mergedCitations = [...(webCitations || []), ...citations];
     // Persist user-isolated conversation history if authenticated email is present
     if (env.SUBSCRIBERS_KV && EMAIL_RE.test(email)) {
@@ -2936,7 +3194,7 @@ export async function onRequestPost(context) {
             } else {
               fullText = buildDeterministicResponse(message, farmCtx, chunks, toolRun, retrievedAt, userName);
               if (proposedProfileUpdate) {
-                fullText = `I detected new farm portfolio details you shared (**${proposedProfileUpdate.summary}**). With your consent, click **"Yes, Update My Farm Portfolio"** below to save them directly to your active portfolio.\n\n${fullText}`;
+                fullText = `I queued your Farm Portfolio update (**${proposedProfileUpdate.summary}**). Please review the change below and click **Confirm & Save** to apply it (or **Cancel** to keep your current values).\n\n${fullText}`;
               }
             }
             controller.enqueue(sseFrame('meta', {
@@ -3006,7 +3264,7 @@ export async function onRequestPost(context) {
   } else {
     answerText = buildDeterministicResponse(message, farmCtx, chunks, toolRun, retrievedAt, userName);
     if (proposedProfileUpdate) {
-      answerText = `I detected new farm portfolio details you shared (**${proposedProfileUpdate.summary}**). With your consent, click **"Yes, Update My Farm Portfolio"** below to save them directly to your active portfolio.\n\n${answerText}`;
+      answerText = `I queued your Farm Portfolio update (**${proposedProfileUpdate.summary}**). Please review the change below and click **Confirm & Save** to apply it (or **Cancel** to keep your current values).\n\n${answerText}`;
     }
   }
 
