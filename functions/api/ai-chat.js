@@ -630,6 +630,37 @@ function sanitizeHistory(rawHistory) {
   return out;
 }
 
+const ALLOWED_ATTACHMENT_MIMES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'application/pdf',
+]);
+
+function sanitizeAttachments(rawAttachments) {
+  if (!Array.isArray(rawAttachments)) return [];
+  const out = [];
+  for (const item of rawAttachments.slice(0, 3)) {
+    if (!item || typeof item !== 'object') continue;
+    let mimeType = cleanText(item.mimeType || item.type || '', 60).toLowerCase();
+    if (mimeType === 'image/jpg') mimeType = 'image/jpeg';
+    if (!ALLOWED_ATTACHMENT_MIMES.has(mimeType)) continue;
+    let data = String(item.data || '').trim();
+    const prefixIdx = data.indexOf('base64,');
+    if (prefixIdx !== -1) data = data.slice(prefixIdx + 7);
+    data = data.replace(/\s+/g, '');
+    // Cap at ~5.5MB base64 (~4MB binary) per file
+    if (!data || data.length < 16 || data.length > 5800000) continue;
+    if (!/^[A-Za-z0-9+/=]+$/.test(data)) continue;
+    const name = cleanText(item.name || (mimeType === 'application/pdf' ? 'document.pdf' : 'photo.jpg'), 100);
+    out.push({ name, mimeType, data });
+  }
+  return out;
+}
+
+
 async function loadStaticJson(request, env, path) {
   try {
     if (env.ASSETS && typeof env.ASSETS.fetch === 'function') {
@@ -1321,40 +1352,226 @@ function buildDeterministicResponse(query, farmCtx, chunks, toolRun, retrievedAt
   return parts.join('\n\n');
 }
 
-async function callExternalProvider(env, systemPrompt, history, userPrompt) {
+function buildGeminiContents(history, userPrompt, attachments = []) {
+  const contents = [];
+  for (const h of (history || [])) {
+    const role = h.role === 'assistant' ? 'model' : 'user';
+    const txt = String(h.content || '').trim();
+    if (!txt) continue;
+    if (contents.length && contents[contents.length - 1].role === role) {
+      contents[contents.length - 1].parts.push({ text: txt });
+    } else {
+      contents.push({ role, parts: [{ text: txt }] });
+    }
+  }
+  // Gemini requires conversation contents to begin with a user turn
+  while (contents.length && contents[0].role !== 'user') {
+    contents.shift();
+  }
+  const userParts = [{ text: userPrompt }];
+  for (const att of (attachments || [])) {
+    userParts.push({
+      inlineData: {
+        mimeType: att.mimeType,
+        data: att.data,
+      },
+    });
+  }
+  if (contents.length && contents[contents.length - 1].role === 'user') {
+    contents[contents.length - 1].parts.push(...userParts);
+  } else {
+    contents.push({ role: 'user', parts: userParts });
+  }
+  return contents;
+}
+
+function getGeminiModelConfig(env, mode = 'fast') {
+  const isDeep = mode === 'deep';
+  const primary = isDeep
+    ? (env.GEMINI_DEEP_MODEL || 'gemini-3.8-flash').trim()
+    : (env.GEMINI_FAST_MODEL || env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+  const candidates = isDeep
+    ? Array.from(new Set([primary, 'gemini-3.5-flash', 'gemini-3.5-flash-lite']))
+    : Array.from(new Set([primary, 'gemini-3.5-flash-lite', 'gemini-3.5-flash']));
+  return {
+    isDeep,
+    candidates,
+    labelFor(modelName) {
+      const m = String(modelName || '').toLowerCase();
+      let base = 'Gemini';
+      if (m.includes('3.8-flash')) base = 'Gemini 3.8 Flash';
+      else if (m.includes('3.5-flash-lite')) base = 'Gemini 3.5 Flash';
+      else if (m.includes('3.5-flash')) base = 'Gemini 3.5 Flash';
+      else if (m.includes('3-flash')) base = 'Gemini 3 Flash';
+      else if (m.includes('2.5-pro')) base = 'Gemini 2.5 Pro';
+      else if (m.includes('2.5-flash')) base = 'Gemini 2.5 Flash';
+      else base = modelName;
+      return isDeep ? `${base} · Deep` : base;
+    },
+  };
+}
+
+function buildGeminiRequestPayload(systemPrompt, history, userPrompt, opts = {}) {
+  const isDeep = Boolean(opts.isDeep);
+  const webSearch = Boolean(opts.webSearch);
+  const attachments = opts.attachments || [];
+  const generationConfig = {
+    temperature: isDeep ? 0.2 : 0.25,
+    maxOutputTokens: isDeep ? 4096 : 3072,
+  };
+  if (isDeep) {
+    generationConfig.thinkingConfig = { thinkingBudget: 1024 };
+  }
+  const payload = {
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    contents: buildGeminiContents(history, userPrompt, attachments),
+    generationConfig,
+  };
+  if (webSearch) {
+    payload.tools = [{ googleSearch: {} }];
+  }
+  return payload;
+}
+
+function extractGroundingCitations(groundingMetadata, retrievedAt) {
+  const chunks = groundingMetadata && Array.isArray(groundingMetadata.groundingChunks)
+    ? groundingMetadata.groundingChunks
+    : [];
+  const out = [];
+  const seen = new Set();
+  for (const ch of chunks) {
+    const web = ch && ch.web;
+    if (!web || !web.uri) continue;
+    const uri = String(web.uri).trim();
+    if (!uri || seen.has(uri)) continue;
+    seen.add(uri);
+    let host = 'Web Source';
+    try { host = new URL(uri).hostname.replace(/^www\./, ''); } catch { /* ignore */ }
+    out.push({
+      id: `web_${out.length + 1}_${Date.now()}`,
+      sourceName: cleanText(web.title || host, 120),
+      title: cleanText(web.title || host, 160),
+      url: uri,
+      publishedDate: (retrievedAt || new Date().toISOString()).slice(0, 10),
+      retrievedAt: retrievedAt || new Date().toISOString(),
+      isCurrent: true,
+      verificationStatus: 'live_web_grounded',
+    });
+  }
+  return out;
+}
+
+function buildGeminiEndpoints(model, method) {
+  const suffix = method === 'streamGenerateContent' ? 'streamGenerateContent?alt=sse' : 'generateContent';
+  return [
+    {
+      kind: 'vertex',
+      url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:${suffix}`,
+    },
+    {
+      kind: 'aistudio',
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${suffix}`,
+    },
+  ];
+}
+
+async function openGeminiStream(env, systemPrompt, history, userPrompt, opts = {}) {
+  const geminiKey = (env.GEMINI_API_KEY || '').trim();
+  if (!geminiKey) return null;
+  const cfg = getGeminiModelConfig(env, opts.mode);
+  const payload = buildGeminiRequestPayload(systemPrompt, history, userPrompt, {
+    isDeep: cfg.isDeep,
+    webSearch: Boolean(opts.webSearch),
+    attachments: opts.attachments || [],
+  });
+  const bodyStr = JSON.stringify(payload);
+
+  for (const model of cfg.candidates) {
+    for (const ep of buildGeminiEndpoints(model, 'streamGenerateContent')) {
+      try {
+        const res = await fetch(ep.url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': geminiKey,
+          },
+          body: bodyStr,
+        });
+        if (res.ok && res.body) {
+          return {
+            response: res,
+            model,
+            provider: `gemini_${ep.kind}:${model}`,
+            modelLabel: cfg.labelFor(model),
+          };
+        }
+      } catch {
+        // Try next endpoint / candidate model
+      }
+    }
+  }
+  return null;
+}
+
+async function callExternalProvider(env, systemPrompt, history, userPrompt, opts = {}) {
+  const attachments = opts.attachments || [];
+  const webSearch = Boolean(opts.webSearch);
+  const mode = opts.mode === 'deep' ? 'deep' : 'fast';
+  const retrievedAt = opts.retrievedAt || new Date().toISOString();
+
+  // 1. Native Google Cloud Vertex AI / Gemini API if GEMINI_API_KEY is configured
+  const geminiKey = (env.GEMINI_API_KEY || '').trim();
+  if (geminiKey) {
+    const cfg = getGeminiModelConfig(env, mode);
+    const payload = buildGeminiRequestPayload(systemPrompt, history, userPrompt, {
+      isDeep: cfg.isDeep,
+      webSearch,
+      attachments,
+    });
+    const bodyStr = JSON.stringify(payload);
+    for (const model of cfg.candidates) {
+      for (const ep of buildGeminiEndpoints(model, 'generateContent')) {
+        try {
+          const res = await fetch(ep.url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': geminiKey,
+            },
+            body: bodyStr,
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const cand = data?.candidates?.[0];
+            const parts = Array.isArray(cand?.content?.parts) ? cand.content.parts : [];
+            const text = parts
+              .filter((p) => p && !p.thought && typeof p.text === 'string')
+              .map((p) => p.text)
+              .join('')
+              .trim();
+            if (text) {
+              const webCitations = extractGroundingCitations(cand?.groundingMetadata, retrievedAt);
+              return {
+                text,
+                provider: `gemini_${ep.kind}:${model}`,
+                modelLabel: cfg.labelFor(model),
+                webCitations,
+                webSearchUsed: webSearch && webCitations.length > 0,
+              };
+            }
+          }
+        } catch {
+          // Try next endpoint / model
+        }
+      }
+    }
+  }
+
   const messages = [
     { role: 'system', content: systemPrompt },
     ...history,
     { role: 'user', content: userPrompt },
   ];
-
-  // 1. Google Gemini API (OpenAI-compatible endpoint) if GEMINI_API_KEY is configured
-  const geminiKey = (env.GEMINI_API_KEY || '').trim();
-  if (geminiKey) {
-    try {
-      const gModel = (env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${geminiKey}`,
-        },
-        body: JSON.stringify({
-          model: gModel,
-          temperature: 0.25,
-          max_tokens: 1500,
-          messages,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const text = data?.choices?.[0]?.message?.content;
-        if (text) return { text: String(text).trim(), provider: `gemini:${gModel}`, modelLabel: gModel };
-      }
-    } catch {
-      // Fall through to next provider
-    }
-  }
 
   // 2. OpenAI-compatible provider (OpenAI, OpenRouter, Groq, Anthropic proxy, etc.)
   const apiKey = (env.AI_API_KEY || '').trim();
@@ -1373,21 +1590,21 @@ async function callExternalProvider(env, systemPrompt, history, userPrompt) {
         body: JSON.stringify({
           model,
           temperature: 0.25,
-          max_tokens: 1500,
+          max_tokens: 1800,
           messages,
         }),
       });
       if (res.ok) {
         const data = await res.json();
         const text = data?.choices?.[0]?.message?.content;
-        if (text) return { text: String(text).trim(), provider: `openai_compatible:${model}`, modelLabel: model };
+        if (text) return { text: String(text).trim(), provider: `openai_compatible:${model}`, modelLabel: model, webCitations: [] };
       }
     } catch {
       // Fall through to Workers AI
     }
   }
 
-  // 3. Cloudflare Workers AI binding — Frontier 70B Open-Model Cascade (LIVE on balertwine.ca!)
+  // 3. Cloudflare Workers AI binding — Frontier 70B Open-Model Cascade (automatic backup!)
   if (env.AI && typeof env.AI.run === 'function' && provider !== 'deterministic') {
     const preferred = (env.CF_AI_MODEL || '').trim();
     const candidates = [
@@ -1400,7 +1617,7 @@ async function callExternalProvider(env, systemPrompt, history, userPrompt) {
       try {
         const out = await env.AI.run(cfModel, {
           messages,
-          max_tokens: 1500,
+          max_tokens: 1800,
           temperature: 0.25,
         });
         const text =
@@ -1412,7 +1629,7 @@ async function callExternalProvider(env, systemPrompt, history, userPrompt) {
           const pretty = cfModel.includes('llama-3.3-70b')
             ? 'Llama 3.3 70B'
             : (cfModel.includes('llama-3.1-70b') ? 'Llama 3.1 70B' : 'Llama 3.1 8B');
-          return { text: String(text).trim(), provider: `cloudflare_ai:${cfModel}`, modelLabel: pretty };
+          return { text: String(text).trim(), provider: `cloudflare_ai:${cfModel}`, modelLabel: pretty, webCitations: [] };
         }
       } catch {
         // Try next candidate model
@@ -1505,10 +1722,18 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
-  const message = cleanText(body.message || '', 2000);
+  const attachments = sanitizeAttachments(body.attachments);
+  const rawMessage = cleanText(body.message || '', 2400);
+  const message = rawMessage || (attachments.length
+    ? `Analyze ${attachments.length === 1 ? `the attached file (${attachments[0].name})` : `these ${attachments.length} attached files (${attachments.map((a) => a.name).join(', ')})`} in the context of my Saskatchewan farm operation.`
+    : '');
   if (!message) {
-    return jsonResponse({ ok: false, error: 'Please enter a question for Baler AI.' }, 400);
+    return jsonResponse({ ok: false, error: 'Please enter a question or attach a photo/PDF for Baler AI.' }, 400);
   }
+
+  const mode = body.mode === 'deep' ? 'deep' : 'fast';
+  const webSearch = Boolean(body.webSearch);
+  const wantsStream = Boolean(body.stream);
 
   const email = cleanText(body.email || request.headers.get('X-Baler-User') || '', 160).toLowerCase();
   const userName = cleanText(body.userName || '', 80);
@@ -1610,7 +1835,7 @@ export async function onRequestPost(context) {
   // Match relevant SK pest, disease, weed, crop protection & SaskSeed records
   const pestKeywords = /\b(pest|insect|insecticide|fungicide|herbicide|pesticide|spray|flea\s*beetle|grasshopper|midge|bertha|armyworm|diamondback|cutworm|weevil|lygus|wireworm|sclerotinia|blackleg|clubroot|fusarium|fhb|ascochyta|aphanomyces|anthracnose|rust|septoria|kochia|wild\s*oat|cleaver|thistle|volunteer|seed\s*treatment|variety|varieties|saskseed|resistance|group\s*\d+)\b/i;
   let pestContextBlock = '';
-  if (pestDb && pestKeywords.test(message)) {
+  if (pestDb && (pestKeywords.test(message) || attachments.some((a) => a.mimeType.startsWith('image/')))) {
     const qLower = message.toLowerCase();
     const scoreItem = (item) => {
       const blob = JSON.stringify(item).toLowerCase();
@@ -1728,6 +1953,22 @@ export async function onRequestPost(context) {
     '- **Proactive Cross-Sleeve Diagnostics:** Automatically flag crop rotation concentration (>40% single crop), unpriced bin exposure, balance-sheet leverage/LOC headroom (`balanceSheet`), and multi-sleeve diversification (crops + livestock + off-farm). When no portfolio is shared, state clearly that figures are Saskatchewan benchmarks and invite the farmer to create a portfolio in **Farm Portfolio**.',
     '- **Actionable Next Steps:** End with 1–2 concrete next steps or useful what-if checks.',
     '',
+    'INTERACTIVE IN-CHAT GRAPHS & CHARTS (RENDERED AUTOMATICALLY IN THE CHAT):',
+    '- You CAN render crisp interactive charts directly inside your reply! Whenever the farmer asks for a graph, chart, plot, visual breakdown, cash-flow curve, price trend, or side-by-side comparison — OR when comparing 3+ crops, fertilizer sources, months, or scenarios where a visual genuinely clarifies the numbers — emit a fenced code block tagged `baler-chart` with strict valid JSON (no comments, no trailing commas):',
+    '```baler-chart',
+    '{"type":"bar","title":"Crop Net Margin Comparison","subtitle":"Dark Brown Soil Zone · $/ac","unit":"$/ac","labels":["Canola","CWRS Wheat","Yellow Peas"],"series":[{"name":"Net Margin","values":[254,96,147]}]}',
+    '```',
+    '- Supported `type` values: `"bar"` (single series bar, supports negative values cleanly), `"grouped_bar"` (2–3 side-by-side series like Revenue vs Cost), `"line"` (time series like 12-month cash flow or 5-year price trends), and `"donut"` (acreage or cost share breakdown).',
+    '- ONLY plot verified numbers from the farmer\'s shared portfolio, deterministic calculations, uploaded documents, or verified Saskatchewan data below — NEVER invent chart numbers. Keep `labels` short (<= 14 chars each) and `values` strictly numeric.',
+    '',
+    'MULTIMODAL DOCUMENT & PHOTO ANALYSIS (WHEN FILES ARE ATTACHED):',
+    '- **Soil Test PDFs / Lab Reports:** Extract every clearly legible nutrient (N, P, K, S ppm or lb/ac, pH, OM%, salts/EC, sampling depth 0–6" / 6–24"), summarize in a clean Markdown table, compare against Saskatchewan crop targets, and show exact fertilizer savings or adjustments.',
+    '- **Dealer Fertilizer / Seed / Input Quotes & Grain Tickets:** Extract unit prices ($/tonne, $/bag, $/bu, dockage, moisture, freight/blending fees), convert to $/lb nutrient or $/ac, and benchmark directly against current Saskatchewan DTN/market baselines.',
+    '- **Field Photos (Weeds, Insects, Crop Disease, Frost/Hail):** Describe visible diagnostic traits carefully, give top Saskatchewan differential possibilities with official scouting thresholds & registered Canadian mode-of-action groups, and ALWAYS remind the farmer to confirm in-field with a licensed P.Ag. and follow the registered Health Canada PMRA label for rates.',
+    '- If any part of an uploaded image/PDF is blurry or cut off, say so plainly instead of guessing.',
+    '',
+    webSearch ? 'LIVE WEB GROUNDING IS ENABLED FOR THIS TURN: You may use Google Search results to bring in breaking mid-week grain market moves, tariff/rail news, or new SCIC/AAFC/SK Ministry announcements. Clearly distinguish live web updates from Baler Twine\'s weekly snapshot, and never print raw http/https URLs in the text.' : '',
+    '',
     'CALCULATION PROFICIENCY & FORMULA PLAYBOOK (SHOW EXACT STEP-BY-STEP MATH WHEN ASKED):',
     '- **Crop Break-Even:** `Cash BE = Total Variable Cost ($/ac) ÷ Yield`; `Full BE = (Variable + Fixed + Land Rent + Opp. Costs) ÷ Yield`; `BE Yield = Total Cost ÷ Target Price`.',
     '- **Fertilizer & Marginal N ROI:** `$/lb N = ($/tonne ÷ 2204.62) ÷ (%N / 100)` (Urea 46% = `$/t ÷ 1014.13`); `Marginal BE Gain (bu/ac) = Extra N Cost ($/ac) ÷ Crop Price ($/bu)`; `ROI % = ((Gain × Price − Extra Cost) ÷ Extra Cost) × 100`.',
@@ -1741,11 +1982,11 @@ export async function onRequestPost(context) {
     '- You operate on multi-enterprise **Saskatchewan Farm Portfolios** combining multiple crop plots (`plots[]`), livestock & cattle sleeves (`livestockProfile`: cow-calf, backgrounding, feedlot), and off-farm income streams (`offFarmIncomes`: salary, custom work, oil/gas surface lease, land rent received, pension/investment). Reference every active sleeve specifically in cash-flow, risk, and break-even analysis.',
     '- When the farmer shares per-plot field data (`plots[]` with crop, acres, dropdown fertilizer blend % or old-school N-P-K-S details), reference each plot specifically in your reasoning and fertilizer/break-even advice.',
     '- Synthesize ALL relevant dimensions together! For example, when asked "should I add more nitrogen?", combine: (1) current & historical Urea/NH3/UAN cost per lb N, (2) current & historical crop cash prices and exact marginal break-even bushel response, (3) Saskatchewan topsoil moisture carry-in (83% adequate), recent snowpack, and Strong El Niño spring moisture/thaw risk by soil zone (Brown vs Dark Brown vs Black), (4) practical risk management (0–24" soil-test residual nitrate check, split-N / top-dress flexibility & SWEAP rebates, seed-placed safety), and (5) clear next steps tailored to the farmer\'s shared portfolio.',
-    '- Use clean Markdown: concise headings (###), crisp bullet points, bold numbers, and clear arithmetic.',
+    '- Use clean Markdown: concise headings (###), crisp bullet points, Markdown tables, `baler-chart` graphs when visual comparison helps, bold numbers, and clear arithmetic.',
     '- Answer follow-up "what-if" questions smoothly using the conversation history.',
     '',
     'NON-NEGOTIABLE ACCURACY & SAFETY RULES:',
-    '1. NEVER invent or fabricate grain prices, cash bids, fertilizer prices, weather forecasts, soil test numbers, or grant deadlines. Only cite numbers present in the verified current & historical data below. If field-specific data (like the farmer\'s own soil-test nitrate ppm) is missing, explicitly state what you need from them instead of guessing.',
+    '1. NEVER invent or fabricate grain prices, cash bids, fertilizer prices, weather forecasts, soil test numbers, or grant deadlines. Only cite numbers present in the verified current & historical data below (or clearly legible in the farmer\'s uploaded document). If field-specific data (like the farmer\'s own soil-test nitrate ppm) is missing, explicitly state what you need from them instead of guessing.',
     '2. Clearly distinguish CURRENT observations from HISTORICAL archive trends, and operating margin from net farm income.',
     '3. Never invent pesticide/herbicide/fungicide application rates or tank-mix ratios; provide verified Canadian mode-of-action groups, scouting thresholds, and resistance guidance, and always refer to Health Canada PMRA registered labels and qualified Saskatchewan agronomists / licensed Professional Agrologists (P.Ag.) for exact label rates.',
     '4. Never guarantee grant eligibility, crop yields, or financial outcomes.',
@@ -1759,6 +2000,7 @@ export async function onRequestPost(context) {
     pestContextBlock,
     userName ? `SIGNED-IN FARMER NAME: ${userName} (greet them warmly by first name when opening a chat or when they say hi/hello, e.g. "Good day, ${userName.split(/\s+/)[0]}! How can I help you today — what would you like to discuss?")` : '',
     farmCtx ? `FARMER\'S SHARED PORTFOLIO CONTEXT:\n${JSON.stringify(farmCtx)}` : 'FARMER\'S SHARED PORTFOLIO CONTEXT: Not shared.',
+    attachments.length ? `FARMER ATTACHED ${attachments.length} FILE(S) IN THIS MESSAGE: ${attachments.map((a) => `${a.name} (${a.mimeType})`).join(', ')}. Inspect the attached image/PDF directly.` : '',
     proposedProfileUpdate ? `DETECTED FARM PORTFOLIO UPDATE PROPOSAL (AWAITING FARMER CONSENT — DO NOT CLAIM ALREADY SAVED): ${proposedProfileUpdate.summary}` : '',
   ].filter(Boolean).join('\n');
 
@@ -1768,15 +2010,243 @@ export async function onRequestPost(context) {
     `FARMER\'S QUESTION:\n${message}`,
   ].filter(Boolean).join('\n\n');
 
+  const followUps = buildFollowUps(message);
+  const disclaimerText = 'AI can make mistakes. Informational use only — not professional agronomic, financial, or legal advice. Always verify information independently and consult a licensed Professional Agrologist (P.Ag.) / agronomist or qualified advisor before acting. No warranty or liability assumed.';
+
+  const persistAndBuildFinalPayload = async (answerText, providerUsed, modelLabel, webCitations = [], webSearchUsed = false) => {
+    const mergedCitations = [...(webCitations || []), ...citations];
+    // Persist user-isolated conversation history if authenticated email is present
+    if (env.SUBSCRIBERS_KV && EMAIL_RE.test(email)) {
+      try {
+        const key = `conv:${email}`;
+        const raw = await env.SUBSCRIBERS_KV.get(key);
+        const list = raw ? JSON.parse(raw) : [];
+        let conv = list.find((c) => c.id === conversationId);
+        if (!conv) {
+          conv = { id: conversationId, title: message.slice(0, 72), updatedAt: retrievedAt, messages: [] };
+          list.unshift(conv);
+        }
+        conv.updatedAt = retrievedAt;
+        conv.messages.push(
+          {
+            role: 'user',
+            content: message,
+            ts: retrievedAt,
+            attachmentNames: attachments.map((a) => ({ name: a.name, mimeType: a.mimeType })),
+          },
+          {
+            role: 'assistant',
+            content: answerText,
+            ts: retrievedAt,
+            citations: mergedCitations,
+            tables: toolRun.tables,
+            provider: providerUsed,
+            modelLabel,
+            webSearchUsed,
+          }
+        );
+        conv.messages = conv.messages.slice(-30);
+        await env.SUBSCRIBERS_KV.put(key, JSON.stringify(list.slice(0, 20)));
+      } catch {
+        // Non-fatal persistence error
+      }
+    }
+
+    await logAiEvent(env, {
+      ts: retrievedAt,
+      user: userKey,
+      type: 'chat_ok',
+      provider: providerUsed,
+      mode,
+      webSearch: webSearchUsed,
+      attachments: attachments.length,
+      citationCount: mergedCitations.length,
+    });
+
+    const triggeredTools = toolRun.toolResults.map((t) => t.tool);
+    await logAiLearningSignal(env, {
+      ts: retrievedAt,
+      tools: triggeredTools,
+      citationCount: mergedCitations.length,
+      hasPortfolio: Boolean(farmCtx),
+      hasBalanceSheet: Boolean(farmCtx && farmCtx.balanceSheet),
+      hasLiveOverrides: Object.keys(liveCostOpts || {}).length > 0,
+      hasAttachments: attachments.length > 0,
+      mode,
+      webSearch: webSearchUsed,
+      provider: providerUsed,
+      answerChars: String(answerText || '').length,
+      gapFlag: triggeredTools.length === 0 && mergedCitations.length === 0 ? 'no_tools_or_citations' : null,
+    });
+
+    return {
+      ok: true,
+      conversationId,
+      retrievedAt,
+      provider: providerUsed,
+      modelLabel,
+      mode,
+      webSearchUsed,
+      answer: answerText,
+      citations: mergedCitations,
+      tables: toolRun.tables,
+      toolResults: toolRun.toolResults,
+      followUps,
+      proposedProfileUpdate,
+      usage: quota,
+      disclaimer: disclaimerText,
+    };
+  };
+
+  // Real-Time SSE Streaming Mode (Gemini-like live token streaming)
+  if (wantsStream) {
+    const encoder = new TextEncoder();
+    const sseFrame = (eventName, dataObj) => encoder.encode(`event: ${eventName}\ndata: ${JSON.stringify(dataObj)}\n\n`);
+
+    const stream = new ReadableStream({
+      async start(controller) {
+        try {
+          let fullText = '';
+          let providerUsed = 'deterministic_grounded_rag';
+          let modelLabel = 'Baler AI';
+          let webCitations = [];
+          let sentThinkingStatus = false;
+
+          const gemStream = await openGeminiStream(env, systemPrompt, history, userPrompt, {
+            mode,
+            webSearch,
+            attachments,
+          });
+
+          if (gemStream && gemStream.response && gemStream.response.body) {
+            providerUsed = gemStream.provider;
+            modelLabel = gemStream.modelLabel;
+            controller.enqueue(sseFrame('meta', {
+              conversationId,
+              retrievedAt,
+              provider: providerUsed,
+              modelLabel,
+              mode,
+              webSearch,
+            }));
+
+            const reader = gemStream.response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split(/\r?\n/);
+              buffer = lines.pop() || '';
+              for (const rawLine of lines) {
+                const trimmed = rawLine.trim();
+                if (!trimmed.startsWith('data:')) continue;
+                const jsonStr = trimmed.slice(5).trim();
+                if (!jsonStr || jsonStr === '[DONE]') continue;
+                let parsed;
+                try { parsed = JSON.parse(jsonStr); } catch { continue; }
+                const cand = parsed?.candidates?.[0];
+                const parts = Array.isArray(cand?.content?.parts) ? cand.content.parts : [];
+                for (const p of parts) {
+                  if (!p) continue;
+                  if (p.thought) {
+                    if (!sentThinkingStatus) {
+                      sentThinkingStatus = true;
+                      controller.enqueue(sseFrame('status', { phase: 'thinking', label: 'Reasoning through your Saskatchewan farm numbers…' }));
+                    }
+                    continue;
+                  }
+                  if (typeof p.text === 'string' && p.text.length) {
+                    fullText += p.text;
+                    controller.enqueue(sseFrame('chunk', { text: p.text }));
+                  }
+                }
+                if (cand?.groundingMetadata?.groundingChunks?.length) {
+                  webCitations = extractGroundingCitations(cand.groundingMetadata, retrievedAt);
+                }
+              }
+            }
+          }
+
+          // Transparent fallback if Gemini stream wasn't available or produced empty output
+          if (!fullText.trim()) {
+            const ext = await callExternalProvider(env, systemPrompt, history, userPrompt, {
+              mode,
+              webSearch,
+              attachments,
+              retrievedAt,
+            });
+            if (ext && ext.text) {
+              fullText = ext.text;
+              providerUsed = ext.provider;
+              modelLabel = ext.modelLabel || ext.provider;
+              webCitations = ext.webCitations || [];
+            } else {
+              fullText = buildDeterministicResponse(message, farmCtx, chunks, toolRun, retrievedAt, userName);
+              if (proposedProfileUpdate) {
+                fullText = `I detected new farm portfolio details you shared (**${proposedProfileUpdate.summary}**). With your consent, click **"Yes, Update My Farm Portfolio"** below to save them directly to your active portfolio.\n\n${fullText}`;
+              }
+            }
+            controller.enqueue(sseFrame('meta', {
+              conversationId,
+              retrievedAt,
+              provider: providerUsed,
+              modelLabel,
+              mode,
+              webSearch: webSearch && webCitations.length > 0,
+            }));
+            controller.enqueue(sseFrame('chunk', { text: fullText }));
+          }
+
+          const finalPayload = await persistAndBuildFinalPayload(
+            fullText.trim(),
+            providerUsed,
+            modelLabel,
+            webCitations,
+            Boolean(webSearch && webCitations.length > 0)
+          );
+          controller.enqueue(sseFrame('done', finalPayload));
+        } catch (err) {
+          const fallbackAnswer = buildDeterministicResponse(message, farmCtx, chunks, toolRun, retrievedAt, userName);
+          const finalPayload = await persistAndBuildFinalPayload(fallbackAnswer, 'deterministic_grounded_rag', 'Baler AI', [], false);
+          controller.enqueue(sseFrame('chunk', { text: fallbackAnswer }));
+          controller.enqueue(sseFrame('done', finalPayload));
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-store, no-transform',
+        'X-Accel-Buffering': 'no',
+      },
+    });
+  }
+
+  // Standard Non-Streaming JSON Mode (backward compatible)
   let answerText = '';
   let providerUsed = 'deterministic_grounded_rag';
   let modelLabel = 'Baler AI';
+  let webCitations = [];
+  let webSearchUsed = false;
 
-  const ext = await callExternalProvider(env, systemPrompt, history, userPrompt);
+  const ext = await callExternalProvider(env, systemPrompt, history, userPrompt, {
+    mode,
+    webSearch,
+    attachments,
+    retrievedAt,
+  });
   if (ext && ext.text) {
     answerText = ext.text;
     providerUsed = ext.provider;
     modelLabel = ext.modelLabel || ext.provider;
+    webCitations = ext.webCitations || [];
+    webSearchUsed = Boolean(ext.webSearchUsed);
   } else {
     answerText = buildDeterministicResponse(message, farmCtx, chunks, toolRun, retrievedAt, userName);
     if (proposedProfileUpdate) {
@@ -1784,65 +2254,7 @@ export async function onRequestPost(context) {
     }
   }
 
-  const followUps = buildFollowUps(message);
-
-  // Persist user-isolated conversation history if authenticated email is present
-  if (env.SUBSCRIBERS_KV && EMAIL_RE.test(email)) {
-    try {
-      const key = `conv:${email}`;
-      const raw = await env.SUBSCRIBERS_KV.get(key);
-      const list = raw ? JSON.parse(raw) : [];
-      let conv = list.find((c) => c.id === conversationId);
-      if (!conv) {
-        conv = { id: conversationId, title: message.slice(0, 72), updatedAt: retrievedAt, messages: [] };
-        list.unshift(conv);
-      }
-      conv.updatedAt = retrievedAt;
-      conv.messages.push(
-        { role: 'user', content: message, ts: retrievedAt },
-        { role: 'assistant', content: answerText, ts: retrievedAt, citations, tables: toolRun.tables, provider: providerUsed, modelLabel }
-      );
-      conv.messages = conv.messages.slice(-30);
-      await env.SUBSCRIBERS_KV.put(key, JSON.stringify(list.slice(0, 20)));
-    } catch {
-      // Non-fatal persistence error
-    }
-  }
-
-  await logAiEvent(env, {
-    ts: retrievedAt,
-    user: userKey,
-    type: 'chat_ok',
-    provider: providerUsed,
-    citationCount: citations.length,
-  });
-
-  const triggeredTools = toolRun.toolResults.map((t) => t.tool);
-  await logAiLearningSignal(env, {
-    ts: retrievedAt,
-    tools: triggeredTools,
-    citationCount: citations.length,
-    hasPortfolio: Boolean(farmCtx),
-    hasBalanceSheet: Boolean(farmCtx && farmCtx.balanceSheet),
-    hasLiveOverrides: Object.keys(liveCostOpts || {}).length > 0,
-    provider: providerUsed,
-    answerChars: String(answerText || '').length,
-    gapFlag: triggeredTools.length === 0 && citations.length === 0 ? 'no_tools_or_citations' : null,
-  });
-
-  return jsonResponse({
-    ok: true,
-    conversationId,
-    retrievedAt,
-    provider: providerUsed,
-    modelLabel,
-    answer: answerText,
-    citations,
-    tables: toolRun.tables,
-    toolResults: toolRun.toolResults,
-    followUps,
-    proposedProfileUpdate,
-    usage: quota,
-    disclaimer: 'AI can make mistakes. Informational use only — not professional agronomic, financial, or legal advice. Always verify information independently and consult a licensed Professional Agrologist (P.Ag.) / agronomist or qualified advisor before acting. No warranty or liability assumed.',
-  });
+  const finalPayload = await persistAndBuildFinalPayload(answerText, providerUsed, modelLabel, webCitations, webSearchUsed);
+  return jsonResponse(finalPayload);
 }
+

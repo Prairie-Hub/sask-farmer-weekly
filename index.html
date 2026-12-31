@@ -76,8 +76,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-12b55f80" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-e0a8a93d" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-356b0776" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-7b81705b" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -4757,48 +4757,84 @@
           </div>
         </div>
       </section>
-      <!-- Page: Ask Baler AI (Mockup 2 3-Column Farm Assistant) -->
+      <!-- Page: Ask Baler AI (Gemini-Powered Saskatchewan Farm Assistant) -->
       <section id="ask-ai" class="section-block page-view" data-page="ask-ai">
         <div class="container">
-          <div class="bai-ai-shell">
-            <aside class="bai-ai-col">
+          <div class="bai-ai-shell bai-ai-gemini-shell">
+            <aside class="bai-ai-col bai-ai-rail" id="bai-ai-left-rail">
+              <button type="button" id="bai-ai-new-chat" class="bai-ai-new-pill">
+                <span aria-hidden="true">+</span> New Chat
+              </button>
               <div id="bai-ai-farm-card" class="bai-ai-panel"></div>
               <div class="bai-ai-panel">
                 <div class="bai-bento-head" style="margin-bottom:8px;">
-                  <span class="bai-micro-label" style="margin:0;">CONVERSATION HISTORY</span>
-                  <button type="button" id="bai-ai-new-chat" class="btn btn-sm">+ New</button>
+                  <span class="bai-micro-label" style="margin:0;">RECENT CHATS</span>
                 </div>
                 <div id="bai-ai-history-list" class="bai-ai-hist-list"></div>
               </div>
               <div class="bai-ai-memory-card">
-                <h4>How Baler AI Works</h4>
-                <p>Calculations use your farm profile numbers alongside dated Saskatchewan market, weather, and program data. If something isn&rsquo;t available, Baler AI will tell you plainly.</p>
+                <h4>Powered by Gemini + SK Farm Data</h4>
+                <p>Drop soil test PDFs, fertilizer quotes, grain tickets, or field photos — or ask for interactive cash-flow &amp; crop margin graphs grounded in your farm profile.</p>
               </div>
             </aside>
 
-            <div class="bai-ai-main-card">
+            <div class="bai-ai-main-card" id="bai-ai-dropzone">
               <div id="bai-ai-active-header" class="bai-ai-active-header"></div>
-              <div id="bai-ai-feed" class="bai-ai-feed" aria-live="polite"></div>
-              <form id="bai-ai-form" class="bai-ai-composer">
-                <input id="bai-ai-input" type="text" placeholder="Ask Baler AI about your break-even, fertilizer blends, plots, SK grain markets, weather, or grants..." aria-label="Ask Baler AI" />
-                <button type="submit" class="bai-btn-teal">Send &rarr;</button>
-              </form>
-            </div>
 
-            <aside class="bai-ai-col">
-              <div class="bai-ai-panel">
-                <div class="bai-bento-head" style="margin-bottom:6px;">
-                  <span class="bai-micro-label" style="margin:0;">AI FARM CONTEXT SHARING</span>
-                  <span class="bai-pill bai-pill-success">User Controlled</span>
+              <div id="bai-ai-context-drawer" class="bai-ai-drawer hidden" aria-label="Farm Context Sharing and Sources">
+                <div class="bai-ai-drawer-grid">
+                  <div class="bai-ai-drawer-pane">
+                    <div class="bai-bento-head" style="margin-bottom:6px;">
+                      <span class="bai-micro-label" style="margin:0;">AI FARM CONTEXT SHARING</span>
+                      <span class="bai-pill bai-pill-success">User Controlled</span>
+                    </div>
+                    <p class="bai-ai-drawer-sub">Choose which farm fields Baler AI may see:</p>
+                    <div id="bai-ai-sharing-toggles" class="bai-ai-toggle-grid"></div>
+                  </div>
+                  <div class="bai-ai-drawer-pane">
+                    <span class="bai-micro-label">SOURCES USED</span>
+                    <div id="bai-ai-sources-timeline"></div>
+                  </div>
                 </div>
-                <p style="font-size:11.5px;color:#5E6C63;margin:0 0 8px;">Choose which farm fields Baler AI may see:</p>
-                <div id="bai-ai-sharing-toggles"></div>
               </div>
-              <div class="bai-ai-panel">
-                <span class="bai-micro-label">SOURCES USED</span>
-                <div id="bai-ai-sources-timeline"></div>
+
+              <div id="bai-ai-feed" class="bai-ai-feed" aria-live="polite"></div>
+
+              <div class="bai-ai-composer-wrap">
+                <form id="bai-ai-form" class="bai-ai-composer bai-ai-pill-composer">
+                  <div id="bai-ai-attach-tray" class="bai-ai-attach-tray hidden"></div>
+                  <div class="bai-ai-input-row">
+                    <textarea id="bai-ai-input" rows="1" placeholder="Ask Baler AI — compare crops, graph cash flow, or drop a soil test PDF, quote, or field photo..." aria-label="Ask Baler AI"></textarea>
+                  </div>
+                  <div class="bai-ai-composer-bar">
+                    <div class="bai-ai-bar-left">
+                      <input id="bai-ai-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" multiple hidden />
+                      <button type="button" id="bai-ai-attach-btn" class="bai-ai-tool-btn" title="Attach soil test PDF, dealer quote, grain ticket, or field photo" aria-label="Attach photo or PDF">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Attach</span>
+                      </button>
+                      <div class="bai-ai-mode-group" role="group" aria-label="AI reasoning mode">
+                        <button type="button" id="bai-ai-mode-fast" class="bai-ai-mode-btn is-active" data-ai-mode="fast" aria-pressed="true" title="Gemini 3.5 Flash — fast everyday farm answers">Fast</button>
+                        <button type="button" id="bai-ai-mode-deep" class="bai-ai-mode-btn" data-ai-mode="deep" aria-pressed="false" title="Gemini 3.8 Flash — deeper step-by-step reasoning for complex math">Deep</button>
+                      </div>
+                      <button type="button" id="bai-ai-web-toggle" class="bai-ai-tool-btn bai-ai-web-btn" aria-pressed="false" title="Search live web for breaking mid-week grain, tariff, or SCIC updates">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                        <span>Live Web</span>
+                      </button>
+                    </div>
+                    <div class="bai-ai-bar-right">
+                      <button type="button" id="bai-ai-mic-btn" class="bai-ai-icon-btn" title="Voice input" aria-label="Voice dictation">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                      </button>
+                      <button type="submit" id="bai-ai-send-btn" class="bai-btn-teal bai-ai-send-btn" aria-label="Send message">
+                        <span>Send</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                      </button>
+                    </div>
+                  </div>
+                </form>
               </div>
-            </aside>
+            </div>
           </div>
         </div>
       </section>
@@ -5802,7 +5838,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-8884d3f3"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-d16a0f1e"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-41ed4e1d"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>

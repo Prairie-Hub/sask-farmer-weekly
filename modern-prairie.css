@@ -3086,3 +3086,146 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   border-color: #4ade80;
 }
 
+/* Gemini-Style Ask Baler AI & Inline Charts — Night Cab Dark Mode */
+:root[data-theme="dark"] .bai-ai-new-pill {
+  background: linear-gradient(135deg, #227A4C 0%, #175C38 100%) !important;
+  border-color: rgba(74, 222, 128, 0.35) !important;
+  color: #FFFFFF !important;
+}
+:root[data-theme="dark"] .bai-gemini-pill {
+  background: linear-gradient(135deg, rgba(22, 101, 52, 0.34) 0%, rgba(180, 130, 30, 0.24) 100%) !important;
+  border-color: rgba(74, 222, 128, 0.35) !important;
+  color: #BBF7D0 !important;
+}
+:root[data-theme="dark"] .bai-ai-drawer-btn {
+  background: #1E2420 !important;
+  border-color: rgba(245, 245, 244, 0.18) !important;
+  color: #E7EFE9 !important;
+}
+:root[data-theme="dark"] .bai-ai-drawer-btn:hover,
+:root[data-theme="dark"] .bai-ai-drawer-btn.is-open {
+  background: #1E3326 !important;
+  border-color: rgba(74, 222, 128, 0.45) !important;
+}
+:root[data-theme="dark"] .bai-ai-drawer {
+  background: #151A17 !important;
+  border-bottom-color: rgba(245, 245, 244, 0.12) !important;
+}
+:root[data-theme="dark"] .bai-ai-drawer-sub,
+:root[data-theme="dark"] .bai-toggle-row {
+  color: #CBD7CE !important;
+  border-bottom-color: rgba(245, 245, 244, 0.08) !important;
+}
+:root[data-theme="dark"] .bai-ai-composer-wrap {
+  background: #171A18 !important;
+  border-top-color: rgba(245, 245, 244, 0.12) !important;
+}
+:root[data-theme="dark"] .bai-ai-composer.bai-ai-pill-composer {
+  background: #1E2420 !important;
+  border-color: rgba(245, 245, 244, 0.2) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+}
+:root[data-theme="dark"] .bai-ai-composer.bai-ai-pill-composer:focus-within {
+  border-color: #4ADE80 !important;
+}
+:root[data-theme="dark"] .bai-ai-pill-composer textarea#bai-ai-input {
+  color: #F5F7F5 !important;
+  background: transparent !important;
+}
+:root[data-theme="dark"] .bai-ai-pill-composer textarea#bai-ai-input::placeholder {
+  color: #8D9E93 !important;
+}
+:root[data-theme="dark"] .bai-ai-composer-bar {
+  border-top-color: rgba(245, 245, 244, 0.1) !important;
+}
+:root[data-theme="dark"] .bai-ai-tool-btn,
+:root[data-theme="dark"] .bai-ai-icon-btn {
+  background: #252E28 !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
+  color: #E2ECE5 !important;
+}
+:root[data-theme="dark"] .bai-ai-tool-btn:hover,
+:root[data-theme="dark"] .bai-ai-icon-btn:hover {
+  background: #2E3B33 !important;
+  border-color: rgba(74, 222, 128, 0.4) !important;
+}
+:root[data-theme="dark"] .bai-ai-web-btn.is-active {
+  background: rgba(14, 165, 233, 0.22) !important;
+  border-color: #38BDF8 !important;
+  color: #7DD3FC !important;
+}
+:root[data-theme="dark"] .bai-ai-mode-group {
+  background: #141916 !important;
+  border-color: rgba(245, 245, 244, 0.14) !important;
+}
+:root[data-theme="dark"] .bai-ai-mode-btn {
+  color: #A9B9AE !important;
+}
+:root[data-theme="dark"] .bai-ai-mode-btn.is-active {
+  background: #26382D !important;
+  color: #86EFAC !important;
+}
+:root[data-theme="dark"] .bai-ai-att-chip,
+:root[data-theme="dark"] .bai-msg-att-pill {
+  background: #222C26 !important;
+  border-color: rgba(74, 222, 128, 0.28) !important;
+  color: #E6F0E9 !important;
+}
+:root[data-theme="dark"] .bai-ai-att-name {
+  color: #E6F0E9 !important;
+}
+:root[data-theme="dark"] .bai-stream-status {
+  color: #CBE2D2 !important;
+}
+:root[data-theme="dark"] .bai-stream-cursor {
+  background: #4ADE80 !important;
+}
+:root[data-theme="dark"] .bai-msg-web-tag {
+  background: rgba(14, 165, 233, 0.2) !important;
+  color: #7DD3FC !important;
+}
+:root[data-theme="dark"] .bai-chart-card {
+  background: #161D19 !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
+}
+:root[data-theme="dark"] .bai-chart-title,
+:root[data-theme="dark"] .bai-chart-donut-num {
+  color: #F4F8F5 !important;
+}
+:root[data-theme="dark"] .bai-chart-sub,
+:root[data-theme="dark"] .bai-chart-legend,
+:root[data-theme="dark"] .bai-chart-donut-name,
+:root[data-theme="dark"] .bai-chart-donut-num small {
+  color: #B4C4BA !important;
+}
+:root[data-theme="dark"] .bai-chart-unit {
+  background: rgba(74, 222, 128, 0.16) !important;
+  color: #86EFAC !important;
+}
+:root[data-theme="dark"] .bai-chart-grid {
+  stroke: rgba(245, 245, 244, 0.12) !important;
+}
+:root[data-theme="dark"] .bai-chart-zero {
+  stroke: rgba(245, 245, 244, 0.35) !important;
+}
+:root[data-theme="dark"] .bai-chart-axis,
+:root[data-theme="dark"] .bai-chart-donut-lbl {
+  fill: #9FB0A5 !important;
+}
+:root[data-theme="dark"] .bai-chart-x,
+:root[data-theme="dark"] .bai-chart-val-lbl,
+:root[data-theme="dark"] .bai-chart-donut-val {
+  fill: #EAF2EC !important;
+}
+:root[data-theme="dark"] .bai-chart-loading {
+  background: rgba(30, 107, 67, 0.18) !important;
+  border-color: rgba(74, 222, 128, 0.4) !important;
+  color: #86EFAC !important;
+}
+:root[data-theme="dark"] .bai-ai-code {
+  background: #141916 !important;
+  border-color: rgba(245, 245, 244, 0.14) !important;
+  color: #E2ECE5 !important;
+}
+
+
