@@ -2374,15 +2374,17 @@ td.num {
   border-color: rgba(74, 222, 128, 0.32);
   color: #86EFAC;
 }
-:root[data-theme="dark"] .bai-peek-collapse-btn {
+:root[data-theme="dark"] .bai-peek-collapse-btn,
+:root[data-theme="dark"] .bai-peek-refresh-btn {
   background: #24211E;
   border-color: rgba(245, 245, 244, 0.14);
   color: #D6D3D1;
 }
-:root[data-theme="dark"] .bai-peek-collapse-btn:hover {
+:root[data-theme="dark"] .bai-peek-collapse-btn:hover,
+:root[data-theme="dark"] .bai-peek-refresh-btn:hover {
   background: #302C28;
   border-color: rgba(74, 222, 128, 0.45);
-  color: #FFFFFF;
+  color: #6EE7B7;
 }
 :root[data-theme="dark"] body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab,
 :root[data-theme="dark"] .bai-ai-peek-edge-tab {
