@@ -9712,10 +9712,25 @@ abbr.bai-abbr {
 /* =========================================================================
    GEMINI-STYLE ASK BALER AI WORKSPACE & INLINE INTERACTIVE CHARTS
    ========================================================================= */
+#ask-ai.section-block {
+  padding-top: 14px;
+  padding-bottom: 18px;
+}
+#ask-ai > .container {
+  max-width: 1440px;
+}
 .bai-ai-shell.bai-ai-gemini-shell {
   grid-template-columns: 268px minmax(0, 1fr);
   gap: 18px;
-  align-items: stretch;
+  align-items: start;
+  min-height: calc(100vh - 150px);
+}
+.bai-ai-rail {
+  position: sticky;
+  top: 118px;
+  max-height: calc(100vh - 134px);
+  overflow-y: auto;
+  padding-right: 2px;
 }
 .bai-ai-new-pill {
   display: inline-flex;
@@ -9739,8 +9754,12 @@ abbr.bai-abbr {
   box-shadow: 0 5px 14px rgba(21, 82, 51, 0.24);
 }
 .bai-ai-main-card {
-  min-height: 640px;
+  min-height: calc(100vh - 150px);
   position: relative;
+  overflow: visible;
+}
+.bai-ai-active-header {
+  border-radius: 15px 15px 0 0;
 }
 .bai-ai-main-card.is-dragover {
   border-color: #1E6B43;
@@ -9833,17 +9852,19 @@ abbr.bai-abbr {
 }
 
 .bai-ai-feed {
-  max-height: 62vh;
-  min-height: 440px;
-  padding: 22px 20px;
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+  overflow-y: visible;
+  padding: 24px 24px 28px;
 }
 .bai-ai-thread {
-  max-width: 820px;
+  max-width: 960px;
   width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 .bai-ai-spark-mark,
 .bai-msg-avatar-spark {
@@ -9856,8 +9877,9 @@ abbr.bai-abbr {
   font-size: 13px;
 }
 .bai-ai-welcome {
-  max-width: 720px;
-  margin: 26px auto;
+  max-width: 760px;
+  margin: auto;
+  padding: 36px 0;
 }
 .bai-ai-welcome h2 {
   font-size: 25px;
@@ -9955,12 +9977,17 @@ abbr.bai-abbr {
 
 /* Gemini-Style Floating Pill Composer */
 .bai-ai-composer-wrap {
-  padding: 12px 18px 16px;
-  background: linear-gradient(180deg, rgba(250, 251, 249, 0.2) 0%, #FAFBF9 32%);
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  padding: 12px 24px 16px;
+  background: linear-gradient(180deg, rgba(250, 251, 249, 0.86) 0%, #FAFBF9 32%);
+  backdrop-filter: blur(8px);
   border-top: 1px solid #EEF2ED;
+  border-radius: 0 0 15px 15px;
 }
 .bai-ai-composer.bai-ai-pill-composer {
-  max-width: 820px;
+  max-width: 960px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -10338,6 +10365,13 @@ abbr.bai-abbr {
 @media (max-width: 960px) {
   .bai-ai-shell.bai-ai-gemini-shell {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .bai-ai-rail {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
   }
   .bai-ai-drawer-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -10346,7 +10380,7 @@ abbr.bai-abbr {
     grid-template-columns: minmax(0, 1fr);
   }
   .bai-ai-main-card {
-    min-height: 540px;
+    min-height: calc(100vh - 180px);
   }
 }
 @media (max-width: 560px) {
