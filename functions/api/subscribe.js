@@ -68,12 +68,40 @@ export async function onRequestPost(context) {
   const existingRaw = await env.SUBSCRIBERS_KV.get(key);
   const existing = existingRaw ? JSON.parse(existingRaw) : null;
 
+  // Verify signed session if present
+  let verifiedSessionEmail = '';
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.extractSessionToken === 'function') {
+    const tok = globalThis.BalerSession.extractSessionToken(request);
+    if (tok) {
+      const check = await globalThis.BalerSession.verifySessionToken(tok, env);
+      if (check && check.ok && check.email) {
+        verifiedSessionEmail = String(check.email).toLowerCase();
+      }
+    }
+  }
+
+  if (isPrefsUpdate) {
+    if (!verifiedSessionEmail || verifiedSessionEmail !== email) {
+      return jsonResponse({ ok: false, error: 'Please sign in again to update your account preferences.' }, 401);
+    }
+  } else if (existing) {
+    // Never allow unauthenticated overwrite of an existing account or its password
+    if (existing.passwordHash || existing.authMethod === 'google_oauth' || existing.status === 'active') {
+      if (!verifiedSessionEmail || verifiedSessionEmail !== email) {
+        return jsonResponse({
+          ok: false,
+          accountExists: true,
+          error: existing.authMethod === 'google_oauth'
+            ? 'An account already exists for that email via Google Sign-In. Please switch to Sign In and use "Continue with Google".'
+            : 'An account already exists for that email. Please switch to Sign In.',
+        }, 409);
+      }
+    }
+  }
+
   if (!isPrefsUpdate && authMethod === 'account') {
     if (!existing && password.length < 6) {
       return jsonResponse({ ok: false, error: 'Please choose a password of at least 6 characters for your Baler Twine account.' }, 400);
-    }
-    if (existing && existing.passwordHash && !password) {
-      return jsonResponse({ ok: false, error: 'An account already exists for that email. Please switch to Sign In.' }, 409);
     }
   }
 
@@ -102,7 +130,8 @@ export async function onRequestPost(context) {
 
   let passwordSalt = (existing && existing.passwordSalt) || null;
   let passwordHash = (existing && existing.passwordHash) || null;
-  if (password.length >= 6) {
+  // Only set password hash for a brand-new account or an already-verified session owner
+  if (password.length >= 6 && (!existing || verifiedSessionEmail === email)) {
     passwordSalt = makeToken(16);
     passwordHash = await hashPassword(password, passwordSalt);
   }
@@ -118,7 +147,7 @@ export async function onRequestPost(context) {
     operation,
     region,
     provider,
-    authMethod: passwordHash ? 'account' : provider,
+    authMethod: (existing && existing.authMethod === 'google_oauth') ? 'google_oauth' : (passwordHash ? 'account' : provider),
     passwordSalt,
     passwordHash,
     status: 'active',
@@ -130,9 +159,22 @@ export async function onRequestPost(context) {
 
   await env.SUBSCRIBERS_KV.put(key, JSON.stringify(record));
 
-  return jsonResponse({
+  let sessionToken = '';
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  };
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.issueSessionToken === 'function') {
+    sessionToken = await globalThis.BalerSession.issueSessionToken(record.email, env, 'producer');
+    if (sessionToken) {
+      headers['Set-Cookie'] = globalThis.BalerSession.buildSessionCookie(sessionToken);
+    }
+  }
+
+  return new Response(JSON.stringify({
     ok: true,
     isReturning: Boolean(existing && existing.status === 'active'),
+    sessionToken: sessionToken || undefined,
     subscriber: {
       email: record.email,
       name: record.name,
@@ -147,5 +189,5 @@ export async function onRequestPost(context) {
       subscribedAt: record.subscribedAt,
       updatedAt: record.updatedAt,
     },
-  });
+  }), { status: 200, headers });
 }

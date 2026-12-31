@@ -130,15 +130,16 @@ export async function onRequestGet(context) {
       }
     }
   }
-  const canRevealBillingLinks = Boolean(verifiedSessionEmail && email && verifiedSessionEmail === email);
+  const canRevealUserSub = Boolean(verifiedSessionEmail && (!email || verifiedSessionEmail === email));
+  const authedEmail = canRevealUserSub ? verifiedSessionEmail : '';
 
   let userTier = 'free';
   let status = 'active';
   let aiUsedToday = 0;
   let kvRec = null;
 
-  if (env.SUBSCRIBERS_KV && email) {
-    const subRaw = await env.SUBSCRIBERS_KV.get(`plan:${email}`);
+  if (env.SUBSCRIBERS_KV && authedEmail) {
+    const subRaw = await env.SUBSCRIBERS_KV.get(`plan:${authedEmail}`);
     if (subRaw) {
       try {
         kvRec = JSON.parse(subRaw);
@@ -149,7 +150,7 @@ export async function onRequestGet(context) {
       }
     }
     const day = new Date().toISOString().slice(0, 10);
-    aiUsedToday = Number(await env.SUBSCRIBERS_KV.get(`ratelimit:ai:${email}:${day}`)) || 0;
+    aiUsedToday = Number(await env.SUBSCRIBERS_KV.get(`ratelimit:ai:${authedEmail}:${day}`)) || 0;
   }
 
   const activePlan = plans.find((p) => p.id === userTier) || plans[0];
@@ -160,7 +161,7 @@ export async function onRequestGet(context) {
   }));
 
   const subscription = {
-    email: email || null,
+    email: authedEmail || null,
     planId: activePlan.id,
     planName: activePlan.name,
     status,
@@ -172,7 +173,7 @@ export async function onRequestGet(context) {
     cancelAtPeriodEnd: Boolean(kvRec && kvRec.cancelAtPeriodEnd),
     hasBillingProfile: Boolean(kvRec && kvRec.stripeCustomerId),
   };
-  if (canRevealBillingLinks && kvRec) {
+  if (canRevealUserSub && kvRec) {
     subscription.latestInvoiceUrl = kvRec.latestInvoiceUrl || null;
     subscription.latestInvoicePdf = kvRec.latestInvoicePdf || null;
     subscription.lastPaymentError = kvRec.lastPaymentError || null;

@@ -31,7 +31,8 @@
   }
 
   function resolveSecret(env) {
-    return String((env && (env.SESSION_SECRET || env.ADMIN_API_KEY)) || 'baler-ai-ephemeral-signing-key-v1');
+    const s = String((env && (env.SESSION_SECRET || env.ADMIN_API_KEY)) || '').trim();
+    return s.length >= 16 ? s : '';
   }
 
   async function hmacSign(data, secret) {
@@ -48,6 +49,8 @@
   }
 
   async function issueSessionToken(email, env, role = 'producer', ttlSeconds = DEFAULT_TTL_SECONDS) {
+    const secret = resolveSecret(env);
+    if (!secret) return '';
     const nowSec = Math.floor(Date.now() / 1000);
     const payload = {
       sub: String(email || '').trim().toLowerCase(),
@@ -57,18 +60,22 @@
     };
     const enc = new TextEncoder();
     const payloadB64 = toBase64Url(enc.encode(JSON.stringify(payload)));
-    const sigB64 = await hmacSign(payloadB64, resolveSecret(env));
+    const sigB64 = await hmacSign(payloadB64, secret);
     return `${payloadB64}.${sigB64}`;
   }
 
   async function verifySessionToken(token, env) {
+    const secret = resolveSecret(env);
+    if (!secret) {
+      return { ok: false, error: 'Session signing secret is not configured.' };
+    }
     const raw = String(token || '').trim();
     const parts = raw.split('.');
     if (parts.length !== 2 || !parts[0] || !parts[1]) {
       return { ok: false, error: 'Malformed session token.' };
     }
     const [payloadB64, providedSig] = parts;
-    const expectedSig = await hmacSign(payloadB64, resolveSecret(env));
+    const expectedSig = await hmacSign(payloadB64, secret);
     if (!constantTimeEqual(providedSig, expectedSig)) {
       return { ok: false, error: 'Invalid session signature.' };
     }

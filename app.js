@@ -8940,9 +8940,11 @@
           const soilZone = memberZoneSelect ? memberZoneSelect.value : 'dark_brown';
           const operation = memberOpSelect ? memberOpSelect.value : 'mixed';
           const region = soilZone === 'brown' ? 'sw' : soilZone === 'black' ? 'ne_east' : 'central';
+          const reqHeaders = { 'Content-Type': 'application/json' };
+          if (currentMember.sessionToken) reqHeaders['X-Baler-Session'] = currentMember.sessionToken;
           const res = await fetch('/api/subscribe', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: reqHeaders,
             body: JSON.stringify({
               email: currentMember.email,
               name: memberNameInput ? memberNameInput.value.trim() : '',
@@ -8958,7 +8960,9 @@
           if (!res.ok || !data || !data.ok) {
             throw new Error((data && data.error) || 'Could not update preferences.');
           }
+          const prevToken = currentMember.sessionToken || '';
           currentMember = data.subscriber;
+          if (data.sessionToken || prevToken) currentMember.sessionToken = data.sessionToken || prevToken;
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
           } catch { /* ignore */ }
@@ -8997,9 +9001,11 @@
         const isResub = currentMember.status === 'unsubscribed';
         try {
           const endpoint = isResub ? '/api/subscribe' : '/api/unsubscribe';
+          const reqHeaders = { 'Content-Type': 'application/json' };
+          if (currentMember.sessionToken) reqHeaders['X-Baler-Session'] = currentMember.sessionToken;
           const res = await fetch(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: reqHeaders,
             body: JSON.stringify(
               isResub
                 ? {
@@ -9017,7 +9023,9 @@
           if (!res.ok || !data || !data.ok) {
             throw new Error((data && data.error) || 'Request failed.');
           }
+          const prevToken = currentMember.sessionToken || '';
           currentMember = isResub ? data.subscriber : { ...currentMember, status: 'unsubscribed' };
+          if (data.sessionToken || prevToken) currentMember.sessionToken = data.sessionToken || prevToken;
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
           } catch { /* ignore */ }

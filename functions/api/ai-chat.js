@@ -1982,29 +1982,44 @@ async function logAiLearningSignal(env, record) {
   }
 }
 
+async function resolveVerifiedChatSession(request, env) {
+  const sess = globalThis.BalerSession;
+  if (!sess || typeof sess.extractSessionToken !== 'function' || typeof sess.verifySessionToken !== 'function') {
+    return '';
+  }
+  const token = sess.extractSessionToken(request);
+  if (!token) return '';
+  const verified = await sess.verifySessionToken(token, env);
+  if (!verified || !verified.ok || !verified.email) return '';
+  const email = String(verified.email).trim().toLowerCase();
+  return EMAIL_RE.test(email) ? email : '';
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const email = cleanText(url.searchParams.get('email') || '', 160).toLowerCase();
-  const headerEmail = cleanText(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
+  const reqEmail = cleanText(url.searchParams.get('email') || '', 160).toLowerCase();
+  const verifiedEmail = await resolveVerifiedChatSession(request, env);
 
-  if (email && headerEmail && email !== headerEmail) {
-    return jsonResponse({ ok: false, error: 'Forbidden: cannot access another user\'s conversations.' }, 403);
-  }
-  const activeEmail = email || headerEmail;
-  if (!activeEmail || !EMAIL_RE.test(activeEmail)) {
+  if (!verifiedEmail) {
+    if (reqEmail) {
+      return jsonResponse({ ok: false, error: 'Unauthorized: signed session required to read saved conversations.' }, 401);
+    }
     return jsonResponse({ ok: true, conversations: [], usage: { used: 0, limit: PLAN_DAILY_LIMITS.free } });
+  }
+  if (reqEmail && reqEmail !== verifiedEmail) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cannot access another user\'s conversations.' }, 403);
   }
 
   let conversations = [];
   let used = 0;
   if (env.SUBSCRIBERS_KV) {
-    const raw = await env.SUBSCRIBERS_KV.get(`conv:${activeEmail}`);
+    const raw = await env.SUBSCRIBERS_KV.get(`conv:${verifiedEmail}`);
     if (raw) {
       try { conversations = JSON.parse(raw); } catch { conversations = []; }
     }
     const day = new Date().toISOString().slice(0, 10);
-    used = Number(await env.SUBSCRIBERS_KV.get(`ratelimit:ai:${activeEmail}:${day}`)) || 0;
+    used = Number(await env.SUBSCRIBERS_KV.get(`ratelimit:ai:${verifiedEmail}:${day}`)) || 0;
   }
 
   return jsonResponse({
@@ -2036,21 +2051,20 @@ async function deleteUserConversations(env, activeEmail, conversationId, clearAl
 export async function onRequestDelete(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const email = cleanText(url.searchParams.get('email') || '', 160).toLowerCase();
-  const headerEmail = cleanText(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
-  if (email && headerEmail && email !== headerEmail) {
-    return jsonResponse({ ok: false, error: 'Forbidden: cannot modify another user\'s conversations.' }, 403);
+  const reqEmail = cleanText(url.searchParams.get('email') || '', 160).toLowerCase();
+  const verifiedEmail = await resolveVerifiedChatSession(request, env);
+  if (!verifiedEmail) {
+    return jsonResponse({ ok: false, error: 'Unauthorized: signed session required to modify conversations.' }, 401);
   }
-  const activeEmail = email || headerEmail;
-  if (!activeEmail || !EMAIL_RE.test(activeEmail)) {
-    return jsonResponse({ ok: true, conversations: [] });
+  if (reqEmail && reqEmail !== verifiedEmail) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cannot modify another user\'s conversations.' }, 403);
   }
   const clearAll = url.searchParams.get('all') === '1' || url.searchParams.get('all') === 'true';
   const conversationId = cleanText(url.searchParams.get('conversationId') || '', 80);
   if (!clearAll && !conversationId) {
     return jsonResponse({ ok: false, error: 'Provide conversationId or all=1.' }, 400);
   }
-  const conversations = await deleteUserConversations(env, activeEmail, conversationId, clearAll);
+  const conversations = await deleteUserConversations(env, verifiedEmail, conversationId, clearAll);
   return jsonResponse({ ok: true, conversations });
 }
 
@@ -2065,17 +2079,20 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
+  const verifiedEmail = await resolveVerifiedChatSession(request, env);
+
   // Fallback POST actions for deleting one or all past chats (in case DELETE is blocked by a proxy)
   if (body && (body.action === 'delete_conversation' || body.action === 'clear_conversations')) {
-    const reqEmail = cleanText(body.email || request.headers.get('X-Baler-User') || '', 160).toLowerCase();
-    const hdrEmail = cleanText(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
-    if (reqEmail && hdrEmail && reqEmail !== hdrEmail) {
+    const reqEmail = cleanText(body.email || '', 160).toLowerCase();
+    if (!verifiedEmail) {
+      return jsonResponse({ ok: false, error: 'Unauthorized: signed session required to modify conversations.' }, 401);
+    }
+    if (reqEmail && reqEmail !== verifiedEmail) {
       return jsonResponse({ ok: false, error: 'Forbidden: user identity mismatch.' }, 403);
     }
-    const activeEmail = reqEmail || hdrEmail;
     const clearAll = body.action === 'clear_conversations';
     const convId = cleanText(body.conversationId || '', 80);
-    const conversations = await deleteUserConversations(env, activeEmail, convId, clearAll);
+    const conversations = await deleteUserConversations(env, verifiedEmail, convId, clearAll);
     return jsonResponse({ ok: true, conversations });
   }
 
@@ -2094,12 +2111,14 @@ export async function onRequestPost(context) {
   const webSearch = body.webSearch === false ? false : shouldUseLiveWeb(message, attachments.length > 0);
   const wantsStream = Boolean(body.stream);
 
-  const email = cleanText(body.email || request.headers.get('X-Baler-User') || '', 160).toLowerCase();
-  const userName = cleanText(body.userName || '', 80);
-  const headerEmail = cleanText(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
-  if (email && headerEmail && email !== headerEmail) {
+  const reqBodyEmail = cleanText(body.email || '', 160).toLowerCase();
+  if (verifiedEmail && reqBodyEmail && reqBodyEmail !== verifiedEmail) {
     return jsonResponse({ ok: false, error: 'Forbidden: user identity mismatch.' }, 403);
   }
+  // Only persist/key KV conversations under a cryptographically verified session email;
+  // unauthenticated visitors chat seamlessly under anon:<IP> without touching any member's KV history.
+  const email = verifiedEmail;
+  const userName = cleanText(body.userName || '', 80);
 
   const userKey = EMAIL_RE.test(email) ? email : `anon:${cleanText(request.headers.get('CF-Connecting-IP') || 'local', 64)}`;
   const planTier = ['open_access', 'free', 'pro', 'business'].includes(body.planTier) ? body.planTier : 'free';

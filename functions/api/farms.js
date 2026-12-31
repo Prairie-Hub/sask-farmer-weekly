@@ -20,32 +20,21 @@ function cleanStr(val, max = 160) {
 async function resolveAuthorizedEmail(request, bodyEmail, env) {
   const targetEmail = cleanStr(bodyEmail || '', 160).toLowerCase();
   const sess = globalThis.BalerSession;
-  if (sess && typeof sess.extractSessionToken === 'function') {
-    const token = sess.extractSessionToken(request);
-    if (token) {
-      const verified = await sess.verifySessionToken(token, env);
-      if (!verified.ok) {
-        return { error: `Unauthorized: ${verified.error}`, status: 401 };
-      }
-      if (targetEmail && verified.email !== targetEmail) {
-        return { error: 'Forbidden: cross-user farm profile access denied.', status: 403 };
-      }
-      return { email: verified.email, sessionVerified: true };
-    }
-    if (env && String(env.REQUIRE_SIGNED_SESSION || '').toLowerCase() === 'true') {
-      return { error: 'Unauthorized: signed session required.', status: 401 };
-    }
+  if (!sess || typeof sess.extractSessionToken !== 'function' || typeof sess.verifySessionToken !== 'function') {
+    return { error: 'Unauthorized: session verification unavailable.', status: 401 };
   }
-
-  const headerEmail = cleanStr(request.headers.get('X-Baler-User') || '', 160).toLowerCase();
-  if (headerEmail && targetEmail && headerEmail !== targetEmail) {
+  const token = sess.extractSessionToken(request);
+  if (!token) {
+    return { error: 'Unauthorized: signed session required. Please sign in again.', status: 401 };
+  }
+  const verified = await sess.verifySessionToken(token, env);
+  if (!verified.ok || !verified.email) {
+    return { error: `Unauthorized: ${verified.error || 'invalid session.'}`, status: 401 };
+  }
+  if (targetEmail && verified.email !== targetEmail) {
     return { error: 'Forbidden: cross-user farm profile access denied.', status: 403 };
   }
-  const email = headerEmail || targetEmail;
-  if (!email || !EMAIL_RE.test(email)) {
-    return { error: 'Authentication required: valid user email missing.', status: 401 };
-  }
-  return { email, sessionVerified: false };
+  return { email: verified.email, sessionVerified: true };
 }
 
 const VALID_FERT_PRODUCTS = new Set([
