@@ -254,7 +254,7 @@ function parseMonthFromText(text, fallback) {
 function extractLivestockPatchFromMessage(message) {
   const text = String(message || '').trim();
   if (!text) return null;
-  if (!/(cow[\s-]?calf|background(?:ing|er)?|stocker|feedlot|cattle|herd|livestock|pasture|winter\s+feed|bulls?|calves|calf|heifers?|cows?|steers?|goats?|bucks?|does?|wethers?|sheep|ewes?|rams?|lambs?|bison|elk|hogs?|pigs?|sows?|chickens?|poultry|hens?|turkeys?|horses?|alpacas?|ccia|premises\s*id|\bpid\b)/i.test(text)) {
+  if (!/(cow[\s-]?calf|background(?:ing|er)?|stocker|feedlot|cattle|herd|livestock|pasture|winter\s+feed|bulls?|calves|calf|heifers?|cows?|steers?|goats?|bucks?|does?|wethers?|kids?(?:\s*\/\s*growers?)?|sheep|ewes?|rams?|lambs?|bison|elk|hogs?|pigs?|sows?|chickens?|poultry|hens?|turkeys?|ostrich(?:es)?|emus?|horses?|alpacas?|llamas?|ccia|premises\s*id|\bpid\b)/i.test(text)) {
     return null;
   }
   if (/\b(disable|remove|turn\s+off|clear|no)\s+(?:my\s+)?(?:livestock|cattle|herd)\b/i.test(text)) {
@@ -263,7 +263,8 @@ function extractLivestockPatchFromMessage(message) {
       summary: 'Disable Livestock Herd sleeve (Grain + Off-Farm portfolio)',
     };
   }
-  const hasAction = /\b(add|set|update|change|model|switch|have|run|include|put|save|enter|log)\b/i.test(text);
+  const hasAction = /\b(add|set|update|change|model|switch|have|run|include|put|save|enter|log|split|replace|adjust|fix|break(?:\s+down)?|structure|use|make|apply|keep|confirm)\b/i.test(text)
+    || /^\s*\(recommended\)/i.test(text);
   if (!hasAction) return null;
   const patch = { enabled: true };
   const parts = [];
@@ -283,21 +284,26 @@ function extractLivestockPatchFromMessage(message) {
   const mReg = text.match(/\b(?:ccia|rfid|reg(?:istration)?(?:\s*#|(?:\s+number|\s+no\.?)))\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,36})\b/i);
   const regStr = mReg ? cleanText(mReg[1].replace(/[,.]$/, ''), 48) : '';
 
-  // Custom / non-cattle livestock species (goats, sheep, bison, elk, hogs, poultry, horses, alpacas)
+  // Custom / non-cattle livestock species (goats, sheep, bison, elk, hogs, poultry, ostriches, horses, alpacas)
   const cleanTxt = text.replace(/[*_`]/g, ' ');
   const customSpeciesDefs = [
-    { species: 'Goats', defWt: 120, re: /\b(?:goats?|breeding\s+bucks?|adult\s+does?|teen\s+does?|wethers?|doelings?|bucklings?|nannies|billies|does?|bucks?)\b/i },
+    {
+      species: 'Goats',
+      defWt: 120,
+      re: /(?:\b(?:goats?|wethers?|doelings?|bucklings?|nannies|billies)\b|\b(?:breeding|adult|commercial|teen|dairy|meat|replacement)\s+(?:does?|bucks?)\b|\b[0-9][0-9,]*\s+(?:[a-z]+\s+)?(?:does|bucks)(?!\s*(?:\/|per\s+(?:ac|acre|bu|bushel|t|tonne|lb|head|hd|day)|an\s+acre|a\s+bushel))\b|\b(?:does|bucks)\s*[:|–—-]\s*[0-9]+\s*(?:head|hd)?\b)/i,
+    },
     { species: 'Sheep', defWt: 145, re: /\b(?:sheep|ewes?|rams?|lambs?)\b/i },
     { species: 'Bison', defWt: 1100, re: /\bbison\b/i },
     { species: 'Elk', defWt: 650, re: /\belk\b/i },
     { species: 'Hogs', defWt: 260, re: /\b(?:hogs?|pigs?|sows?|gilts?|boars?)\b/i },
     { species: 'Poultry', defWt: 6, re: /\b(?:chickens?|poultry|laying\s+hens?|hens?|broilers?|turkeys?)\b/i },
-    { species: 'Horses', defWt: 1100, re: /\bhorses?\b/i },
-    { species: 'Alpacas', defWt: 140, re: /\balpacas?\b/i },
+    { species: 'Ostriches', defWt: 220, re: /\b(?:ostrich(?:es)?|emus?)\b/i },
+    { species: 'Horses', defWt: 1100, re: /\b(?:horses?|mares?|geldings?|colts?|foals?)\b/i },
+    { species: 'Alpacas', defWt: 140, re: /\b(?:alpacas?|llamas?)\b/i },
   ];
   const matchedCustom = customSpeciesDefs.find((s) => s.re.test(cleanTxt));
   const hasExplicitCattleCounts = /\b[0-9][0-9,]*\s+(?:cow[\s-]?calf|cattle|steers?|heifers?|calves|cows?|bulls?|pairs?)\b/i.test(cleanTxt);
-  if (matchedCustom && !hasExplicitCattleCounts) {
+  if (matchedCustom) {
     const subGroups = [];
     const seenNames = new Set();
     const pushSubGroup = (rawHd, rawAdj, rawNoun, rawWt) => {
@@ -311,11 +317,11 @@ function extractLivestockPatchFromMessage(message) {
       const key = label.toLowerCase();
       if (seenNames.has(key)) return;
       seenNames.add(key);
-      const wt = rawWt ? Number(rawWt) : (/bab|kid|lamb|doeling|buckling/.test(key) ? 35 : (/teen|young/.test(key) ? 75 : (/buck|ram|boar|bill/.test(key) ? 160 : matchedCustom.defWt)));
-      const role = /breed|adult|doe|ewe|sow|buck|ram|hen|nann|bill/.test(key) ? 'breeding' : 'market';
-      const sex = /\b(?:does?|doelings?|nannies|ewes?|sows?|gilts?|hens?)\b/.test(key)
+      const wt = rawWt ? Number(rawWt) : (/bab|kid|lamb|doeling|buckling|weanling/.test(key) ? 40 : (/teen|young|grower/.test(key) ? 75 : (/buck|ram|boar|bill/.test(key) ? 160 : matchedCustom.defWt)));
+      const role = /breed|adult|commercial|doe|ewe|sow|buck|ram|hen|nann|bill/.test(key) && !/kid|grower|market|wether|feeder|cull/.test(key) ? 'breeding' : 'market';
+      const sex = /\b(?:does?|doelings?|nannies|ewes?|sows?|gilts?|hens?|mares?)\b/.test(key)
         ? 'cow'
-        : (/\b(?:bucks?|bucklings?|wethers?|billies|rams?|boars?)\b/.test(key) ? 'bull' : 'other');
+        : (/\b(?:bucks?|bucklings?|wethers?|billies|rams?|boars?|geldings?)\b/.test(key) ? 'bull' : 'other');
       subGroups.push({
         animalClass: 'custom',
         species: matchedCustom.species,
@@ -325,31 +331,35 @@ function extractLivestockPatchFromMessage(message) {
         sexSplits: null,
         priceUnit: 'head',
         weightLb: wt,
-        ageMonths: /bab|kid|lamb|doeling|buckling/.test(key) ? 3 : (/teen|young/.test(key) ? 8 : 24),
+        ageMonths: /bab|kid|lamb|doeling|buckling|weanling/.test(key) ? 4 : (/teen|young|grower/.test(key) ? 8 : 24),
         role,
         saleMonth: 10,
         registrationNumber: regStr,
         appendNew: true,
       });
     };
-    const adjPat = '(?:breeding|adult|teen|young|market|bottle|meat|dairy|laying|replacement|yearling|feeder|cull|mature|growing)';
-    const nounPat = '(?:bucks?(?:\\s*\\/\\s*wethers?)?|does?|wethers?|doelings?|bucklings?|nannies|billies|kids?|babies|goats?|ewes?|rams?|lambs?|sheep|bison|elk|hogs?|pigs?|sows?|chickens?|hens?|turkeys?|horses?|alpacas?)';
-    // Pattern A: "4 breeding bucks", "18 teen bucks/wethers (75 lb)", "20 bottle babies"
-    const subReCountFirst = new RegExp(`\\b([0-9][0-9,]{0,5})\\s+(?:head\\s+(?:of\\s+)?)?(${adjPat}\\s+)?(${nounPat})(?:\\s*\\(?~?(\\d{1,4})\\s*lbs?\\)?)?`, 'gi');
+    const adjPat = '(?:breeding|commercial|registered|purebred|crossbred|adult|teen|young|market|bottle|meat|dairy|laying|replacement|yearling|feeder|cull|mature|growing|weaned|nursing|bred|open|dry|lactating)';
+    const nounPat = '(?:bucks?(?:\\s*\\/\\s*wethers?)?|does?(?:\\s*\\/\\s*nannies)?|wethers?|doelings?|bucklings?|nannies|billies|kids?(?:\\s*\\/\\s*(?:growers?|weanlings?|babies))?|growers?|weanlings?|babies|goats?|ewes?|rams?|lambs?|sheep|bison|elk|hogs?|pigs?|sows?|gilts?|boars?|chickens?|hens?|broilers?|turkeys?|ostrich(?:es)?|emus?|horses?|mares?|geldings?|alpacas?|llamas?)';
+    // Pattern B (label-first, e.g. "* **Breeding Does:** 5 head" or "| Adult Does | 116 | 120 lb |"):
+    // Use horizontal whitespace [ \t]+ so counts NEVER cross newlines onto the next bullet's label!
+    const subReLabelFirst = new RegExp(`\\b(${adjPat}[ \\t]+)?(${nounPat})[ \\t]*(?:[:|–—-])[ \\t]*([0-9][0-9,]{0,5})(?:[ \\t]*(?:head|hd|goats?|sheep|animals?))?(?:[^\\n]{0,20}?(\\d{1,4})[ \\t]*lbs?)?`, 'gi');
     let mSub;
-    while ((mSub = subReCountFirst.exec(cleanTxt)) !== null) {
-      pushSubGroup(mSub[1], mSub[2], mSub[3], mSub[4]);
-    }
-    // Pattern B: "Breeding Bucks: 4 head (160 lb)" or "| Adult Does | 116 | 120 lb |"
-    const subReLabelFirst = new RegExp(`\\b(${adjPat}\\s+)?(${nounPat})\\s*(?:[:|–—-])\\s*([0-9][0-9,]{0,5})(?:\\s*(?:head|hd|goats?|sheep|animals?))?(?:[^\\n]{0,20}?(\\d{1,4})\\s*lbs?)?`, 'gi');
     while ((mSub = subReLabelFirst.exec(cleanTxt)) !== null) {
       pushSubGroup(mSub[3], mSub[1], mSub[2], mSub[4]);
     }
-    // If both a total ("200 goats") and detailed subgroups ("4 breeding bucks, 116 adult does...") were given, keep the detailed subgroups!
+    // Pattern A (count-first, e.g. "5 breeding does, 130 commercial does, 15 bucks, 50 kids/growers"):
+    // Strictly same-line [ \t]+ so "5 head\nCommercial Does" NEVER pairs across lines!
+    const subReCountFirst = new RegExp(`\\b([0-9][0-9,]{0,5})[ \\t]+(?:head[ \\t]+(?:of[ \\t]+)?)?(${adjPat}[ \\t]+)?(${nounPat})(?![ \\t]*(?:\\/(?:ac|acre|bu|bushel|t|tonne|lb|day)|per[ \\t]+(?:ac|acre|bu|bushel|t|tonne|lb|day)))(?:[ \\t]*\\(?~?(\\d{1,4})[ \\t]*lbs?\\)?)?`, 'gi');
+    while ((mSub = subReCountFirst.exec(cleanTxt)) !== null) {
+      pushSubGroup(mSub[1], mSub[2], mSub[3], mSub[4]);
+    }
+    // If both a total ("200 goats") and detailed subgroups ("5 breeding does, 130 commercial does...") were given, keep the detailed subgroups!
     const spLow = matchedCustom.species.toLowerCase();
-    const spSing = spLow.replace(/s$/, '');
+    const spSing = spLow.replace(/es$/, '').replace(/s$/, '');
     const detailed = subGroups.filter((g) => g.name.toLowerCase() !== spLow && g.name.toLowerCase() !== spSing);
-    const finalGroups = detailed.length >= 2 ? detailed : subGroups.slice(0, 8);
+    // Allow custom species extraction even when cattle context is mentioned alongside IF detailed custom subgroups were explicitly specified
+    const allowCustom = !hasExplicitCattleCounts || detailed.length >= 2;
+    const finalGroups = allowCustom ? (detailed.length >= 2 ? detailed : subGroups.slice(0, 8)) : [];
     if (finalGroups.length) {
       patch.addHerdGroups = finalGroups;
       if (detailed.length >= 2) patch.replaceSpecies = matchedCustom.species;
@@ -564,7 +574,8 @@ function extractProfileUpdateProposal(message, farmCtx, equipCtx) {
   const text = String(message || '').trim();
   if (!text) return null;
 
-  const hasUpdateIntent = /\b(add|update|save|set|put|record|change|log|switch|try|use|model|disable|remove|turn\s+off|my\s+farm|my\s+portfolio|my\s+profile|plot\s*[0-9#]|field\s*[0-9#]|i\s+have|we\s+have|seeding|growing|planted|blend|cow[\s-]?calf|backgrounding|feedlot|herd|pasture|off[\s-]?farm|surface\s+lease|salary|custom\s+work|hauling)\b/i.test(text);
+  const hasUpdateIntent = /\b(add|update|save|set|put|record|change|log|switch|try|use|model|disable|remove|turn\s+off|split|replace|adjust|fix|enter|apply|structure|break(?:\s+down)?|confirm|my\s+farm|my\s+portfolio|my\s+profile|the\s+profile|plot\s*[0-9#]|field\s*[0-9#]|i\s+have|we\s+have|seeding|growing|planted|blend|cow[\s-]?calf|backgrounding|feedlot|herd|pasture|off[\s-]?farm|surface\s+lease|salary|custom\s+work|hauling)\b/i.test(text)
+    || /^\s*\(recommended\)/i.test(text);
   if (!hasUpdateIntent) return null;
 
   if (/\b(set|change|update|switch|use|try|apply)\b/i.test(text)) {
@@ -869,8 +880,8 @@ function sanitizeHistory(rawHistory) {
 
 function isAffirmativeFollowUp(message) {
   const t = String(message || '').trim().replace(/[.!?]+$/g, '');
-  if (!t || t.length > 96) return false;
-  return /^(?:yes|yeah|yep|yup|sure|ok|okay|please|go\s+ahead|do\s+it|try\s+again|send(?:\s+(?:it|the\s+card|again))?|show(?:\s+(?:me\s+)?the\s+card)?|resend|save(?:\s+(?:it|them|that|this|those|to\s+my\s+(?:profile|portfolio|archive)))?|add(?:\s+(?:it|them|that|this|those|to\s+my\s+(?:profile|portfolio|archive)))?|update(?:\s+(?:it|them|my\s+(?:profile|portfolio|archive)))?|confirm|sounds\s+good|looks\s+good|that\s+looks\s+(?:good|right)|let'?s\s+do\s+it|please\s+do|yes\s+please|yeah\s+please|yes\s+(?:go\s+ahead|do\s+it|save|add|update)\b.*)$/i.test(t);
+  if (!t || t.length > 110) return false;
+  return /^(?:(?:yes|yeah|yep|yup|sure|ok|okay|please)[,\s]+)?(?:yes|yeah|yep|yup|sure|ok|okay|please|go\s+ahead|do\s+it|do\s+that|apply(?:\s+(?:it|that|this|them|those|the\s+changes?|to\s+(?:my|the)\s+(?:profile|portfolio|archive)))?|make\s+(?:that|this|the)\s+(?:change|update)|try\s+again|send(?:\s+(?:it|the\s+card|again))?|show(?:\s+(?:me\s+)?the\s+card)?|resend|save(?:\s+(?:it|them|that|this|those|changes?|to\s+(?:my|the)\s+(?:profile|portfolio|archive)))?|add(?:\s+(?:it|them|that|this|those|to\s+(?:my|the)\s+(?:profile|portfolio|archive)))?|put\s+(?:it|them|that|those)\s+(?:in|into)\s+(?:my|the)\s+(?:profile|portfolio)|update(?:\s+(?:it|them|that|this|profile|portfolio|archive|(?:my|the)\s+(?:farm\s+)?(?:profile|portfolio|archive|livestock|herd|goats?|cattle|plots?)))?|fix(?:\s+(?:it|that|(?:my|the)\s+(?:profile|portfolio|livestock|herd|goats?)))?|confirm|sounds\s+good|looks\s+good|that\s+looks\s+(?:good|right)|let'?s\s+do\s+it|please\s+do|yes\s+please|yeah\s+please)(?:\s+(?:now|please|for\s+me|right\s+now|in\s+(?:my|the)\s+(?:profile|portfolio)))?$/i.test(t);
 }
 
 function resolveProposalsWithHistory(message, history, farmCtx, equipCtx, archiveCtx) {
@@ -3423,7 +3434,7 @@ export async function onRequestPost(context) {
               : `HISTORICAL ARCHIVE APPROVAL CARD ATTACHED BELOW (AWAITING FARMER CLICK — NEVER CLAIM ALREADY SAVED): ${proposedArchiveUpdate.summary}. Confirm the exact ${proposedArchiveUpdate.cropYear} actuals in 1–3 friendly sentences and ask the farmer to click **Confirm & Lock to Archive** below to save and lock it into their separate 5-Year Archive vault (or **Cancel**).`)
           : (proposedProfileUpdate
               ? `INTERACTIVE PROFILE APPROVAL CARD ALREADY ATTACHED RIGHT BELOW YOUR REPLY (AWAITING FARMER CLICK — NEVER CLAIM ALREADY SAVED): ${proposedProfileUpdate.summary}. Confirm the exact change clearly in 1–3 friendly sentences (mentioning any useful quick impact on their break-even or margin if relevant) and ask the farmer to click **Confirm & Save** in the approval card below to apply it to their Farm Portfolio (or **Cancel** to keep current values).`
-              : 'NO INTERACTIVE APPROVAL CARD IS ATTACHED TO THIS REPLY: NEVER tell the farmer "here is the update card", "click below to save", or "click Confirm & Save below" because NO card widget will appear under this message! If the farmer wants to save portfolio or archive numbers that were not auto-detected, give them a clean 1-line command they can send back (e.g., "Add 200 goats: 4 breeding bucks, 116 adult does, 42 teen does, 18 teen bucks/wethers, 20 bottle babies") or tell them where to enter it in **My Farm Portfolios**.'),
+              : 'NO INTERACTIVE APPROVAL CARD IS ATTACHED TO THIS REPLY: NEVER tell the farmer "here is the update card", "click below to save", or "click Confirm & Save below" because NO card widget will appear under this message! Also NEVER claim you "lack database permissions" or "cannot update their profile" — Baler AI CAN update their Farm Portfolio via a 1-click Approval Card as soon as the exact numbers are confirmed. If the farmer wants to save portfolio or archive numbers that were not auto-detected, give them a clean 1-line reply (or a `baler-choices` option starting with "Update my ...") containing the exact numbers (e.g., "Update my goats: 5 breeding does, 130 commercial does, 15 bucks, 50 kids/growers") so clicking it triggers the 1-click Approval Card immediately.'),
       ].filter(Boolean).join('\n');
 
   const userPrompt = [

@@ -2337,7 +2337,35 @@ class TestFarmArchiveVault(unittest.TestCase):
           }
         ]);
         const yesRes = mod.resolveProposalsWithHistory('yes', cleanHist, { soilZone: 'dark_brown', plots: [] }, null, null);
-        console.log(JSON.stringify({ cleaned, proposal, cleanHist, yesProp: yesRes.proposedProfileUpdate }));
+        const choiceSplitProp = mod.extractProfileUpdateProposal(
+          '(Recommended) Split into 5 breeding does, 130 commercial does, 15 bucks, 50 kids/growers',
+          { soilZone: 'dark_brown', plots: [] },
+          null
+        );
+        const mixedHist = [
+          { role: 'user', content: '(Recommended) Split into 5 breeding does, 130 commercial does, 15 bucks, 50 kids/growers' },
+          {
+            role: 'assistant',
+            content: [
+              'Looking at how that herd sits alongside your 80 bred cows and 62 calves, your 200-head goat herd structure is:',
+              '* **Breeding Does:** 5 head',
+              '* **Commercial Does:** 130 head',
+              '* **Bucks:** 15 head',
+              '* **Kids/Growers:** 50 head',
+            ].join('\n')
+          }
+        ];
+        const updateTheProfileRes = mod.resolveProposalsWithHistory('update the profile', mixedHist, { soilZone: 'dark_brown', plots: [] }, null, null);
+        const falsePos = mod.extractProfileUpdateProposal('How much does urea cost if wheat is 15 bucks/bu?', { soilZone: 'dark_brown', plots: [] }, null);
+        console.log(JSON.stringify({
+          cleaned,
+          proposal,
+          cleanHist,
+          yesProp: yesRes.proposedProfileUpdate,
+          choiceSplitProp,
+          updateTheProfileProp: updateTheProfileRes.proposedProfileUpdate,
+          falsePos,
+        }));
         """
         res = subprocess.run(["node", "-e", probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
         out = json.loads(res.stdout)
@@ -2368,6 +2396,24 @@ class TestFarmArchiveVault(unittest.TestCase):
         yes_groups = yes_prop["livestockPatch"]["addHerdGroups"]
         self.assertEqual(len(yes_groups), 5)
         self.assertEqual(sum(g["headCount"] for g in yes_groups), 200)
+
+        # Verify Choice Card "(Recommended) Split into ..." AND "update the profile" follow-up recovery
+        split_prop = out["choiceSplitProp"]
+        self.assertIsNotNone(split_prop)
+        split_groups = split_prop["livestockPatch"]["addHerdGroups"]
+        self.assertEqual(len(split_groups), 4)
+        self.assertEqual(sum(g["headCount"] for g in split_groups), 200)
+        self.assertEqual(split_prop["livestockPatch"].get("replaceSpecies"), "Goats")
+
+        upd_prop = out["updateTheProfileProp"]
+        self.assertIsNotNone(upd_prop)
+        upd_groups = upd_prop["livestockPatch"]["addHerdGroups"]
+        self.assertEqual(len(upd_groups), 4)
+        self.assertEqual(sum(g["headCount"] for g in upd_groups), 200)
+        self.assertEqual(upd_prop["livestockPatch"].get("replaceSpecies"), "Goats")
+
+        # Ensure prose "does" / "15 bucks/bu" does NOT false-trigger goat extraction
+        self.assertIsNone(out["falsePos"])
 
     def test_farmer_feedback_submit_member_history_and_admin_moderation(self) -> None:
         out = run_api_steps(
