@@ -2293,6 +2293,55 @@ class TestFarmArchiveVault(unittest.TestCase):
         self.assertEqual(out["lockedEdit"]["changes"][0]["after"], "41 bu/ac")
         self.assertTrue(out["delTry"]["blockedDelete"])
 
+    def test_raw_html_action_card_stripping_and_goat_proposal(self) -> None:
+        probe = r"""
+        const fs = require('fs');
+        let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
+        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        const mod = new Function(src + '\nreturn { sanitizeAiLatexReply, extractProfileUpdateProposal };')();
+        const rawWithCard = [
+          'Here is your **200-goat** breakdown ready for Prairie View Acres (soil pH < 6.5 is fine for forage):',
+          '',
+          '<div class="baler-action-card" data-action="update_livestock" data-payload=\'{"livestockGroups":[{"name":"Breeding Bucks","headCount":4,"weightLb":160},{"name":"Adult Does","headCount":116,"weightLb":120}]}\'>',
+          '<div class="card-title">Update Farm Portfolio — Add 200 Goats</div>',
+          '<div class="card-desc">Click below to save these 5 goat groups to your active Prairie View Acres livestock enterprise.</div>',
+          '<button class="baler-btn-primary" onclick="window.balerApplyAction(this)">Confirm & Save Goats to Portfolio</button>',
+          '</div>',
+          '',
+          '```html',
+          '<div class="baler-action-card"><button onclick="x()">Fake</button></div>',
+          '```',
+          '',
+          'Click **Confirm & Save** in the approval card below to add all 5 groups.'
+        ].join('\n');
+        const cleaned = mod.sanitizeAiLatexReply(rawWithCard);
+        const proposal = mod.extractProfileUpdateProposal(
+          'Add 200 goats (4 breeding bucks, 116 adult does, 42 teen does, 18 teen bucks/wethers, 20 bottle babies) to my farm portfolio',
+          { soilZone: 'dark_brown', plots: [] },
+          null
+        );
+        console.log(JSON.stringify({ cleaned, proposal }));
+        """
+        res = subprocess.run(["node", "-e", probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout)
+        cleaned = out["cleaned"]
+        self.assertNotIn("<div", cleaned.lower())
+        self.assertNotIn("<button", cleaned.lower())
+        self.assertNotIn("onclick=", cleaned.lower())
+        self.assertNotIn("baler-action-card", cleaned.lower())
+        self.assertNotIn("Confirm & Save Goats to Portfolio", cleaned)
+        self.assertIn("200-goat", cleaned)
+        self.assertIn("pH < 6.5", cleaned)
+        self.assertIn("Confirm & Save", cleaned)
+
+        prop = out["proposal"]
+        self.assertIsNotNone(prop)
+        groups = prop["livestockPatch"]["addHerdGroups"]
+        self.assertEqual(len(groups), 5)
+        self.assertEqual(sum(g["headCount"] for g in groups), 200)
+        self.assertTrue(all(g["species"] == "Goat" and g["animalClass"] == "custom" for g in groups))
+        self.assertEqual(len(prop["changes"]), 5)
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])

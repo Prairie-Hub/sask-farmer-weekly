@@ -254,7 +254,7 @@ function parseMonthFromText(text, fallback) {
 function extractLivestockPatchFromMessage(message) {
   const text = String(message || '').trim();
   if (!text) return null;
-  if (!/(cow[\s-]?calf|background(?:ing|er)?|stocker|feedlot|cattle|herd|livestock|pasture|winter\s+feed|bulls?|calves|calf|heifers?|cows?|steers?|ccia|premises\s*id|\bpid\b)/i.test(text)) {
+  if (!/(cow[\s-]?calf|background(?:ing|er)?|stocker|feedlot|cattle|herd|livestock|pasture|winter\s+feed|bulls?|calves|calf|heifers?|cows?|steers?|goats?|bucks?|does?|wethers?|sheep|ewes?|rams?|lambs?|bison|elk|hogs?|pigs?|sows?|chickens?|poultry|hens?|turkeys?|horses?|alpacas?|ccia|premises\s*id|\bpid\b)/i.test(text)) {
     return null;
   }
   if (/\b(disable|remove|turn\s+off|clear|no)\s+(?:my\s+)?(?:livestock|cattle|herd)\b/i.test(text)) {
@@ -263,7 +263,7 @@ function extractLivestockPatchFromMessage(message) {
       summary: 'Disable Livestock Herd sleeve (Grain + Off-Farm portfolio)',
     };
   }
-  const hasAction = /\b(add|set|update|change|model|switch|have|run|include|put)\b/i.test(text);
+  const hasAction = /\b(add|set|update|change|model|switch|have|run|include|put|save|enter|log)\b/i.test(text);
   if (!hasAction) return null;
   const patch = { enabled: true };
   const parts = [];
@@ -282,6 +282,57 @@ function extractLivestockPatchFromMessage(message) {
 
   const mReg = text.match(/\b(?:ccia|rfid|reg(?:istration)?(?:\s*#|(?:\s+number|\s+no\.?)))\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,36})\b/i);
   const regStr = mReg ? cleanText(mReg[1].replace(/[,.]$/, ''), 48) : '';
+
+  // Custom / non-cattle livestock species (goats, sheep, bison, elk, hogs, poultry, horses, alpacas)
+  const customSpeciesDefs = [
+    { species: 'Goat', defWt: 120, re: /\b(?:goats?|breeding\s+bucks?|adult\s+does?|teen\s+does?|wethers?|does?|bucks?)\b/i },
+    { species: 'Sheep', defWt: 145, re: /\b(?:sheep|ewes?|rams?|lambs?)\b/i },
+    { species: 'Bison', defWt: 1100, re: /\bbison\b/i },
+    { species: 'Elk', defWt: 650, re: /\belk\b/i },
+    { species: 'Hog', defWt: 260, re: /\b(?:hogs?|pigs?|sows?|gilts?|boars?)\b/i },
+    { species: 'Poultry', defWt: 6, re: /\b(?:chickens?|poultry|laying\s+hens?|hens?|broilers?|turkeys?)\b/i },
+    { species: 'Horse', defWt: 1100, re: /\bhorses?\b/i },
+    { species: 'Alpaca', defWt: 140, re: /\balpacas?\b/i },
+  ];
+  const matchedCustom = customSpeciesDefs.find((s) => s.re.test(text));
+  if (matchedCustom && !/\b(?:cow[\s-]?calf|cattle|steers?|heifers?|calves|cows?|bulls?)\b/i.test(text)) {
+    const subGroups = [];
+    const seenNames = new Set();
+    const subRe = /\b([0-9][0-9,]{0,5})\s+((?:breeding|adult|teen|young|market|bottle|meat|dairy|laying|replacement|yearling|feeder|cull)\s+)?(bucks?(?:\s*\/\s*wethers?)?|does?|wethers?|kids?|babies|goats?|ewes?|rams?|lambs?|sheep|bison|elk|hogs?|pigs?|sows?|chickens?|hens?|turkeys?|horses?|alpacas?)(?:\s*\(?(\d{1,4})\s*lbs?\)?)?/gi;
+    let mSub;
+    while ((mSub = subRe.exec(text)) !== null) {
+      const hd = Math.min(50000, Math.max(1, Number(mSub[1].replace(/,/g, ''))));
+      const adj = (mSub[2] || '').trim();
+      const noun = (mSub[3] || '').trim();
+      const label = `${adj ? `${adj.charAt(0).toUpperCase()}${adj.slice(1).toLowerCase()} ` : ''}${noun.charAt(0).toUpperCase()}${noun.slice(1)}`;
+      const key = label.toLowerCase();
+      if (seenNames.has(key)) continue;
+      seenNames.add(key);
+      const wt = mSub[4] ? Number(mSub[4]) : (/bab|kid|lamb/.test(key) ? 35 : (/teen|young/.test(key) ? 75 : (/buck|ram|boar/.test(key) ? 160 : matchedCustom.defWt)));
+      const role = /breed|adult|doe|ewe|sow|buck|ram|hen/.test(key) ? 'breeding' : 'market';
+      subGroups.push({
+        animalClass: 'custom',
+        species: matchedCustom.species,
+        name: label,
+        headCount: hd,
+        weightLb: wt,
+        ageMonths: /bab|kid|lamb/.test(key) ? 3 : (/teen|young/.test(key) ? 8 : 24),
+        role,
+        saleMonth: 10,
+        registrationNumber: regStr,
+        appendNew: true,
+      });
+    }
+    // If both a total ("200 goats") and detailed subgroups ("4 breeding bucks, 116 adult does...") were given, keep the detailed subgroups!
+    const detailed = subGroups.filter((g) => g.name.toLowerCase() !== `${matchedCustom.species.toLowerCase()}s` && g.name.toLowerCase() !== matchedCustom.species.toLowerCase());
+    const finalGroups = detailed.length >= 2 ? detailed : subGroups.slice(0, 8);
+    if (finalGroups.length) {
+      patch.addHerdGroups = finalGroups;
+      const totHd = finalGroups.reduce((s, g) => s + g.headCount, 0);
+      parts.push(`${totHd.toLocaleString()} ${matchedCustom.species} (${finalGroups.map((g) => `${g.headCount} ${g.name}`).join(', ')})`);
+      return { livestockPatch: patch, summary: `Update Portfolio Livestock Sleeve — ${parts.join(' · ')}` };
+    }
+  }
 
   const mClassHead = text.match(/([0-9][0-9,]*)\s*(herd\s+bulls?|bulls?|replacement\s+heifers?|bred\s+cows?|cull\s+cows?|weaned\s+calves|steer\s+calves|heifer\s+calves|calves)\b/i);
   const mAge = text.match(/([0-9]{1,3})\s*(?:months?|mos?\.?|yr|years?)\s*(?:old|age)?/i);
@@ -586,7 +637,20 @@ function extractProfileUpdateProposal(message, farmCtx, equipCtx) {
 
   if (liveRes && liveRes.summary) {
     summaryParts.push(liveRes.summary);
-    changes.push({ label: 'Livestock Sleeve', before: 'Current', after: liveRes.summary });
+    const grpList = liveRes.livestockPatch && Array.isArray(liveRes.livestockPatch.addHerdGroups)
+      ? liveRes.livestockPatch.addHerdGroups
+      : null;
+    if (grpList && grpList.length) {
+      grpList.forEach((g) => {
+        changes.push({
+          label: `${g.species || 'Livestock'} · ${g.name}`,
+          before: 'Add Group',
+          after: `${Number(g.headCount || 0).toLocaleString()} head (~${g.weightLb || 120} lb)`,
+        });
+      });
+    } else {
+      changes.push({ label: 'Livestock Sleeve', before: 'Current', after: liveRes.summary });
+    }
   }
   if (offRes && offRes.summary) {
     summaryParts.push(offRes.summary);
@@ -2694,6 +2758,158 @@ export async function onRequestDelete(context) {
   return jsonResponse({ ok: true, conversations });
 }
 
+function stripHallucinatedRawHtml(raw) {
+  let s = String(raw || '');
+  // 1. Remove dangerous/UI block elements completely (script, style, form, button)
+  s = s
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<form\b[^>]*>[\s\S]*?<\/form>/gi, '')
+    .replace(/<button\b[^>]*>[\s\S]*?<\/button>/gi, '');
+  // 2. Remove complete hallucinated action-card <div> blocks (handles arbitrary nested <div>s!)
+  const cardStartRe = /<div\b[^>]*?(?:baler-action|action-card|data-action|data-payload|onclick\s*=)[^>]*>/i;
+  for (let guard = 0; guard < 12; guard++) {
+    const m = cardStartRe.exec(s);
+    if (!m) break;
+    let pos = m.index + m[0].length;
+    let depth = 1;
+    const divTokRe = /<(\/?)div\b[^>]*>/gi;
+    divTokRe.lastIndex = pos;
+    let tok;
+    while ((tok = divTokRe.exec(s)) !== null) {
+      depth += tok[1] === '/' ? -1 : 1;
+      if (depth === 0) {
+        pos = divTokRe.lastIndex;
+        break;
+      }
+    }
+    if (depth > 0) pos = s.length;
+    s = s.slice(0, m.index) + s.slice(pos);
+  }
+  // 3. Convert <br> to newline, keep inner text of <a>, and strip any remaining raw HTML UI tags
+  return s
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, '$1')
+    .replace(/<\/?(?:div|span|button|input|select|option|textarea|section|article|header|footer|nav|aside|main|table|thead|tbody|tr|th|td|ul|ol|li|p|h[1-6]|label|fieldset|svg|path)\b[^>]*>/gi, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function sanitizeAiLatexReply(rawText) {
+  const fenced = [];
+  let working = String(rawText || '').replace(/```[\s\S]*?```/g, (block) => {
+    // Drop fenced HTML blocks containing hallucinated Baler action cards / buttons / onclick handlers
+    if (/(?:baler-action|action-card|data-action\s*=|data-payload\s*=|onclick\s*=|<button\b)/i.test(block)) {
+      return '';
+    }
+    const tok = `@@FENCE_${fenced.length}@@`;
+    fenced.push(block);
+    return tok;
+  });
+  working = stripHallucinatedRawHtml(working);
+  const subMap = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋' };
+  const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻' };
+  const fmtExpr = (expr) => {
+    let s = String(expr || '')
+      .replace(/\\begin\{(?:aligned|align\*?|equation\*?|gather\*?|cases|array|matrix|pmatrix|bmatrix)\}(?:\[[^\]]*\]|\{[^}]*\})?/gi, '')
+      .replace(/\\end\{(?:aligned|align\*?|equation\*?|gather\*?|cases|array|matrix|pmatrix|bmatrix)\}/gi, '')
+      .replace(/\\(?:left|right)(?=[()[\]|.\\{}])/g, '')
+      .replace(/\\(?:displaystyle|textstyle|scriptstyle|limits|nolimits)\b/g, '')
+      .replace(/\\color\{[^}]*\}/g, '')
+      .replace(/\\\$/g, '$')
+      .replace(/\\%/g, '%')
+      .replace(/\\&/g, '&')
+      .replace(/\\\\/g, '\n')
+      .replace(/\s*&\s*([=<>≤≥≈])/g, ' $1')
+      .replace(/(^|\s)&(\s|$)/g, ' ')
+      .replace(/\\(?:quad|qquad|enspace|thinspace)\b/g, ' ')
+      .replace(/\\[,;:!]/g, ' ')
+      .replace(/\^\s*\\circ\b/g, '°')
+      .replace(/\\(?:degree|circ)\b/g, '°')
+      .replace(/\\(?:longrightarrow|rightarrow|Rightarrow|implies|to)\b/g, '→')
+      .replace(/\\(?:longleftarrow|leftarrow|Leftarrow)\b/g, '←')
+      .replace(/\\(?:leftrightarrow|Leftrightarrow|iff)\b/g, '↔')
+      .replace(/\\(?:times|cdot|ast)\b/g, '×')
+      .replace(/\\div\b/g, '÷')
+      .replace(/\\pm\b/g, '±')
+      .replace(/\\mp\b/g, '∓')
+      .replace(/\\(?:approx|simeq|cong)\b/g, '≈')
+      .replace(/\\sim\b/g, '~')
+      .replace(/\\(?:leqslant|leq|le)\b/g, '≤')
+      .replace(/\\(?:geqslant|geq|ge)\b/g, '≥')
+      .replace(/\\(?:neq|ne)\b/g, '≠')
+      .replace(/\\lt\b/g, '<')
+      .replace(/\\gt\b/g, '>')
+      .replace(/\\infty\b/g, '∞')
+      .replace(/\\mu\b/g, 'µ')
+      .replace(/\\alpha\b/g, 'α')
+      .replace(/\\beta\b/g, 'β')
+      .replace(/\\Delta\b/g, 'Δ')
+      .replace(/\\delta\b/g, 'δ')
+      .replace(/\\sigma\b/g, 'σ')
+      .replace(/\\(?:Sigma|sum)\b/g, 'Σ')
+      .replace(/\\pi\b/g, 'π');
+    for (let pass = 0; pass < 4; pass++) {
+      const prev = s;
+      s = s
+        .replace(/\\(?:text|textbf|textit|textrm|mathrm|mathbf|mathit|mathsf|operatorname|boldsymbol|mbox|hbox|bf|rm)\{([^{}]*)\}/g, '$1')
+        .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
+        .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1 ÷ $2)');
+      if (s === prev) break;
+    }
+    return s
+      .replace(/_\{([0-9+\-]+)\}/g, (_, d) => d.split('').map((c) => subMap[c] || c).join(''))
+      .replace(/_([0-9])/g, (_, d) => subMap[d] || d)
+      .replace(/\^\{([0-9+\-]+)\}/g, (_, d) => d.split('').map((c) => supMap[c] || c).join(''))
+      .replace(/\^([0-9+\-])/g, (_, d) => supMap[d] || d)
+      .replace(/[{}]/g, '')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  };
+  working = working.replace(/\$\$([\s\S]*?)\$\$/g, (_, inner) => fmtExpr(inner));
+  working = working.replace(/\\\[([\s\S]*?)\\\]/g, (_, inner) => fmtExpr(inner));
+  working = working.replace(/\\\(([\s\S]*?)\\\)/g, (_, inner) => fmtExpr(inner));
+  working = working.replace(/\$(?!\d[\d.,]*(?:\s*\/[a-zA-Z]+|\s+(?:CAD|USD|per|to|and|or|vs|for|in|at|by|of|on|is|was|are|a|the)\b))((?:\\\$|[^$\n]){1,180}?)\$(?!\d)/g, (full, inner) => {
+    const trimmed = inner.trim();
+    if (!trimmed) return full;
+    if (/(?<!\^)[+\-*/=<>]\s*$/.test(trimmed)) return full;
+    const hasLatexCmd = /\\[a-zA-Z%$&,;!]/.test(trimmed);
+    const hasSubSup = /[_^]\{?[0-9a-zA-Z+\-]+\}?/.test(trimmed);
+    const isChem = /^[A-Z][a-z]?\d*(?:[A-Z][a-z]?\d*)+[+\-]?$/.test(trimmed);
+    const isShortFormula = /^[A-Za-z0-9.,%+\-*/=<>()^_\s]{1,60}$/.test(trimmed)
+      && /[=<>+\-*/^_]/.test(trimmed)
+      && !/\b(?:and|or|for|the|per|with|from|into|than|that|this|your|crop|canola|wheat|peas|barley|acre|acres|bushel|tonne)\b/i.test(trimmed);
+    if (hasLatexCmd || hasSubSup || isChem || isShortFormula) {
+      return fmtExpr(trimmed);
+    }
+    return full;
+  });
+  for (let pass = 0; pass < 3; pass++) {
+    const prev = working;
+    working = working
+      .replace(/\\(?:text|textbf|textit|textrm|mathrm|mathbf|operatorname|mbox)\{([^{}]*)\}/g, '$1')
+      .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1 ÷ $2)');
+    if (working === prev) break;
+  }
+  working = working
+    .replace(/\\\$/g, '$')
+    .replace(/\\%/g, '%')
+    .replace(/\\(?:longrightarrow|rightarrow|Rightarrow|implies|to)\b/g, '→')
+    .replace(/\\(?:longleftarrow|leftarrow|Leftarrow)\b/g, '←')
+    .replace(/\\(?:times|cdot)\b/g, '×')
+    .replace(/\\div\b/g, '÷')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\\(?:approx|simeq)\b/g, '≈')
+    .replace(/\\(?:leqslant|leq|le)\b/g, '≤')
+    .replace(/\\(?:geqslant|geq|ge)\b/g, '≥')
+    .replace(/\\(?:neq|ne)\b/g, '≠')
+    .replace(/\\sim\b/g, '~')
+    .replace(/\\(?:left|right)(?=[()[\]|])/g, '')
+    .replace(/\s*\[(?:plots|soilZone|farmProfile|balanceSheet|livestockProfile|offFarmIncomes)\]/gi, '');
+  return working.replace(/@@FENCE_(\d+)@@/g, (_, idx) => fenced[Number(idx)] || '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const retrievedAt = new Date().toISOString();
@@ -3033,7 +3249,7 @@ export async function onRequestPost(context) {
         '- You operate on multi-enterprise **Saskatchewan Farm Portfolios** combining multiple crop plots, livestock & cattle enterprises (cow-calf, backgrounding, feedlot), and off-farm income streams (salary, custom work, oil/gas surface lease, land rent received, pension/investment). Reference every active enterprise specifically in cash-flow, risk, and break-even analysis.',
         '- When the farmer shares per-plot field data (crop, acres, fertilizer blend % or N-P-K-S rates), reference each field by its plain name in your reasoning and fertilizer/break-even advice.',
         '- Use clean Markdown: natural section flow (short ### headings only when genuinely helpful — never a robotic "Bottom Line" header), crisp bullet points, Markdown tables, `baler-chart` graphs when visual comparison helps, bold numbers, and clear arithmetic.',
-        '- **CLEAN TEXT FORMATTING (NO LATEX OR CODE TAGS):** NEVER write LaTeX or dollar-sign chemical/math markup like `$NH_3$`, `$P_2O_5$`, `$\\text{P}_2\\text{O}_5$`, `$\\rightarrow$`, `\\times`, or `\\frac` — the chat renders plain text, NOT LaTeX! Always write plain readable symbols like `NH3`, `P2O5`, `K2O`, `×`, `÷`, `→`, `±`. Also NEVER cite internal field names in square brackets like `[plots]`, `[soilZone]`, `[farmProfile]`, or `[balanceSheet]` — only use numeric Vancouver citations like `[1]`, `[2]`.',
+        '- **CLEAN TEXT FORMATTING (NO LATEX, RAW HTML, OR CODE TAGS):** NEVER write LaTeX or dollar-sign chemical/math markup like `$NH_3$`, `$P_2O_5$`, `$\\text{P}_2\\text{O}_5$`, `$\\rightarrow$`, `\\times`, or `\\frac` — the chat renders plain text, NOT LaTeX! Always write plain readable symbols like `NH3`, `P2O5`, `K2O`, `×`, `÷`, `→`, `±`. NEVER output raw HTML tags or UI markup (`<div>`, `<button>`, `<span>`, `<table>`, `<script>`, `onclick=`, `data-action=`, `data-payload=`) and NEVER hand-write fake HTML confirmation cards or buttons — the backend automatically attaches real interactive approval cards whenever a structured profile or archive update is detected. Also NEVER cite internal field names in square brackets like `[plots]`, `[soilZone]`, `[farmProfile]`, or `[balanceSheet]` — only use numeric Vancouver citations like `[1]`, `[2]`.',
         '- Answer follow-up "what-if" questions smoothly using the conversation history.',
         '',
         'NON-NEGOTIABLE ACCURACY & SAFETY RULES:',
@@ -3078,116 +3294,6 @@ export async function onRequestPost(context) {
 
   const followUps = buildFollowUps(message);
   const disclaimerText = 'AI can make mistakes. Informational use only — not professional agronomic, financial, or legal advice. Always verify information independently and consult a licensed Professional Agrologist (P.Ag.) / agronomist or qualified advisor before acting. No warranty or liability assumed.';
-
-  const sanitizeAiLatexReply = (rawText) => {
-    const fenced = [];
-    let working = String(rawText || '').replace(/```[\s\S]*?```/g, (block) => {
-      const tok = `@@FENCE_${fenced.length}@@`;
-      fenced.push(block);
-      return tok;
-    });
-    const subMap = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋' };
-    const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻' };
-    const fmtExpr = (expr) => {
-      let s = String(expr || '')
-        .replace(/\\begin\{(?:aligned|align\*?|equation\*?|gather\*?|cases|array|matrix|pmatrix|bmatrix)\}(?:\[[^\]]*\]|\{[^}]*\})?/gi, '')
-        .replace(/\\end\{(?:aligned|align\*?|equation\*?|gather\*?|cases|array|matrix|pmatrix|bmatrix)\}/gi, '')
-        .replace(/\\(?:left|right)(?=[()[\]|.\\{}])/g, '')
-        .replace(/\\(?:displaystyle|textstyle|scriptstyle|limits|nolimits)\b/g, '')
-        .replace(/\\color\{[^}]*\}/g, '')
-        .replace(/\\\$/g, '$')
-        .replace(/\\%/g, '%')
-        .replace(/\\&/g, '&')
-        .replace(/\\\\/g, '\n')
-        .replace(/\s*&\s*([=<>≤≥≈])/g, ' $1')
-        .replace(/(^|\s)&(\s|$)/g, ' ')
-        .replace(/\\(?:quad|qquad|enspace|thinspace)\b/g, ' ')
-        .replace(/\\[,;:!]/g, ' ')
-        .replace(/\^\s*\\circ\b/g, '°')
-        .replace(/\\(?:degree|circ)\b/g, '°')
-        .replace(/\\(?:longrightarrow|rightarrow|Rightarrow|implies|to)\b/g, '→')
-        .replace(/\\(?:longleftarrow|leftarrow|Leftarrow)\b/g, '←')
-        .replace(/\\(?:leftrightarrow|Leftrightarrow|iff)\b/g, '↔')
-        .replace(/\\(?:times|cdot|ast)\b/g, '×')
-        .replace(/\\div\b/g, '÷')
-        .replace(/\\pm\b/g, '±')
-        .replace(/\\mp\b/g, '∓')
-        .replace(/\\(?:approx|simeq|cong)\b/g, '≈')
-        .replace(/\\sim\b/g, '~')
-        .replace(/\\(?:leqslant|leq|le)\b/g, '≤')
-        .replace(/\\(?:geqslant|geq|ge)\b/g, '≥')
-        .replace(/\\(?:neq|ne)\b/g, '≠')
-        .replace(/\\lt\b/g, '<')
-        .replace(/\\gt\b/g, '>')
-        .replace(/\\infty\b/g, '∞')
-        .replace(/\\mu\b/g, 'µ')
-        .replace(/\\alpha\b/g, 'α')
-        .replace(/\\beta\b/g, 'β')
-        .replace(/\\Delta\b/g, 'Δ')
-        .replace(/\\delta\b/g, 'δ')
-        .replace(/\\sigma\b/g, 'σ')
-        .replace(/\\(?:Sigma|sum)\b/g, 'Σ')
-        .replace(/\\pi\b/g, 'π');
-      for (let pass = 0; pass < 4; pass++) {
-        const prev = s;
-        s = s
-          .replace(/\\(?:text|textbf|textit|textrm|mathrm|mathbf|mathit|mathsf|operatorname|boldsymbol|mbox|hbox|bf|rm)\{([^{}]*)\}/g, '$1')
-          .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
-          .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1 ÷ $2)');
-        if (s === prev) break;
-      }
-      return s
-        .replace(/_\{([0-9+\-]+)\}/g, (_, d) => d.split('').map((c) => subMap[c] || c).join(''))
-        .replace(/_([0-9])/g, (_, d) => subMap[d] || d)
-        .replace(/\^\{([0-9+\-]+)\}/g, (_, d) => d.split('').map((c) => supMap[c] || c).join(''))
-        .replace(/\^([0-9+\-])/g, (_, d) => supMap[d] || d)
-        .replace(/[{}]/g, '')
-        .replace(/[ \t]{2,}/g, ' ')
-        .replace(/\n{3,}/g, '\n\n')
-        .trim();
-    };
-    working = working.replace(/\$\$([\s\S]*?)\$\$/g, (_, inner) => fmtExpr(inner));
-    working = working.replace(/\\\[([\s\S]*?)\\\]/g, (_, inner) => fmtExpr(inner));
-    working = working.replace(/\\\(([\s\S]*?)\\\)/g, (_, inner) => fmtExpr(inner));
-    working = working.replace(/\$(?!\d[\d.,]*(?:\s*\/[a-zA-Z]+|\s+(?:CAD|USD|per|to|and|or|vs|for|in|at|by|of|on|is|was|are|a|the)\b))((?:\\\$|[^$\n]){1,180}?)\$(?!\d)/g, (full, inner) => {
-      const trimmed = inner.trim();
-      if (!trimmed) return full;
-      if (/(?<!\^)[+\-*/=<>]\s*$/.test(trimmed)) return full;
-      const hasLatexCmd = /\\[a-zA-Z%$&,;!]/.test(trimmed);
-      const hasSubSup = /[_^]\{?[0-9a-zA-Z+\-]+\}?/.test(trimmed);
-      const isChem = /^[A-Z][a-z]?\d*(?:[A-Z][a-z]?\d*)+[+\-]?$/.test(trimmed);
-      const isShortFormula = /^[A-Za-z0-9.,%+\-*/=<>()^_\s]{1,60}$/.test(trimmed)
-        && /[=<>+\-*/^_]/.test(trimmed)
-        && !/\b(?:and|or|for|the|per|with|from|into|than|that|this|your|crop|canola|wheat|peas|barley|acre|acres|bushel|tonne)\b/i.test(trimmed);
-      if (hasLatexCmd || hasSubSup || isChem || isShortFormula) {
-        return fmtExpr(trimmed);
-      }
-      return full;
-    });
-    for (let pass = 0; pass < 3; pass++) {
-      const prev = working;
-      working = working
-        .replace(/\\(?:text|textbf|textit|textrm|mathrm|mathbf|operatorname|mbox)\{([^{}]*)\}/g, '$1')
-        .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1 ÷ $2)');
-      if (working === prev) break;
-    }
-    working = working
-      .replace(/\\\$/g, '$')
-      .replace(/\\%/g, '%')
-      .replace(/\\(?:longrightarrow|rightarrow|Rightarrow|implies|to)\b/g, '→')
-      .replace(/\\(?:longleftarrow|leftarrow|Leftarrow)\b/g, '←')
-      .replace(/\\(?:times|cdot)\b/g, '×')
-      .replace(/\\div\b/g, '÷')
-      .replace(/\\pm\b/g, '±')
-      .replace(/\\(?:approx|simeq)\b/g, '≈')
-      .replace(/\\(?:leqslant|leq|le)\b/g, '≤')
-      .replace(/\\(?:geqslant|geq|ge)\b/g, '≥')
-      .replace(/\\(?:neq|ne)\b/g, '≠')
-      .replace(/\\sim\b/g, '~')
-      .replace(/\\(?:left|right)(?=[()[\]|])/g, '')
-      .replace(/\s*\[(?:plots|soilZone|farmProfile|balanceSheet|livestockProfile|offFarmIncomes)\]/gi, '');
-    return working.replace(/@@FENCE_(\d+)@@/g, (_, idx) => fenced[Number(idx)] || '');
-  };
 
   const persistAndBuildFinalPayload = async (rawAnswerText, providerUsed, modelLabel, webCitations = [], webSearchUsed = false) => {
     const answerText = sanitizeAiLatexReply(rawAnswerText);
