@@ -4924,7 +4924,7 @@
       lat: 52.1332,
       lon: -106.67,
       ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659',
-      match: /central|saskatoon|rosetown/i
+      match: /^central\b|saskatoon|rosetown|north battleford/i
     },
     sw: {
       key: 'sw',
@@ -4960,6 +4960,7 @@
 
   let activeWeatherHub = null;
   const liveWeatherCache = {};
+  const liveWeatherPending = {};
 
   function weatherIconSvg(kind, size = 38) {
     const s = Number(size) || 38;
@@ -5148,8 +5149,15 @@
     const padB = 32;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
-    const loBound = parsed.minTemp - 2;
-    const hiBound = parsed.maxTemp + 2;
+    const dayTemps = tDays.flatMap((d) => [d.high, d.low]).filter((n) => Number.isFinite(n));
+    const safeMin = Number.isFinite(parsed.minTemp)
+      ? parsed.minTemp
+      : (Number.isFinite(parsed.deepLow) ? parsed.deepLow : (dayTemps.length ? Math.min(...dayTemps) : -10));
+    const safeMax = Number.isFinite(parsed.maxTemp)
+      ? parsed.maxTemp
+      : (Number.isFinite(parsed.peakHigh) ? parsed.peakHigh : (dayTemps.length ? Math.max(...dayTemps) : 5));
+    const loBound = safeMin - 2;
+    const hiBound = safeMax + 2;
     const ySpan = Math.max(hiBound - loBound, 4);
     const xFor = (i) => padL + (tDays.length === 1 ? plotW / 2 : (i / (tDays.length - 1)) * plotW);
     const yFor = (v) => padT + plotH - ((v - loBound) / ySpan) * plotH;
@@ -5513,18 +5521,30 @@
     if (!Array.isArray(liveDays) || !liveDays.length) return null;
     const days = liveDays.slice(0, 7).map((d, i) => ({
       day: i === 0 ? 'Today' : d.day,
-      high: d.high,
-      low: d.low,
+      high: Number.isFinite(d.high) ? d.high : null,
+      low: Number.isFinite(d.low) ? d.low : null,
       icon: d.icon,
       condLabel: d.cond,
     }));
     const lows = days.map((d) => d.low).filter((n) => Number.isFinite(n));
     const highs = days.map((d) => d.high).filter((n) => Number.isFinite(n));
+    const allTemps = [...lows, ...highs];
+    let minTemp = allTemps.length ? Math.min(...allTemps) : -10;
+    let maxTemp = allTemps.length ? Math.max(...allTemps) : 0;
+    const deepLow = lows.length ? Math.min(...lows) : minTemp;
+    const peakHigh = highs.length ? Math.max(...highs) : maxTemp;
+    if (maxTemp - minTemp < 6) {
+      minTemp -= 3;
+      maxTemp += 3;
+    }
     return {
       days,
-      hasTemps: lows.length > 0 && highs.length > 0,
-      deepLow: lows.length ? Math.min(...lows) : 0,
-      peakHigh: highs.length ? Math.max(...highs) : 0,
+      minTemp,
+      maxTemp,
+      deepLow,
+      peakHigh,
+      crossesZero: minTemp < 0 && maxTemp > 0,
+      hasTemps: highs.length >= 2 && allTemps.length >= 2,
     };
   }
 
@@ -5604,6 +5624,8 @@
       }
       return;
     }
+    if (liveWeatherPending[hub.key]) return liveWeatherPending[hub.key];
+    const req = (async () => {
     try {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${hub.lat}&longitude=${hub.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=America%2FRegina&forecast_days=7`;
       const res = await fetch(url, { cache: 'no-store' });
@@ -5663,11 +5685,16 @@
       liveWeatherCache[hub.key] = { fetchedAt: Date.now(), model: liveModel };
       if ((activeWeatherHub || profile.region) === hub.key) {
         renderWeatherForecastHub(liveModel);
-        renderWeatherRegionsGrid(ed);
       }
+      renderWeatherRegionsGrid(ed);
     } catch (err) {
       // Offline / blocked network: keep verified ECCC weekly forecast silently
+    } finally {
+      delete liveWeatherPending[hub.key];
     }
+    })();
+    liveWeatherPending[hub.key] = req;
+    return req;
   }
 
   function renderWeather(ed) {
@@ -5686,6 +5713,9 @@
     renderWeatherForecastHub(liveWeatherCache[hubKey]?.model || fallbackModel);
     if (!(Array.isArray(window.__EMBEDDED_EDITIONS__) && window.__EMBEDDED_EDITIONS__.length)) {
       hydrateLiveWeatherForHub(hubKey, ed);
+      Object.keys(AW_SK_HUBS).forEach((k) => {
+        if (k !== hubKey) hydrateLiveWeatherForHub(k, ed);
+      });
     }
 
     if (titleEl) titleEl.textContent = core.weatherAlerts.headline;
