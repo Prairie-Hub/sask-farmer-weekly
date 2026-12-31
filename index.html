@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-973f99d3" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-8cc850f3" />
   <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-f00dbf73" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1300,101 +1300,31 @@
                 </div>
               </div>
 
-              <!-- Right Half: Farm & Field Conditions Outlook (SK Ag Indices) -->
-              <div id="weather-indices-panel" class="aw-panel aw-indices-panel">
-                <div class="aw-panel-head">
+              <!-- Right Half: Active Farm Area Regional Outlook (Single Applicable Region) -->
+              <div id="weather-local-region-panel" class="aw-panel aw-local-region-panel">
+                <div class="aw-panel-head aw-local-region-head">
                   <div>
-                    <h3>Farm &amp; Field Conditions Outlook</h3>
-                    <p class="aw-panel-sub">Operational readiness ratings for hauling, livestock, grain bins, and cold starts</p>
+                    <h3 id="weather-local-region-heading">Your Farm Area Regional Outlook</h3>
+                    <p class="aw-panel-sub">Applicable live 7-day trend &amp; local field impact for your selected SK hub</p>
                   </div>
-                  <span class="badge badge-primary">SK Ag Indices</span>
+                  <button type="button" id="weather-compare-regions-btn" class="pill aw-compare-pill" aria-expanded="false" aria-controls="weather-regions-drawer">Compare 4 SK Regions</button>
                 </div>
-                <div id="weather-farm-indices" class="aw-indices-grid">
-          <article class="aw-index-card">
-            <div class="aw-index-top">
-              <span class="aw-index-name">Grain Hauling &amp; Roads</span>
-              <span class="badge badge-warning">Fair</span>
-            </div>
-            <div class="aw-index-meter" aria-hidden="true">
-              <div class="aw-index-meter-fill tone-warning" style="width:68%;"></div>
-            </div>
-            <p class="aw-index-desc">Plan elevator loads around clipper snow/flurries; strong dry mid-week window.</p>
-          </article>
-        
-          <article class="aw-index-card">
-            <div class="aw-index-top">
-              <span class="aw-index-name">Livestock &amp; Waterers</span>
-              <span class="badge badge-warning">Caution</span>
-            </div>
-            <div class="aw-index-meter" aria-hidden="true">
-              <div class="aw-index-meter-fill tone-warning" style="width:66%;"></div>
-            </div>
-            <p class="aw-index-desc">Brisk -15°C wind chills — keep calf/cow bedding fresh behind shelterbelts.</p>
-          </article>
-        
-          <article class="aw-index-card">
-            <div class="aw-index-top">
-              <span class="aw-index-name">Bin Aeration Window</span>
-              <span class="badge badge-success">Ideal</span>
-            </div>
-            <div class="aw-index-meter" aria-hidden="true">
-              <div class="aw-index-meter-fill tone-success" style="width:88%;"></div>
-            </div>
-            <p class="aw-index-desc">Dry -12°C to 1°C air ideal for cooling tough 2026 bin grain.</p>
-          </article>
-        
-          <article class="aw-index-card">
-            <div class="aw-index-top">
-              <span class="aw-index-name">Diesel &amp; Cold-Start</span>
-              <span class="badge badge-success">Normal</span>
-            </div>
-            <div class="aw-index-meter" aria-hidden="true">
-              <div class="aw-index-meter-fill tone-success" style="width:84%;"></div>
-            </div>
-            <p class="aw-index-desc">Routine winter cold-start prep for yard tractors and feed trucks.</p>
-          </article>
+                <div id="weather-local-region-body" class="aw-local-region-body">
+        <div class="wr-local-hero">
+          <div class="wr-badges">
+            <svg width="22" height="22" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="6.8" fill="#F59E0B" stroke="#E46B17" stroke-width="1.6"></circle><path d="M18 4.2v3.2M18 28.6v3.2M4.2 18h3.2M28.6 18h3.2M8.2 8.2l2.3 2.3M25.5 25.5l2.3 2.3M27.8 8.2l-2.3 2.3M10.5 25.5l-2.3 2.3" stroke="#F59E0B" stroke-width="2.1" stroke-linecap="round"></path></svg>
+            <span class="badge badge-primary">Your Area · Dark Brown Soil Zone</span>
+            <span class="badge badge-neutral">Mostly Sunny &amp; Cold</span>
+            <span class="wr-week-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg><span>Week -12° to +1°C</span></span>
+          </div>
         </div>
-              </div>
-            </div>
+        
+        <div class="wr-spark-wrap">
+          <div class="wr-spark-head">
+            <span>Temp Trend</span>
+            <span class="wr-spark-legend"><span><i style="background:#F59E0B;"></i>High</span><span><i style="background:#38BDF8;"></i>Low</span></span>
           </div>
-
-          <div id="weather-alert-box" class="weather-alert">
-            <div class="weather-alert-head">
-              <div>
-                <span class="badge badge-error">Active Weather Statement</span>
-                <h3 id="weather-alert-title" style="margin-top:8px;">Mild Year-End Ridge Across SK — Zero Active ECCC Alerts, SW +3°C &amp; Local Ice-Safety Warnings</h3>
-              </div>
-              <span class="badge badge-neutral">Environment Canada &amp; AAFC</span>
-            </div>
-            <p id="weather-alert-summary" class="weather-alert-body">Updated Dec 29 (live ECCC API: 0 active warnings across Saskatchewan): A mild post-blizzard ridge holds temperatures near or above freezing across southern and central SK through New Year's Eve. Current/today highs: Swift Current +2.8°C (high +3°C, Thu sunny +1°C; CBC notes SW highs up to +5°C), Moose Jaw +1.1°C (high +2°C), Saskatoon -1.1°C (high +1°C), Regina -2.7°C drifting snow (high -1°C), Yorkton -8.0°C sunny (high -6°C). Local authorities caution thin ice on spring-fed lakes.</p>
-            <div class="weather-actions-wrap">
-              <strong>Farm &amp; Yard Actions Before Freeze-Up:</strong>
-              <ul id="weather-actions-list" class="weather-actions-list"><li>Clear compacted snowdrifts from bin hopper doors, cattle windbreak exits, and fuel tanks during calm near-zero highs.</li><li>Check livestock waterers, troughs, and crusted pastures daily as SW freeze-thaw (+3°C day / -5°C night) can glaze bowls.</li><li>Keep heavy machinery off dugouts, sloughs, and spring-fed lakes — local authorities warn mild temps weaken ice thickness.</li><li>Check bin eaves and aeration vents so midday solar warmth doesn't drip melt moisture into dry grain ahead of January cold.</li></ul>
-            </div>
-          </div>
-
-          <div id="weather-regions-grid" class="weather-regions">
-          <article class="weather-region active-zone">
-            <header class="wr-hero">
-              <div class="wr-hero-left">
-                <div class="wr-title-row">
-                  <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="6.8" fill="#F59E0B" stroke="#E46B17" stroke-width="1.6"></circle><path d="M18 4.2v3.2M18 28.6v3.2M4.2 18h3.2M28.6 18h3.2M8.2 8.2l2.3 2.3M25.5 25.5l2.3 2.3M27.8 8.2l-2.3 2.3M10.5 25.5l-2.3 2.3" stroke="#F59E0B" stroke-width="2.1" stroke-linecap="round"></path></svg>
-                  <h3 class="wr-title">Central (Saskatoon / North Battleford)</h3>
-                </div>
-                <div class="wr-badges">
-                  <span class="badge badge-primary">Your Area · Dark Brown Soil Zone</span>
-                  <span class="badge badge-neutral">Mostly Sunny &amp; Cold</span>
-                  <span class="wr-week-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg><span>Week -12° to +1°C</span></span>
-                </div>
-              </div>
-            </header>
-            
-            <div class="wr-spark-wrap">
-              <div class="wr-spark-head">
-                <span>Temp Trend</span>
-                <span class="wr-spark-legend"><span><i style="background:#F59E0B;"></i>High</span><span><i style="background:#38BDF8;"></i>Low</span></span>
-              </div>
-              
+          
       <svg viewBox="0 0 640 104" class="wr-spark-svg" role="img" aria-label="Temperature outlook from -12°C to +1°C">
         <defs>
           <linearGradient id="wrGrad_137_6" x1="0" y1="0" x2="0" y2="1">
@@ -1459,15 +1389,526 @@
     
       </svg>
     
+        </div>
+      
+        <div class="wr-local-metrics">
+          <div class="wr-local-metric">
+            <span class="wr-local-metric-lbl">7-Day Precip Peak</span>
+            <span class="wr-local-metric-val">60% · Sat</span>
+            <span class="wr-local-metric-sub">Driest: Today–Thu</span>
+          </div>
+          <div class="wr-local-metric">
+            <span class="wr-local-metric-lbl">Peak Wind &amp; Chill</span>
+            <span class="wr-local-metric-val">25 km/h</span>
+            <span class="wr-local-metric-sub">Min chill -15°C</span>
+          </div>
+          <div class="wr-local-metric">
+            <span class="wr-local-metric-lbl">Weekly Temp Swing</span>
+            <span class="wr-local-metric-val">13°C spread</span>
+            <span class="wr-local-metric-sub">Thaw high +1°C</span>
+          </div>
+        </div>
+        <div class="wr-impact-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"></path></svg>
+          <p>Comfortable daytime shop/yard window (now -1.2°C) for bin inspections, cattle handling, and equipment winter prep; cools lightly into Friday.</p>
+        </div>
+        <footer class="wr-foot">
+          <a class="source-pill" href="https://weather.gc.ca/city/pages/sk-40_metric_e.html" target="_blank" rel="noopener noreferrer">Env. Canada SK ↗</a>
+          <span class="wr-foot-note">Synced to Saskatoon · Central</span>
+        </footer>
+      </div>
+              </div>
             </div>
-          
-            <div class="wr-impact-box">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"></path></svg>
-              <p>Comfortable daytime shop/yard window (now -1.2°C) for bin inspections, cattle handling, and equipment winter prep; cools lightly into Friday.</p>
+
+            <!-- Row 2 Split: Compacted Active Weather Statement (Left) + Enriched 6-Card Farm & Field Conditions (Right) -->
+            <div class="aw-ops-split">
+              <div id="weather-alert-box" class="weather-alert">
+                <div class="weather-alert-head">
+                  <div>
+                    <span class="badge badge-error">Active Weather Statement</span>
+                    <h3 id="weather-alert-title" style="margin-top:8px;">Mild Year-End Ridge Across SK — Zero Active ECCC Alerts, SW +3°C &amp; Local Ice-Safety Warnings</h3>
+                  </div>
+                  <span class="badge badge-neutral">Environment Canada &amp; AAFC</span>
+                </div>
+                <p id="weather-alert-summary" class="weather-alert-body">Updated Dec 29 (live ECCC API: 0 active warnings across Saskatchewan): A mild post-blizzard ridge holds temperatures near or above freezing across southern and central SK through New Year's Eve. Current/today highs: Swift Current +2.8°C (high +3°C, Thu sunny +1°C; CBC notes SW highs up to +5°C), Moose Jaw +1.1°C (high +2°C), Saskatoon -1.1°C (high +1°C), Regina -2.7°C drifting snow (high -1°C), Yorkton -8.0°C sunny (high -6°C). Local authorities caution thin ice on spring-fed lakes.</p>
+                <div class="weather-actions-wrap">
+                  <strong>Farm &amp; Yard Actions Before Freeze-Up:</strong>
+                  <ul id="weather-actions-list" class="weather-actions-list"><li>Clear compacted snowdrifts from bin hopper doors, cattle windbreak exits, and fuel tanks during calm near-zero highs.</li><li>Check livestock waterers, troughs, and crusted pastures daily as SW freeze-thaw (+3°C day / -5°C night) can glaze bowls.</li><li>Keep heavy machinery off dugouts, sloughs, and spring-fed lakes — local authorities warn mild temps weaken ice thickness.</li><li>Check bin eaves and aeration vents so midday solar warmth doesn't drip melt moisture into dry grain ahead of January cold.</li></ul>
+                </div>
+              </div>
+
+              <!-- Right Half: Enriched Season-Aware Farm & Field Conditions Outlook (2x3 Grid) -->
+              <div id="weather-indices-panel" class="aw-panel aw-indices-panel">
+                <div class="aw-panel-head">
+                  <div>
+                    <h3>Farm &amp; Field Conditions Outlook</h3>
+                    <p id="weather-indices-sub" class="aw-panel-sub">Live SK operational readiness for hauling, livestock, bins, cold starts, ice safety &amp; moisture</p>
+                  </div>
+                  <span id="weather-indices-badge" class="badge badge-primary">SK Ag Indices</span>
+                </div>
+                <div id="weather-farm-indices" class="aw-indices-grid">
+          <article class="aw-index-card">
+            <div class="aw-index-top">
+              <span class="aw-index-name">Grain Hauling &amp; Roads</span>
+              <span class="badge badge-warning">Fair</span>
             </div>
-            <footer class="wr-foot"><a class="source-pill" href="https://weather.gc.ca/city/pages/sk-40_metric_e.html" target="_blank" rel="noopener noreferrer">Env. Canada SK ↗</a></footer>
+            <div class="aw-index-meter" aria-hidden="true">
+              <div class="aw-index-meter-fill tone-warning" style="width:68%;"></div>
+            </div>
+            <span class="aw-index-meta tone-warning">Best: Tue–Thu · Gusts 25 km/h</span>
+            <p class="aw-index-desc">Schedule Super-B elevator loads around clipper flurries; solid dry mid-week haul.</p>
+          </article>
+        
+          <article class="aw-index-card">
+            <div class="aw-index-top">
+              <span class="aw-index-name">Livestock &amp; Waterers</span>
+              <span class="badge badge-warning">Caution</span>
+            </div>
+            <div class="aw-index-meter" aria-hidden="true">
+              <div class="aw-index-meter-fill tone-warning" style="width:66%;"></div>
+            </div>
+            <span class="aw-index-meta tone-warning">Min chill -15°C · Glaze watch</span>
+            <p class="aw-index-desc">Brisk -15°C wind chills — keep calf/cow bedding dry and troughs ice-free.</p>
+          </article>
+        
+          <article class="aw-index-card">
+            <div class="aw-index-top">
+              <span class="aw-index-name">Bin Aeration Window</span>
+              <span class="badge badge-success">Ideal</span>
+            </div>
+            <div class="aw-index-meter" aria-hidden="true">
+              <div class="aw-index-meter-fill tone-success" style="width:88%;"></div>
+            </div>
+            <span class="aw-index-meta tone-success">-12°C to +1°C</span>
+            <p class="aw-index-desc">Dry -12°C to +1°C air suits cooling tough 2026 bin grain cleanly.</p>
+          </article>
+        
+          <article class="aw-index-card">
+            <div class="aw-index-top">
+              <span class="aw-index-name">Diesel &amp; Cold-Start</span>
+              <span class="badge badge-success">Normal</span>
+            </div>
+            <div class="aw-index-meter" aria-hidden="true">
+              <div class="aw-index-meter-fill tone-success" style="width:84%;"></div>
+            </div>
+            <span class="aw-index-meta tone-success">Low -12°C · Standard winter fuel</span>
+            <p class="aw-index-desc">Routine cold-start prep for yard tractors, skid steers, and feed trucks.</p>
+          </article>
+        
+          <article class="aw-index-card">
+            <div class="aw-index-top">
+              <span class="aw-index-name">Dugout &amp; Ice Safety</span>
+              <span class="badge badge-warning">Caution</span>
+            </div>
+            <div class="aw-index-meter" aria-hidden="true">
+              <div class="aw-index-meter-fill tone-warning" style="width:54%;"></div>
+            </div>
+            <span class="aw-index-meta tone-warning">Peak high +1°C · Freeze–thaw</span>
+            <p class="aw-index-desc">Near/above-zero highs weaken dugout, slough &amp; spring-fed ice — keep heavy gear off.</p>
+          </article>
+        
+          <article class="aw-index-card">
+            <div class="aw-index-top">
+              <span class="aw-index-name">Snowpack &amp; 2027 Moisture</span>
+              <span class="badge badge-success">Building</span>
+            </div>
+            <div class="aw-index-meter" aria-hidden="true">
+              <div class="aw-index-meter-fill tone-success" style="width:82%;"></div>
+            </div>
+            <span class="aw-index-meta tone-success">7-day precip 60% · 83% SK adequate</span>
+            <p class="aw-index-desc">Fresh snow boosts stubble moisture trapping &amp; 2027 spring dugout runoff carry-in.</p>
           </article>
         </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="weather-regions-drawer" class="wr-compare-drawer" hidden>
+            <div class="wr-compare-bar">
+              <div>
+                <h4>All 4 Saskatchewan Regions &mdash; Live 7-Day Comparison</h4>
+                <p>Side-by-side soil-zone sparklines &amp; regional farm impacts across SW, Central, Regina/SE &amp; East/NE</p>
+              </div>
+              <button type="button" id="weather-compare-close-btn" class="pill aw-compare-pill">Hide Comparison</button>
+            </div>
+            <div id="weather-regions-grid" class="weather-regions">
+            <article class="weather-region">
+              <header class="wr-hero">
+                <div class="wr-hero-left">
+                  <div class="wr-title-row">
+                    <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 24.5h16.8a4.7 4.7 0 0 0 .5-9.3 6.2 6.2 0 0 0-11.8-1.4 4.7 4.7 0 0 0-5.5 10.7z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"></path></svg>
+                    <h3 class="wr-title">Southwest (Swift Current / Maple Creek)</h3>
+                  </div>
+                  <div class="wr-badges">
+                    <span class="badge badge-neutral">Brown Soil Zone</span>
+                    <span class="badge badge-neutral">Cloudy</span>
+                    <span class="wr-week-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg><span>Week -9° to +3°C</span></span>
+                  </div>
+                </div>
+              </header>
+              
+        <div class="wr-spark-wrap">
+          <div class="wr-spark-head">
+            <span>Temp Trend</span>
+            <span class="wr-spark-legend"><span><i style="background:#F59E0B;"></i>High</span><span><i style="background:#38BDF8;"></i>Low</span></span>
+          </div>
+          
+      <svg viewBox="0 0 640 104" class="wr-spark-svg" role="img" aria-label="Temperature outlook from -9°C to +3°C">
+        <defs>
+          <linearGradient id="wrGrad_105_6" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"></stop>
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.16"></stop>
+          </linearGradient>
+        </defs>
+        <line x1="34" y1="37.6" x2="614" y2="37.6" class="wr-spark-zero"></line><text x="28" y="41.1" text-anchor="end" class="wr-spark-zero-lbl">0°</text>
+        <path d="M34.0,28.3 L150.0,31.4 L266.0,34.5 L382.0,43.9 L498.0,40.8 L614.0,50.1 L614.0,65.8 L498.0,62.6 L382.0,59.5 L266.0,59.5 L150.0,53.3 L34.0,50.1 Z" fill="url(#wrGrad_105_6)"></path>
+        <path d="M34.0,50.1 L150.0,53.3 L266.0,59.5 L382.0,59.5 L498.0,62.6 L614.0,65.8" fill="none" class="wr-spark-line-lo"></path>
+        <path d="M34.0,28.3 L150.0,31.4 L266.0,34.5 L382.0,43.9 L498.0,40.8 L614.0,50.1" fill="none" class="wr-spark-line-hi"></path>
+        
+      <circle cx="34.0" cy="50.1" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="34.0" y="63.1" text-anchor="middle" class="wr-spark-val-lo">-4°</text>
+    
+      <circle cx="150.0" cy="53.3" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="150.0" y="66.3" text-anchor="middle" class="wr-spark-val-lo">-5°</text>
+    
+      <circle cx="266.0" cy="59.5" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="266.0" y="72.5" text-anchor="middle" class="wr-spark-val-lo">-7°</text>
+    
+      <circle cx="382.0" cy="59.5" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="382.0" y="72.5" text-anchor="middle" class="wr-spark-val-lo">-7°</text>
+    
+      <circle cx="498.0" cy="62.6" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="498.0" y="75.6" text-anchor="middle" class="wr-spark-val-lo">-8°</text>
+    
+      <circle cx="614.0" cy="65.8" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="614.0" y="78.8" text-anchor="middle" class="wr-spark-val-lo">-9°</text>
+    
+        
+      <circle cx="34.0" cy="28.3" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="34.0" y="20.3" text-anchor="middle" class="wr-spark-val-hi">+3°</text>
+    
+      <circle cx="150.0" cy="31.4" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="150.0" y="23.4" text-anchor="middle" class="wr-spark-val-hi">+2°</text>
+    
+      <circle cx="266.0" cy="34.5" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="266.0" y="26.5" text-anchor="middle" class="wr-spark-val-hi">+1°</text>
+    
+      <circle cx="382.0" cy="43.9" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="382.0" y="35.9" text-anchor="middle" class="wr-spark-val-hi">-2°</text>
+    
+      <circle cx="498.0" cy="40.8" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="498.0" y="32.8" text-anchor="middle" class="wr-spark-val-hi">-1°</text>
+    
+      <circle cx="614.0" cy="50.1" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="614.0" y="42.1" text-anchor="middle" class="wr-spark-val-hi">-4°</text>
+    
+        
+      <text x="34.0" y="100" text-anchor="middle" class="wr-spark-day">Tue</text>
+    
+      <text x="150.0" y="100" text-anchor="middle" class="wr-spark-day">Wed</text>
+    
+      <text x="266.0" y="100" text-anchor="middle" class="wr-spark-day">Thu</text>
+    
+      <text x="382.0" y="100" text-anchor="middle" class="wr-spark-day">Fri</text>
+    
+      <text x="498.0" y="100" text-anchor="middle" class="wr-spark-day">Sat</text>
+    
+      <text x="614.0" y="100" text-anchor="middle" class="wr-spark-day">Sun</text>
+    
+      </svg>
+    
+        </div>
+      
+              <div class="wr-impact-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"></path></svg>
+                <p>Mildest zone in SK through New Year's (daytime highs reaching near/above freezing); great window to clear yard snow and haul hay — watch overnight black ice.</p>
+              </div>
+              <footer class="wr-foot"><a class="source-pill" href="https://weather.gc.ca/city/pages/sk-41_metric_e.html" target="_blank" rel="noopener noreferrer">Env. Canada SK ↗</a></footer>
+            </article>
+          
+            <article class="weather-region active-zone">
+              <header class="wr-hero">
+                <div class="wr-hero-left">
+                  <div class="wr-title-row">
+                    <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="6.8" fill="#F59E0B" stroke="#E46B17" stroke-width="1.6"></circle><path d="M18 4.2v3.2M18 28.6v3.2M4.2 18h3.2M28.6 18h3.2M8.2 8.2l2.3 2.3M25.5 25.5l2.3 2.3M27.8 8.2l-2.3 2.3M10.5 25.5l-2.3 2.3" stroke="#F59E0B" stroke-width="2.1" stroke-linecap="round"></path></svg>
+                    <h3 class="wr-title">Central (Saskatoon / North Battleford)</h3>
+                  </div>
+                  <div class="wr-badges">
+                    <span class="badge badge-primary">Your Area · Dark Brown Soil Zone</span>
+                    <span class="badge badge-neutral">Mostly Sunny &amp; Cold</span>
+                    <span class="wr-week-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg><span>Week -12° to +1°C</span></span>
+                  </div>
+                </div>
+              </header>
+              
+        <div class="wr-spark-wrap">
+          <div class="wr-spark-head">
+            <span>Temp Trend</span>
+            <span class="wr-spark-legend"><span><i style="background:#F59E0B;"></i>High</span><span><i style="background:#38BDF8;"></i>Low</span></span>
+          </div>
+          
+      <svg viewBox="0 0 640 104" class="wr-spark-svg" role="img" aria-label="Temperature outlook from -12°C to +1°C">
+        <defs>
+          <linearGradient id="wrGrad_137_6" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"></stop>
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.16"></stop>
+          </linearGradient>
+        </defs>
+        <line x1="34" y1="30.8" x2="614" y2="30.8" class="wr-spark-zero"></line><text x="28" y="34.3" text-anchor="end" class="wr-spark-zero-lbl">0°</text>
+        <path d="M34.0,27.9 L150.0,36.7 L266.0,39.6 L382.0,51.4 L498.0,39.6 L614.0,51.4 L614.0,63.2 L498.0,57.3 L382.0,66.1 L266.0,60.2 L150.0,54.4 L34.0,48.5 Z" fill="url(#wrGrad_137_6)"></path>
+        <path d="M34.0,48.5 L150.0,54.4 L266.0,60.2 L382.0,66.1 L498.0,57.3 L614.0,63.2" fill="none" class="wr-spark-line-lo"></path>
+        <path d="M34.0,27.9 L150.0,36.7 L266.0,39.6 L382.0,51.4 L498.0,39.6 L614.0,51.4" fill="none" class="wr-spark-line-hi"></path>
+        
+      <circle cx="34.0" cy="48.5" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="34.0" y="61.5" text-anchor="middle" class="wr-spark-val-lo">-6°</text>
+    
+      <circle cx="150.0" cy="54.4" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="150.0" y="67.4" text-anchor="middle" class="wr-spark-val-lo">-8°</text>
+    
+      <circle cx="266.0" cy="60.2" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="266.0" y="73.2" text-anchor="middle" class="wr-spark-val-lo">-10°</text>
+    
+      <circle cx="382.0" cy="66.1" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="382.0" y="79.1" text-anchor="middle" class="wr-spark-val-lo">-12°</text>
+    
+      <circle cx="498.0" cy="57.3" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="498.0" y="70.3" text-anchor="middle" class="wr-spark-val-lo">-9°</text>
+    
+      <circle cx="614.0" cy="63.2" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="614.0" y="76.2" text-anchor="middle" class="wr-spark-val-lo">-11°</text>
+    
+        
+      <circle cx="34.0" cy="27.9" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="34.0" y="19.9" text-anchor="middle" class="wr-spark-val-hi">+1°</text>
+    
+      <circle cx="150.0" cy="36.7" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="150.0" y="28.7" text-anchor="middle" class="wr-spark-val-hi">-2°</text>
+    
+      <circle cx="266.0" cy="39.6" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="266.0" y="31.6" text-anchor="middle" class="wr-spark-val-hi">-3°</text>
+    
+      <circle cx="382.0" cy="51.4" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="382.0" y="43.4" text-anchor="middle" class="wr-spark-val-hi">-7°</text>
+    
+      <circle cx="498.0" cy="39.6" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="498.0" y="31.6" text-anchor="middle" class="wr-spark-val-hi">-3°</text>
+    
+      <circle cx="614.0" cy="51.4" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="614.0" y="43.4" text-anchor="middle" class="wr-spark-val-hi">-7°</text>
+    
+        
+      <text x="34.0" y="100" text-anchor="middle" class="wr-spark-day">Tue</text>
+    
+      <text x="150.0" y="100" text-anchor="middle" class="wr-spark-day">Wed</text>
+    
+      <text x="266.0" y="100" text-anchor="middle" class="wr-spark-day">Thu</text>
+    
+      <text x="382.0" y="100" text-anchor="middle" class="wr-spark-day">Fri</text>
+    
+      <text x="498.0" y="100" text-anchor="middle" class="wr-spark-day">Sat</text>
+    
+      <text x="614.0" y="100" text-anchor="middle" class="wr-spark-day">Sun</text>
+    
+      </svg>
+    
+        </div>
+      
+              <div class="wr-impact-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"></path></svg>
+                <p>Comfortable daytime shop/yard window (now -1.2°C) for bin inspections, cattle handling, and equipment winter prep; cools lightly into Friday.</p>
+              </div>
+              <footer class="wr-foot"><a class="source-pill" href="https://weather.gc.ca/city/pages/sk-40_metric_e.html" target="_blank" rel="noopener noreferrer">Env. Canada SK ↗</a></footer>
+            </article>
+          
+            <article class="weather-region">
+              <header class="wr-hero">
+                <div class="wr-hero-left">
+                  <div class="wr-title-row">
+                    <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4A4.5 4.5 0 0 0 9.5 22z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"></path><circle cx="12.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><circle cx="18" cy="28.5" r="1.7" fill="#38BDF8"></circle><circle cx="23.5" cy="26.5" r="1.6" fill="#38BDF8"></circle></svg>
+                    <h3 class="wr-title">South-Central &amp; SE (Regina / Moose Jaw)</h3>
+                  </div>
+                  <div class="wr-badges">
+                    <span class="badge badge-neutral">Dark Brown / SE Transition</span>
+                    <span class="badge badge-neutral">Snow Flurries</span>
+                    <span class="wr-week-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg><span>Week -10° to -1°C</span></span>
+                  </div>
+                </div>
+              </header>
+              
+        <div class="wr-spark-wrap">
+          <div class="wr-spark-head">
+            <span>Temp Trend</span>
+            <span class="wr-spark-legend"><span><i style="background:#F59E0B;"></i>High</span><span><i style="background:#38BDF8;"></i>Low</span></span>
+          </div>
+          
+      <svg viewBox="0 0 640 104" class="wr-spark-svg" role="img" aria-label="Temperature outlook from -10°C to -1°C">
+        <defs>
+          <linearGradient id="wrGrad_119_6" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"></stop>
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.16"></stop>
+          </linearGradient>
+        </defs>
+        
+        <path d="M34.0,29.7 L150.0,33.5 L266.0,33.5 L382.0,37.4 L498.0,33.5 L614.0,41.2 L614.0,56.6 L498.0,52.8 L382.0,64.3 L266.0,64.3 L150.0,56.6 L34.0,56.6 Z" fill="url(#wrGrad_119_6)"></path>
+        <path d="M34.0,56.6 L150.0,56.6 L266.0,64.3 L382.0,64.3 L498.0,52.8 L614.0,56.6" fill="none" class="wr-spark-line-lo"></path>
+        <path d="M34.0,29.7 L150.0,33.5 L266.0,33.5 L382.0,37.4 L498.0,33.5 L614.0,41.2" fill="none" class="wr-spark-line-hi"></path>
+        
+      <circle cx="34.0" cy="56.6" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="34.0" y="69.6" text-anchor="middle" class="wr-spark-val-lo">-8°</text>
+    
+      <circle cx="150.0" cy="56.6" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="150.0" y="69.6" text-anchor="middle" class="wr-spark-val-lo">-8°</text>
+    
+      <circle cx="266.0" cy="64.3" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="266.0" y="77.3" text-anchor="middle" class="wr-spark-val-lo">-10°</text>
+    
+      <circle cx="382.0" cy="64.3" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="382.0" y="77.3" text-anchor="middle" class="wr-spark-val-lo">-10°</text>
+    
+      <circle cx="498.0" cy="52.8" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="498.0" y="65.8" text-anchor="middle" class="wr-spark-val-lo">-7°</text>
+    
+      <circle cx="614.0" cy="56.6" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="614.0" y="69.6" text-anchor="middle" class="wr-spark-val-lo">-8°</text>
+    
+        
+      <circle cx="34.0" cy="29.7" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="34.0" y="21.7" text-anchor="middle" class="wr-spark-val-hi">-1°</text>
+    
+      <circle cx="150.0" cy="33.5" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="150.0" y="25.5" text-anchor="middle" class="wr-spark-val-hi">-2°</text>
+    
+      <circle cx="266.0" cy="33.5" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="266.0" y="25.5" text-anchor="middle" class="wr-spark-val-hi">-2°</text>
+    
+      <circle cx="382.0" cy="37.4" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="382.0" y="29.4" text-anchor="middle" class="wr-spark-val-hi">-3°</text>
+    
+      <circle cx="498.0" cy="33.5" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="498.0" y="25.5" text-anchor="middle" class="wr-spark-val-hi">-2°</text>
+    
+      <circle cx="614.0" cy="41.2" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="614.0" y="33.2" text-anchor="middle" class="wr-spark-val-hi">-4°</text>
+    
+        
+      <text x="34.0" y="100" text-anchor="middle" class="wr-spark-day">Tue</text>
+    
+      <text x="150.0" y="100" text-anchor="middle" class="wr-spark-day">Wed</text>
+    
+      <text x="266.0" y="100" text-anchor="middle" class="wr-spark-day">Thu</text>
+    
+      <text x="382.0" y="100" text-anchor="middle" class="wr-spark-day">Fri</text>
+    
+      <text x="498.0" y="100" text-anchor="middle" class="wr-spark-day">Sat</text>
+    
+      <text x="614.0" y="100" text-anchor="middle" class="wr-spark-day">Sun</text>
+    
+      </svg>
+    
+        </div>
+      
+              <div class="wr-impact-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"></path></svg>
+                <p>Light drifting snow in Regina (-2.7°C) clears quickly into calm sunny skies; clean visibility expected for year-end grain hauling.</p>
+              </div>
+              <footer class="wr-foot"><a class="source-pill" href="https://weather.gc.ca/city/pages/sk-32_metric_e.html" target="_blank" rel="noopener noreferrer">Env. Canada SK ↗</a></footer>
+            </article>
+          
+            <article class="weather-region">
+              <header class="wr-hero">
+                <div class="wr-hero-left">
+                  <div class="wr-title-row">
+                    <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="6.8" fill="#F59E0B" stroke="#E46B17" stroke-width="1.6"></circle><path d="M18 4.2v3.2M18 28.6v3.2M4.2 18h3.2M28.6 18h3.2M8.2 8.2l2.3 2.3M25.5 25.5l2.3 2.3M27.8 8.2l-2.3 2.3M10.5 25.5l-2.3 2.3" stroke="#F59E0B" stroke-width="2.1" stroke-linecap="round"></path></svg>
+                    <h3 class="wr-title">East &amp; Northeast (Yorkton / Prince Albert)</h3>
+                  </div>
+                  <div class="wr-badges">
+                    <span class="badge badge-neutral">Black Soil Zone</span>
+                    <span class="badge badge-neutral">Mostly Sunny &amp; Cold</span>
+                    <span class="wr-week-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg><span>Week -10° to -4°C</span></span>
+                  </div>
+                </div>
+              </header>
+              
+        <div class="wr-spark-wrap">
+          <div class="wr-spark-head">
+            <span>Temp Trend</span>
+            <span class="wr-spark-legend"><span><i style="background:#F59E0B;"></i>High</span><span><i style="background:#38BDF8;"></i>Low</span></span>
+          </div>
+          
+      <svg viewBox="0 0 640 104" class="wr-spark-svg" role="img" aria-label="Temperature outlook from -10°C to -4°C">
+        <defs>
+          <linearGradient id="wrGrad_122_6" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"></stop>
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.16"></stop>
+          </linearGradient>
+        </defs>
+        
+        <path d="M34.0,42.0 L150.0,37.0 L266.0,37.0 L382.0,32.0 L498.0,37.0 L614.0,32.0 L614.0,52.0 L498.0,52.0 L382.0,62.0 L266.0,42.0 L150.0,52.0 L34.0,62.0 Z" fill="url(#wrGrad_122_6)"></path>
+        <path d="M34.0,62.0 L150.0,52.0 L266.0,42.0 L382.0,62.0 L498.0,52.0 L614.0,52.0" fill="none" class="wr-spark-line-lo"></path>
+        <path d="M34.0,42.0 L150.0,37.0 L266.0,37.0 L382.0,32.0 L498.0,37.0 L614.0,32.0" fill="none" class="wr-spark-line-hi"></path>
+        
+      <circle cx="34.0" cy="62.0" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="34.0" y="75.0" text-anchor="middle" class="wr-spark-val-lo">-10°</text>
+    
+      <circle cx="150.0" cy="52.0" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="150.0" y="65.0" text-anchor="middle" class="wr-spark-val-lo">-8°</text>
+    
+      <circle cx="266.0" cy="42.0" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="266.0" y="55.0" text-anchor="middle" class="wr-spark-val-lo">-6°</text>
+    
+      <circle cx="382.0" cy="62.0" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="382.0" y="75.0" text-anchor="middle" class="wr-spark-val-lo">-10°</text>
+    
+      <circle cx="498.0" cy="52.0" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="498.0" y="65.0" text-anchor="middle" class="wr-spark-val-lo">-8°</text>
+    
+      <circle cx="614.0" cy="52.0" r="2.9" class="wr-spark-dot-lo"></circle>
+      <text x="614.0" y="65.0" text-anchor="middle" class="wr-spark-val-lo">-8°</text>
+    
+        
+      <circle cx="34.0" cy="42.0" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="34.0" y="34.0" text-anchor="middle" class="wr-spark-val-hi">-6°</text>
+    
+      <circle cx="150.0" cy="37.0" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="150.0" y="29.0" text-anchor="middle" class="wr-spark-val-hi">-5°</text>
+    
+      <circle cx="266.0" cy="37.0" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="266.0" y="29.0" text-anchor="middle" class="wr-spark-val-hi">-5°</text>
+    
+      <circle cx="382.0" cy="32.0" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="382.0" y="24.0" text-anchor="middle" class="wr-spark-val-hi">-4°</text>
+    
+      <circle cx="498.0" cy="37.0" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="498.0" y="29.0" text-anchor="middle" class="wr-spark-val-hi">-5°</text>
+    
+      <circle cx="614.0" cy="32.0" r="3.6" class="wr-spark-dot-hi"></circle>
+      <text x="614.0" y="24.0" text-anchor="middle" class="wr-spark-val-hi">-4°</text>
+    
+        
+      <text x="34.0" y="100" text-anchor="middle" class="wr-spark-day">Tue</text>
+    
+      <text x="150.0" y="100" text-anchor="middle" class="wr-spark-day">Wed</text>
+    
+      <text x="266.0" y="100" text-anchor="middle" class="wr-spark-day">Thu</text>
+    
+      <text x="382.0" y="100" text-anchor="middle" class="wr-spark-day">Fri</text>
+    
+      <text x="498.0" y="100" text-anchor="middle" class="wr-spark-day">Sat</text>
+    
+      <text x="614.0" y="100" text-anchor="middle" class="wr-spark-day">Sun</text>
+    
+      </svg>
+    
+        </div>
+      
+              <div class="wr-impact-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"></path></svg>
+                <p>Steady light-winter frost (Yorkton now -8.0°C, PA -1.4°C) keeps snowpack intact across Black soil zones; inspect shelterbelt windbreaks and calf bedding.</p>
+              </div>
+              <footer class="wr-foot"><a class="source-pill" href="https://weather.gc.ca/city/pages/sk-33_metric_e.html" target="_blank" rel="noopener noreferrer">Env. Canada SK ↗</a></footer>
+            </article>
+          </div>
+          </div>
 
           <div id="weather-seasonal-grid" class="two-col">
         <article class="panel" style="display:flex;flex-direction:column;gap:8px;">
@@ -3667,7 +4108,7 @@
                   <tbody id="deadlines-tbody">
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Dec 31, 2026</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-error">1 day</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-error">Today</span></td>
             <td data-label="Program">
               <strong>SCIC Crop Insurance Premiums &amp; Claims + Tax Year-End</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Portal ↗</a></div>
@@ -3677,7 +4118,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Jan 12–14, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-error">13 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-error">12 days</span></td>
             <td data-label="Program">
               <strong>Sask Crops Forum (FREE Producers) &amp; Crop Production Show</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskcrops.com/" target="_blank" rel="noopener noreferrer">SaskCrops &amp; CPS ↗</a></div>
@@ -3687,7 +4128,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Jan 26, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-error">27 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-error">26 days</span></td>
             <td data-label="Program">
               <strong>Saskatchewan Cattle Association AGM &amp; Beef Tech Breakfast</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskbeef.com/" target="_blank" rel="noopener noreferrer">SCA Events ↗</a></div>
@@ -3697,7 +4138,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Feb 3, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">35 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">34 days</span></td>
             <td data-label="Program">
               <strong>SWEAP / OFCAF Intake Reopens (SK Watersheds)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://saskwatersheds.ca/programs/" target="_blank" rel="noopener noreferrer">SWEAP Portal ↗</a></div>
@@ -3707,7 +4148,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Feb – mid-June 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">47 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">46 days</span></td>
             <td data-label="Program">
               <strong>SCIC <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Calf Seasonal Window</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC LPI ↗</a></div>
@@ -3717,7 +4158,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Mar 5, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">65 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">64 days</span></td>
             <td data-label="Program">
               <strong>BrettYoung Canola Early Book Bonus 2</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://brettyoung.ca/2027canola/" target="_blank" rel="noopener noreferrer">BrettYoung ↗</a></div>
@@ -3727,7 +4168,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Mar 12, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">72 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">71 days</span></td>
             <td data-label="Program">
               <strong>BayerValue West Early Book Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.cropscience.bayer.ca/rewards/bayervalue" target="_blank" rel="noopener noreferrer">BayerValue ↗</a></div>
@@ -3737,7 +4178,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Mar 31, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">91 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">90 days</span></td>
             <td data-label="Program">
               <strong>SCIC Crop Insurance Contract Change Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Crop Ins. ↗</a></div>
@@ -3747,7 +4188,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Apr 1, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">92 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">91 days</span></td>
             <td data-label="Program">
               <strong>Federal Fuel Excise Relief Expiry &amp; 2027 APP Opening</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.ccga.ca/cash-advance/dates-and-deadlines" target="_blank" rel="noopener noreferrer">CCGA APP · SK Tax ↗</a></div>
@@ -3757,7 +4198,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Apr 30, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">121 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">120 days</span></td>
             <td data-label="Program">
               <strong>2027 AgriStability Enrolment + FRWIP Dam Pre-Approval</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC / FRWIP ↗</a></div>
@@ -3767,7 +4208,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">May 15–31, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">152 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">151 days</span></td>
             <td data-label="Program">
               <strong>SCIC Bee (15), Camelina/Chickpea (21), Corn (30), Contract Price Option (31)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Contracts ↗</a></div>
@@ -3777,7 +4218,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Jun 20 &amp; Jun 25, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">177 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">176 days</span></td>
             <td data-label="Program">
               <strong>SCIC Final Seeding (Jun 20) &amp; Seeded Acreage Report (Jun 25)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Acreage ↗</a></div>
@@ -3787,7 +4228,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Jun 30, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">182 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">181 days</span></td>
             <td data-label="Program">
               <strong>2026 AgriStability &amp; AgriInvest Statement A (No Penalty)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC AgriStability ↗</a></div>
@@ -3797,7 +4238,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Sep 30, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">274 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">273 days</span></td>
             <td data-label="Program">
               <strong>SCIC Forage Report + Final 2026 AgriStability + Syngenta Reg</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC · Syngenta ↗</a></div>
@@ -3807,7 +4248,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Nov 15, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">320 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">319 days</span></td>
             <td data-label="Program">
               <strong>SCIC Harvest Production Declaration &amp; Fall Seeded Report</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Harvest ↗</a></div>
@@ -3817,7 +4258,7 @@
         
           <tr class="">
             <td class="mono num" style="white-space:nowrap;" data-label="Date">Feb 1, 2028</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">398 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">397 days</span></td>
             <td data-label="Program">
               <strong>Sustainable CAP Final Rebate Claim Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers" target="_blank" rel="noopener noreferrer">SK CAP Programs ↗</a></div>
@@ -5723,8 +6164,8 @@
   <script src="./lib/market-adapters.js?v=2026-12-28-d4677691"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
-  <script src="./app.js?v=2026-12-28-eb0ace6a"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-a1763967"></script>
+  <script src="./app.js?v=2026-12-28-c8528d21"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-91ddbdad"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>

@@ -4071,7 +4071,7 @@ table.data-table tbody tr:hover {
   width: 100%;
 }
 
-/* ===== Compact Half-Page HD FutureCast SK Radar (+4 Hr) + Farm Conditions Split ===== */
+/* ===== Row 1: Compact HD FutureCast SK Radar (+4 Hr) + Active Farm Area Regional Outlook ===== */
 .aw-radar-split {
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
@@ -4084,27 +4084,172 @@ table.data-table tbody tr:hover {
   min-width: 0;
 }
 
+.aw-local-region-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.aw-local-region-head {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.aw-local-region-head h3 {
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.aw-local-region-head .aw-panel-sub {
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.aw-compare-pill {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 0.74rem;
+  padding: 5px 11px;
+  cursor: pointer;
+}
+
+.aw-local-region-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wr-local-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wr-local-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wr-local-metric {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wr-local-metric-lbl {
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wr-local-metric-val {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.wr-local-metric-sub {
+  font-size: 0.71rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.aw-local-region-body .wr-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wr-foot-note {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* ===== Row 2: Compacted Active Weather Statement (Left) + Enriched 6-Card Farm & Field Conditions (Right) ===== */
+.aw-ops-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.aw-ops-split > .weather-alert,
+.aw-ops-split > .aw-panel {
+  margin: 0;
+  min-width: 0;
+  height: 100%;
+}
+
+.aw-ops-split .weather-alert {
+  padding: 16px 18px;
+  gap: 10px;
+}
+
+.aw-ops-split .weather-alert-head h3 {
+  font-size: 1.05rem;
+  line-height: 1.28;
+}
+
+.aw-ops-split .weather-alert-body {
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.aw-ops-split .weather-actions-wrap {
+  flex: 1 1 auto;
+}
+
+.aw-ops-split .weather-actions-list {
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.aw-ops-split #weather-alert-link-row {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
 .aw-indices-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
+  gap: 10px;
+  padding: 16px 18px;
 }
 
 .aw-indices-panel .aw-panel-head {
   align-items: flex-start;
   flex-wrap: nowrap;
   gap: 8px;
-  margin-bottom: 2px;
+  margin-bottom: 0;
 }
 
 .aw-indices-panel .aw-panel-head h3 {
-  font-size: 0.94rem;
+  font-size: 0.96rem;
   line-height: 1.2;
 }
 
 .aw-indices-panel .aw-panel-sub {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   line-height: 1.25;
 }
 
@@ -4113,7 +4258,7 @@ table.data-table tbody tr:hover {
   white-space: nowrap;
 }
 
-.aw-radar-split .aw-indices-grid {
+.aw-ops-split .aw-indices-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
@@ -4121,14 +4266,94 @@ table.data-table tbody tr:hover {
   align-content: stretch;
 }
 
-.aw-radar-split .aw-index-card {
+.aw-ops-split .aw-index-card {
+  display: flex;
+  flex-direction: column;
   justify-content: flex-start;
-  padding: 11px 12px;
+  gap: 6px;
+  padding: 11px 13px;
 }
 
-.aw-radar-split .aw-index-top {
+.aw-ops-split .aw-index-top {
   flex-wrap: wrap;
   gap: 4px 6px;
+}
+
+.aw-index-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pine);
+  background: rgba(21, 107, 67, 0.1);
+  border: 1px solid rgba(21, 107, 67, 0.22);
+  border-radius: 999px;
+  padding: 2px 8px;
+  width: fit-content;
+  max-width: 100%;
+  line-height: 1.3;
+}
+
+[data-theme="dark"] .aw-index-meta {
+  color: #6EE7B7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.aw-index-meta.tone-warning {
+  color: #B45309;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+[data-theme="dark"] .aw-index-meta.tone-warning {
+  color: #FCD34D;
+}
+
+.aw-index-meta.tone-error {
+  color: #B91C1C;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+[data-theme="dark"] .aw-index-meta.tone-error {
+  color: #FCA5A5;
+}
+
+/* ===== Collapsible All-4-SK-Regions Comparison Drawer ===== */
+.wr-compare-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.wr-compare-drawer[hidden] {
+  display: none !important;
+}
+
+.wr-compare-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wr-compare-bar h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.wr-compare-bar p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 .radar-panel-hd {
@@ -4571,17 +4796,26 @@ table.data-table tbody tr:hover {
 }
 
 @media (max-width: 960px) {
-  .aw-radar-split {
+  .aw-radar-split,
+  .aw-ops-split {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 640px) {
   .radar-panel-hd,
-  .aw-indices-panel {
+  .aw-local-region-panel,
+  .aw-indices-panel,
+  .aw-ops-split .weather-alert {
     padding: 12px;
   }
-  .aw-radar-split .aw-indices-grid {
+  .aw-local-region-head {
+    flex-wrap: wrap;
+  }
+  .wr-local-metrics {
+    grid-template-columns: 1fr;
+  }
+  .aw-ops-split .aw-indices-grid {
     grid-template-columns: 1fr;
   }
   .sk-live-radar-map {
@@ -9491,6 +9725,93 @@ abbr.bai-abbr {
   .bai-econ-diag-item small {
     font-size: 11px;
   }
+
+  /* All-Pages Widescreen Multi-Column Density & Typography (1440px+) */
+  #bai-grants-cards.bai-dir-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bai-ai-shell {
+    grid-template-columns: 300px minmax(0, 1fr) 310px;
+  }
+  .bai-ai-farm-badge strong {
+    font-size: 14.5px;
+  }
+  .bai-ai-farm-badge span,
+  .bai-ai-subline {
+    font-size: 12.8px;
+  }
+  .bai-ai-memory-card p {
+    font-size: 13.5px;
+  }
+  .bai-ai-composer input {
+    font-size: 14.8px;
+  }
+  .bai-prompt-chip {
+    font-size: 13px;
+    padding: 8px 13px;
+  }
+  .website-link-title {
+    font-size: 14.5px;
+  }
+  .website-link-desc {
+    font-size: 13px;
+  }
+  .event-card h3 {
+    font-size: 16.5px;
+  }
+  .event-card p {
+    font-size: 13.8px;
+  }
+  .task-title {
+    font-size: 15px;
+  }
+  .top-card h3,
+  .call-card h3 {
+    font-size: 16px;
+  }
+  .top-card p,
+  .call-card p {
+    font-size: 13.8px;
+  }
+  .bai-sk-quad strong {
+    font-size: 23px;
+  }
+  .bai-sk-quad small {
+    font-size: 12.5px;
+  }
+  .bai-term-sd-kpi strong {
+    font-size: 16.5px;
+  }
+  .bai-term-sd-kpi small {
+    font-size: 12px;
+  }
+  .bai-grant-card h4,
+  .bai-dir-card h4 {
+    font-size: 16px;
+  }
+  .bai-grant-card p,
+  .bai-dir-card p {
+    font-size: 13.8px;
+  }
+  .bai-donut-layout {
+    grid-template-columns: 192px minmax(0, 1fr);
+    gap: 18px;
+  }
+  .bai-donut-svg {
+    max-width: 192px;
+  }
+  .bai-donut-legend {
+    font-size: 13.5px;
+  }
+  .aw-ops-split .aw-index-name {
+    font-size: 14px;
+  }
+  .aw-ops-split .aw-index-desc {
+    font-size: 13px;
+  }
+  .wr-local-metric-val {
+    font-size: 14.8px;
+  }
 }
 
 @media (min-width: 1640px) {
@@ -9538,6 +9859,142 @@ abbr.bai-abbr {
   .source-pill {
     font-size: 12px;
   }
+
+  /* All-Pages Widescreen Typography & Space-Fill Polish (1640px+) */
+  .top-card h3,
+  .call-card h3 {
+    font-size: 17px;
+  }
+  .top-card p,
+  .call-card p {
+    font-size: 14.2px;
+    line-height: 1.55;
+  }
+  .task-title {
+    font-size: 15.5px;
+  }
+  .task-row p,
+  .task-note {
+    font-size: 13.8px;
+  }
+  .event-card h3 {
+    font-size: 17.5px;
+  }
+  .event-card p {
+    font-size: 14.2px;
+  }
+  .website-cat-card h3 {
+    font-size: 18px;
+  }
+  .website-link-title {
+    font-size: 15px;
+  }
+  .website-link-desc {
+    font-size: 13.5px;
+  }
+  .bai-grant-card h4,
+  .bai-dir-card h4 {
+    font-size: 16.5px;
+  }
+  .bai-grant-card p,
+  .bai-dir-card p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .bai-grant-dept {
+    font-size: 13px !important;
+  }
+  .bai-sk-quad strong {
+    font-size: 25px;
+  }
+  .bai-sk-quad small {
+    font-size: 13px;
+  }
+  .bai-term-sd-kpi strong {
+    font-size: 17.5px;
+  }
+  .bai-term-sd-kpi small {
+    font-size: 12.5px;
+  }
+  .bai-term-footnote {
+    font-size: 13.5px;
+  }
+  .bai-donut-layout {
+    grid-template-columns: 204px minmax(0, 1fr);
+    gap: 20px;
+  }
+  .bai-donut-svg {
+    max-width: 204px;
+  }
+  .bai-donut-legend {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .bai-ai-welcome h2 {
+    font-size: 28px;
+  }
+  .bai-ai-welcome p {
+    font-size: 15px;
+  }
+  .bai-prompt-chip {
+    font-size: 13.5px;
+    padding: 9px 15px;
+  }
+  .aw-ops-split .weather-alert-head h3 {
+    font-size: 1.15rem;
+  }
+  .aw-ops-split .weather-alert-body,
+  .aw-ops-split .weather-actions-wrap {
+    font-size: 14.5px;
+  }
+  .aw-ops-split .aw-index-name {
+    font-size: 14.5px;
+  }
+  .aw-ops-split .aw-index-meta {
+    font-size: 12.5px;
+  }
+  .aw-ops-split .aw-index-desc {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .wr-local-metric-val {
+    font-size: 15.5px;
+  }
+  .wr-local-metric-sub {
+    font-size: 12.5px;
+  }
+}
+
+/* Theme-Aware Cattle Sleeve & Off-Farm Sidebar Chips (Ask Baler AI) */
+.bai-sleeve-chip {
+  font-size: 12px;
+  line-height: 1.45;
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+
+.bai-sleeve-chip.is-cattle {
+  color: #14532D;
+  background: #ECFDF5;
+  border: 1px solid #BBF7D0;
+}
+
+.bai-sleeve-chip.is-offfarm {
+  color: #1E3A8A;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+}
+
+[data-theme="dark"] .bai-sleeve-chip.is-cattle {
+  color: #A7F3D0;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.34);
+}
+
+[data-theme="dark"] .bai-sleeve-chip.is-offfarm {
+  color: #BFDBFE;
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.34);
 }
 
 

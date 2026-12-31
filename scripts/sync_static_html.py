@@ -25,6 +25,7 @@ TARGET_IDS = [
     "checklist-items",
     "weather-forecast-hero",
     "weather-daily-strip",
+    "weather-local-region-body",
     "weather-farm-indices",
     "weather-actions-list",
     "weather-regions-grid",

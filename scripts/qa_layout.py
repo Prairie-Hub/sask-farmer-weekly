@@ -379,11 +379,14 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             if r["heroLen"] < 40 or r["dayCards"] < 5 or r["idxCards"] < 4 or r["ovf"]:
                                 errors.append(f"[{label}] #weather Forecast Hub failure on city '{r['key']}': {r}")
 
-                        # Verify compact half-page HD 4-hour FutureCast radar + right-side Farm Conditions split
+                        # Verify 2x2 Weather Command Grid: Row 1 Radar + Active Region, Row 2 Weather Alert + 6-card Farm Conditions
                         radar_check = page.evaluate(
                             """() => {
                                 const split = document.querySelector('#weather .aw-radar-split');
+                                const opsSplit = document.querySelector('#weather .aw-ops-split');
                                 const panel = document.getElementById('sk-radar-panel');
+                                const localRegPanel = document.getElementById('weather-local-region-panel');
+                                const alertPanel = document.getElementById('weather-alert-box');
                                 const indicesPanel = document.getElementById('weather-indices-panel');
                                 const mapEl = document.getElementById('sk-live-radar-map');
                                 const playBtn = document.getElementById('radar-play-btn');
@@ -402,15 +405,21 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                                 const splitRect = split ? split.getBoundingClientRect() : null;
                                 const mapRect = mapEl ? mapEl.getBoundingClientRect() : null;
                                 const panelRect = panel ? panel.getBoundingClientRect() : null;
+                                const localRect = localRegPanel ? localRegPanel.getBoundingClientRect() : null;
+                                const alertRect = alertPanel ? alertPanel.getBoundingClientRect() : null;
                                 const idxRect = indicesPanel ? indicesPanel.getBoundingClientRect() : null;
                                 const overflow = document.documentElement.scrollWidth > window.innerWidth;
                                 return {
-                                    exists: Boolean(split && panel && indicesPanel && mapEl && playBtn && slider),
+                                    exists: Boolean(split && opsSplit && panel && localRegPanel && alertPanel && indicesPanel && mapEl && playBtn && slider),
                                     mapH: mapRect ? Math.round(mapRect.height) : 0,
                                     panelW: panelRect ? Math.round(panelRect.width) : 0,
                                     splitW: splitRect ? Math.round(splitRect.width) : 0,
                                     panelRight: panelRect ? Math.round(panelRect.right) : 0,
                                     panelTop: panelRect ? Math.round(panelRect.top) : 0,
+                                    localLeft: localRect ? Math.round(localRect.left) : 0,
+                                    localTop: localRect ? Math.round(localRect.top) : 0,
+                                    alertRight: alertRect ? Math.round(alertRect.right) : 0,
+                                    alertTop: alertRect ? Math.round(alertRect.top) : 0,
                                     idxLeft: idxRect ? Math.round(idxRect.left) : 0,
                                     idxTop: idxRect ? Math.round(idxRect.top) : 0,
                                     innerW: window.innerWidth,
@@ -422,15 +431,17 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         )
                         max_h = 310 if label == "desktop" else 250
                         if not radar_check["exists"]:
-                            errors.append(f"[{label}] #weather missing #sk-radar-panel / .aw-radar-split HD FutureCast controls")
+                            errors.append(f"[{label}] #weather missing #sk-radar-panel / .aw-radar-split / .aw-ops-split controls")
                         elif radar_check["mapH"] < 180 or radar_check["mapH"] > max_h:
                             errors.append(f"[{label}] #sk-live-radar-map height={radar_check['mapH']}px outside compact range [180..{max_h}]")
                         if label == "desktop" and radar_check["splitW"] > 0:
                             ratio = radar_check["panelW"] / radar_check["splitW"]
                             if ratio > 0.58:
                                 errors.append(f"[desktop] #sk-radar-panel too wide ({radar_check['panelW']}px / {radar_check['splitW']}px = {ratio:.2f} > 0.58)")
-                            if radar_check["idxLeft"] < radar_check["panelRight"] - 2 or abs(radar_check["idxTop"] - radar_check["panelTop"]) > 12:
-                                errors.append(f"[desktop] #weather-indices-panel not aligned to right of #sk-radar-panel: {radar_check}")
+                            if radar_check["localLeft"] < radar_check["panelRight"] - 2 or abs(radar_check["localTop"] - radar_check["panelTop"]) > 12:
+                                errors.append(f"[desktop] #weather-local-region-panel not aligned to right of #sk-radar-panel: {radar_check}")
+                            if radar_check["idxLeft"] < radar_check["alertRight"] - 2 or abs(radar_check["idxTop"] - radar_check["alertTop"]) > 12:
+                                errors.append(f"[desktop] #weather-indices-panel not aligned to right of #weather-alert-box: {radar_check}")
                         if radar_check["panelRight"] > radar_check["innerW"] + 1 or radar_check["overflow"]:
                             errors.append(f"[{label}] #sk-radar-panel overflows viewport: {radar_check}")
                         for req_off in (0, 60, 120, 180, 240):
