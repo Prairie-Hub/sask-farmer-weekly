@@ -28,7 +28,6 @@ TARGET_IDS = [
     "weather-local-region-body",
     "weather-farm-indices",
     "weather-actions-list",
-    "weather-regions-grid",
     "weather-seasonal-grid",
     "statcan-note",
     "markets-benchmarks-strip",

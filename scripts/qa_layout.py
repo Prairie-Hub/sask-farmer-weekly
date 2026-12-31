@@ -367,16 +367,22 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                                         ovf
                                     });
                                 }
-                                const centralBtn = document.querySelector('#aw-city-tabs .aw-city-tab[data-aw-region="central"]');
-                                if (centralBtn) centralBtn.click();
+                                const defaultBtn = document.querySelector('#aw-city-tabs .aw-city-tab[data-aw-region="saskatoon"]') || tabs[0];
+                                if (defaultBtn) defaultBtn.click();
+                                const stationCount = document.querySelectorAll('#weather-station-select option').length;
+                                const legacyRegionsGrid = Boolean(document.getElementById('weather-regions-grid'));
                                 window.scrollTo(0, 0);
-                                return {tabCount: tabs.length, results};
+                                return {tabCount: tabs.length, stationCount, legacyRegionsGrid, results};
                             }"""
                         )
                         if aw_check["tabCount"] < 4:
                             errors.append(f"[{label}] #weather expected 4 .aw-city-tab buttons, found {aw_check['tabCount']}")
+                        if aw_check["stationCount"] < 20:
+                            errors.append(f"[{label}] #weather expected 20 SK stations in #weather-station-select, found {aw_check['stationCount']}")
+                        if aw_check["legacyRegionsGrid"]:
+                            errors.append(f"[{label}] #weather still contains removed bottom #weather-regions-grid")
                         for r in aw_check["results"]:
-                            if r["heroLen"] < 40 or r["dayCards"] < 5 or r["idxCards"] < 4 or r["ovf"]:
+                            if r["heroLen"] < 40 or r["dayCards"] < 5 or r["idxCards"] < 6 or r["ovf"]:
                                 errors.append(f"[{label}] #weather Forecast Hub failure on city '{r['key']}': {r}")
 
                         # Verify 2x2 Weather Command Grid: Row 1 Radar + Active Region, Row 2 Weather Alert + 6-card Farm Conditions

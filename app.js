@@ -4916,41 +4916,241 @@
   }
 
   const AW_SK_HUBS = {
-    central: {
-      key: 'central',
-      city: 'Saskatoon & Rosetown, SK',
-      shortLabel: 'Saskatoon · Central',
-      zoneLabel: 'Dark Brown Soil Zone',
-      lat: 52.1332,
-      lon: -106.67,
-      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659',
+    assiniboia: {
+      key: 'assiniboia',
+      town: 'Assiniboia',
+      city: 'Assiniboia, SK',
+      shortLabel: 'Assiniboia · South-Central SK',
+      corridor: 'South-Central SK',
+      zoneLabel: 'ECCC Station · South-Central SK',
+      lat: 49.6303,
+      lon: -105.9844,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=49.630,-105.984',
+      match: /south-central|regina|moose jaw/i
+    },
+    estevan: {
+      key: 'estevan',
+      town: 'Estevan',
+      city: 'Estevan, SK',
+      shortLabel: 'Estevan · Southeast SK',
+      corridor: 'Southeast SK',
+      zoneLabel: 'ECCC Station · Southeast SK',
+      lat: 49.1392,
+      lon: -102.9861,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=49.139,-102.986',
+      match: /south-central|regina|moose jaw/i
+    },
+    humboldt: {
+      key: 'humboldt',
+      town: 'Humboldt',
+      city: 'Humboldt, SK',
+      shortLabel: 'Humboldt · Central-East SK',
+      corridor: 'Central-East SK',
+      zoneLabel: 'ECCC Station · Central-East SK',
+      lat: 52.2019,
+      lon: -105.1231,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=52.202,-105.123',
       match: /^central\b|saskatoon|rosetown|north battleford/i
     },
-    sw: {
-      key: 'sw',
-      city: 'Swift Current & Maple Creek, SK',
-      shortLabel: 'Swift Current · SW',
-      zoneLabel: 'Brown Soil Zone',
-      lat: 50.2881,
-      lon: -107.7939,
-      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=50.28,-107.79',
+    kindersley: {
+      key: 'kindersley',
+      town: 'Kindersley',
+      city: 'Kindersley, SK',
+      shortLabel: 'Kindersley · West-Central SK',
+      corridor: 'West-Central SK',
+      zoneLabel: 'ECCC Station · West-Central SK',
+      lat: 51.4679,
+      lon: -109.1578,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=51.468,-109.158',
       match: /southwest|swift current|maple creek/i
     },
-    south_central: {
-      key: 'south_central',
-      city: 'Regina & Moose Jaw, SK',
-      shortLabel: 'Regina · South-Central',
-      zoneLabel: 'Dark Brown Soil Zone',
+    lloydminster: {
+      key: 'lloydminster',
+      town: 'Lloydminster',
+      city: 'Lloydminster, SK',
+      shortLabel: 'Lloydminster · NW Border',
+      corridor: 'Northwest Border',
+      zoneLabel: 'ECCC Station · NW Border',
+      lat: 53.278,
+      lon: -110.005,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=53.278,-110.005',
+      match: /^central\b|saskatoon|rosetown|north battleford/i
+    },
+    maple_creek: {
+      key: 'maple_creek',
+      town: 'Maple Creek',
+      city: 'Maple Creek, SK',
+      shortLabel: 'Maple Creek · Southwest SK',
+      corridor: 'Southwest SK',
+      zoneLabel: 'ECCC Station · Southwest SK',
+      lat: 49.9089,
+      lon: -109.4792,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=49.909,-109.479',
+      match: /southwest|swift current|maple creek/i
+    },
+    meadow_lake: {
+      key: 'meadow_lake',
+      town: 'Meadow Lake',
+      city: 'Meadow Lake, SK',
+      shortLabel: 'Meadow Lake · Northwest SK',
+      corridor: 'Northwest SK',
+      zoneLabel: 'ECCC Station · Northwest SK',
+      lat: 54.1297,
+      lon: -108.4347,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=54.130,-108.435',
+      match: /^central\b|saskatoon|rosetown|north battleford/i
+    },
+    melfort: {
+      key: 'melfort',
+      town: 'Melfort',
+      city: 'Melfort, SK',
+      shortLabel: 'Melfort · Northeast SK',
+      corridor: 'Northeast SK',
+      zoneLabel: 'ECCC Station · Northeast SK',
+      lat: 52.8564,
+      lon: -104.61,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=52.856,-104.610',
+      match: /east|northeast|yorkton|melfort/i
+    },
+    melville: {
+      key: 'melville',
+      town: 'Melville',
+      city: 'Melville, SK',
+      shortLabel: 'Melville · East-Central SK',
+      corridor: 'East-Central SK',
+      zoneLabel: 'ECCC Station · East-Central SK',
+      lat: 50.9306,
+      lon: -102.8078,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=50.931,-102.808',
+      match: /east|northeast|yorkton|melfort/i
+    },
+    moose_jaw: {
+      key: 'moose_jaw',
+      town: 'Moose Jaw',
+      city: 'Moose Jaw, SK',
+      shortLabel: 'Moose Jaw · South-Central SK',
+      corridor: 'South-Central SK',
+      zoneLabel: 'ECCC Station · South-Central SK',
+      lat: 50.3934,
+      lon: -105.5519,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=50.393,-105.552',
+      match: /south-central|regina|moose jaw/i
+    },
+    nipawin: {
+      key: 'nipawin',
+      town: 'Nipawin',
+      city: 'Nipawin, SK',
+      shortLabel: 'Nipawin · Northeast SK',
+      corridor: 'Northeast SK',
+      zoneLabel: 'ECCC Station · Northeast SK',
+      lat: 53.3622,
+      lon: -104.0067,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=53.362,-104.007',
+      match: /east|northeast|yorkton|melfort/i
+    },
+    north_battleford: {
+      key: 'north_battleford',
+      town: 'North Battleford',
+      city: 'North Battleford, SK',
+      shortLabel: 'North Battleford · Northwest SK',
+      corridor: 'Northwest SK',
+      zoneLabel: 'ECCC Station · Northwest SK',
+      lat: 52.7575,
+      lon: -108.2861,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=52.758,-108.286',
+      match: /^central\b|saskatoon|rosetown|north battleford/i
+    },
+    outlook: {
+      key: 'outlook',
+      town: 'Outlook',
+      city: 'Outlook, SK',
+      shortLabel: 'Outlook · West-Central SK',
+      corridor: 'West-Central SK',
+      zoneLabel: 'ECCC Station · West-Central SK',
+      lat: 51.4883,
+      lon: -107.0536,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=51.488,-107.054',
+      match: /^central\b|saskatoon|rosetown|north battleford/i
+    },
+    prince_albert: {
+      key: 'prince_albert',
+      town: 'Prince Albert',
+      city: 'Prince Albert, SK',
+      shortLabel: 'Prince Albert · North-Central SK',
+      corridor: 'North-Central SK',
+      zoneLabel: 'ECCC Station · North-Central SK',
+      lat: 53.2033,
+      lon: -105.7531,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=53.203,-105.753',
+      match: /east|northeast|yorkton|melfort/i
+    },
+    regina: {
+      key: 'regina',
+      town: 'Regina',
+      city: 'Regina, SK',
+      shortLabel: 'Regina · South-Central SK',
+      corridor: 'South-Central SK',
+      zoneLabel: 'ECCC Station · South-Central SK',
       lat: 50.4452,
       lon: -104.6189,
       ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=50.450,-104.617',
       match: /south-central|regina|moose jaw/i
     },
-    ne_east: {
-      key: 'ne_east',
-      city: 'Yorkton & Melfort, SK',
-      shortLabel: 'Yorkton / Melfort · East',
-      zoneLabel: 'Black Soil Zone',
+    rosetown: {
+      key: 'rosetown',
+      town: 'Rosetown',
+      city: 'Rosetown, SK',
+      shortLabel: 'Rosetown · West-Central SK',
+      corridor: 'West-Central SK',
+      zoneLabel: 'ECCC Station · West-Central SK',
+      lat: 51.5528,
+      lon: -107.9917,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=51.553,-107.992',
+      match: /^central\b|saskatoon|rosetown|north battleford/i
+    },
+    saskatoon: {
+      key: 'saskatoon',
+      town: 'Saskatoon',
+      city: 'Saskatoon, SK',
+      shortLabel: 'Saskatoon · Central SK',
+      corridor: 'Central SK',
+      zoneLabel: 'ECCC Station · Central SK',
+      lat: 52.1332,
+      lon: -106.67,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=52.131,-106.659',
+      match: /^central\b|saskatoon|rosetown|north battleford/i
+    },
+    swift_current: {
+      key: 'swift_current',
+      town: 'Swift Current',
+      city: 'Swift Current, SK',
+      shortLabel: 'Swift Current · Southwest SK',
+      corridor: 'Southwest SK',
+      zoneLabel: 'ECCC Station · Southwest SK',
+      lat: 50.2881,
+      lon: -107.7939,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=50.28,-107.79',
+      match: /southwest|swift current|maple creek/i
+    },
+    weyburn: {
+      key: 'weyburn',
+      town: 'Weyburn',
+      city: 'Weyburn, SK',
+      shortLabel: 'Weyburn · Southeast SK',
+      corridor: 'Southeast SK',
+      zoneLabel: 'ECCC Station · Southeast SK',
+      lat: 49.6611,
+      lon: -103.8525,
+      ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=49.661,-103.853',
+      match: /south-central|regina|moose jaw/i
+    },
+    yorkton: {
+      key: 'yorkton',
+      town: 'Yorkton',
+      city: 'Yorkton, SK',
+      shortLabel: 'Yorkton · East-Central SK',
+      corridor: 'East-Central SK',
+      zoneLabel: 'ECCC Station · East-Central SK',
       lat: 51.2139,
       lon: -102.4628,
       ecccUrl: 'https://weather.gc.ca/en/location/index.html?coords=51.210,-102.449',
@@ -4958,8 +5158,45 @@
     }
   };
 
+  const LEGACY_WEATHER_STATION_MAP = {
+    central: 'saskatoon',
+    sw: 'swift_current',
+    south_central: 'regina',
+    ne_east: 'yorkton',
+    nw: 'north_battleford',
+    se: 'weyburn'
+  };
+
+  function findNearestSkStation(lat, lng) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return 'saskatoon';
+    let bestKey = 'saskatoon';
+    let bestDist = Infinity;
+    Object.values(AW_SK_HUBS).forEach((st) => {
+      const dLat = (st.lat - lat) * 111.0;
+      const dLon = (st.lon - lng) * 111.0 * Math.cos((lat * Math.PI) / 180);
+      const dist = dLat * dLat + dLon * dLon;
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestKey = st.key;
+      }
+    });
+    return bestKey;
+  }
+
+  function resolveWeatherStationKey(rawKey) {
+    const mapped = LEGACY_WEATHER_STATION_MAP[rawKey] || rawKey;
+    if (mapped && AW_SK_HUBS[mapped]) return mapped;
+    try {
+      const saved = localStorage.getItem('sk_weather_station_v1');
+      if (saved && AW_SK_HUBS[saved]) return saved;
+    } catch (_) {}
+    if (profile.pinLatLng && Number.isFinite(profile.pinLatLng.lat) && Number.isFinite(profile.pinLatLng.lng)) {
+      return findNearestSkStation(profile.pinLatLng.lat, profile.pinLatLng.lng);
+    }
+    return LEGACY_WEATHER_STATION_MAP[profile.region] || 'saskatoon';
+  }
+
   let activeWeatherHub = null;
-  let weatherCompareExpanded = false;
   const liveWeatherCache = {};
   const liveWeatherPending = {};
 
@@ -5216,7 +5453,8 @@
   }
 
   function buildWeeklyForecastModel(hubKey, ed) {
-    const hub = AW_SK_HUBS[hubKey] || AW_SK_HUBS.central;
+    const resolvedKey = resolveWeatherStationKey(hubKey);
+    const hub = AW_SK_HUBS[resolvedKey] || AW_SK_HUBS.saskatoon;
     const w = (ed && ed.weather) || {};
     const regions = w.regions || [];
     const regObj = regions.find((r) => hub.match.test(r.name || '')) || regions[0] || {};
@@ -5576,8 +5814,13 @@
     const dailyBadgeEl = document.getElementById('weather-daily-badge');
 
     document.querySelectorAll('.aw-city-tab').forEach((btn) => {
-      btn.setAttribute('aria-selected', btn.dataset.awRegion === model.hub.key ? 'true' : 'false');
+      const btnKey = LEGACY_WEATHER_STATION_MAP[btn.dataset.awRegion] || btn.dataset.awRegion;
+      btn.setAttribute('aria-selected', btnKey === model.hub.key ? 'true' : 'false');
     });
+    const stationSel = document.getElementById('weather-station-select');
+    if (stationSel && AW_SK_HUBS[model.hub.key]) {
+      stationSel.value = model.hub.key;
+    }
 
     if (statusEl) {
       statusEl.textContent = model.sourceTag;
@@ -5743,13 +5986,38 @@
     };
   }
 
-  function buildWeatherRegionVisual(r) {
-    const matchedHub = Object.values(AW_SK_HUBS).find((h) => h.match && h.match.test(r.name || ''));
-    const liveModel = matchedHub ? liveWeatherCache[matchedHub.key]?.model : null;
+  function renderWeatherRegionsGrid(ed) {
+    const w = (ed && ed.weather) || {};
+    const allRegions = w.regions || [];
+    const activeHubKey = resolveWeatherStationKey(activeWeatherHub);
+    const activeHub = AW_SK_HUBS[activeHubKey] || AW_SK_HUBS.saskatoon;
+
+    const localBody = document.getElementById('weather-local-region-body');
+    const localHeading = document.getElementById('weather-local-region-heading');
+    const coordsEl = document.getElementById('weather-station-coords');
+    if (!localBody) return;
+
+    const fallbackRegion =
+      allRegions.find((r) => activeHub.match && activeHub.match.test(r.name || '')) ||
+      allRegions[0] ||
+      {};
+
+    if (localHeading) {
+      localHeading.textContent = `${activeHub.city} · 7-Day Station Trend`;
+    }
+    if (coordsEl) {
+      coordsEl.textContent = `${activeHub.lat.toFixed(2)}°N, ${Math.abs(activeHub.lon).toFixed(2)}°W`;
+    }
+
+    const liveModel = liveWeatherCache[activeHub.key]?.model || null;
     const liveEntry = liveModel?.days || null;
-    const parsed = (liveEntry ? buildParsedFromLiveDays(liveEntry) : null) || parseRegionForecastDays(r.range || '');
+    const parsed =
+      (liveEntry ? buildParsedFromLiveDays(liveEntry) : null) ||
+      parseRegionForecastDays(fallbackRegion.range || '');
     const firstDay = parsed.days[0] || null;
-    const cond = firstDay ? { icon: firstDay.icon, label: firstDay.condLabel } : inferConditionFromText(r.range || '');
+    const cond = firstDay
+      ? { icon: firstDay.icon, label: firstDay.condLabel }
+      : inferConditionFromText(fallbackRegion.range || '');
     const weekSpanPill = parsed.hasTemps
       ? `<span class="wr-week-pill">${wxMicroIcon('thermo')}<span>Week ${fmtSignedTemp(parsed.deepLow)} to ${fmtSignedTemp(parsed.peakHigh)}C</span></span>`
       : '';
@@ -5765,162 +6033,94 @@
         </div>
       `
       : '';
-    return { matchedHub, liveModel, liveEntry, parsed, cond, weekSpanPill, sparkHtml };
-  }
 
-  function syncWeatherCompareDrawer() {
-    const drawer = document.getElementById('weather-regions-drawer');
-    const toggleBtn = document.getElementById('weather-compare-regions-btn');
-    const isOpen = Boolean(weatherCompareExpanded || !profile.localOnly);
-    if (drawer) drawer.hidden = !isOpen;
-    if (toggleBtn) {
-      toggleBtn.textContent = isOpen ? 'Hide 4-Region Compare' : 'Compare 4 SK Regions';
-      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    }
-  }
+    const hubModel = liveModel || buildWeeklyForecastModel(activeHub.key, ed);
+    const mDays = hubModel.days || [];
 
-  function renderWeatherRegionsGrid(ed) {
-    const w = (ed && ed.weather) || {};
-    const allRegions = w.regions || [];
-    const activeHubKey = AW_SK_HUBS[activeWeatherHub]
-      ? activeWeatherHub
-      : (AW_SK_HUBS[profile.region] ? profile.region : 'central');
-    const activeHub = AW_SK_HUBS[activeHubKey] || AW_SK_HUBS.central;
-    const reg = SK_REGIONS[activeHubKey] || SK_REGIONS[profile.region] || SK_REGIONS.central;
-
-    // 1. Render Single Applicable Regional Outlook right next to FutureCast HD Radar
-    const localBody = document.getElementById('weather-local-region-body');
-    const localHeading = document.getElementById('weather-local-region-heading');
-    if (localBody && allRegions.length) {
-      const localRegion =
-        allRegions.find((r) => activeHub.match && activeHub.match.test(r.name || '')) ||
-        allRegions.find((r) => reg.weatherMatch && reg.weatherMatch.test(r.name || '')) ||
-        allRegions.find((r) => r.zone === profile.zone) ||
-        allRegions[0];
-
-      if (localHeading) {
-        localHeading.textContent = localRegion.name || 'Your Farm Area Regional Outlook';
+    // Compute 3 crisp live mini-stats for the active station
+    let peakPrecip = hubModel.precipPct || 0;
+    let peakPrecipDay = mDays[0]?.day || 'Today';
+    mDays.forEach((d, idx) => {
+      const p = Number(d.precipPct) || 0;
+      if (p >= peakPrecip) {
+        peakPrecip = p;
+        peakPrecipDay = idx === 0 ? 'Today' : d.day;
       }
+    });
+    const dryDays = mDays
+      .filter((d) => (Number(d.precipPct) || 0) <= 25)
+      .map((d, i) => (i === 0 && d.day === mDays[0]?.day ? 'Today' : d.day));
+    const dryNote = dryDays.length >= 2
+      ? `Driest: ${dryDays[0]}–${dryDays[Math.min(dryDays.length - 1, 2)]}`
+      : 'Watch daily flurries';
 
-      const vis = buildWeatherRegionVisual(localRegion);
-      const srcHtml = renderSourceLink(localRegion.sourceUrl, localRegion.sourceLabel || 'Env. Canada SK', true);
-      const hubModel = vis.liveModel || buildWeeklyForecastModel(activeHub.key, ed);
-      const mDays = hubModel.days || [];
+    const windNums = [];
+    const pullKm = (txt) => {
+      const m = String(txt || '').match(/(\d+)\s*km\/h/i);
+      if (m) windNums.push(Number(m[1]));
+    };
+    pullKm(hubModel.windText);
+    pullKm(hubModel.windSub);
+    mDays.forEach((d) => pullKm(d.note));
+    const peakWind = windNums.length ? Math.max(...windNums) : 22;
+    const minChill = Math.round(
+      Math.min(hubModel.realFeel, ...mDays.map((d) => (Number.isFinite(d.windChill) ? d.windChill : d.low - 7)))
+    );
 
-      // Compute 3 crisp live mini-stats for the active hub
-      let peakPrecip = hubModel.precipPct || 0;
-      let peakPrecipDay = mDays[0]?.day || 'Today';
-      mDays.forEach((d, idx) => {
-        const p = Number(d.precipPct) || 0;
-        if (p >= peakPrecip) {
-          peakPrecip = p;
-          peakPrecipDay = idx === 0 ? 'Today' : d.day;
-        }
-      });
-      const dryDays = mDays.filter((d) => (Number(d.precipPct) || 0) <= 25).map((d, i) => (i === 0 && d.day === mDays[0]?.day ? 'Today' : d.day));
-      const dryNote = dryDays.length >= 2 ? `Driest: ${dryDays[0]}–${dryDays[Math.min(dryDays.length - 1, 2)]}` : 'Watch daily flurries';
+    const spread = parsed.hasTemps ? Math.round(parsed.peakHigh - parsed.deepLow) : 12;
+    const thawSub = parsed.crossesZero
+      ? `Thaw high ${fmtSignedTemp(parsed.peakHigh)}C`
+      : 'Sub-zero all week';
 
-      const windNums = [];
-      const pullKm = (txt) => {
-        const m = String(txt || '').match(/(\d+)\s*km\/h/i);
-        if (m) windNums.push(Number(m[1]));
-      };
-      pullKm(hubModel.windText);
-      pullKm(hubModel.windSub);
-      mDays.forEach((d) => pullKm(d.note));
-      const peakWind = windNums.length ? Math.max(...windNums) : 22;
-      const minChill = Math.round(
-        Math.min(hubModel.realFeel, ...mDays.map((d) => (Number.isFinite(d.windChill) ? d.windChill : d.low - 7)))
-      );
+    const srcHtml = renderSourceLink(activeHub.ecccUrl || fallbackRegion.sourceUrl, `Env. Canada ${activeHub.town}`, true);
+    const impactText = fallbackRegion.impact || `Monitor Environment Canada ${activeHub.town} alerts and local RM road conditions.`;
 
-      const spread = vis.parsed.hasTemps ? Math.round(vis.parsed.peakHigh - vis.parsed.deepLow) : 12;
-      const thawSub = vis.parsed.crossesZero
-        ? `Thaw high ${fmtSignedTemp(vis.parsed.peakHigh)}C`
-        : 'Sub-zero all week';
-
-      localBody.innerHTML = `
-        <div class="wr-local-hero">
-          <div class="wr-badges">
-            ${weatherIconSvg(vis.cond.icon, 22)}
-            <span class="badge badge-primary">Your Area · ${escHtml(localRegion.zoneLabel)}</span>
-            <span class="badge badge-neutral">${escHtml(vis.cond.label)}</span>
-            ${vis.weekSpanPill}
-          </div>
+    localBody.innerHTML = `
+      <div class="wr-local-hero">
+        <div class="wr-badges">
+          ${weatherIconSvg(cond.icon, 22)}
+          <span class="badge badge-primary">ECCC Station · ${escHtml(activeHub.corridor)}</span>
+          <span class="badge badge-neutral">${escHtml(cond.label)}</span>
+          ${weekSpanPill}
         </div>
-        ${vis.sparkHtml}
-        <div class="wr-local-metrics">
-          <div class="wr-local-metric">
-            <span class="wr-local-metric-lbl">7-Day Precip Peak</span>
-            <span class="wr-local-metric-val">${peakPrecip}% · ${escHtml(peakPrecipDay)}</span>
-            <span class="wr-local-metric-sub">${escHtml(dryNote)}</span>
-          </div>
-          <div class="wr-local-metric">
-            <span class="wr-local-metric-lbl">Peak Wind &amp; Chill</span>
-            <span class="wr-local-metric-val">${peakWind} km/h</span>
-            <span class="wr-local-metric-sub">Min chill ${minChill}°C</span>
-          </div>
-          <div class="wr-local-metric">
-            <span class="wr-local-metric-lbl">Weekly Temp Swing</span>
-            <span class="wr-local-metric-val">${spread}°C spread</span>
-            <span class="wr-local-metric-sub">${escHtml(thawSub)}</span>
-          </div>
+      </div>
+      ${sparkHtml}
+      <div class="wr-local-metrics">
+        <div class="wr-local-metric">
+          <span class="wr-local-metric-lbl">7-Day Precip Peak</span>
+          <span class="wr-local-metric-val">${peakPrecip}% · ${escHtml(peakPrecipDay)}</span>
+          <span class="wr-local-metric-sub">${escHtml(dryNote)}</span>
         </div>
-        <div class="wr-impact-box">
-          ${wxMicroIcon('impact')}
-          <p>${escHtml(localRegion.impact)}</p>
+        <div class="wr-local-metric">
+          <span class="wr-local-metric-lbl">Peak Wind &amp; Chill</span>
+          <span class="wr-local-metric-val">${peakWind} km/h</span>
+          <span class="wr-local-metric-sub">Min chill ${minChill}°C</span>
         </div>
-        <footer class="wr-foot">
-          ${srcHtml || ''}
-          <span class="wr-foot-note">Synced to ${escHtml(activeHub.shortLabel)}</span>
-        </footer>
-      `;
-    }
-
-    // 2. Render All 4 SK Regions inside the collapsible comparison drawer
-    const regionsEl = document.getElementById('weather-regions-grid');
-    if (regionsEl) {
-      regionsEl.classList.remove('single-focus');
-      regionsEl.innerHTML = allRegions
-        .map((r) => {
-          const isMatch = Boolean((activeHub.match && activeHub.match.test(r.name || '')) || (reg.weatherMatch && reg.weatherMatch.test(r.name || '')));
-          const srcHtml = renderSourceLink(r.sourceUrl, r.sourceLabel || 'Forecast', true);
-          const vis = buildWeatherRegionVisual(r);
-
-          return `
-            <article class="weather-region${isMatch ? ' active-zone' : ''}">
-              <header class="wr-hero">
-                <div class="wr-hero-left">
-                  <div class="wr-title-row">
-                    ${weatherIconSvg(vis.cond.icon, 26)}
-                    <h3 class="wr-title">${escHtml(r.name)}</h3>
-                  </div>
-                  <div class="wr-badges">
-                    <span class="badge ${isMatch ? 'badge-primary' : 'badge-neutral'}">${isMatch ? 'Your Area · ' : ''}${escHtml(r.zoneLabel)}</span>
-                    <span class="badge badge-neutral">${escHtml(vis.cond.label)}</span>
-                    ${vis.weekSpanPill}
-                  </div>
-                </div>
-              </header>
-              ${vis.sparkHtml}
-              <div class="wr-impact-box">
-                ${wxMicroIcon('impact')}
-                <p>${escHtml(r.impact)}</p>
-              </div>
-              ${srcHtml ? `<footer class="wr-foot">${srcHtml}</footer>` : ''}
-            </article>
-          `;
-        })
-        .join('');
-    }
-    syncWeatherCompareDrawer();
+        <div class="wr-local-metric">
+          <span class="wr-local-metric-lbl">Weekly Temp Swing</span>
+          <span class="wr-local-metric-val">${spread}°C spread</span>
+          <span class="wr-local-metric-sub">${escHtml(thawSub)}</span>
+        </div>
+      </div>
+      <div class="wr-impact-box">
+        ${wxMicroIcon('impact')}
+        <p>${escHtml(impactText)}</p>
+      </div>
+      <footer class="wr-foot">
+        ${srcHtml || ''}
+        <span class="wr-foot-note">Point forecast · ${escHtml(activeHub.city)}</span>
+      </footer>
+    `;
   }
 
   async function hydrateLiveWeatherForHub(hubKey, ed) {
-    const hub = AW_SK_HUBS[hubKey] || AW_SK_HUBS.central;
+    const resolvedKey = resolveWeatherStationKey(hubKey);
+    const hub = AW_SK_HUBS[resolvedKey] || AW_SK_HUBS.saskatoon;
     const cached = liveWeatherCache[hub.key];
     if (cached && Date.now() - cached.fetchedAt < 600000) {
-      if ((activeWeatherHub || profile.region) === hub.key) {
+      if (resolveWeatherStationKey(activeWeatherHub) === hub.key) {
         renderWeatherForecastHub(cached.model);
+        renderWeatherRegionsGrid(ed);
       }
       return;
     }
@@ -5967,8 +6167,8 @@
       const liveModel = {
         ...fallback,
         isLive: true,
-        sourceTag: `Live SK · ${nowTime} CST`,
-        updatedLabel: `Live Conditions (${nowTime} SK CST) · Humidity ${rh}%`,
+        sourceTag: `Live ${hub.town} · ${nowTime} CST`,
+        updatedLabel: `Live Station (${nowTime} SK CST) · Humidity ${rh}%`,
         currentTemp: Math.round(data.current.temperature_2m),
         realFeel: Math.round(data.current.apparent_temperature),
         condition: curWmo.label,
@@ -5983,10 +6183,10 @@
       };
 
       liveWeatherCache[hub.key] = { fetchedAt: Date.now(), model: liveModel };
-      if ((activeWeatherHub || profile.region) === hub.key) {
+      if (resolveWeatherStationKey(activeWeatherHub) === hub.key) {
         renderWeatherForecastHub(liveModel);
+        renderWeatherRegionsGrid(ed);
       }
-      renderWeatherRegionsGrid(ed);
     } catch (err) {
       // Offline / blocked network: keep verified ECCC weekly forecast silently
     } finally {
@@ -6004,18 +6204,15 @@
     const summaryEl = document.getElementById('weather-alert-summary');
     const badgeEl = document.getElementById('weather-badge');
     const actionsEl = document.getElementById('weather-actions-list');
-    const regionsEl = document.getElementById('weather-regions-grid');
     const seasonalEl = document.getElementById('weather-seasonal-grid');
     const alertBox = document.getElementById('weather-alert-box');
 
-    const hubKey = AW_SK_HUBS[activeWeatherHub] ? activeWeatherHub : (AW_SK_HUBS[profile.region] ? profile.region : 'central');
+    const hubKey = resolveWeatherStationKey(activeWeatherHub);
+    activeWeatherHub = hubKey;
     const fallbackModel = buildWeeklyForecastModel(hubKey, ed);
     renderWeatherForecastHub(liveWeatherCache[hubKey]?.model || fallbackModel);
     if (!(Array.isArray(window.__EMBEDDED_EDITIONS__) && window.__EMBEDDED_EDITIONS__.length)) {
       hydrateLiveWeatherForHub(hubKey, ed);
-      Object.keys(AW_SK_HUBS).forEach((k) => {
-        if (k !== hubKey) hydrateLiveWeatherForHub(k, ed);
-      });
     }
 
     if (titleEl) titleEl.textContent = core.weatherAlerts.headline;
@@ -7698,43 +7895,20 @@
       });
     }
 
-    // AccuWeather-style SK City Hub Selector
+    // Saskatchewan 20-Station ECCC Town Weather Picker (Quick Tabs + Dropdown)
+    const selectWeatherStation = (rawKey) => {
+      const key = resolveWeatherStationKey(rawKey);
+      if (!key || !AW_SK_HUBS[key]) return;
+      activeWeatherHub = key;
+      try { localStorage.setItem('sk_weather_station_v1', key); } catch (_) {}
+      renderWeather(getActiveEdition());
+    };
     document.querySelectorAll('#aw-city-tabs .aw-city-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.awRegion;
-        if (!key || !AW_SK_HUBS[key]) return;
-        activeWeatherHub = key;
-        renderWeather(getActiveEdition());
-      });
+      btn.addEventListener('click', () => selectWeatherStation(btn.dataset.awRegion));
     });
-
-    const compareRegionsBtn = document.getElementById('weather-compare-regions-btn');
-    if (compareRegionsBtn) {
-      compareRegionsBtn.addEventListener('click', () => {
-        const isOpen = Boolean(weatherCompareExpanded || !profile.localOnly);
-        if (isOpen && !profile.localOnly) {
-          profile.localOnly = true;
-          weatherCompareExpanded = false;
-          saveProfile();
-          applyProfile(getActiveEdition());
-        } else {
-          weatherCompareExpanded = !weatherCompareExpanded;
-          syncWeatherCompareDrawer();
-        }
-      });
-    }
-    const compareCloseBtn = document.getElementById('weather-compare-close-btn');
-    if (compareCloseBtn) {
-      compareCloseBtn.addEventListener('click', () => {
-        weatherCompareExpanded = false;
-        if (!profile.localOnly) {
-          profile.localOnly = true;
-          saveProfile();
-          applyProfile(getActiveEdition());
-        } else {
-          syncWeatherCompareDrawer();
-        }
-      });
+    const stationSelectEl = document.getElementById('weather-station-select');
+    if (stationSelectEl) {
+      stationSelectEl.addEventListener('change', () => selectWeatherStation(stationSelectEl.value));
     }
 
     els.mobileMenuBtn.addEventListener('click', () => {
@@ -9566,17 +9740,25 @@
       });
     }
 
-    // Center radar when user picks a city tab in Weather Forecast Hub
+    // Center radar when user picks any of the 20 Saskatchewan ECCC town stations
+    const centerRadarOnStation = (rawKey) => {
+      if (!radarMap) return;
+      const key = resolveWeatherStationKey(rawKey);
+      const st = AW_SK_HUBS[key];
+      const coords = st ? [st.lat, st.lon, 7] : HUB_COORDS[rawKey];
+      if (coords) {
+        currentViewCenter = [coords[0], coords[1]];
+        currentViewZoom = coords[2];
+        radarMap.setView(currentViewCenter, currentViewZoom);
+      }
+    };
     document.querySelectorAll('.aw-city-tab[data-aw-region]').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const coords = HUB_COORDS[tab.dataset.awRegion];
-        if (coords && radarMap) {
-          currentViewCenter = [coords[0], coords[1]];
-          currentViewZoom = coords[2];
-          radarMap.setView(currentViewCenter, currentViewZoom);
-        }
-      });
+      tab.addEventListener('click', () => centerRadarOnStation(tab.dataset.awRegion));
     });
+    const radarStationSel = document.getElementById('weather-station-select');
+    if (radarStationSel) {
+      radarStationSel.addEventListener('change', () => centerRadarOnStation(radarStationSel.value));
+    }
 
     // Ensure Leaflet resizes and loads all geographic tiles cleanly whenever #weather becomes visible
     const weatherSec = document.getElementById('weather');

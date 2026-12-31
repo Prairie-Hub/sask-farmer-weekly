@@ -80,9 +80,9 @@ main,
 
 .container {
   width: 100%;
-  max-width: 1680px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 clamp(14px, 1.8vw, 28px);
+  padding: 0 20px;
 }
 
 /* Header & Masthead */
@@ -9497,480 +9497,12 @@ abbr.bai-abbr {
   border-color: rgba(251, 191, 36, 0.28);
 }
 
-/* =========================================================================
-   WIDESCREEN PROPORTIONAL ICON & TYPOGRAPHY SCALE (1440px+ / 1640px+)
-   Keeps 1280px laptops & mobile untouched while making icons, KPIs, tables,
-   and cards crisp and proportional on wide desktop displays.
-   ========================================================================= */
-@media (min-width: 1440px) {
-  body {
-    font-size: 16px;
-  }
-  .header-inner {
-    min-height: 66px;
-    gap: 12px;
-  }
-  .bai-brand-icon {
-    width: 38px;
-    height: 38px;
-    font-size: 14px;
-  }
-  .bai-brand-icon-sm {
-    width: 30px;
-    height: 30px;
-    font-size: 12px;
-  }
-  .bai-topbar-brand-pill strong {
-    font-size: 15.5px;
-  }
-  .bai-brand-descriptor {
-    font-size: 12px;
-  }
-  .main-nav a {
-    font-size: 13.5px;
-    padding: 7px 11px;
-  }
-  .bai-icon-btn {
-    width: 38px;
-    height: 38px;
-    font-size: 16px;
-  }
-  .bai-sidebar a {
-    font-size: 14.5px;
-    padding: 9px 12px;
-  }
-  .bai-sidebar a .bai-nav-ico {
-    width: 19px;
-    height: 19px;
-  }
-  .sticky-filter-label {
-    font-size: 12px;
-  }
-  .sticky-select,
-  .issue-select {
-    font-size: 13.5px;
-  }
-
-  /* Section Headers & Icons */
-  .section-icon-badge {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-  }
-  .section-icon-badge svg {
-    width: 23px;
-    height: 23px;
-  }
-  .section-header h2 {
-    font-size: clamp(1.55rem, 1.9vw, 1.95rem);
-  }
-  .section-sub {
-    font-size: 14.5px;
-  }
-  .section-banner img {
-    height: 215px;
-  }
-  .section-banner figcaption {
-    font-size: 13px;
-    padding: 9px 14px;
-  }
-
-  /* Wire Ribbon & KPIs */
-  .wire-label {
-    font-size: 12px;
-  }
-  .wire-value {
-    font-size: 15px;
-  }
-  .wire-note {
-    font-size: 12.5px;
-  }
-  .bai-kpi-card {
-    padding: 16px 18px;
-  }
-  .bai-kpi-head {
-    font-size: 13px;
-  }
-  .bai-kpi-value {
-    font-size: 25px;
-  }
-  .bai-kpi-meta {
-    font-size: 12.5px;
-  }
-  .zone-kpi-label {
-    font-size: 12px;
-  }
-  .zone-kpi-val {
-    font-size: 1.2rem;
-  }
-  .zone-kpi-val svg {
-    width: 24px;
-    height: 24px;
-  }
-  .zone-kpi-sub {
-    font-size: 12.5px;
-  }
-
-  /* Zone Cards, Weather Icons & Decision Blocks */
-  .zone-card,
-  .panel {
-    padding: 20px 22px;
-  }
-  .zone-card h3,
-  .panel h3 {
-    font-size: 1.18rem;
-  }
-  .zone-card-eyebrow {
-    font-size: 11.5px;
-  }
-  .zone-card-list,
-  .zone-card-list li,
-  .dispatch-body,
-  .bai-clean-list li {
-    font-size: 14px;
-    line-height: 1.55;
-  }
-  .zc-wx-now svg {
-    width: 44px;
-    height: 44px;
-  }
-  .zc-wx-now-temps strong {
-    font-size: 1.35rem;
-  }
-  .zc-wx-day-ico svg {
-    width: 28px;
-    height: 28px;
-  }
-  .zc-wx-day-lbl,
-  .zc-wx-day-hi,
-  .zc-wx-day-lo {
-    font-size: 13px;
-  }
-  .zc-wx-ins-ico {
-    width: 32px;
-    height: 32px;
-  }
-  .zc-wx-ins-ico svg {
-    width: 18px;
-    height: 18px;
-  }
-  .zc-wx-insight p {
-    font-size: 13.5px;
-  }
-  .zc-mbar-row {
-    grid-template-columns: minmax(118px, 148px) 1fr auto;
-    font-size: 13px;
-  }
-  .zc-mbar-track {
-    height: 9px;
-  }
-  .zc-mbar-val {
-    font-size: 12.5px;
-  }
-  .zc-mini-tile {
-    padding: 10px 12px;
-  }
-  .zc-mini-tile span {
-    font-size: 11px;
-  }
-  .zc-mini-tile strong {
-    font-size: 15px;
-  }
-  .zc-mini-tile small {
-    font-size: 11.5px;
-  }
-  .zc-lpi-strip {
-    font-size: 13px;
-    padding: 10px 13px;
-  }
-
-  /* Tables, Badges, Provenance Pills & Buttons */
-  .data-table th {
-    font-size: 12.5px;
-    padding: 11px 12px;
-  }
-  .data-table td {
-    font-size: 14px;
-    padding: 11px 12px;
-  }
-  .badge,
-  .bai-pill,
-  .bai-prov-badge,
-  .source-pill,
-  .bai-tier-pill {
-    font-size: 11.5px;
-    padding: 3px 9px;
-  }
-  .btn,
-  .bai-btn-teal,
-  .bai-cta-mint {
-    font-size: 13.5px;
-  }
-  .btn-sm {
-    font-size: 12.5px;
-    padding: 6px 12px;
-  }
-  .bai-barter-metric {
-    font-size: 1.5rem;
-  }
-  .bai-barter-formula {
-    font-size: 13.5px;
-  }
-  .bai-econ-diag-box {
-    font-size: 13px;
-  }
-  .bai-econ-diag-item strong {
-    font-size: 13.5px;
-  }
-  .bai-econ-diag-item small {
-    font-size: 11px;
-  }
-
-  /* All-Pages Widescreen Multi-Column Density & Typography (1440px+) */
-  #bai-grants-cards.bai-dir-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .bai-ai-shell {
-    grid-template-columns: 300px minmax(0, 1fr) 310px;
-  }
-  .bai-ai-farm-badge strong {
-    font-size: 14.5px;
-  }
-  .bai-ai-farm-badge span,
-  .bai-ai-subline {
-    font-size: 12.8px;
-  }
-  .bai-ai-memory-card p {
-    font-size: 13.5px;
-  }
-  .bai-ai-composer input {
-    font-size: 14.8px;
-  }
-  .bai-prompt-chip {
-    font-size: 13px;
-    padding: 8px 13px;
-  }
-  .website-link-title {
-    font-size: 14.5px;
-  }
-  .website-link-desc {
-    font-size: 13px;
-  }
-  .event-card h3 {
-    font-size: 16.5px;
-  }
-  .event-card p {
-    font-size: 13.8px;
-  }
-  .task-title {
-    font-size: 15px;
-  }
-  .top-card h3,
-  .call-card h3 {
-    font-size: 16px;
-  }
-  .top-card p,
-  .call-card p {
-    font-size: 13.8px;
-  }
-  .bai-sk-quad strong {
-    font-size: 23px;
-  }
-  .bai-sk-quad small {
-    font-size: 12.5px;
-  }
-  .bai-term-sd-kpi strong {
-    font-size: 16.5px;
-  }
-  .bai-term-sd-kpi small {
-    font-size: 12px;
-  }
-  .bai-grant-card h4,
-  .bai-dir-card h4 {
-    font-size: 16px;
-  }
-  .bai-grant-card p,
-  .bai-dir-card p {
-    font-size: 13.8px;
-  }
-  .bai-donut-layout {
-    grid-template-columns: 192px minmax(0, 1fr);
-    gap: 18px;
-  }
-  .bai-donut-svg {
-    max-width: 192px;
-  }
-  .bai-donut-legend {
-    font-size: 13.5px;
-  }
-  .aw-ops-split .aw-index-name {
-    font-size: 14px;
-  }
-  .aw-ops-split .aw-index-desc {
-    font-size: 13px;
-  }
-  .wr-local-metric-val {
-    font-size: 14.8px;
-  }
-}
-
-@media (min-width: 1640px) {
-  body {
-    font-size: 16.5px;
-  }
-  .section-icon-badge {
-    width: 44px;
-    height: 44px;
-  }
-  .section-icon-badge svg {
-    width: 26px;
-    height: 26px;
-  }
-  .bai-kpi-value {
-    font-size: 27px;
-  }
-  .zone-kpi-val {
-    font-size: 1.28rem;
-  }
-  .zone-card h3,
-  .panel h3 {
-    font-size: 1.26rem;
-  }
-  .zone-card-list,
-  .zone-card-list li,
-  .dispatch-body,
-  .data-table td {
-    font-size: 14.5px;
-  }
-  .zc-wx-now svg {
-    width: 48px;
-    height: 48px;
-  }
-  .zc-wx-day-ico svg {
-    width: 30px;
-    height: 30px;
-  }
-  .zc-mini-tile strong {
-    font-size: 16px;
-  }
-  .badge,
-  .bai-pill,
-  .bai-prov-badge,
-  .source-pill {
-    font-size: 12px;
-  }
-
-  /* All-Pages Widescreen Typography & Space-Fill Polish (1640px+) */
-  .top-card h3,
-  .call-card h3 {
-    font-size: 17px;
-  }
-  .top-card p,
-  .call-card p {
-    font-size: 14.2px;
-    line-height: 1.55;
-  }
-  .task-title {
-    font-size: 15.5px;
-  }
-  .task-row p,
-  .task-note {
-    font-size: 13.8px;
-  }
-  .event-card h3 {
-    font-size: 17.5px;
-  }
-  .event-card p {
-    font-size: 14.2px;
-  }
-  .website-cat-card h3 {
-    font-size: 18px;
-  }
-  .website-link-title {
-    font-size: 15px;
-  }
-  .website-link-desc {
-    font-size: 13.5px;
-  }
-  .bai-grant-card h4,
-  .bai-dir-card h4 {
-    font-size: 16.5px;
-  }
-  .bai-grant-card p,
-  .bai-dir-card p {
-    font-size: 14px;
-    line-height: 1.5;
-  }
-  .bai-grant-dept {
-    font-size: 13px !important;
-  }
-  .bai-sk-quad strong {
-    font-size: 25px;
-  }
-  .bai-sk-quad small {
-    font-size: 13px;
-  }
-  .bai-term-sd-kpi strong {
-    font-size: 17.5px;
-  }
-  .bai-term-sd-kpi small {
-    font-size: 12.5px;
-  }
-  .bai-term-footnote {
-    font-size: 13.5px;
-  }
-  .bai-donut-layout {
-    grid-template-columns: 204px minmax(0, 1fr);
-    gap: 20px;
-  }
-  .bai-donut-svg {
-    max-width: 204px;
-  }
-  .bai-donut-legend {
-    font-size: 14px;
-    gap: 8px;
-  }
-  .bai-ai-welcome h2 {
-    font-size: 28px;
-  }
-  .bai-ai-welcome p {
-    font-size: 15px;
-  }
-  .bai-prompt-chip {
-    font-size: 13.5px;
-    padding: 9px 15px;
-  }
-  .aw-ops-split .weather-alert-head h3 {
-    font-size: 1.15rem;
-  }
-  .aw-ops-split .weather-alert-body,
-  .aw-ops-split .weather-actions-wrap {
-    font-size: 14.5px;
-  }
-  .aw-ops-split .aw-index-name {
-    font-size: 14.5px;
-  }
-  .aw-ops-split .aw-index-meta {
-    font-size: 12.5px;
-  }
-  .aw-ops-split .aw-index-desc {
-    font-size: 13.5px;
-    line-height: 1.45;
-  }
-  .wr-local-metric-val {
-    font-size: 15.5px;
-  }
-  .wr-local-metric-sub {
-    font-size: 12.5px;
-  }
-}
-
 /* Theme-Aware Cattle Sleeve & Off-Farm Sidebar Chips (Ask Baler AI) */
 .bai-sleeve-chip {
-  font-size: 12px;
-  line-height: 1.45;
-  border-radius: 8px;
-  padding: 6px 9px;
+  font-size: 11.5px;
+  line-height: 1.42;
+  border-radius: 7px;
+  padding: 5px 8px;
 }
 
 .bai-sleeve-chip.is-cattle {
@@ -9996,6 +9528,62 @@ abbr.bai-abbr {
   background: rgba(59, 130, 246, 0.14);
   border-color: rgba(96, 165, 250, 0.34);
 }
+
+/* 20-Station Saskatchewan ECCC Weather Station Picker */
+.aw-station-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aw-station-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.aw-station-select {
+  appearance: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 195px;
+  max-width: 250px;
+}
+
+.aw-station-select:focus {
+  outline: 2px solid var(--pine);
+  outline-offset: 1px;
+}
+
+[data-theme="dark"] .aw-station-select {
+  background: #141D18;
+  color: #F2F7F3;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.aw-station-coords {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .aw-station-picker {
+    width: 100%;
+  }
+  .aw-station-select {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+}
+
 
 
 
