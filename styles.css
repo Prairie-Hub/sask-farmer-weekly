@@ -406,7 +406,8 @@ a.wire-item:hover .wire-label {
   font-weight: 600;
 }
 
-h1 {
+h1,
+.hero-headline {
   font-family: var(--font-serif);
   font-size: clamp(1.85rem, 3.6vw, 2.75rem);
   font-weight: 700;
@@ -1182,6 +1183,7 @@ table.data-table.sls-weights-table tbody tr:nth-child(even) td {
   margin-bottom: 24px;
 }
 
+.footer-col h3,
 .footer-col h4 {
   font-size: 12px;
   text-transform: uppercase;
@@ -5425,6 +5427,7 @@ body.bai-app .header-inner {
   flex-wrap: wrap;
 }
 
+.bai-dash-hero h1,
 .bai-dash-hero h2 {
   margin: 0 0 4px;
   font-size: 24px;
@@ -5538,6 +5541,7 @@ body.bai-app .header-inner {
   gap: 8px;
 }
 
+.bai-bento-head h2,
 .bai-bento-head h3 {
   margin: 0;
   font-size: 15px;
@@ -6461,7 +6465,8 @@ body.bai-app .header-inner {
   border-bottom: 1px solid #EEF2ED;
 }
 .bai-notif-head-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bai-notif-head h3 { margin: 0; font-size: 14.5px; color: var(--bai-forest); }
+.bai-notif-head h3,
+.bai-notif-head .bai-notif-title { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--bai-forest); }
 .bai-notif-head-actions { display: flex; align-items: center; gap: 6px; }
 .bai-notif-action-btn {
   background: #F3F6F3;
@@ -6727,7 +6732,8 @@ body.bai-app .header-inner {
   margin-bottom: 10px;
 }
 
-.bai-fp-spotlight h2 {
+.bai-fp-spotlight h2,
+.bai-fp-spotlight .bai-fp-spot-title {
   margin: 0 0 6px;
   font-size: 24px;
   line-height: 1.2;
@@ -7101,7 +7107,8 @@ body.bai-app .header-inner {
 
 @media (max-width: 900px) {
   .bai-fp-spotlight { grid-template-columns: 1fr; padding: 18px; }
-  .bai-fp-spotlight h2 { font-size: 20px; }
+  .bai-fp-spotlight h2,
+  .bai-fp-spotlight .bai-fp-spot-title { font-size: 20px; }
   .bai-wiz-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bai-zone-card-grid, .bai-n-live-meter, .bai-privacy-grid { grid-template-columns: 1fr; }
   .bai-crop-row { grid-template-columns: 1fr 1fr; }
@@ -8183,7 +8190,8 @@ a.wire-item:hover {
   backdrop-filter: blur(6px);
 }
 
-.bai-fp-spotlight h2 {
+.bai-fp-spotlight h2,
+.bai-fp-spotlight .bai-fp-spot-title {
   font-family: var(--font-serif);
   font-size: clamp(1.5rem, 2.2vw, 1.85rem);
   font-weight: 700;
@@ -8264,6 +8272,7 @@ a.wire-item:hover {
   padding: 22px 24px;
 }
 
+.bai-dash-hero h1,
 .bai-dash-hero h2 {
   font-family: var(--font-serif);
   font-size: clamp(1.35rem, 2vw, 1.65rem);
@@ -8307,6 +8316,7 @@ a.wire-item:hover {
   padding: 18px;
 }
 
+.bai-bento-head h2,
 .bai-bento-head h3 {
   font-family: var(--font-serif);
   font-size: 16px;

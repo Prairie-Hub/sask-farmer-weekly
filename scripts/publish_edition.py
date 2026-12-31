@@ -319,7 +319,7 @@ def replace_element_inner_html(doc: str, elem_id: str, new_text: str) -> str:
     if not new_text:
         return doc
     pattern = re.compile(
-        rf'(<(?P<tag>span|h1|h3|p|figcaption)\b[^>]*\bid="{re.escape(elem_id)}"[^>]*>)[\s\S]*?(</(?P=tag)>)'
+        rf'(<(?P<tag>span|h1|h2|h3|p|figcaption)\b[^>]*\bid="{re.escape(elem_id)}"[^>]*>)[\s\S]*?(</(?P=tag)>)'
     )
     escaped = html_lib.escape(str(new_text), quote=False)
     updated, count = pattern.subn(lambda m: f"{m.group(1)}{escaped}{m.group(3)}", doc, count=1)

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0c0a09" />
   <script>(function(){try{if(localStorage.getItem('bt-theme')==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#FAF8F3');}}catch(e){}})();</script>
-  <title>Baler Twine — Saskatchewan Farm Intelligence &amp; Decision Desk | Grain, Cattle, Inputs &amp; AI</title>
-  <meta name="description" content="Baler Twine is an independent Saskatchewan farm intelligence &amp; decision-support platform (not a physical twine store): Ask Baler AI, crop break-even &amp; fertilizer calculators, SK grain &amp; cattle bids, 4-hour FutureCast radar, input benchmarks, grants &amp; weekly farm briefings." />
+  <title>Baler Twine — Saskatchewan Farm Intelligence, Markets &amp; AI</title>
+  <meta name="description" content="Saskatchewan farm intelligence &amp; decision desk: Ask Baler AI, crop &amp; fertilizer calculators, SK grain &amp; cattle bids, radar, inputs &amp; weekly briefings." />
   <meta name="robots" content="index, follow" />
   <meta name="copyright" content="© 2026 Baler Twine — Saskatchewan Farm Intelligence &amp; Decision Desk. All Rights Reserved." />
   <link rel="canonical" href="https://balertwine.ca/" />
@@ -76,8 +76,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-1cd2b44c" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-8a22abdf" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-cb679bc3" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-f9051ce0" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -150,7 +150,7 @@
           <a href="#summary" class="brand" style="display:none;" aria-label="Baler Twine">
             <img class="brand-logo-img" src="./assets/baler-twine-logo.png?v=2" alt="Baler Twine" height="36" draggable="false" />
           </a>
-          <h2 id="bai-topbar-title" class="bai-topbar-title">Overview</h2>
+          <span id="bai-topbar-title" class="bai-topbar-title">Overview</span>
         </div>
 
         <nav class="main-nav" aria-label="Primary sections">
@@ -219,7 +219,7 @@
   <div id="bai-notif-drawer" class="bai-notif-drawer hidden" role="region" aria-label="Notifications">
     <div class="bai-notif-head">
       <div class="bai-notif-head-left">
-        <h3>Notifications &amp; Alerts</h3>
+        <div class="bai-notif-title">Notifications &amp; Alerts</div>
         <span id="bai-notif-unread-pill" class="bai-pill bai-pill-primary">SK Live Desk</span>
       </div>
       <div class="bai-notif-head-actions">
@@ -405,7 +405,7 @@
           <div class="bai-dash-hero-top">
             <div>
               <span class="bai-pill bai-pill-success">Baler Twine &middot; Your Farm. Your Numbers. Smarter Decisions.</span>
-              <h2 id="bai-dash-greeting">Good day, Saskatchewan Producer</h2>
+              <h1 id="bai-dash-greeting">Good day, Saskatchewan Producer</h1>
               <p id="bai-dash-sub" class="bai-dash-sub">Saskatchewan grain &amp; cattle markets, weather radar, farm calculators, and government grant programs.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -443,7 +443,7 @@
 
         <div class="zone-summary-head">
           <div>
-            <h1 id="zone-summary-heading" class="zone-summary-title">Dark Brown Soil Zone Summary &mdash; Central SK</h1>
+            <h2 id="zone-summary-heading" class="zone-summary-title">Dark Brown Soil Zone Summary &mdash; Central SK</h2>
             <p id="zone-summary-sub" class="section-sub">Saskatoon, Rosetown &amp; Outlook &middot; Mixed Farm &middot; Filtered for your soil zone</p>
           </div>
           <div class="zone-summary-badges">
@@ -748,7 +748,7 @@
               <span>&middot;</span>
               <span class="auto-tag">Updated Weekly &middot; Sundays 9:00 PM SK CST</span>
             </div>
-            <h1 id="hero-headline">Record 1.19 MMT Nov Canola Crush, SK Diesel Drops to $1.82–$2.05/L, and 1 Day to Dec 31</h1>
+            <h2 id="hero-headline" class="hero-headline">Record 1.19 MMT Nov Canola Crush, SK Diesel Drops to $1.82–$2.05/L, and 1 Day to Dec 31</h2>
             <p id="hero-deck" class="hero-deck">StatCan confirmed a record 1,187,823 t November canola crush (+12.7% YoY; 4.79 MMT YTD), ICE Mar '27 closed Dec 29 at $791.20/t (+$0.80/t) with PDQ SK spot canola $16.31–$16.54/bu, BoC FX settled at 0.6947 (1.4394), Kalibrate Dec 29 clear pump diesel dropped -1.8¢ to -3.8¢ ($1.823/L Regina, $1.940/L Saskatoon), Petro-Canada SK rack hit $1.436–$1.452/L ex-tax, live ECCC shows 0 active SK warnings, and SCIC's Dec 31 deadline is 1 day away.</p>
             <div class="hero-actions">
               <a id="hero-cta-checklist" href="#checklist" class="btn btn-primary">Open Weekly Checklist</a>
@@ -5345,7 +5345,7 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <h4>Crop Markets &amp; Basis</h4>
+          <h3>Crop Markets &amp; Basis</h3>
           <ul class="footer-links">
             <li><a href="https://www.pdqinfo.ca" target="_blank" rel="noopener noreferrer">PDQinfo.ca (SK Cash &amp; Basis)</a></li>
             <li><a href="https://farmbucks.com" target="_blank" rel="noopener noreferrer">Farmbucks Elevator Bids</a></li>
@@ -5355,7 +5355,7 @@
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Livestock &amp; LPI</h4>
+          <h3>Livestock &amp; LPI</h3>
           <ul class="footer-links">
             <li><a href="https://canfax.ca" target="_blank" rel="noopener noreferrer">Canfax Cattle Reports</a></li>
             <li><a href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC LPI Connect</a></li>
@@ -5365,7 +5365,7 @@
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Programs &amp; Equipment</h4>
+          <h3>Programs &amp; Equipment</h3>
           <ul class="footer-links">
             <li><a href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">Saskatchewan Crop Insurance (SCIC)</a></li>
             <li><a href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC AgriStability &amp; AgriInvest</a></li>
@@ -5375,7 +5375,7 @@
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Shows &amp; Commissions</h4>
+          <h3>Shows &amp; Commissions</h3>
           <ul class="footer-links">
             <li><a href="https://www.cropproductionshow.com" target="_blank" rel="noopener noreferrer">Western Canadian Crop Prod. Show</a></li>
             <li><a href="https://www.saskcrops.com" target="_blank" rel="noopener noreferrer">SaskCrops Forum &amp; SaskOilseeds</a></li>
@@ -5841,7 +5841,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-5aace782"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-82e45ba4"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-293eefca"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>
