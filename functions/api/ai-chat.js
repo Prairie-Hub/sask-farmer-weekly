@@ -1406,7 +1406,7 @@ function needsThoroughAgronomyModel(message, hasAttachments = false) {
     || RECROP_TRIGGER_RE.test(message)
     || VARIETY_TRIGGER_RE.test(message)
     || PRICE_HISTORY_TRIGGER_RE.test(message)
-    || /\b(compare|price|prices|market|markets|basis|futures|cash\s*flow|break[\s-]?even|breakeven|roi|margin|rotation|nitrogen|phosphorus|sulphur|sulfur|spray|tank\s*mix|threshold|resistance|agronom|soil\s*test|seeding\s*rate|plant\s*stand|input\s*cost|crop\s*plan|crop\s*protection)\b/i.test(message);
+    || /\b(compare|price|prices|market|markets|basis|futures|cash\s*flow|break[\s-]?even|breakeven|roi|margin|rotation|nitrogen|phosphorus|sulphur|sulfur|spray|tank\s*mix|threshold|resistance|agronom|soil\s*test|seeding\s*rate|plant\s*stand|input\s*cost|crop\s*plan|crop\s*protection|combine|tractor|sprayer|air\s*drill|custom\s+hire|own\s+vs\s+custom|npv|irr|cca|depreciation|carry\s*cost|hold\s+.{0,30}\s+months?|convert|\/tonne|per\s+tonne|bushel\s+weight|cow[\s-]?calf|background\w*|feedlot|cattle|steers?|calves|cwt)\b/i.test(message);
 }
 
 function getGeminiModelConfig(env, thorough = false) {
@@ -1807,10 +1807,14 @@ async function fetchWikiAndCommonsImages(searchTerm, fallbackLabel) {
         const src = pg?.thumbnail?.source;
         if (!src || seenUrls.has(src) || /\.svg/i.test(src)) continue;
         seenUrls.add(src);
+        const rawTitle = cleanText(pg.title || '', 90);
+        const niceTitle = (fallbackLabel && (!rawTitle || rawTitle.split(/\s+/).length === 1 || rawTitle.toLowerCase() === searchTerm.toLowerCase()))
+          ? cleanText(rawTitle && rawTitle !== fallbackLabel ? `${fallbackLabel} (${rawTitle})` : fallbackLabel, 90)
+          : cleanText(rawTitle || fallbackLabel, 90);
         results.push({
           url: src,
-          title: cleanText(pg.title || fallbackLabel, 90),
-          caption: `${cleanText(pg.title || fallbackLabel, 90)} — Wikipedia / Wikimedia Commons`,
+          title: niceTitle,
+          caption: `${niceTitle} — Wikipedia / Wikimedia Commons`,
           source: 'Wikimedia Commons / Wikipedia',
           pageUrl: pg.fullurl || '',
           fromGuide: false,
@@ -1883,7 +1887,9 @@ function extractVisualSearchCandidates(rawQuery) {
 
 async function resolveReferenceImages(message, guideImagesJson, history = []) {
   const qNorm = normalizeImageQueryText(message);
-  const wantsVisual = IMAGE_INTENT_RE.test(qNorm);
+  const isChartOrFinancePrompt = /\b(graph|chart|plot|pie|donut|bar\s+chart|line\s+chart|margin|cash\s*flow|break[\s-]?even|profit|price|prices|5[\s-]?yr|5[\s-]?year|budget|acreage|npv|roi|cost|revenue)\b/i.test(qNorm);
+  const explicitPhotoOrPest = /\b(phot\w*|pictur\w*|imag\w*|pics?|looks?\s+like|ident[iy]f\w*|scout|sympt\w*|larva|caterpillar|pest|insect|weed|disease|blight|rust|rot|midge|beetle|worm|moth|aphid|weevil)\b/i.test(qNorm);
+  const wantsVisual = IMAGE_INTENT_RE.test(qNorm) && (!isChartOrFinancePrompt || explicitPhotoOrPest);
   const found = [];
   const seen = new Set();
 
@@ -1950,8 +1956,8 @@ async function resolveReferenceImages(message, guideImagesJson, history = []) {
         }
       }
     }
-  } else if (wantsVisual && found.length === 0) {
-    // 4. Generic visual request with multi-pass subject extraction (handles typos & extra clauses cleanly)
+  } else if (wantsVisual && explicitPhotoOrPest && found.length === 0) {
+    // 4. Generic visual request ONLY when explicitly asking for a photo/picture/ID (never for financial graphs!)
     const searchCands = extractVisualSearchCandidates(qNorm);
     for (const cand of searchCands) {
       const imgs = await fetchWikiAndCommonsImages(cand, cand);
@@ -2629,10 +2635,11 @@ export async function onRequestPost(context) {
         '- **Equipment Own vs. Custom / NPV:** `CRF = (Purchase − Salvage) × [r(1+r)^n ÷ ((1+r)^n − 1)] + Salvage × r`; `BE Units = Annual Fixed Cost ÷ (Custom Rate − Variable Cost/Unit)`; CRA CCA Classes 10/8/16.',
         '- **12-Month Cash Flow & Balance Sheet:** `Peak LOC = max(0, −min(Cumulative Cash))`; `Net Equity = Total Assets − Term Debt`; `Debt-to-Asset % = (Term Debt ÷ Total Assets) × 100`.',
         '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices (including full 5-year monthly StatCan farm-gate series for all 11 major SK crop & cattle commodities), weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, LIVE historical daily snow/rain/Growing Degree Days (GDD Base 5°C & 0°C) + 14-day future trends for ANY Saskatchewan or Prairie town via ERA5-Land & ECCC GEM, the full 2026 Saskatchewan Guide to Crop Protection (370 registered products, 64-herbicide Re-cropping Restrictions table & Rainfastness intervals pp. 70–74, plus Safe Seed-Placed Fertilizer Guidelines), the full 392-variety **2026 SaskSeed Guide**, AND the verified Saskatchewan Pest & Crop Protection database.',
-        '- When asked about application rates (fertilizer blends, seeding rates, or crop protection), FIRST check the farmer\'s shared Farm Portfolio (`plots[]`) and report their exact saved rates if applicable. For crop-protection / chemical / spraying questions, provide helpful, structured Saskatchewan guidance (scouting thresholds, registered Canadian mode-of-action groups, typical published Canadian reference ranges where known, water-volume/timing/re-cropping/resistance watchouts, and genetic/cultural options from SaskSeed 2026), AND ALWAYS include a friendly, clear **Verify with a Professional** reminder noting that they should confirm exact rates, tank-mix directions, and field-specific decisions against the registered Health Canada PMRA product label and with a licensed Saskatchewan Professional Agrologist (P.Ag.) or qualified professional before applying.',
-        '- You operate on multi-enterprise **Saskatchewan Farm Portfolios** combining multiple crop plots (`plots[]`), livestock & cattle sleeves (`livestockProfile`: cow-calf, backgrounding, feedlot), and off-farm income streams (`offFarmIncomes`: salary, custom work, oil/gas surface lease, land rent received, pension/investment). Reference every active sleeve specifically in cash-flow, risk, and break-even analysis.',
-        '- When the farmer shares per-plot field data (`plots[]` with crop, acres, dropdown fertilizer blend % or old-school N-P-K-S details), reference each plot specifically in your reasoning and fertilizer/break-even advice.',
+        '- When asked about application rates (fertilizer blends, seeding rates, or crop protection), FIRST check the farmer\'s shared Farm Portfolio plots and report their exact saved rates if applicable. For crop-protection / chemical / spraying questions, provide helpful, structured Saskatchewan guidance (scouting thresholds, registered Canadian mode-of-action groups, typical published Canadian reference ranges where known, water-volume/timing/re-cropping/resistance watchouts, and genetic/cultural options from SaskSeed 2026), AND ALWAYS include a friendly, clear **Verify with a Professional** reminder noting that they should confirm exact rates, tank-mix directions, and field-specific decisions against the registered Health Canada PMRA product label and with a licensed Saskatchewan Professional Agrologist (P.Ag.) or qualified professional before applying.',
+        '- You operate on multi-enterprise **Saskatchewan Farm Portfolios** combining multiple crop plots, livestock & cattle enterprises (cow-calf, backgrounding, feedlot), and off-farm income streams (salary, custom work, oil/gas surface lease, land rent received, pension/investment). Reference every active enterprise specifically in cash-flow, risk, and break-even analysis.',
+        '- When the farmer shares per-plot field data (crop, acres, fertilizer blend % or N-P-K-S rates), reference each field by its plain name in your reasoning and fertilizer/break-even advice.',
         '- Use clean Markdown: natural section flow (short ### headings only when genuinely helpful — never a robotic "Bottom Line" header), crisp bullet points, Markdown tables, `baler-chart` graphs when visual comparison helps, bold numbers, and clear arithmetic.',
+        '- **CLEAN TEXT FORMATTING (NO LATEX OR CODE TAGS):** NEVER write LaTeX or dollar-sign chemical/math markup like `$NH_3$`, `$P_2O_5$`, `$\\text{P}_2\\text{O}_5$`, `$\\rightarrow$`, `\\times`, or `\\frac` — the chat renders plain text, NOT LaTeX! Always write plain readable symbols like `NH3`, `P2O5`, `K2O`, `×`, `÷`, `→`, `±`. Also NEVER cite internal field names in square brackets like `[plots]`, `[soilZone]`, `[farmProfile]`, or `[balanceSheet]` — only use numeric Vancouver citations like `[1]`, `[2]`.',
         '- Answer follow-up "what-if" questions smoothly using the conversation history.',
         '',
         'NON-NEGOTIABLE ACCURACY & SAFETY RULES:',

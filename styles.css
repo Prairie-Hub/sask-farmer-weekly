@@ -10395,6 +10395,23 @@ abbr.bai-abbr {
   height: 10px;
   border-radius: 3px;
 }
+.bai-chart-legend i.is-dash {
+  width: 16px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed #D97706;
+  background: transparent !important;
+}
+.bai-chart-legend-ref {
+  color: #B45309;
+  font-weight: 700;
+}
+[data-theme="dark"] .bai-chart-legend-ref {
+  color: #FBBF24;
+}
+[data-theme="dark"] .bai-chart-legend i.is-dash {
+  border-top-color: #F59E0B;
+}
 .bai-chart-svg-wrap {
   width: 100%;
   overflow-x: auto;
@@ -10411,20 +10428,20 @@ abbr.bai-abbr {
   stroke-dasharray: 3 3;
 }
 .bai-chart-ref-line {
-  stroke: #D97706;
-  stroke-width: 1.5;
+  stroke: #D97706 !important;
+  stroke-width: 1.6;
   stroke-dasharray: 5 4;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 .bai-chart-ref-lbl {
   fill: #B45309;
   font-size: 10.5px;
   font-weight: 800;
 }
-html[data-theme="dark"] .bai-chart-ref-line {
-  stroke: #F59E0B;
+[data-theme="dark"] .bai-chart-ref-line {
+  stroke: #F59E0B !important;
 }
-html[data-theme="dark"] .bai-chart-ref-lbl {
+[data-theme="dark"] .bai-chart-ref-lbl {
   fill: #FBBF24;
 }
 .bai-chart-zero {
