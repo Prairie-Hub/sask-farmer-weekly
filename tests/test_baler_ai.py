@@ -2356,7 +2356,9 @@ class TestFarmArchiveVault(unittest.TestCase):
         groups = prop["livestockPatch"]["addHerdGroups"]
         self.assertEqual(len(groups), 5)
         self.assertEqual(sum(g["headCount"] for g in groups), 200)
-        self.assertTrue(all(g["species"] == "Goat" and g["animalClass"] == "custom" for g in groups))
+        self.assertTrue(all(g["species"] == "Goats" and g["animalClass"] == "custom" for g in groups))
+        self.assertTrue(all(g["sex"] in ("cow", "bull", "other") for g in groups))
+        self.assertEqual(prop["livestockPatch"].get("replaceSpecies"), "Goats")
         self.assertEqual(len(prop["changes"]), 5)
 
         # Verify history scrubbing AND multi-turn "yes" recovery from bulleted summary

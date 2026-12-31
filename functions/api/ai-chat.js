@@ -286,14 +286,14 @@ function extractLivestockPatchFromMessage(message) {
   // Custom / non-cattle livestock species (goats, sheep, bison, elk, hogs, poultry, horses, alpacas)
   const cleanTxt = text.replace(/[*_`]/g, ' ');
   const customSpeciesDefs = [
-    { species: 'Goat', defWt: 120, re: /\b(?:goats?|breeding\s+bucks?|adult\s+does?|teen\s+does?|wethers?|doelings?|bucklings?|nannies|billies|does?|bucks?)\b/i },
+    { species: 'Goats', defWt: 120, re: /\b(?:goats?|breeding\s+bucks?|adult\s+does?|teen\s+does?|wethers?|doelings?|bucklings?|nannies|billies|does?|bucks?)\b/i },
     { species: 'Sheep', defWt: 145, re: /\b(?:sheep|ewes?|rams?|lambs?)\b/i },
     { species: 'Bison', defWt: 1100, re: /\bbison\b/i },
     { species: 'Elk', defWt: 650, re: /\belk\b/i },
-    { species: 'Hog', defWt: 260, re: /\b(?:hogs?|pigs?|sows?|gilts?|boars?)\b/i },
+    { species: 'Hogs', defWt: 260, re: /\b(?:hogs?|pigs?|sows?|gilts?|boars?)\b/i },
     { species: 'Poultry', defWt: 6, re: /\b(?:chickens?|poultry|laying\s+hens?|hens?|broilers?|turkeys?)\b/i },
-    { species: 'Horse', defWt: 1100, re: /\bhorses?\b/i },
-    { species: 'Alpaca', defWt: 140, re: /\balpacas?\b/i },
+    { species: 'Horses', defWt: 1100, re: /\bhorses?\b/i },
+    { species: 'Alpacas', defWt: 140, re: /\balpacas?\b/i },
   ];
   const matchedCustom = customSpeciesDefs.find((s) => s.re.test(cleanTxt));
   const hasExplicitCattleCounts = /\b[0-9][0-9,]*\s+(?:cow[\s-]?calf|cattle|steers?|heifers?|calves|cows?|bulls?|pairs?)\b/i.test(cleanTxt);
@@ -313,11 +313,17 @@ function extractLivestockPatchFromMessage(message) {
       seenNames.add(key);
       const wt = rawWt ? Number(rawWt) : (/bab|kid|lamb|doeling|buckling/.test(key) ? 35 : (/teen|young/.test(key) ? 75 : (/buck|ram|boar|bill/.test(key) ? 160 : matchedCustom.defWt)));
       const role = /breed|adult|doe|ewe|sow|buck|ram|hen|nann|bill/.test(key) ? 'breeding' : 'market';
+      const sex = /\b(?:does?|doelings?|nannies|ewes?|sows?|gilts?|hens?)\b/.test(key)
+        ? 'cow'
+        : (/\b(?:bucks?|bucklings?|wethers?|billies|rams?|boars?)\b/.test(key) ? 'bull' : 'other');
       subGroups.push({
         animalClass: 'custom',
         species: matchedCustom.species,
         name: label,
         headCount: hd,
+        sex,
+        sexSplits: null,
+        priceUnit: 'head',
         weightLb: wt,
         ageMonths: /bab|kid|lamb|doeling|buckling/.test(key) ? 3 : (/teen|young/.test(key) ? 8 : 24),
         role,
@@ -340,10 +346,13 @@ function extractLivestockPatchFromMessage(message) {
       pushSubGroup(mSub[3], mSub[1], mSub[2], mSub[4]);
     }
     // If both a total ("200 goats") and detailed subgroups ("4 breeding bucks, 116 adult does...") were given, keep the detailed subgroups!
-    const detailed = subGroups.filter((g) => g.name.toLowerCase() !== `${matchedCustom.species.toLowerCase()}s` && g.name.toLowerCase() !== matchedCustom.species.toLowerCase());
+    const spLow = matchedCustom.species.toLowerCase();
+    const spSing = spLow.replace(/s$/, '');
+    const detailed = subGroups.filter((g) => g.name.toLowerCase() !== spLow && g.name.toLowerCase() !== spSing);
     const finalGroups = detailed.length >= 2 ? detailed : subGroups.slice(0, 8);
     if (finalGroups.length) {
       patch.addHerdGroups = finalGroups;
+      if (detailed.length >= 2) patch.replaceSpecies = matchedCustom.species;
       const totHd = finalGroups.reduce((s, g) => s + g.headCount, 0);
       parts.push(`${totHd.toLocaleString()} ${matchedCustom.species} (${finalGroups.map((g) => `${g.headCount} ${g.name}`).join(', ')})`);
       return { livestockPatch: patch, summary: `Update Portfolio Livestock Sleeve — ${parts.join(' · ')}` };

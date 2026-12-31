@@ -551,11 +551,16 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                                 localStorage.removeItem('baler_ai_farms_v1');
                                 localStorage.removeItem('baler_ai_active_farm_v1');
                                 localStorage.removeItem('baler_ai_conversations_v1');
+                                localStorage.removeItem('baler_ai_farms_v2');
+                                localStorage.removeItem('baler_ai_active_farm_v2');
+                                localStorage.removeItem('baler_ai_conversations_v2');
                                 return { hadCard, updated };
                             }"""
                         )
                         if not consent_test["submitted"] or not consent_after["hadCard"] or not consent_after["updated"]:
                             errors.append(f"[{label}] #ask-ai consent-gated plot/blend profile update failed: {consent_test} / {consent_after}")
+                        page.reload(wait_until="networkidle")
+                        page.wait_for_timeout(150)
 
                     if bpg == "economics":
                         eco_check = page.evaluate(

@@ -145,7 +145,7 @@ function sanitizeHerdGroups(rawGroups) {
   const defaultRole = { cow: 'breeding', bull: 'breeding', replacement_heifer: 'breeding', calf: 'market', backgrounder: 'market', fed_cattle: 'market', cull_cow: 'market', custom: 'market' };
   const defaultWt = { cow: 1350, calf: 560, bull: 2050, replacement_heifer: 925, backgrounder: 865, fed_cattle: 1395, cull_cow: 1350, custom: 140 };
   const defaultAge = { cow: 48, calf: 7, bull: 36, replacement_heifer: 15, backgrounder: 11, fed_cattle: 16, cull_cow: 78, custom: 12 };
-  return rawGroups.slice(0, 16).map((g, idx) => {
+  return rawGroups.slice(0, 24).map((g, idx) => {
     const cls = VALID_CATTLE_CLASSES.has(g && g.animalClass) ? g.animalClass : 'cow';
     const role = (g && (g.role === 'breeding' || g.role === 'market')) ? g.role : defaultRole[cls];
     const FIXED_SEX = { cow: 'cow', cull_cow: 'cow', replacement_heifer: 'heifer', bull: 'bull' };
@@ -282,9 +282,26 @@ function summarizeLivestockText(lp) {
   const parts = [];
   if (lp.premisesId) parts.push(`PID ${lp.premisesId}`);
   if (Array.isArray(lp.herdGroups) && lp.herdGroups.length) {
-    lp.herdGroups.slice(0, 5).forEach((g) => {
-      if (g.headCount > 0) parts.push(`${g.headCount.toLocaleString()} ${g.name} (${g.weightLb} lb)`);
+    const active = lp.herdGroups.filter((g) => g && g.headCount > 0);
+    const bySpecies = {};
+    active.forEach((g) => {
+      const sp = String(g.species || (g.animalClass === 'custom' ? 'Custom' : 'Cattle')).trim() || 'Cattle';
+      if (!bySpecies[sp]) bySpecies[sp] = { total: 0, groups: [] };
+      bySpecies[sp].total += g.headCount;
+      bySpecies[sp].groups.push(g);
     });
+    const spList = Object.entries(bySpecies);
+    if (spList.length > 1 || active.length > 5) {
+      spList.forEach(([sp, info]) => {
+        const top = info.groups.slice(0, 3).map((g) => `${g.headCount.toLocaleString()} ${g.name}`).join(', ');
+        const more = info.groups.length > 3 ? ` +${info.groups.length - 3} more` : '';
+        parts.push(`${info.total.toLocaleString()} ${sp} (${top}${more})`);
+      });
+    } else {
+      active.forEach((g) => {
+        parts.push(`${g.headCount.toLocaleString()} ${g.name} (${g.weightLb} lb)`);
+      });
+    }
   } else if (Array.isArray(lp.enterprises) && lp.enterprises.length) {
     lp.enterprises.slice(0, 4).forEach((e) => {
       const mIdx = Math.max(0, Math.min(11, (e.saleMonth || 10) - 1));
@@ -298,7 +315,7 @@ function summarizeLivestockText(lp) {
   if (!parts.length) return '';
   if (lp.pastureAcres > 0) parts.push(`${lp.pastureAcres.toLocaleString()} ac pasture`);
   if (lp.hayAcres > 0) parts.push(`${lp.hayAcres.toLocaleString()} ac hay`);
-  return cleanStr(parts.join(' · '), 200);
+  return cleanStr(parts.join(' · '), 280);
 }
 
 function sanitizeOffFarmIncomes(raw) {
@@ -339,18 +356,23 @@ function sanitizeInventory(raw) {
 
 function sanitizeBalanceSheet(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
-  return {
+  const out = {
     ownedLandValuePerAc: clampNum(src.ownedLandValuePerAc, 0, 25000, 0),
     machineryValue: clampNum(src.machineryValue, 0, 25000000, 0),
     operatingLocLimit: clampNum(src.operatingLocLimit, 0, 10000000, 0),
     termDebtTotal: clampNum(src.termDebtTotal, 0, 50000000, 0),
     annualDebtService: clampNum(src.annualDebtService, 0, 5000000, 0),
   };
+  if (src.locAprPct != null && Number.isFinite(Number(src.locAprPct))) {
+    out.locAprPct = clampNum(src.locAprPct, 0, 30, 5.45);
+  }
+  return out;
 }
 
 function sanitizeFarm(input) {
-  const validZones = new Set(['brown', 'dark_brown', 'black', 'gray']);
-  const zone = validZones.has(input.soilZone) ? input.soilZone : 'dark_brown';
+  const validZones = new Set(['brown', 'dark_brown', 'black', 'gray', 'grey']);
+  const rawZone = String(input.soilZone || '').toLowerCase();
+  const zone = validZones.has(rawZone) ? rawZone : 'dark_brown';
   const rawPlots = Array.isArray(input.plots) ? input.plots : [];
   const plots = rawPlots.slice(0, 24).map((p, idx) => sanitizePlot(p, idx));
 
