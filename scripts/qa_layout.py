@@ -1100,8 +1100,8 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         return { pills };
                     }"""
                 )
-                if spot_multi_chk["pills"] < 2:
-                    errors.append(f"[{label}] Spotlight multi-portfolio quick-switcher pills missing after duplicate: {spot_multi_chk}")
+                if spot_multi_chk["pills"] != 0:
+                    errors.append(f"[{label}] Spotlight still renders redundant quick-switcher pills: {spot_multi_chk}")
                 page.reload(wait_until="domcontentloaded")
                 page.wait_for_timeout(350)
                 page.evaluate("window.location.hash = '#summary'; window.scrollTo(0, 0);")

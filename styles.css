@@ -6129,6 +6129,68 @@ body.bai-app .header-inner {
 .bai-donut-svg { width: 100%; max-width: 170px; height: auto; }
 .bai-donut-legend { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 .bai-donut-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bai-donut-layout.is-wide {
+  grid-template-columns: 228px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 6px 4px;
+}
+.bai-donut-layout.is-wide .bai-donut-svg {
+  max-width: 228px;
+}
+.bai-donut-layout.is-wide .bai-donut-legend {
+  gap: 10px;
+  font-size: 13.5px;
+}
+.bai-donut-layout.is-wide .bai-donut-row.has-bar {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(90px, 1fr) minmax(130px, auto);
+  align-items: center;
+  gap: 14px;
+}
+.bai-donut-row-lbl {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bai-donut-bar-track {
+  display: block;
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+.bai-donut-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  min-width: 6px;
+}
+.bai-donut-row-val {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .bai-donut-layout.is-wide {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 16px;
+  }
+  .bai-donut-layout.is-wide .bai-donut-legend {
+    width: 100%;
+  }
+  .bai-donut-layout.is-wide .bai-donut-row.has-bar {
+    grid-template-columns: minmax(110px, 1fr) auto;
+    gap: 8px;
+  }
+  .bai-donut-layout.is-wide .bai-donut-bar-track {
+    display: none;
+  }
+}
 
 .bai-eco-tabs {
   display: flex;
