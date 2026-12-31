@@ -7570,6 +7570,94 @@ body.bai-app .header-inner {
   background: rgba(126, 224, 129, 0.22);
   font-weight: 700;
 }
+.bai-s3-plot-title {
+  font-size: 14px;
+  color: #142419;
+}
+.bai-s3-cost-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: #3D5B49;
+}
+.bai-s3-plot-tab.bai-s3-add-tab {
+  border-style: dashed;
+  color: #18794E;
+}
+
+[data-theme="dark"] .bai-s3-plot-tab {
+  background: #2A2724;
+  border-color: rgba(245, 245, 244, 0.16);
+  color: #E7E5E4;
+}
+[data-theme="dark"] .bai-s3-plot-tab:hover {
+  background: #332F2B;
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #FAFAFA;
+}
+[data-theme="dark"] .bai-s3-plot-tab.is-active {
+  background: #18794E;
+  border-color: #34D399;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+[data-theme="dark"] .bai-s3-plot-tab.bai-s3-add-tab {
+  background: #1E1C1A;
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #6EE7B7;
+}
+[data-theme="dark"] .bai-s3-editor-card {
+  background: #201E1B;
+  border-color: rgba(245, 245, 244, 0.14);
+}
+[data-theme="dark"] .bai-s3-plot-header {
+  border-bottom-color: rgba(245, 245, 244, 0.12);
+}
+[data-theme="dark"] .bai-s3-plot-title {
+  color: #FAFAF9;
+}
+[data-theme="dark"] .bai-s3-soil-row label {
+  color: #C2BCB2;
+}
+[data-theme="dark"] .bai-s3-soil-row input,
+[data-theme="dark"] .bai-s3-soil-row select {
+  background: #24211E;
+  border-color: rgba(245, 245, 244, 0.24);
+  color: #FAFAF9;
+}
+[data-theme="dark"] .bai-blend-share-pill {
+  background: #163322;
+  border-color: rgba(74, 222, 128, 0.32);
+  color: #86EFAC;
+}
+[data-theme="dark"] .bai-n-live-meter,
+[data-theme="dark"] .bai-s3-rollup {
+  background: linear-gradient(135deg, #132219 0%, #172A1E 100%);
+  border-color: rgba(74, 222, 128, 0.28);
+}
+[data-theme="dark"] .bai-n-live-meter span,
+[data-theme="dark"] .bai-s3-cost-sub {
+  color: #B7D2C0;
+}
+[data-theme="dark"] .bai-n-live-meter strong {
+  color: #FAFAF9;
+}
+[data-theme="dark"] .bai-s3-rollup-table th {
+  color: #86EFAC;
+  border-bottom-color: rgba(74, 222, 128, 0.25);
+}
+[data-theme="dark"] .bai-s3-rollup-table td {
+  color: #E7E5E4;
+  border-bottom-color: rgba(245, 245, 244, 0.1);
+}
+[data-theme="dark"] .bai-s3-rollup-table tr.is-active-row td {
+  background: rgba(52, 211, 153, 0.14);
+  color: #FFFFFF;
+}
+[data-theme="dark"] .bai-privacy-tile {
+  background: #23201E;
+  border-color: rgba(245, 245, 244, 0.14);
+  color: #E7E5E4;
+}
 
 @media (max-width: 720px) {
   .bai-s3-soil-row { grid-template-columns: 1fr; }

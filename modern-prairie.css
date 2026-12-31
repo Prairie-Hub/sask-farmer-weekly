@@ -2257,6 +2257,77 @@ td.num {
   background: #23201E;
 }
 
+/* Step 3 Per-Plot Fertilizer Studio & Step 4 Privacy Tiles in Night Cab Dark Mode */
+:root[data-theme="dark"] .bai-s3-plot-tab {
+  background: #2A2724;
+  border-color: rgba(245, 245, 244, 0.16);
+  color: #E7E5E4;
+}
+:root[data-theme="dark"] .bai-s3-plot-tab:hover {
+  background: #332F2B;
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #FAFAFA;
+}
+:root[data-theme="dark"] .bai-s3-plot-tab.is-active {
+  background: #18794E;
+  border-color: #34D399;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="dark"] .bai-s3-plot-tab.bai-s3-add-tab {
+  background: #1E1C1A;
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #6EE7B7;
+}
+:root[data-theme="dark"] .bai-s3-editor-card {
+  background: #201E1B;
+  border-color: rgba(245, 245, 244, 0.14);
+}
+:root[data-theme="dark"] .bai-s3-plot-header {
+  border-bottom-color: rgba(245, 245, 244, 0.12);
+}
+:root[data-theme="dark"] .bai-s3-plot-title {
+  color: #FAFAF9;
+}
+:root[data-theme="dark"] .bai-blend-share-pill {
+  background: #163322;
+  border-color: rgba(74, 222, 128, 0.32);
+  color: #86EFAC;
+}
+:root[data-theme="dark"] .bai-n-live-meter,
+:root[data-theme="dark"] .bai-s3-rollup {
+  background: linear-gradient(135deg, #132219 0%, #172A1E 100%);
+  border-color: rgba(74, 222, 128, 0.28);
+}
+:root[data-theme="dark"] .bai-n-live-meter span,
+:root[data-theme="dark"] .bai-s3-cost-sub {
+  color: #B7D2C0;
+}
+:root[data-theme="dark"] .bai-n-live-meter strong {
+  color: #FAFAF9;
+}
+:root[data-theme="dark"] .bai-s3-rollup-table th {
+  color: #86EFAC;
+  border-bottom-color: rgba(74, 222, 128, 0.25);
+}
+:root[data-theme="dark"] .bai-s3-rollup-table td {
+  color: #E7E5E4;
+  border-bottom-color: rgba(245, 245, 244, 0.1);
+}
+:root[data-theme="dark"] .bai-s3-rollup-table tr.is-active-row td {
+  background: rgba(52, 211, 153, 0.14);
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .bai-privacy-tile {
+  background: #23201E;
+  border-color: rgba(245, 245, 244, 0.14);
+  color: #E7E5E4;
+}
+:root[data-theme="dark"] .bai-wiz-pane[data-wiz-pane="3"] > div:first-child span,
+:root[data-theme="dark"] .bai-wiz-pane[data-wiz-pane="4"] p {
+  color: #C2BCB2 !important;
+}
+
 @media (max-width: 640px) {
   .bai-eco-scope-pills {
     flex-wrap: wrap;
