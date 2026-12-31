@@ -76,8 +76,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-63088fbc" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-a3e4928f" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-58e3d18e" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-8a22abdf" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -707,8 +707,8 @@
         <h3>Checklist (0%) &amp; This Week</h3>
         <ul class="zone-card-list">
           <li><strong>Weekly Checklist:</strong> 0 of 8 tasks completed (Mixed Farm filter active)</li>
-          <li><strong>Lead Desk Call:</strong> Year-End &amp; Tax — Finalize Dec 31 Cutoffs · 1 Day to Dec 31 · Prime 4.95% · BoC FX 1.4394</li>
-          <li><strong>Issue Headline:</strong> Record 1.19 MMT Nov Canola Crush, SK Diesel Drops to $1.82–$2.05/L, and 1 Day to Dec 31</li>
+          <li><strong>Lead Desk Call:</strong> Year-End &amp; Tax — Finalize Dec 31 Cutoffs · Today — Dec 31 Cutoff · Prime 4.95% · BoC FX 1.4394</li>
+          <li><strong>Issue Headline:</strong> Record 1.19 MMT Nov Canola Crush, SK Diesel Drops to $1.82–$2.05/L, and Today — Dec 31 Cutoff</li>
         </ul>
         <div class="zone-card-foot">
           <a href="#this-week" class="btn btn-sm">This Week →</a>
@@ -776,8 +776,8 @@
               <span class="dispatch-num">1</span>
               <span class="dispatch-tag">Year-End Urgent</span>
             </div>
-            <h3 class="dispatch-title">1 Day to Dec 31 SCIC Premiums, AgriStability Fees &amp; Tax Cutoff</h3>
-            <p class="dispatch-body">With only 1 day left in 2026, confirm SCIC Crop Insurance premiums (no-interest Dec 31 cutoff), 2026 AgriStability fees with penalty (verified on scic.ca), APP 0% cash advances, and calendar-year tax prepays or CCA machinery invoices before holiday bank cutoffs close.</p>
+            <h3 class="dispatch-title">Today — Dec 31 Cutoff SCIC Premiums, AgriStability Fees &amp; Tax Cutoff</h3>
+            <p class="dispatch-body">With only hours left in 2026, confirm SCIC Crop Insurance premiums (no-interest Dec 31 cutoff), 2026 AgriStability fees with penalty (verified on scic.ca), APP 0% cash advances, and calendar-year tax prepays or CCA machinery invoices before holiday bank cutoffs close.</p>
             <div class="card-foot-link"><a class="source-pill" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Portal ↗</a></div>
           </article>
         
@@ -839,8 +839,8 @@
             </div>
             <h3 class="call-title">Year-End &amp; Tax</h3>
             <p class="call-verdict">Finalize Dec 31 Cutoffs</p>
-            <div class="call-trigger">1 Day to Dec 31 · Prime 4.95% · BoC FX 1.4394</div>
-            <p class="call-why">Only 1 day remains in 2026. Pay SCIC premiums without interest, clear 2026 AgriStability fees with penalty, confirm APP 0% advances, and date CCA equipment invoices before banks close Dec 31.</p>
+            <div class="call-trigger">Today — Dec 31 Cutoff · Prime 4.95% · BoC FX 1.4394</div>
+            <p class="call-why">Only hours remain in 2026. Pay SCIC premiums without interest, clear 2026 AgriStability fees with penalty, confirm APP 0% advances, and date CCA equipment invoices before banks close Dec 31.</p>
             <div class="card-foot-link"><a class="source-pill" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Portal ↗</a></div>
           </article>
         
@@ -4761,7 +4761,12 @@
       <section id="ask-ai" class="section-block page-view" data-page="ask-ai">
         <div class="container">
           <div class="bai-ai-shell bai-ai-gemini-shell">
-            <aside class="bai-ai-col bai-ai-rail" id="bai-ai-left-rail">
+            <div id="bai-ai-rail-backdrop" class="bai-ai-rail-backdrop hidden" aria-hidden="true"></div>
+            <aside class="bai-ai-col bai-ai-rail" id="bai-ai-left-rail" aria-label="Chats and farm portfolio">
+              <div class="bai-ai-rail-mob-head">
+                <strong>Chats &amp; Farm Portfolio</strong>
+                <button type="button" id="bai-ai-rail-close" class="bai-ai-icon-btn" aria-label="Close chats panel">&times;</button>
+              </div>
               <button type="button" id="bai-ai-new-chat" class="bai-ai-new-pill">
                 <span aria-hidden="true">+</span> New Chat
               </button>
@@ -4805,17 +4810,19 @@
                 <form id="bai-ai-form" class="bai-ai-composer bai-ai-pill-composer">
                   <div id="bai-ai-attach-tray" class="bai-ai-attach-tray hidden"></div>
                   <div class="bai-ai-input-row">
-                    <textarea id="bai-ai-input" rows="1" placeholder="Ask Baler AI — compare chemicals/fertilizers, identify pests with photos, graph cash flow, or drop a soil test PDF..." aria-label="Ask Baler AI"></textarea>
+                    <textarea id="bai-ai-input" rows="1" placeholder="Ask Baler AI — chemicals, fertilizer, pest photos, margins, or attach a PDF..." aria-label="Ask Baler AI"></textarea>
                   </div>
                   <div class="bai-ai-composer-bar">
                     <div class="bai-ai-bar-left">
                       <input id="bai-ai-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" multiple hidden />
                       <button type="button" id="bai-ai-attach-btn" class="bai-ai-tool-btn" title="Attach soil test PDF, dealer quote, grain ticket, or field photo" aria-label="Attach photo or PDF">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        <span>Attach</span>
+                        <span class="bai-ai-attach-lbl">Attach</span>
                       </button>
                       <span class="bai-ai-auto-chip" title="Live internet grounding triggers automatically for chemical, fertilizer, market, and news queries — paired with the 2026 Saskatchewan Guide to Crop Protection">
-                        <span aria-hidden="true">✦</span> Auto Live Web &middot; 2026 SK Guides
+                        <span aria-hidden="true">✦</span>
+                        <span class="bai-ai-auto-full">Auto Live Web &middot; 2026 SK Guides</span>
+                        <span class="bai-ai-auto-short">Live Web &middot; SK</span>
                       </span>
                     </div>
                     <div class="bai-ai-bar-right">
@@ -5834,7 +5841,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-5aace782"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-5dcc1f0b"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-5f67987d"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>

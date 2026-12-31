@@ -3202,6 +3202,34 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
 :root[data-theme="dark"] .bai-ai-lightbox-meta a {
   color: #86EFAC !important;
 }
+:root[data-theme="dark"] .bai-ai-mob-btn {
+  background: #232C26 !important;
+  border-color: rgba(245, 245, 244, 0.16) !important;
+  color: #E7F0EA !important;
+}
+@media (max-width: 960px) {
+  :root[data-theme="dark"] .bai-ai-rail {
+    background: #121714 !important;
+    border-right-color: rgba(245, 245, 244, 0.14) !important;
+  }
+  :root[data-theme="dark"] .bai-ai-rail-mob-head {
+    border-bottom-color: rgba(245, 245, 244, 0.12) !important;
+  }
+  :root[data-theme="dark"] .bai-ai-rail-mob-head strong {
+    color: #F4F7F5 !important;
+  }
+  :root[data-theme="dark"] .bai-ai-composer-wrap {
+    background: rgba(16, 21, 18, 0.94) !important;
+    border-top-color: rgba(245, 245, 244, 0.12) !important;
+  }
+}
+@media (max-width: 640px) {
+  :root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
 :root[data-theme="dark"] .bai-ai-att-chip,
 :root[data-theme="dark"] .bai-msg-att-pill {
   background: #222C26 !important;
