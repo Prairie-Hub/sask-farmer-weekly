@@ -2963,7 +2963,8 @@ function sanitizeAiLatexReply(rawText) {
   working = working.replace(/\$(?!\d[\d.,]*(?:\s*\/[a-zA-Z]+|\s+(?:CAD|USD|per|to|and|or|vs|for|in|at|by|of|on|is|was|are|a|the)\b))((?:\\\$|[^$\n]){1,180}?)\$(?!\d)/g, (full, inner) => {
     const trimmed = inner.trim();
     if (!trimmed) return full;
-    if (/(?<!\^)[+\-*/=<>]\s*$/.test(trimmed)) return full;
+    // Skip single dollar amounts followed by a lone operator (e.g. "$772.50 - $410"), but allow multi-term sums like "$2 + 58 + 21 =$"
+    if (/^\d[\d.,]*\s*[+\-*/=<>]\s*$/.test(trimmed)) return full;
     const hasLatexCmd = /\\[a-zA-Z%$&,;!]/.test(trimmed);
     const hasSubSup = /[_^]\{?[0-9a-zA-Z+\-]+\}?/.test(trimmed);
     const isChem = /^[A-Z][a-z]?\d*(?:[A-Z][a-z]?\d*)+[+\-]?$/.test(trimmed);
@@ -2998,6 +2999,34 @@ function sanitizeAiLatexReply(rawText) {
     .replace(/\\(?:left|right)(?=[()[\]|])/g, '')
     .replace(/\s*\[(?:plots|soilZone|farmProfile|balanceSheet|livestockProfile|offFarmIncomes)\]/gi, '');
   return working.replace(/@@FENCE_(\d+)@@/g, (_, idx) => fenced[Number(idx)] || '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function extractChoicePromptFromReply(rawText) {
+  let choicePrompt = null;
+  const cleanedText = String(rawText || '').replace(/```(?:baler-choices|choices)\s*\n([\s\S]*?)```/gi, (_, jsonBody) => {
+    try {
+      const parsed = JSON.parse(String(jsonBody || '').trim());
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.options)) {
+        const question = cleanText(parsed.question || 'How would you like to proceed?', 220);
+        const options = parsed.options
+          .map((o) => cleanText(typeof o === 'string' ? o : (o && (o.label || o.text) || ''), 160))
+          .filter(Boolean)
+          .slice(0, 5);
+        if (options.length >= 2) {
+          choicePrompt = {
+            question,
+            options,
+            allowOther: parsed.allowOther !== false,
+            state: 'pending',
+          };
+        }
+      }
+    } catch {
+      // Strip malformed block cleanly so raw JSON never leaks into chat
+    }
+    return '';
+  }).replace(/\n{3,}/g, '\n\n').trim();
+  return { cleanedText, choicePrompt };
 }
 
 export async function onRequestPost(context) {
@@ -3321,6 +3350,13 @@ export async function onRequestPost(context) {
         '- **PLAIN PRAIRIE LANGUAGE FOR MARKETS:** Even if a retrieved data snippet mentions statistical terms like "EWMA", "Calibrated Walk-Forward Model", "1-SD Confidence Bands", "release-lag bridge", or "MAPE", NEVER parrot that textbook jargon at a farmer unless they explicitly ask for the statistical methodology! Translate it into plain Saskatchewan grain-marketing English (e.g., "5-year average", "typical 2-month range", "much steadier than the wild 2022 run-up", "StatCan reports farm-gate numbers on a 2-month lag").',
         '- ONLY plot verified numbers from the farmer\'s shared portfolio, deterministic calculations, uploaded documents, or verified Saskatchewan data below — NEVER invent chart numbers. Keep `labels` short (<= 14 chars each) and `values` strictly numeric.',
         '',
+        'INTERACTIVE NUMBERED CHOICE CARDS (WHEN ASKING CLARIFYING OR NEXT-STEP QUESTIONS):',
+        '- Whenever you need the farmer to pick between 2–4 clear options (for example: clarifying a headcount or soil zone, choosing whether to sell spot vs. store, picking which enterprise or scenario to model next, or deciding how to proceed), end your reply with a fenced block tagged `baler-choices` containing STRICT single-object JSON so the chat renders a sleek interactive numbered picker (`1`, `2`, `3`, plus an `Other` write-in box and `Skip`/`Submit`):',
+        '```baler-choices',
+        '{"question":"How would you like to proceed with your goat flock?","options":["(Recommended) Double each group to total 200 head","Enter the 100-head breakdown as listed","Keep my current portfolio unchanged for now"]}',
+        '```',
+        '- Use `baler-choices` ONLY when you are genuinely asking a question with 2–4 concrete choices (do NOT emit it on simple greetings or when a Profile/Archive Approval Card is already attached below for this turn). NEVER write raw HTML or fake buttons.',
+        '',
         'MULTIMODAL DOCUMENT & PHOTO ANALYSIS (WHEN FILES ARE ATTACHED):',
         '- **Soil Test PDFs / Lab Reports:** Extract every clearly legible nutrient (N, P, K, S ppm or lb/ac, pH, OM%, salts/EC, sampling depth 0–6" / 6–24"), summarize in a clean Markdown table, compare against Saskatchewan crop targets, and show exact fertilizer savings or adjustments.',
         '- **Dealer Fertilizer / Seed / Input Quotes & Grain Tickets:** Extract unit prices ($/tonne, $/bag, $/bu, dockage, moisture, freight/blending fees), convert to $/lb nutrient or $/ac, and benchmark directly against current Saskatchewan DTN/market baselines.',
@@ -3391,7 +3427,9 @@ export async function onRequestPost(context) {
   const disclaimerText = 'AI can make mistakes. Informational use only — not professional agronomic, financial, or legal advice. Always verify information independently and consult a licensed Professional Agrologist (P.Ag.) / agronomist or qualified advisor before acting. No warranty or liability assumed.';
 
   const persistAndBuildFinalPayload = async (rawAnswerText, providerUsed, modelLabel, webCitations = [], webSearchUsed = false) => {
-    const answerText = sanitizeAiLatexReply(rawAnswerText);
+    const choiceRes = extractChoicePromptFromReply(rawAnswerText);
+    const answerText = sanitizeAiLatexReply(choiceRes.cleanedText);
+    const choicePrompt = proposedProfileUpdate ? null : choiceRes.choicePrompt;
     const mergedCitations = [...(webCitations || []), ...citations];
     // Persist user-isolated conversation history if authenticated email is present
     if (env.SUBSCRIBERS_KV && EMAIL_RE.test(email)) {
@@ -3420,6 +3458,7 @@ export async function onRequestPost(context) {
             tables: toolRun.tables,
             images: resolvedImages.slice(0, 3),
             actionLinks,
+            choicePrompt,
             provider: providerUsed,
             modelLabel,
             webSearchUsed,
@@ -3476,6 +3515,7 @@ export async function onRequestPost(context) {
       toolResults: toolRun.toolResults,
       followUps,
       proposedProfileUpdate,
+      choicePrompt,
       usage: quota,
       disclaimer: disclaimerText,
     };

@@ -2430,6 +2430,36 @@ class TestFarmArchiveVault(unittest.TestCase):
         self.assertEqual(r2[0]["body"]["feedback"]["status"], "planned")
         self.assertEqual(r2[1]["body"]["items"][0]["status"], "planned")
 
+    def test_choice_card_extraction_and_multiterm_latex_sum(self) -> None:
+        probe = r"""
+        const fs = require('fs');
+        let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
+        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        const mod = new Function(src + '\nreturn { sanitizeAiLatexReply, extractChoicePromptFromReply };')();
+        const raw = [
+          '- Subtotal: $2 + 58 + 21 + 9 + 10 =$ 100 head',
+          '- Margin check: $772.50 - $410 = $362.50/ac',
+          '',
+          '```baler-choices',
+          '{"question":"How would you like to proceed with your goat flock?","options":["(Recommended) Double each group to total 200 head","Enter the 100-head breakdown as listed","Keep my current portfolio unchanged"]}',
+          '```'
+        ].join('\n');
+        const ex = mod.extractChoicePromptFromReply(raw);
+        const cleaned = mod.sanitizeAiLatexReply(ex.cleanedText);
+        console.log(JSON.stringify({ cleaned, choicePrompt: ex.choicePrompt }));
+        """
+        res = subprocess.run(["node", "-e", probe], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout)
+        self.assertIn("2 + 58 + 21 + 9 + 10 =", out["cleaned"])
+        self.assertNotIn("$2 + 58", out["cleaned"])
+        self.assertIn("$772.50 - $410 = $362.50/ac", out["cleaned"])
+        self.assertNotIn("baler-choices", out["cleaned"])
+        cp = out["choicePrompt"]
+        self.assertIsNotNone(cp)
+        self.assertEqual(cp["state"], "pending")
+        self.assertEqual(len(cp["options"]), 3)
+        self.assertTrue(cp["allowOther"])
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
