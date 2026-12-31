@@ -1,0 +1,1238 @@
+{
+  "source": "2026 Saskatchewan Guide to Crop Protection (Saskatchewan Ministry of Agriculture, pp. 70-73)",
+  "updatedAt": "2026-12-31",
+  "unitNote": "Numbers indicate minimum cropping seasons (years) after herbicide application before safely seeding the rotational crop unless marked 'mths' (months) or 'd' (days). Blank cells mean crop is NOT listed on the label (do not assume safe \u2014 check physical PMRA label & conduct a field bioassay). Dry/drought conditions (<125-150 mm growing-season rain), low organic matter, or high soil pH (>7.5) extend carryover risk by +1 year.",
+  "soilBreakdownSummary": "70 Soil Residual Herbicides When applied at recommended rates in a crop, most herbicide residues will disappear within a few weeks after application and impose no restriction on cropping options the next year. However, some herbicide residues do not degrade quickly, and can persist in the soil for months or years following application, thereby restricting the crops that can be grown in rotation. Herbicide residues in the soil are deactivated in various ways including: \u2022 Break down by chemical reactions, \u2022 Break down by soil microbes, \u2022 Escape to the atmosphere as a gas (volatilization), \u2022 Break down by light (photodegradation), \u2022 Leaching, \u2022 Binding to soil particles. Herbicides often disappear from the environment by more than one of these mechanisms. Many herbicides considered to be non-residual are bound temporarily to soil particles while they are broken down gradually by either soil microbes or chemical reactions. The binding action insures that the herbicide is not available to the crop in quantities that will cause damage. As a general rule, breakdown processes are favoured by warm, moist soil conditions. During the winter, when the ground is frozen, and in the summer when the soil is dry, herbicide degradation is reduced. The residual activity of certain herbicides is also affected by soil organic matter and soil pH. These soil factors are seldom uniform across a field. Herbicide carryover is aggravated by low levels of organic matter and is more likely to occur on eroded hilltops than in other parts of a field. The risk of herbicide carryover will also be greater in sprayer overlaps which are most common around headlands and slough margins. Growers should be aware of the residual properties before applying any herbicide if they are to avoid cropping restriction",
+  "crops": [
+    "Alfalfa",
+    "Barley",
+    "Canaryseed",
+    "Clearfield canola",
+    "Non-Clearfield canola",
+    "Fababeans",
+    "Field corn",
+    "Dry beans",
+    "Field Peas",
+    "Flax",
+    "Forage grasses",
+    "Lentils",
+    "Mustard\u2020",
+    "Oats",
+    "Potatoes",
+    "Rye",
+    "Soybeans",
+    "Sunflowers",
+    "Wheat (durum)",
+    "Wheat (spring)",
+    "Wheat (winter)"
+  ],
+  "herbicides": [
+    {
+      "product": "2,4-D*",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Canaryseed": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Lentils": "1",
+        "Oats": "1",
+        "Rye": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Altitude FX3",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "2",
+        "Oats": "1",
+        "Sunflowers": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "3 mths"
+      }
+    },
+    {
+      "product": "Amitrol 240",
+      "page": 72,
+      "intervals": {
+        "Barley": "1d",
+        "Canaryseed": "1",
+        "Clearfield canola": "1d",
+        "Non-Clearfield canola": "1d",
+        "Field corn": "10d*",
+        "Dry beans": "10d*",
+        "Field Peas": "5d*",
+        "Flax": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Soybeans": "6d",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1d",
+        "Wheat (spring)": "1d",
+        "Wheat (winter)": "1d"
+      }
+    },
+    {
+      "product": "AAtrex, Primextra II Magnum",
+      "page": 72,
+      "intervals": {
+        "Fababeans": "1*",
+        "Field corn": "1",
+        "Field Peas": "1*",
+        "Flax": "1*"
+      }
+    },
+    {
+      "product": "Ares",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Canaryseed": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "2",
+        "Field corn": "1",
+        "Field Peas": "1",
+        "Flax": "2",
+        "Lentils": "1",
+        "Oats": "1",
+        "Sunflowers": "2",
+        "Wheat (durum)": "2",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Assert (Black and Grey Wooded soils)",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Canaryseed": "2",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Oats": "2",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Assert (Brown and Dark Brown soils)",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Canaryseed": "2",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "2",
+        "Field Peas": "2",
+        "Flax": "2",
+        "Oats": "2",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Authority 480\u25ca",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Canaryseed": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "0",
+        "Field corn": "1",
+        "Field Peas": "0",
+        "Flax": "0",
+        "Lentils": "2",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Potatoes": "1",
+        "Soybeans": "0",
+        "Sunflowers": "0",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "4 mths"
+      }
+    },
+    {
+      "product": "Authority Strike\u25ca",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "0",
+        "Field corn": "1",
+        "Field Peas": "0",
+        "Flax": "0",
+        "Lentils": "2",
+        "Mustard\u2020": "0",
+        "Potatoes": "0",
+        "Soybeans": "0",
+        "Sunflowers": "0",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "4 mths"
+      }
+    },
+    {
+      "product": "Authority Supreme",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "1",
+        "Field Peas": "0",
+        "Lentils": "2",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Soybeans": "0",
+        "Sunflowers": "0",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "4 mths"
+      }
+    },
+    {
+      "product": "Clomazone, Command Charge, IPCO Trigon",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "0",
+        "Non-Clearfield canola": "0",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "0",
+        "Oats": "1",
+        "Potatoes": "1",
+        "Soybeans": "0",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "4 mths"
+      }
+    },
+    {
+      "product": "Clopyralid/MCPA (+/- fluroxypyr)",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "2",
+        "Barley": "1",
+        "Canaryseed": "2",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "2",
+        "Field corn": "1",
+        "Dry beans": "2",
+        "Field Peas": "1*",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Lentils": "2",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Rye": "1",
+        "Soybeans": "2",
+        "Sunflowers": "2",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Dicamba*",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1*",
+        "Non-Clearfield canola": "1*",
+        "Field corn": "1",
+        "Dry beans": "1*",
+        "Oats": "1",
+        "Soybeans": "1",
+        "Wheat (durum)": "0*",
+        "Wheat (spring)": "0*",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Dicamba/Fluroxypyr",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Canaryseed": "2",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "2",
+        "Field corn": "2",
+        "Dry beans": "2",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "2",
+        "Potatoes": "2",
+        "Rye": "1",
+        "Soybeans": "2",
+        "Sunflowers": "2",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Clopyralid",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "10 mths*",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Rye": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Ethalfluralin",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "0",
+        "Canaryseed": "2",
+        "Clearfield canola": "0",
+        "Non-Clearfield canola": "0",
+        "Fababeans": "0",
+        "Dry beans": "0",
+        "Field Peas": "0",
+        "Forage grasses": "2",
+        "Lentils": "0",
+        "Mustard\u2020": "0",
+        "Oats": "2",
+        "Soybeans": "0",
+        "Sunflowers": "0",
+        "Wheat (durum)": "1*",
+        "Wheat (spring)": "1*"
+      }
+    },
+    {
+      "product": "Express Pro",
+      "page": 72,
+      "intervals": {
+        "Barley": "1d",
+        "Clearfield canola": "10 mths",
+        "Non-Clearfield canola": "10 mths",
+        "Fababeans": "10 mths",
+        "Field corn": "10 mths",
+        "Dry beans": "10 mths",
+        "Field Peas": "10 mths",
+        "Flax": "10 mths",
+        "Lentils": "10 mths",
+        "Oats": "1d",
+        "Soybeans": "10 mths",
+        "Wheat (durum)": "1d",
+        "Wheat (spring)": "1d",
+        "Wheat (winter)": "1d"
+      }
+    },
+    {
+      "product": "Fierce",
+      "page": 72,
+      "intervals": {
+        "Field corn": "7 days",
+        "Soybeans": "0",
+        "Wheat (spring)": "7 days"
+      }
+    },
+    {
+      "product": "Flextstar GT",
+      "page": 72,
+      "intervals": {
+        "Field corn": "10 mths",
+        "Dry beans": "10 mths",
+        "Soybeans": "10 mths",
+        "Wheat (spring)": "10 mths",
+        "Wheat (winter)": "4 mths"
+      }
+    },
+    {
+      "product": "Florasulam",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "1",
+        "Canaryseed": "1",
+        "Clearfield canola": "1",
+        "Fababeans": "1",
+        "Field corn": "1",
+        "Dry beans": "1*",
+        "Field Peas": "1",
+        "Forage grasses": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Rye": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Florasulam/fluroxypyr + MCPA",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1",
+        "Oats": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Florasulam + glyphosate (prior to Aug 1)",
+      "page": 72,
+      "intervals": {
+        "Barley": "0d",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1",
+        "Oats": "0d",
+        "Wheat (durum)": "0d",
+        "Wheat (spring)": "0d",
+        "Wheat (winter)": "0d"
+      }
+    },
+    {
+      "product": "Flucarbazone (Brown soils)",
+      "page": 72,
+      "intervals": {
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Flucarbazone (Dark Brown soils)",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1*",
+        "Flax": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Flucarbazone (Black soils)",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Dry beans": "1",
+        "Field Peas": "1*",
+        "Flax": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Flucarbazone (Grey-Wooded soils)",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1*",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Flumioxazin (Crop uses)",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "11 mths",
+        "Barley": "11 mths",
+        "Canaryseed": "1",
+        "Clearfield canola": "11 mths",
+        "Non-Clearfield canola": "11 mths",
+        "Fababeans": "1",
+        "Field corn": "1",
+        "Dry beans": "9 mths",
+        "Field Peas": "0",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Potatoes": "1",
+        "Rye": "1",
+        "Soybeans": "0",
+        "Sunflowers": "9 mths",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "0",
+        "Wheat (winter)": "4 mths"
+      }
+    },
+    {
+      "product": "Fluroxypyr, Sentrallas",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "1***",
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "1***",
+        "Field corn": "1***",
+        "Dry beans": "1***",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Potatoes": "1***",
+        "Rye": "1",
+        "Soybeans": "1***",
+        "Sunflowers": "1***",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Focus",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "0",
+        "Field Peas": "0",
+        "Flax": "1",
+        "Lentils": "0",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Soybeans": "0",
+        "Sunflowers": "0",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "0",
+        "Wheat (winter)": "0"
+      }
+    },
+    {
+      "product": "Frontier Max",
+      "page": 72,
+      "intervals": {
+        "Field corn": "0*",
+        "Dry beans": "0*",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Imazamox/Imazethapyr*, Odyssey Ultra Q*",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Canaryseed": "2",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "2",
+        "Field corn": "1",
+        "Field Peas": "1",
+        "Flax": "2",
+        "Lentils": "1\u2020\u2020\u2020",
+        "Oats": "1",
+        "Soybeans": "1",
+        "Sunflowers": "2",
+        "Wheat (durum)": "2",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Imazethapyr",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Clearfield canola": "0",
+        "Field Peas": "0",
+        "Lentils": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Imazamox, Imazamox+bentazon, Image",
+      "page": 72,
+      "intervals": {
+        "Barley": "1",
+        "Canaryseed": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "2",
+        "Oats": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "3 mths"
+      }
+    },
+    {
+      "product": "Infinity / Tundra / Velocity m 3",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Canaryseed": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "2",
+        "Oats": "1",
+        "Soybeans": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Kerb SC",
+      "page": 72,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Canaryseed": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "1",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Potatoes": "1",
+        "Rye": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "2"
+      }
+    },
+    {
+      "product": "Florasulam + Dicamba",
+      "page": 72,
+      "intervals": {
+        "Barley": "0",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "0",
+        "Potatoes": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "0",
+        "Wheat (spring)": "0",
+        "Wheat (winter)": "0"
+      }
+    },
+    {
+      "product": "Metolachlor",
+      "page": 73,
+      "intervals": {
+        "Field corn": "1",
+        "Potatoes": "1",
+        "Soybeans": "1",
+        "Wheat (winter)": "4.5 mths"
+      }
+    },
+    {
+      "product": "Metribuzin",
+      "page": 73,
+      "intervals": {
+        "Clearfield canola": "2",
+        "Non-Clearfield canola": "2",
+        "Fababeans": "0",
+        "Field Peas": "0",
+        "Potatoes": "0*",
+        "Soybeans": "0*",
+        "Sunflowers": "2"
+      }
+    },
+    {
+      "product": "Metsulfuron (pH less than 7, Brown and Dark Brown",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Canaryseed": "4",
+        "Non-Clearfield canola": "2",
+        "Flax": "2",
+        "Lentils": "3",
+        "Mustard\u2020": "4",
+        "Oats": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Metsulfuron (pH less than 7, other soils)",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Canaryseed": "4",
+        "Non-Clearfield canola": "1",
+        "Flax": "1",
+        "Lentils": "3",
+        "Mustard\u2020": "4",
+        "Oats": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Metsulfuron (pH 7 to 7.9, Brown and Dark Brown soils)",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Canaryseed": "4",
+        "Non-Clearfield canola": "3",
+        "Flax": "3",
+        "Lentils": "4",
+        "Mustard\u2020": "4",
+        "Oats": "2",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Metsulfuron (pH 7 to 7.9, other soils)",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Canaryseed": "4",
+        "Non-Clearfield canola": "2",
+        "Flax": "3",
+        "Lentils": "4",
+        "Mustard\u2020": "4",
+        "Oats": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Muster",
+      "page": 73,
+      "intervals": {
+        "Alfalfa": "2",
+        "Barley": "1",
+        "Canaryseed": "2",
+        "Non-Clearfield canola": "2",
+        "Fababeans": "2",
+        "Dry beans": "2",
+        "Field Peas": "2",
+        "Flax": "1",
+        "Forage grasses": "2*",
+        "Lentils": "2",
+        "Mustard\u2020": "2",
+        "Oats": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Nicosulfuron",
+      "page": 73,
+      "intervals": {
+        "Alfalfa": "10 mths",
+        "Barley": "10 mths",
+        "Clearfield canola": "10 mths",
+        "Non-Clearfield canola": "10 mths",
+        "Field corn": "10 mths",
+        "Soybeans": "10 mths",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "4 mths"
+      }
+    },
+    {
+      "product": "Option",
+      "page": 73,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Oats": "1",
+        "Potatoes": "1",
+        "Soybeans": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Paradigm PRE, Exhilarate",
+      "page": 73,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "1",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "2",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Potatoes": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Permit WG",
+      "page": 73,
+      "intervals": {
+        "Barley": "2 mths",
+        "Clearfield canola": "2",
+        "Non-Clearfield canola": "2",
+        "Field corn": "1 mths",
+        "Dry beans": "0",
+        "Field Peas": "1",
+        "Oats": "2 mths",
+        "Potatoes": "1",
+        "Soybeans": "1",
+        "Sunflowers": "2",
+        "Wheat (durum)": "2 mths",
+        "Wheat (spring)": "2 mths",
+        "Wheat (winter)": "2 mths"
+      }
+    },
+    {
+      "product": "Pixxaro",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "2",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Quinclorac",
+      "page": 73,
+      "intervals": {
+        "Barley": "0",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1",
+        "Flax": "2",
+        "Lentils": "2",
+        "Sunflowers": "1",
+        "Wheat (durum)": "0",
+        "Wheat (spring)": "0"
+      }
+    },
+    {
+      "product": "Reflex*",
+      "page": 73,
+      "intervals": {
+        "Field corn": "1",
+        "Dry beans": "0",
+        "Soybeans": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "0"
+      }
+    },
+    {
+      "product": "Rexade",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "2",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Rimsulfuron, Sortan IS",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "1",
+        "Field corn": "0",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "1",
+        "Oats": "1",
+        "Potatoes": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "4 mths"
+      }
+    },
+    {
+      "product": "Signal FSU",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Rye": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Simplicity",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Soybeans": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Smoulder",
+      "page": 73,
+      "intervals": {
+        "Barley": "1d",
+        "Clearfield canola": "11 mths",
+        "Non-Clearfield canola": "11 mths",
+        "Field corn": "11 mths",
+        "Field Peas": "11 mths",
+        "Flax": "11\u2020\u2020 mths",
+        "Lentils": "11\u2020\u2020\u2020 mths",
+        "Oats": "1",
+        "Soybeans": "11 mths",
+        "Wheat (durum)": "1d",
+        "Wheat (spring)": "1d",
+        "Wheat (winter)": "1d"
+      }
+    },
+    {
+      "product": "Tandem",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Wheat (spring)": "1"
+      }
+    },
+    {
+      "product": "Thifen:triben (2:1) + fluroxypyr",
+      "page": 73,
+      "intervals": {
+        "Alfalfa": "2",
+        "Barley": "1",
+        "Canaryseed": "2",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "2",
+        "Field corn": "2",
+        "Dry beans": "2",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Potatoes": "2",
+        "Rye": "1",
+        "Soybeans": "2",
+        "Sunflowers": "2",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Thifen:triben (25:25) + fluroxypyr",
+      "page": 73,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Canaryseed": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Fababeans": "1",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Forage grasses": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Potatoes": "1",
+        "Rye": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "1"
+      }
+    },
+    {
+      "product": "Travallas",
+      "page": 73,
+      "intervals": {
+        "Barley": "10 mths",
+        "Clearfield canola": "10 mths",
+        "Non-Clearfield canola": "10 mths",
+        "Fababeans": "10 mths",
+        "Field corn": "10 mths",
+        "Dry beans": "10 mths",
+        "Field Peas": "10 mths",
+        "Flax": "10 mths",
+        "Lentils": "10 mths",
+        "Oats": "10 mths",
+        "Wheat (durum)": "10 mths",
+        "Wheat (spring)": "10 mths",
+        "Wheat (winter)": "10 mths"
+      }
+    },
+    {
+      "product": "Trifluralin",
+      "page": 73,
+      "intervals": {
+        "Alfalfa": "0",
+        "Barley": "1*",
+        "Canaryseed": "2",
+        "Clearfield canola": "0",
+        "Non-Clearfield canola": "0",
+        "Fababeans": "0",
+        "Field corn": "1*",
+        "Dry beans": "0",
+        "Field Peas": "0",
+        "Flax": "1*",
+        "Forage grasses": "2",
+        "Lentils": "0",
+        "Mustard\u2020": "0",
+        "Oats": "2",
+        "Rye": "0",
+        "Soybeans": "0",
+        "Sunflowers": "0",
+        "Wheat (durum)": "1*",
+        "Wheat (spring)": "0*",
+        "Wheat (winter)": "1*"
+      }
+    },
+    {
+      "product": "Triallate",
+      "page": 73,
+      "intervals": {
+        "Alfalfa": "0",
+        "Barley": "0",
+        "Canaryseed": "0",
+        "Clearfield canola": "0",
+        "Non-Clearfield canola": "0",
+        "Fababeans": "1",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "0",
+        "Flax": "0",
+        "Lentils": "1",
+        "Mustard\u2020": "0",
+        "Oats": "2",
+        "Rye": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "0",
+        "Wheat (spring)": "0",
+        "Wheat (winter)": "0"
+      }
+    },
+    {
+      "product": "Triallate/trifluralin",
+      "page": 73,
+      "intervals": {
+        "Barley": "0",
+        "Canaryseed": "2",
+        "Clearfield canola": "0",
+        "Non-Clearfield canola": "0",
+        "Field Peas": "0",
+        "Flax": "0",
+        "Lentils": "0",
+        "Mustard\u2020": "0",
+        "Oats": "2",
+        "Rye": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "0",
+        "Wheat (spring)": "0",
+        "Wheat (winter)": "0"
+      }
+    },
+    {
+      "product": "Varro, Predicade",
+      "page": 73,
+      "intervals": {
+        "Alfalfa": "1",
+        "Barley": "1",
+        "Canaryseed": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Forage grasses": "1\u2020",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Oats": "1",
+        "Soybeans": "1",
+        "Sunflowers": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "10 mths"
+      }
+    },
+    {
+      "product": "Voraxor, Voraxor Complete",
+      "page": 73,
+      "intervals": {
+        "Barley": "1",
+        "Clearfield canola": "1",
+        "Non-Clearfield canola": "1",
+        "Field corn": "1",
+        "Dry beans": "1",
+        "Field Peas": "1",
+        "Flax": "1",
+        "Lentils": "1",
+        "Mustard\u2020": "1",
+        "Soybeans": "1",
+        "Wheat (durum)": "1",
+        "Wheat (spring)": "1",
+        "Wheat (winter)": "3 mths"
+      }
+    }
+  ],
+  "rainfastness": [
+    {
+      "interval": "15 minutes",
+      "products": "Diquat"
+    },
+    {
+      "interval": "30 minutes",
+      "products": "clodinafop"
+    },
+    {
+      "interval": "1 hour",
+      "products": "Avireo, Axial Xtreme, Axial Xtreme iPak, Batalium, Blackhawk EVO, Broadband, bromoxynil, bromoxynil/ MCPA ester, bromoxynil/MCPA+fluroxypyr, carfentrazone, Cazado, Certitude, Cirpreme XC, Cirray, clethodim, dicamba/fluroxypyr, Enforcer D, Erebus Xtreme, Exhilarate, Extinguish XL, fenoxaprop, flucarbazone, Inferno Trio, flucabazone+tribenuron, fluroxypyr, Infinity, Insight Liquid SC, Oxbow, OnDeck, Paradigm PRE, pinoxaden, Pixxaro, Predicade, quizalofop, Refine SG, Shieldex, Thifen:Triben (25:25), tralkoxydim, Traxos, Tundra, Varro, Varro FX, Velocity m 3"
+    },
+    {
+      "interval": "2 hours",
+      "products": "2,4-D LV Ester, Aatrex (post-emergent application), Ares SN, Avenza, metsulfuron+2,4-D LV Ester, Enlist 1, Enlist Duo, fluroxypyr + 2,4-D ester, MCPA Ester, Simplicity, Travallas, Tridem"
+    },
+    {
+      "interval": "3 hours",
+      "products": "Altitude, Axxe, Callisto, dicamba/mecoprop-p/MCPA, imazamox, imazamox/imazethapyr, Odyssey Ultra Q, Solo Ultra Q, imaxamox/quizalofop"
+    },
+    {
+      "interval": "4 hours",
+      "products": "2,4-D Amine, Distinct, glufosinate (all), Hurricane, Manipulator 620, MCPA Amine, metsulfuron + 2,4-D Amine, Navius Flex/TruRange, nicosulfuron, Overdrive, Permit WG (post-emergent applications), Reflex, Rexade, rimsulfuron, Signal FSU, Tandem, thifensulfuron:tribenuron (2:1) 75% WDG, Steadfast IS , Advantage Glufosinate 280"
+    },
+    {
+      "interval": "6 hours",
+      "products": "Clopyralid/MCPA (+/- fluroxypyr), MCPA-K, MCPA-Na, metribuzin, Muster, Option, quinclorac, Tordon 22K, tribenuron, Ultra Blazer, Advantage Glufosinate Plus"
+    },
+    {
+      "interval": "8 hours",
+      "products": "Bentazon, CleanStart"
+    },
+    {
+      "interval": "No specific recommendation*",
+      "products": "2,4-DB, Akito, bromoxynil/2,4-D ester, clopyralid, dicamba, dichlorprop/2,4-D, Enforcer D, Escort, Express FX, Express Pro, florasulam/fluroxypyr + MCPA, florasulam + glyphosate, fluroxypyr+MCPA, fluroxypyr+MCPA+bromoxynil, glyphosate, Grazon XC, imazamox+bentazon, imazethapyr, Florasulam + Dicamba, Lorox L, MCPB/MCPA, mecoprop-p, Momentum, Optica Trio, Reclaim II, Restore II, Restore NXT, Topline, topramazone"
+    }
+  ]
+}
