@@ -10403,12 +10403,29 @@ abbr.bai-abbr {
   width: 100%;
   height: auto;
   display: block;
-  max-height: 260px;
+  max-height: 290px;
 }
 .bai-chart-grid {
   stroke: #E2ECE4;
   stroke-width: 1;
   stroke-dasharray: 3 3;
+}
+.bai-chart-ref-line {
+  stroke: #D97706;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  opacity: 0.9;
+}
+.bai-chart-ref-lbl {
+  fill: #B45309;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+html[data-theme="dark"] .bai-chart-ref-line {
+  stroke: #F59E0B;
+}
+html[data-theme="dark"] .bai-chart-ref-lbl {
+  fill: #FBBF24;
 }
 .bai-chart-zero {
   stroke: #64748B;
@@ -10416,7 +10433,7 @@ abbr.bai-abbr {
 }
 .bai-chart-axis {
   fill: #64756A;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
 }
 .bai-chart-x {
@@ -10426,8 +10443,8 @@ abbr.bai-abbr {
 }
 .bai-chart-val-lbl {
   fill: #1E3A2A;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 10.5px;
+  font-weight: 800;
 }
 .bai-chart-hover-el {
   cursor: pointer;

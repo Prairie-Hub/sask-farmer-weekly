@@ -1405,6 +1405,7 @@ function needsThoroughAgronomyModel(message, hasAttachments = false) {
   return CHEM_FERT_TRIGGER_RE.test(message)
     || RECROP_TRIGGER_RE.test(message)
     || VARIETY_TRIGGER_RE.test(message)
+    || PRICE_HISTORY_TRIGGER_RE.test(message)
     || /\b(compare|price|prices|market|markets|basis|futures|cash\s*flow|break[\s-]?even|breakeven|roi|margin|rotation|nitrogen|phosphorus|sulphur|sulfur|spray|tank\s*mix|threshold|resistance|agronom|soil\s*test|seeding\s*rate|plant\s*stand|input\s*cost|crop\s*plan|crop\s*protection)\b/i.test(message);
 }
 
@@ -1653,6 +1654,96 @@ function searchSaskSeedVarieties(message, saskSeedDb) {
     `Key: ${saskSeedDb.ratingKey}\n` +
     lines.join('\n')
   );
+}
+
+const PRICE_HISTORY_TRIGGER_RE = /\b(5[\s-]?yr|5[\s-]?year|five[\s-]?year|10[\s-]?yr|multi[\s-]?year|histor(?:y|ical)|price\s+trend|trend|chart|graph|plot|since\s+202\d|past\s+\d+\s+years?|last\s+\d+\s+years?|seasonal\w*|forecast|outlook)\b/i;
+
+function formatStatcanMonthLabel(ym) {
+  const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+  if (!m) return String(ym || '');
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mo = months[Math.max(0, Math.min(11, Number(m[2]) - 1))];
+  return `${mo} '${m[1].slice(2)}`;
+}
+
+function searchFiveYearPriceHistory(message, statcan5Yr) {
+  if (!statcan5Yr || !statcan5Yr.commodities || typeof statcan5Yr.commodities !== 'object') return '';
+  if (!PRICE_HISTORY_TRIGGER_RE.test(message)) return '';
+  const qLower = cleanText(message, 600).toLowerCase();
+
+  const matchers = [
+    { key: 'canola', re: /\bcanola\b/i },
+    { key: 'cwrs_wheat', re: /\b(cwrs|spring\s+wheat|wheat)\b/i },
+    { key: 'durum', re: /\b(cwad|durum)\b/i },
+    { key: 'barley', re: /\bbarley\b/i },
+    { key: 'oats', re: /\boats?\b/i },
+    { key: 'peas', re: /\bpeas?\b/i },
+    { key: 'lentils', re: /\blentils?\b/i },
+    { key: 'flax', re: /\bflax\w*\b/i },
+    { key: 'feeder_steers', re: /\b(feeder\s+steers?|background\w*|stockers?|cattle)\b/i },
+    { key: 'feeder_calves', re: /\b(feeder\s+calves|calves|calf|cow[\s-]?calf)\b/i },
+    { key: 'fed_steers', re: /\b(fed\s+steers?|slaughter\s+steers?|feedlot)\b/i },
+  ];
+
+  const matchedKeys = matchers.filter((m) => m.re.test(qLower)).map((m) => m.key).slice(0, 2);
+  if (!matchedKeys.length) return '';
+
+  const blocks = [];
+  for (const key of matchedKeys) {
+    const item = statcan5Yr.commodities[key];
+    if (!item || !Array.isArray(item.history) || !item.history.length) continue;
+    // Take the trailing 60 months (exact 5-year window)
+    const last60 = item.history.slice(-60);
+    // Find exact 5-yr high & low indices inside last60 so peaks/troughs are NEVER smoothed away
+    let minIdx = 0;
+    let maxIdx = 0;
+    last60.forEach((pt, idx) => {
+      if (pt.farmerValue < last60[minIdx].farmerValue) minIdx = idx;
+      if (pt.farmerValue > last60[maxIdx].farmerValue) maxIdx = idx;
+    });
+
+    // Pick clean chronological checkpoints (every 3rd month + exact 5-yr High + exact 5-yr Low + First + Latest)
+    const pickSet = new Set([0, minIdx, maxIdx, last60.length - 1]);
+    for (let i = 0; i < last60.length; i += 3) pickSet.add(i);
+    const sampled = Array.from(pickSet)
+      .sort((a, b) => a - b)
+      .map((i) => last60[i]);
+
+    const unitShort = item.farmerUnit === 'CAD/bu' ? '$/bu' : (item.farmerUnit === 'CAD/lb' ? '$/lb' : '$/cwt');
+    const dec = item.farmerUnit === 'CAD/lb' ? 3 : 2;
+    const labels = sampled.map((p) => formatStatcanMonthLabel(p.date));
+    const values = sampled.map((p) => Number(Number(p.farmerValue).toFixed(dec)));
+    const st = item.stats || {};
+    const hiPt = last60[maxIdx];
+    const loPt = last60[minIdx];
+    const curPt = last60[last60.length - 1];
+    const avgVal = Number(Number(st.mean5YrFarmer || 0).toFixed(dec));
+    const fc2m = Array.isArray(item.forecast2m) ? item.forecast2m : [];
+    const fcStr = fc2m.length
+      ? fc2m.map((f) => `${formatStatcanMonthLabel(f.date)}: $${Number(f.forecastFarmer).toFixed(dec)} (typical range $${Number(f.low1SdFarmer).toFixed(dec)}–$${Number(f.high1SdFarmer).toFixed(dec)})`).join('; ')
+      : '';
+
+    const readySpec = {
+      type: 'line',
+      title: `Saskatchewan ${item.name} — 5-Year Farm-Gate Price`,
+      subtitle: `StatCan Monthly (${formatStatcanMonthLabel(last60[0].date)} – ${formatStatcanMonthLabel(curPt.date)}) · Dashed line = 5-Yr Avg`,
+      unit: unitShort,
+      labels,
+      series: [{ name: `${item.name} (${unitShort})`, values }],
+      refLine: avgVal > 0 ? { value: avgVal, label: `5-Yr Avg $${avgVal.toFixed(dec)}` } : undefined,
+    };
+
+    blocks.push([
+      `OFFICIAL STATCAN 5-YEAR CHRONOLOGICAL FARM-GATE PRICE SERIES — SASKATCHEWAN ${item.name.toUpperCase()} (${unitShort}):`,
+      `- Latest StatCan actual (${formatStatcanMonthLabel(curPt.date)}): $${Number(curPt.farmerValue).toFixed(dec)} ${unitShort} ($${Number(curPt.value).toFixed(0)}/t) — ${st.percentile5Yr ?? 'N/A'}th percentile of the last 5 years.`,
+      `- 5-Year Average: $${avgVal.toFixed(dec)} ${unitShort} | 5-Year High: $${Number(hiPt.farmerValue).toFixed(dec)} (${formatStatcanMonthLabel(hiPt.date)}) | 5-Year Low: $${Number(loPt.farmerValue).toFixed(dec)} (${formatStatcanMonthLabel(loPt.date)}).`,
+      fcStr ? `- Near-Term 2-Month Outlook (use plain farmer terms, no stats jargon): ${fcStr}.` : '',
+      `- READY-TO-USE CHRONOLOGICAL \`baler-chart\` JSON (emit this exact chronological line chart — NEVER put Min/Mean/Max/-1SD/+1SD on a line chart X-axis):`,
+      JSON.stringify(readySpec),
+    ].filter(Boolean).join('\n'));
+  }
+
+  return blocks.join('\n\n');
 }
 
 const IMAGE_INTENT_RE = /\b(imag\w*|phot\w*|pictur\w*|pics?|visual\w*|diagram\w*|life\s*cycle|severity\s*scale|looks?\s+like|show\s+(?:me|an?|the|us)|display|see\s+an?|view\s+an?|ident[iy]f\w*|how\s+to\s+spot|recogni[sz]e|sympt\w*|what\s+does\s+.{2,50}\s+look)\b/i;
@@ -2308,8 +2399,9 @@ export async function onRequestPost(context) {
   const history = sanitizeHistory(body.history);
   const wantsRecropDb = !isSimpleGreeting && RECROP_TRIGGER_RE.test(message);
   const wantsSaskSeedDb = !isSimpleGreeting && VARIETY_TRIGGER_RE.test(message);
-  const [ragIndex, editions, marketsHistory, weatherHistory, pestDb, inputDb, chemCatalog, guideImagesJson, recropDb, saskSeedDb] = isSimpleGreeting
-    ? [null, null, null, null, null, null, null, null, null, null]
+  const wantsFiveYearPrices = !isSimpleGreeting && PRICE_HISTORY_TRIGGER_RE.test(message);
+  const [ragIndex, editions, marketsHistory, weatherHistory, pestDb, inputDb, chemCatalog, guideImagesJson, recropDb, saskSeedDb, statcan5Yr] = isSimpleGreeting
+    ? [null, null, null, null, null, null, null, null, null, null, null]
     : await Promise.all([
         loadStaticJson(request, env, '/data/rag_index.json'),
         loadStaticJson(request, env, '/data/editions.json'),
@@ -2321,6 +2413,7 @@ export async function onRequestPost(context) {
         loadStaticJson(request, env, '/data/guide_images.json'),
         wantsRecropDb ? loadStaticJson(request, env, '/data/sk_recropping_restrictions.json') : Promise.resolve(null),
         wantsSaskSeedDb ? loadStaticJson(request, env, '/data/saskseed_2026_varieties.json') : Promise.resolve(null),
+        wantsFiveYearPrices ? loadStaticJson(request, env, '/data/history/statcan_5yr_prices.json') : Promise.resolve(null),
       ]);
   const currentEdition = Array.isArray(editions) && editions.length ? editions[0] : (editions || null);
   const equipCtx = (body && body.equipmentScenario && typeof body.equipmentScenario === 'object') ? body.equipmentScenario : null;
@@ -2333,6 +2426,7 @@ export async function onRequestPost(context) {
   const chemCatalogBlock = isSimpleGreeting ? '' : searchChemFertCatalog(message, chemCatalog);
   const recropBlock = wantsRecropDb ? searchRecroppingTable(message, recropDb) : '';
   const saskSeedBlock = wantsSaskSeedDb ? searchSaskSeedVarieties(message, saskSeedDb) : '';
+  const fiveYearPriceBlock = wantsFiveYearPrices ? searchFiveYearPriceHistory(message, statcan5Yr) : '';
   const resolvedImages = isSimpleGreeting ? [] : await resolveReferenceImages(message, guideImagesJson, history);
 
   // Match relevant SK pest, disease, weed, crop protection & SaskSeed records
@@ -2509,11 +2603,13 @@ export async function onRequestPost(context) {
         ].join('\n') : '',
         '',
         'INTERACTIVE IN-CHAT GRAPHS & CHARTS (RENDERED AUTOMATICALLY IN THE CHAT):',
-        '- You CAN render crisp interactive charts directly inside your reply! Whenever the farmer asks for a graph, chart, plot, visual breakdown, cash-flow curve, price trend, or side-by-side comparison — OR when comparing 3+ crops, fertilizer sources, months, or scenarios where a visual genuinely clarifies the numbers — emit a fenced code block tagged `baler-chart` containing STRICT single-object JSON starting with `{` and ending with `}` (NEVER YAML, no comments, no trailing commas):',
+        '- You CAN render crisp interactive charts directly inside your reply! Whenever the farmer asks for a graph, chart, plot, visual breakdown, cash-flow curve, 5-year price trend, or side-by-side comparison — OR when comparing 3+ crops, fertilizer sources, months, or scenarios where a visual genuinely clarifies the numbers — emit a fenced code block tagged `baler-chart` containing STRICT single-object JSON starting with `{` and ending with `}` (NEVER YAML, no comments, no trailing commas):',
         '```baler-chart',
         '{"type":"bar","title":"Crop Net Margin Comparison","subtitle":"Dark Brown Soil Zone · $/ac","unit":"$/ac","labels":["Canola","CWRS Wheat","Yellow Peas"],"series":[{"name":"Net Margin","values":[254,96,147]}]}',
         '```',
-        '- Supported `type` values: `"bar"` (single series bar, supports negative values cleanly), `"grouped_bar"` (2–3 side-by-side series like Revenue vs Cost), `"line"` (time series like 12-month cash flow or 5-year price trends), and `"donut"` (acreage or cost share breakdown).',
+        '- Supported `type` values: `"bar"` (single series bar, supports negative values cleanly), `"grouped_bar"` (2–3 side-by-side series like Revenue vs Cost), `"line"` (STRICTLY chronological time series like 12-month cash flow or 5-year monthly price history — optionally with `"refLine":{"value":16.93,"label":"5-Yr Avg $16.93"}`), and `"donut"` (acreage or cost share breakdown).',
+        '- **CRITICAL CHART SANITY RULE:** A `"line"` chart MUST ALWAYS have real chronological dates/months/years in left-to-right time order on its X-axis! NEVER put summary stats (`5-Yr Min`, `5-Yr -1SD`, `5-Yr Mean`, `5-Yr +1SD`, `5-Yr Max`) as points along a `"line"` chart X-axis! When a READY-TO-USE CHRONOLOGICAL `baler-chart` JSON is provided below for a 5-year commodity price history, emit THAT exact chronological `baler-chart` block verbatim. If you only have Min/Avg/Current/Max without a time series, use `"bar"` instead of `"line"`.',
+        '- **PLAIN PRAIRIE LANGUAGE FOR MARKETS:** Even if a retrieved data snippet mentions statistical terms like "EWMA", "Calibrated Walk-Forward Model", "1-SD Confidence Bands", "release-lag bridge", or "MAPE", NEVER parrot that textbook jargon at a farmer unless they explicitly ask for the statistical methodology! Translate it into plain Saskatchewan grain-marketing English (e.g., "5-year average", "typical 2-month range", "much steadier than the wild 2022 run-up", "StatCan reports farm-gate numbers on a 2-month lag").',
         '- ONLY plot verified numbers from the farmer\'s shared portfolio, deterministic calculations, uploaded documents, or verified Saskatchewan data below — NEVER invent chart numbers. Keep `labels` short (<= 14 chars each) and `values` strictly numeric.',
         '',
         'MULTIMODAL DOCUMENT & PHOTO ANALYSIS (WHEN FILES ARE ATTACHED):',
@@ -2532,7 +2628,7 @@ export async function onRequestPost(context) {
         '- **Livestock Break-Even, Feed & Cost of Gain:** `Cash Feed = ((Hd × Hay lb/d × Days ÷ 2204.62) × Hay $/t + (Hd × Barley lb/d × Days ÷ 48) × Barley $/bu) × (1 − Home-Grown %)`; `Cash BE $/cwt = Total Cash Outflows ÷ (Head Marketed × Weight lb ÷ 100)`; `Cost of Gain $/lb = Extra Hold Costs ÷ Weight Gain (lb)`; `LPI Payout = max(0, Floor − Settlement) × Cwt`.',
         '- **Equipment Own vs. Custom / NPV:** `CRF = (Purchase − Salvage) × [r(1+r)^n ÷ ((1+r)^n − 1)] + Salvage × r`; `BE Units = Annual Fixed Cost ÷ (Custom Rate − Variable Cost/Unit)`; CRA CCA Classes 10/8/16.',
         '- **12-Month Cash Flow & Balance Sheet:** `Peak LOC = max(0, −min(Cumulative Cash))`; `Net Equity = Total Assets − Term Debt`; `Debt-to-Asset % = (Term Debt ÷ Total Assets) × 100`.',
-        '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices, weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, LIVE historical daily snow/rain/Growing Degree Days (GDD Base 5°C & 0°C) + 14-day future trends for ANY Saskatchewan or Prairie town via ERA5-Land & ECCC GEM, the full 2026 Saskatchewan Guide to Crop Protection (370 registered products, 64-herbicide Re-cropping Restrictions table & Rainfastness intervals pp. 70–74, plus Safe Seed-Placed Fertilizer Guidelines), the full 392-variety **2026 SaskSeed Guide**, AND the verified Saskatchewan Pest & Crop Protection database.',
+        '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices (including full 5-year monthly StatCan farm-gate series for all 11 major SK crop & cattle commodities), weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, LIVE historical daily snow/rain/Growing Degree Days (GDD Base 5°C & 0°C) + 14-day future trends for ANY Saskatchewan or Prairie town via ERA5-Land & ECCC GEM, the full 2026 Saskatchewan Guide to Crop Protection (370 registered products, 64-herbicide Re-cropping Restrictions table & Rainfastness intervals pp. 70–74, plus Safe Seed-Placed Fertilizer Guidelines), the full 392-variety **2026 SaskSeed Guide**, AND the verified Saskatchewan Pest & Crop Protection database.',
         '- When asked about application rates (fertilizer blends, seeding rates, or crop protection), FIRST check the farmer\'s shared Farm Portfolio (`plots[]`) and report their exact saved rates if applicable. For crop-protection / chemical / spraying questions, provide helpful, structured Saskatchewan guidance (scouting thresholds, registered Canadian mode-of-action groups, typical published Canadian reference ranges where known, water-volume/timing/re-cropping/resistance watchouts, and genetic/cultural options from SaskSeed 2026), AND ALWAYS include a friendly, clear **Verify with a Professional** reminder noting that they should confirm exact rates, tank-mix directions, and field-specific decisions against the registered Health Canada PMRA product label and with a licensed Saskatchewan Professional Agrologist (P.Ag.) or qualified professional before applying.',
         '- You operate on multi-enterprise **Saskatchewan Farm Portfolios** combining multiple crop plots (`plots[]`), livestock & cattle sleeves (`livestockProfile`: cow-calf, backgrounding, feedlot), and off-farm income streams (`offFarmIncomes`: salary, custom work, oil/gas surface lease, land rent received, pension/investment). Reference every active sleeve specifically in cash-flow, risk, and break-even analysis.',
         '- When the farmer shares per-plot field data (`plots[]` with crop, acres, dropdown fertilizer blend % or old-school N-P-K-S details), reference each plot specifically in your reasoning and fertilizer/break-even advice.',
@@ -2553,6 +2649,7 @@ export async function onRequestPost(context) {
           ? `REFERENCE IMAGES AUTOMATICALLY DISPLAYED IN THIS CHAT REPLY (${resolvedImages.length} photo(s) rendered right inside your message bubble): ${resolvedImages.map((im) => `"${im.title}" (${im.source})`).join('; ')}. NEVER say you cannot display or show images — these verified reference images are already attached to your answer! Describe the key diagnostic visual markers clearly so the farmer can match them against the photos.`
           : 'IN-CHAT IMAGE CAPABILITY: Baler AI automatically displays verified official 2026 Saskatchewan guide diagrams and field reference photos whenever a specific pest, weed, disease, or crop is named. Never claim you are incapable of displaying images; if the farmer asks to see a photo without specifying a subject, briefly invite them to name the specific pest, weed, disease, or crop.',
         isApplicationRateQuery ? 'IMPORTANT REMINDER FOR THIS TURN: Answer the farmer\'s application-rate question directly and helpfully (starting with their saved Farm Portfolio plot rates if relevant), and end with a clear **Verify with a Professional** note reminding them to confirm exact rates and directions with a licensed Saskatchewan Professional Agrologist (P.Ag.) / agronomist and the registered Canadian product label before applying.' : '',
+        fiveYearPriceBlock,
         chemCatalogBlock,
         recropBlock,
         saskSeedBlock,
