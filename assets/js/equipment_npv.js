@@ -946,35 +946,55 @@
   function renderEquipmentChartSvg(result, isDark) {
     const rows = (result && result.schedule) || [];
     if (!rows.length) return '';
-    const W = 720;
-    const H = 260;
-    const padL = 68;
-    const padR = 64;
-    const padT = 26;
+    const W = 820;
+    const H = 280;
+    const padL = 72;
+    const padR = 68;
+    const padT = 28;
     const padB = 34;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
-    const cfVals = rows.flatMap((r) => [r.cumDiscFcf, r.cumDiscEcf, 0]);
-    const minCf = Math.min(...cfVals);
-    const maxCf = Math.max(...cfVals);
+    const niceStep = (raw) => {
+      const r = Math.max(1, raw);
+      const exp = Math.floor(Math.log10(r));
+      const f = r / Math.pow(10, exp);
+      let nf = 10;
+      if (f <= 1) nf = 1;
+      else if (f <= 2) nf = 2;
+      else if (f <= 2.5) nf = 2.5;
+      else if (f <= 5) nf = 5;
+      return nf * Math.pow(10, exp);
+    };
+
+    const cfVals = rows.flatMap((r) => [Number(r.cumDiscFcf) || 0, Number(r.cumDiscEcf) || 0, 0]);
+    const rawMinCf = Math.min(...cfVals);
+    const rawMaxCf = Math.max(...cfVals);
+    const cfStep = niceStep((rawMaxCf - rawMinCf) / 4 || 1000);
+    const minCf = Math.floor(rawMinCf / cfStep) * cfStep;
+    let maxCf = Math.ceil(rawMaxCf / cfStep) * cfStep;
+    if (maxCf <= minCf) maxCf = minCf + cfStep * 4;
     const cfSpan = Math.max(1000, maxCf - minCf);
 
-    const maxBook = Math.max(1000, ...rows.flatMap((r) => [r.bookClosing, r.ccaClosing]));
+    const rawMaxBook = Math.max(1000, ...rows.flatMap((r) => [Number(r.bookClosing) || 0, Number(r.ccaClosing) || 0]));
+    const bookStep = niceStep(rawMaxBook / 4);
+    const maxBook = Math.ceil(rawMaxBook / bookStep) * bookStep;
     const n = Math.max(1, rows.length - 1);
 
     const xAt = (yr) => padL + (yr / n) * plotW;
     const yCf = (v) => padT + plotH - ((v - minCf) / cfSpan) * plotH;
     const yBook = (v) => padT + plotH - (v / maxBook) * plotH;
 
-    const gridCol = isDark ? 'rgba(148,163,184,0.18)' : 'rgba(40,57,47,0.12)';
-    const txtCol = isDark ? '#94A3B8' : '#4E6256';
-    const zeroCol = isDark ? '#CBD5E1' : '#334155';
-    const projCol = isDark ? '#34D399' : '#1B5E3F';
+    const gridCol = isDark ? 'rgba(148,163,184,0.16)' : 'rgba(40,57,47,0.11)';
+    const txtCol = isDark ? '#A8A29E' : '#4E6256';
+    const zeroCol = isDark ? 'rgba(226,232,240,0.65)' : 'rgba(51,65,85,0.6)';
+    const projCol = isDark ? '#34D399' : '#15803D';
     const eqCol = isDark ? '#38BDF8' : '#0284C7';
     const uccCol = isDark ? '#FBBF24' : '#B45309';
     const bookCol = isDark ? '#A78BFA' : '#6D28D9';
+    const pillBg = isDark ? '#1C1917' : '#F1F5F9';
 
+    const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const pathFor = (fn) => rows.map((r, i) => `${i === 0 ? 'M' : 'L'}${xAt(r.year).toFixed(1)} ${fn(r).toFixed(1)}`).join(' ');
     const projPath = pathFor((r) => yCf(r.cumDiscFcf));
     const eqPath = pathFor((r) => yCf(r.cumDiscEcf));
@@ -984,39 +1004,81 @@
     const fmtK = (v) => {
       const sign = v < 0 ? '-' : '';
       const a = Math.abs(v);
-      if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(1)}M`;
+      if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(a % 1e6 === 0 ? 1 : 2)}M`;
       if (a >= 1e3) return `${sign}$${Math.round(a / 1e3)}k`;
       return `${sign}$${Math.round(a)}`;
     };
+
+    const yZero = yCf(0);
+    // Subtle emerald shaded area above break-even ($0) for positive cumulative Project FCF
+    const posAreaPts = [
+      `${xAt(rows[0].year).toFixed(1)},${yZero.toFixed(1)}`,
+      ...rows.map((r) => `${xAt(r.year).toFixed(1)},${Math.min(yZero, yCf(r.cumDiscFcf)).toFixed(1)}`),
+      `${xAt(rows[rows.length - 1].year).toFixed(1)},${yZero.toFixed(1)}`,
+    ].join(' ');
 
     const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => {
       const vL = minCf + t * cfSpan;
       const vR = t * maxBook;
       const y = yCf(vL);
       return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${gridCol}" stroke-width="1"/>
-              <text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="${txtCol}">${fmtK(vL)}</text>
-              <text x="${W - padR + 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" font-size="9.5" fill="${uccCol}">${fmtK(vR)}</text>`;
+              <text x="${padL - 9}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="${txtCol}">${fmtK(vL)}</text>
+              <text x="${W - padR + 9}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" font-size="10" fill="${uccCol}">${fmtK(vR)}</text>`;
     }).join('');
 
+    const hasZeroTick = [0, 0.25, 0.5, 0.75, 1].some((t) => Math.abs((minCf + t * cfSpan)) < cfSpan * 0.04);
+    const zeroPill = (!hasZeroTick && yZero >= padT && yZero <= padT + plotH)
+      ? `<rect x="${padL - 34}" y="${(yZero - 8).toFixed(1)}" width="28" height="15" rx="4" fill="${pillBg}" stroke="${zeroCol}" stroke-width="0.7"/>
+         <text x="${padL - 20}" y="${(yZero + 3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="${zeroCol}">$0</text>`
+      : '';
+    const zeroLine = `<line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${W - padR}" y2="${yZero.toFixed(1)}" stroke="${zeroCol}" stroke-width="1.2" stroke-dasharray="4 3"/>${zeroPill}`;
+
+    const pbYr = result && result.discPaybackYears;
+    let paybackHtml = '';
+    if (pbYr != null && Number.isFinite(pbYr) && pbYr > 0 && pbYr <= n) {
+      const pbX = xAt(pbYr);
+      const lblX = pbX > W - padR - 95 ? pbX - 6 : pbX + 6;
+      const anchor = pbX > W - padR - 95 ? 'end' : 'start';
+      paybackHtml = `<line x1="${pbX.toFixed(1)}" y1="${padT}" x2="${pbX.toFixed(1)}" y2="${(padT + plotH).toFixed(1)}" stroke="${projCol}" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.72"/>
+                     <text x="${lblX.toFixed(1)}" y="${(padT + 11).toFixed(1)}" text-anchor="${anchor}" font-size="9.5" font-weight="700" fill="${projCol}">Payback ~${Number(pbYr).toFixed(1)} yr</text>`;
+    }
+
     const xTicks = rows.filter((r) => rows.length <= 14 || r.year % 2 === 0 || r.year === n).map((r) => (
-      `<text x="${xAt(r.year).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="${txtCol}">Y${r.year}</text>`
+      `<text x="${xAt(r.year).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="${txtCol}">Y${r.year}</text>`
     )).join('');
 
-    const yZero = yCf(0);
-    const zeroLine = `<line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${W - padR}" y2="${yZero.toFixed(1)}" stroke="${zeroCol}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    const stepW = rows.length > 1 ? plotW / (rows.length - 1) : plotW;
+    const hitStrips = rows.map((r) => {
+      const cx = xAt(r.year);
+      const rx = Math.max(padL, cx - stepW / 2);
+      const rw = Math.min(W - padR, cx + stepW / 2) - rx;
+      const tipJson = escAttr(JSON.stringify({
+        year: r.year,
+        proj: Number(r.cumDiscFcf) || 0,
+        eq: Number(r.cumDiscEcf) || 0,
+        ucc: Number(r.ccaClosing) || 0,
+        book: Number(r.bookClosing) || 0,
+        paidBack: (Number(r.cumDiscFcf) || 0) >= 0,
+      }));
+      return `<rect class="equip-chart-hit" x="${rx.toFixed(1)}" y="${padT}" width="${Math.max(10, rw).toFixed(1)}" height="${plotH}" data-eq-tip="${tipJson}" />`;
+    }).join('');
 
     return `
       <svg viewBox="0 0 ${W} ${H}" class="equip-chart-svg" role="img" aria-label="Cumulative discounted cash flow and CRA UCC vs IFRS book value chart">
-        <text x="${padL}" y="14" font-size="9.5" font-weight="700" fill="${txtCol}">Cum. Discounted CF (Left)</text>
-        <text x="${W - padR}" y="14" text-anchor="end" font-size="9.5" font-weight="700" fill="${uccCol}">UCC &amp; Book Value (Right)</text>
+        <text x="${padL}" y="15" font-size="10" font-weight="700" fill="${txtCol}">Cum. Discounted CF (Left Axis)</text>
+        <text x="${W - padR}" y="15" text-anchor="end" font-size="10" font-weight="700" fill="${uccCol}">UCC &amp; Book Value (Right Axis)</text>
         ${yTicks}
+        <polygon points="${posAreaPts}" fill="${projCol}" fill-opacity="0.10" pointer-events="none"/>
         ${zeroLine}
-        <path d="${uccPath}" fill="none" stroke="${uccCol}" stroke-width="1.8" stroke-dasharray="5 3"/>
-        <path d="${bookPath}" fill="none" stroke="${bookCol}" stroke-width="1.8" stroke-dasharray="2 3"/>
-        <path d="${eqPath}" fill="none" stroke="${eqCol}" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="${projPath}" fill="none" stroke="${projCol}" stroke-width="2.5" stroke-linecap="round"/>
-        ${rows.map((r) => `<circle cx="${xAt(r.year).toFixed(1)}" cy="${yCf(r.cumDiscFcf).toFixed(1)}" r="2.8" fill="${projCol}"/>`).join('')}
+        ${paybackHtml}
+        <path d="${uccPath}" fill="none" stroke="${uccCol}" stroke-width="1.9" stroke-dasharray="5 3" pointer-events="none"/>
+        <path d="${bookPath}" fill="none" stroke="${bookCol}" stroke-width="1.9" stroke-dasharray="2 3" pointer-events="none"/>
+        <path d="${eqPath}" fill="none" stroke="${eqCol}" stroke-width="2.2" stroke-linecap="round" pointer-events="none"/>
+        <path d="${projPath}" fill="none" stroke="${projCol}" stroke-width="2.6" stroke-linecap="round" pointer-events="none"/>
+        ${rows.map((r) => `<circle cx="${xAt(r.year).toFixed(1)}" cy="${yCf(r.cumDiscEcf).toFixed(1)}" r="2.4" fill="${eqCol}" pointer-events="none"/>`).join('')}
+        ${rows.map((r) => `<circle cx="${xAt(r.year).toFixed(1)}" cy="${yCf(r.cumDiscFcf).toFixed(1)}" r="3.1" fill="${projCol}" pointer-events="none"/>`).join('')}
         ${xTicks}
+        ${hitStrips}
       </svg>
     `;
   }

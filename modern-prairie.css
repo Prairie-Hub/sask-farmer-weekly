@@ -1783,43 +1783,75 @@ td.num {
   color: #F87171;
 }
 .equip-chart-card {
+  position: relative;
   border: 1px solid rgba(40, 57, 47, 0.14);
-  border-radius: 10px;
-  padding: 12px;
+  border-radius: 12px;
+  padding: 14px 16px;
   background: #FFFFFF;
 }
 :root[data-theme="dark"] .equip-chart-card {
   background: #141210;
   border-color: rgba(245, 245, 244, 0.14);
 }
+.equip-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+}
+.equip-chart-head strong {
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
 .equip-chart-svg {
   width: 100%;
   height: auto;
   display: block;
 }
+.equip-chart-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+.equip-chart-hit:hover {
+  fill: rgba(148, 163, 184, 0.08);
+}
 .equip-chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 6px;
+  gap: 8px 14px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(40, 57, 47, 0.09);
   font-size: 11.5px;
   color: #4D6355;
 }
 :root[data-theme="dark"] .equip-chart-legend {
   color: #C7C2B8;
+  border-top-color: rgba(245, 245, 244, 0.1);
 }
-.equip-chart-legend i {
+.equip-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.eq-sw-solid,
+.eq-sw-dashed,
+.eq-sw-dotted {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  margin-right: 4px;
-  vertical-align: -1px;
+  width: 16px;
+  height: 0;
+  flex-shrink: 0;
 }
+.eq-sw-solid { border-top: 2.6px solid currentColor; border-radius: 2px; }
+.eq-sw-dashed { border-top: 2.2px dashed currentColor; }
+.eq-sw-dotted { border-top: 2.2px dotted currentColor; }
 .equip-table-wrap {
   overflow-x: auto;
   max-inline-size: 100%;
-  max-block-size: min(460px, 70vh);
+  max-block-size: min(480px, 72vh);
   border: 1px solid rgba(40, 57, 47, 0.15);
   border-radius: 10px;
   container-type: inline-size;
@@ -1841,8 +1873,8 @@ td.num {
 }
 .equip-table th,
 .equip-table td {
-  padding: 7px 9px;
-  border-bottom: 1px solid rgba(40, 57, 47, 0.12);
+  padding: 9px 11px;
+  border-bottom: 1px solid rgba(40, 57, 47, 0.11);
   white-space: nowrap;
   text-align: right;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1856,12 +1888,41 @@ td.num {
   font-family: inherit;
   font-weight: 700;
   background: #F4F7F4;
+  box-shadow: 1px 0 0 rgba(40, 57, 47, 0.1);
+}
+.equip-table thead th:first-child {
+  z-index: 3;
 }
 .equip-table thead th {
   background: #EBF1EC;
   color: #142419;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+.equip-table thead tr.equip-super-hdr th {
+  background: #E2ECE4;
+  border-bottom: 1px solid rgba(40, 57, 47, 0.14);
+  font-size: 10.5px;
+  text-align: center;
+}
+.equip-table tbody tr:nth-child(even) td:not(.sens-pos):not(.sens-neg):not(:first-child) {
+  background: rgba(20, 36, 25, 0.025);
+}
+.equip-table tbody tr:hover td:not(.sens-pos):not(.sens-neg) {
+  background: rgba(21, 128, 61, 0.06);
+}
+.equip-table tfoot td {
+  background: #EBF1EC;
+  color: #142419;
+  font-weight: 700;
+  border-top: 2px solid rgba(40, 57, 47, 0.2);
+  border-bottom: none;
+}
+.equip-table tfoot td:first-child {
+  background: #EBF1EC;
 }
 .equip-table td.sens-pos {
   background: rgba(27, 94, 63, 0.12);
@@ -1880,14 +1941,34 @@ td.num {
 :root[data-theme="dark"] .equip-table td:first-child {
   background: #1C1917;
   color: #FAFAF9;
+  box-shadow: 1px 0 0 rgba(245, 245, 244, 0.12);
 }
 :root[data-theme="dark"] .equip-table thead th {
   background: #292524;
   color: #FAFAF9;
 }
+:root[data-theme="dark"] .equip-table thead tr.equip-super-hdr th {
+  background: #221F1D;
+  border-bottom-color: rgba(245, 245, 244, 0.14);
+}
 :root[data-theme="dark"] .equip-table th,
 :root[data-theme="dark"] .equip-table td {
-  border-bottom-color: rgba(245, 245, 244, 0.12);
+  border-bottom-color: rgba(245, 245, 244, 0.1);
+}
+:root[data-theme="dark"] .equip-table tbody td {
+  color: #E7E5E4;
+}
+:root[data-theme="dark"] .equip-table tbody tr:nth-child(even) td:not(.sens-pos):not(.sens-neg):not(:first-child) {
+  background: rgba(255, 255, 255, 0.025);
+}
+:root[data-theme="dark"] .equip-table tbody tr:hover td:not(.sens-pos):not(.sens-neg) {
+  background: rgba(52, 211, 153, 0.08);
+}
+:root[data-theme="dark"] .equip-table tfoot td,
+:root[data-theme="dark"] .equip-table tfoot td:first-child {
+  background: #292524;
+  color: #FAFAF9;
+  border-top-color: rgba(245, 245, 244, 0.22);
 }
 :root[data-theme="dark"] .equip-table td.sens-pos {
   background: rgba(52, 211, 153, 0.16);
@@ -1899,6 +1980,32 @@ td.num {
 }
 :root[data-theme="dark"] .equip-table td.sens-base {
   outline-color: #34D399;
+}
+/* Cohesive table polish across all Farm Economics tabs (A-F) */
+#economics .table-scroll {
+  border: 1px solid rgba(40, 57, 47, 0.14);
+  border-radius: 10px;
+}
+:root[data-theme="dark"] #economics .table-scroll {
+  border-color: rgba(245, 245, 244, 0.14);
+}
+#economics table.data-table {
+  font-variant-numeric: tabular-nums;
+}
+#economics table.data-table th {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 9px 11px;
+}
+#economics table.data-table td {
+  padding: 8px 11px;
+}
+#economics table.data-table tbody tr:hover td {
+  background: rgba(21, 128, 61, 0.05);
+}
+:root[data-theme="dark"] #economics table.data-table tbody tr:hover td {
+  background: rgba(52, 211, 153, 0.07);
 }
 .equip-disclaimer {
   border-left: 4px solid #B45309;
