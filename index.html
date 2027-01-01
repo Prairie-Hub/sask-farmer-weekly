@@ -77,7 +77,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
   <link rel="stylesheet" href="./styles.css?v=2026-12-28-af8d0b8e" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-f6800ec5" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-4bdf152a" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -1599,9 +1599,9 @@
                 <thead>
                   <tr>
                     <th>Contract</th>
-                    <th class="num-col">CAD / bu</th>
-                    <th class="num-col">CAD / t</th>
-                    <th class="num-col">Chg</th>
+                    <th class="num-col num">CAD / bu</th>
+                    <th class="num-col num">CAD / t</th>
+                    <th class="num-col num">Chg</th>
                     <th class="num-col">Vol</th>
                   </tr>
                 </thead>
@@ -1611,7 +1611,7 @@
                         <td data-label="Contract"><strong>Mar '27 (RSH27)</strong></td>
                         <td class="mono num-col num" data-label="CAD / bu"><strong>$17.86</strong></td>
                         <td class="mono num-col num" data-label="CAD / t">$787.50</td>
-                        <td class="mono num-col" style="color:var(--success);" data-label="Chg">+0.65% (+$5.10/t Dec 31)</td>
+                        <td class="mono num-col num" style="color:var(--success);" data-label="Chg">+0.65% (+$5.10/t Dec 31)</td>
                         <td class="mono num-col" data-label="Vol">50,211 total (active front)</td>
                       </tr>
                     
@@ -1619,7 +1619,7 @@
                         <td data-label="Contract"><strong>May '27 (RSK27)</strong></td>
                         <td class="mono num-col num" data-label="CAD / bu"><strong>$18.07</strong></td>
                         <td class="mono num-col num" data-label="CAD / t">$796.70</td>
-                        <td class="mono num-col" style="color:var(--success);" data-label="Chg">+0.77% (+$6.10/t Dec 31)</td>
+                        <td class="mono num-col num" style="color:var(--success);" data-label="Chg">+0.77% (+$6.10/t Dec 31)</td>
                         <td class="mono num-col" data-label="Vol">Spring carry (Mar/May -$7.90 to -$9.30)</td>
                       </tr>
                     
@@ -1627,7 +1627,7 @@
                         <td data-label="Contract"><strong>Jul '27 (RSN27)</strong></td>
                         <td class="mono num-col num" data-label="CAD / bu"><strong>$18.20</strong></td>
                         <td class="mono num-col num" data-label="CAD / t">$802.40</td>
-                        <td class="mono num-col" style="color:var(--success);" data-label="Chg">+0.96% (+$7.60/t Dec 31)</td>
+                        <td class="mono num-col num" style="color:var(--success);" data-label="Chg">+0.96% (+$7.60/t Dec 31)</td>
                         <td class="mono num-col" data-label="Vol">Summer peak</td>
                       </tr>
                     
@@ -1635,7 +1635,7 @@
                         <td data-label="Contract"><strong>Nov '27 (RSX27)</strong></td>
                         <td class="mono num-col num" data-label="CAD / bu"><strong>$17.49</strong></td>
                         <td class="mono num-col num" data-label="CAD / t">$771.00</td>
-                        <td class="mono num-col" style="color:var(--success);" data-label="Chg">+0.73% (+$5.60/t Dec 31)</td>
+                        <td class="mono num-col num" style="color:var(--success);" data-label="Chg">+0.73% (+$5.60/t Dec 31)</td>
                         <td class="mono num-col" data-label="Vol">Fall '27 new-crop</td>
                       </tr>
                     
@@ -1664,7 +1664,7 @@
                   <thead>
                     <tr>
                       <th>SK Quadrant</th>
-                      <th class="num-col">#1 Canola</th>
+                      <th class="num-col num">#1 Canola</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1674,7 +1674,7 @@
                               <div>NW Sask <span class="badge badge-primary" style="margin-left:4px;font-size:10px;padding:1px 6px;">Your Region</span></div>
                               <div class="pdq-sub">Saskatoon, Battleford &amp; Lloydminster</div>
                             </td>
-                            <td class="mono num-col" data-label="#1 Canola"><div><strong>$16.19</strong><span class="pdq-sub">($714/t)</span></div></td>
+                            <td class="mono num-col num" data-label="#1 Canola"><div><strong>$16.19</strong><span class="pdq-sub">($714/t)</span></div></td>
                           </tr>
                         
                           <tr class="">
@@ -1682,7 +1682,7 @@
                               <div>SW Sask</div>
                               <div class="pdq-sub">Swift Current, Kindersley &amp; Maple Creek</div>
                             </td>
-                            <td class="mono num-col" data-label="#1 Canola"><div><strong>$16.44</strong><span class="pdq-sub">($725/t)</span></div></td>
+                            <td class="mono num-col num" data-label="#1 Canola"><div><strong>$16.44</strong><span class="pdq-sub">($725/t)</span></div></td>
                           </tr>
                         
                           <tr class="">
@@ -1690,7 +1690,7 @@
                               <div>NE Sask</div>
                               <div class="pdq-sub">Melfort, Tisdale &amp; Prince Albert</div>
                             </td>
-                            <td class="mono num-col" data-label="#1 Canola"><div><strong>$16.28</strong><span class="pdq-sub">($718/t)</span></div></td>
+                            <td class="mono num-col num" data-label="#1 Canola"><div><strong>$16.28</strong><span class="pdq-sub">($718/t)</span></div></td>
                           </tr>
                         
                           <tr class="">
@@ -1698,7 +1698,7 @@
                               <div>SE Sask</div>
                               <div class="pdq-sub">Regina, Moose Jaw, Weyburn &amp; Yorkton</div>
                             </td>
-                            <td class="mono num-col" data-label="#1 Canola"><div><strong>$16.54</strong><span class="pdq-sub">($729/t)</span></div></td>
+                            <td class="mono num-col num" data-label="#1 Canola"><div><strong>$16.54</strong><span class="pdq-sub">($729/t)</span></div></td>
                           </tr>
                         
                   </tbody>
@@ -1831,51 +1831,51 @@
                         </thead>
                         <tbody id="sls-weights-tbody">
         <tr>
-          <td data-label="Weight Class" class="num"><strong>300 lb</strong></td>
-          <td class="mono num-col" data-label="Steers ($/cwt)">$635 – $804</td>
-          <td class="mono num-col" data-label="Heifers ($/cwt)">$691 – $750</td>
+          <td data-label="Weight Class"><strong>300 lb</strong></td>
+          <td class="mono num-col num" data-label="Steers ($/cwt)">$635 – $804</td>
+          <td class="mono num-col num" data-label="Heifers ($/cwt)">$691 – $750</td>
         </tr>
       
         <tr>
-          <td data-label="Weight Class" class="num"><strong>400 lb</strong></td>
-          <td class="mono num-col" data-label="Steers ($/cwt)">$685 – $804</td>
-          <td class="mono num-col" data-label="Heifers ($/cwt)">$590 – $691</td>
+          <td data-label="Weight Class"><strong>400 lb</strong></td>
+          <td class="mono num-col num" data-label="Steers ($/cwt)">$685 – $804</td>
+          <td class="mono num-col num" data-label="Heifers ($/cwt)">$590 – $691</td>
         </tr>
       
         <tr>
-          <td data-label="Weight Class" class="num"><strong>500 lb</strong></td>
-          <td class="mono num-col" data-label="Steers ($/cwt)">$590 – $704</td>
-          <td class="mono num-col" data-label="Heifers ($/cwt)">$521 – $621</td>
+          <td data-label="Weight Class"><strong>500 lb</strong></td>
+          <td class="mono num-col num" data-label="Steers ($/cwt)">$590 – $704</td>
+          <td class="mono num-col num" data-label="Heifers ($/cwt)">$521 – $621</td>
         </tr>
       
         <tr>
-          <td data-label="Weight Class" class="num"><strong>600 lb</strong></td>
-          <td class="mono num-col" data-label="Steers ($/cwt)">$520 – $607</td>
-          <td class="mono num-col" data-label="Heifers ($/cwt)">$458 – $533</td>
+          <td data-label="Weight Class"><strong>600 lb</strong></td>
+          <td class="mono num-col num" data-label="Steers ($/cwt)">$520 – $607</td>
+          <td class="mono num-col num" data-label="Heifers ($/cwt)">$458 – $533</td>
         </tr>
       
         <tr>
-          <td data-label="Weight Class" class="num"><strong>700 lb</strong></td>
-          <td class="mono num-col" data-label="Steers ($/cwt)">$484 – $558</td>
-          <td class="mono num-col" data-label="Heifers ($/cwt)">$440 – $498</td>
+          <td data-label="Weight Class"><strong>700 lb</strong></td>
+          <td class="mono num-col num" data-label="Steers ($/cwt)">$484 – $558</td>
+          <td class="mono num-col num" data-label="Heifers ($/cwt)">$440 – $498</td>
         </tr>
       
         <tr>
-          <td data-label="Weight Class" class="num"><strong>800 lb</strong></td>
-          <td class="mono num-col" data-label="Steers ($/cwt)">$430 – $461</td>
-          <td class="mono num-col" data-label="Heifers ($/cwt)">$400 – $440</td>
+          <td data-label="Weight Class"><strong>800 lb</strong></td>
+          <td class="mono num-col num" data-label="Steers ($/cwt)">$430 – $461</td>
+          <td class="mono num-col num" data-label="Heifers ($/cwt)">$400 – $440</td>
         </tr>
       
         <tr>
-          <td data-label="Weight Class" class="num"><strong>900 lb</strong></td>
-          <td class="mono num-col" data-label="Steers ($/cwt)">$400 – $425</td>
-          <td class="mono num-col" data-label="Heifers ($/cwt)">$382 – $420</td>
+          <td data-label="Weight Class"><strong>900 lb</strong></td>
+          <td class="mono num-col num" data-label="Steers ($/cwt)">$400 – $425</td>
+          <td class="mono num-col num" data-label="Heifers ($/cwt)">$382 – $420</td>
         </tr>
       
         <tr>
-          <td data-label="Weight Class" class="num"><strong>1000 lb</strong></td>
-          <td class="mono num-col" data-label="Steers ($/cwt)">$360 – $385</td>
-          <td class="mono num-col" data-label="Heifers ($/cwt)">$379 – $398</td>
+          <td data-label="Weight Class"><strong>1000 lb</strong></td>
+          <td class="mono num-col num" data-label="Steers ($/cwt)">$360 – $385</td>
+          <td class="mono num-col num" data-label="Heifers ($/cwt)">$379 – $398</td>
         </tr>
       </tbody>
                       </table>
@@ -2181,7 +2181,7 @@
                 <tbody id="crops-tbody">
         <tr class="">
           <td data-label="Selected Product"><strong>Canola (#1 Canada)</strong></td>
-          <td class="mono" data-label="Verified Bid &amp; Source">
+          <td class="mono num" data-label="Verified Bid &amp; Source">
             <div class="active-unit-bench">$16.19–$16.54/bu · mid $16.36 (50 lb/bu)</div>
             <div>PDQ SK Spot $16.19–$16.54/bu ($714–$729/t) · May $16.75–$17.06 · Jul $16.89–$17.25</div>
             <div class="cred-meta"><span class="cred-tier tier-commission">Producer Commission Index</span><span class="cred-date">As of Dec 31, 2026</span><a class="source-link" href="https://www.producer.com/market-update/canadian-canola-cash-bids-dec-31/" target="_blank" rel="noopener noreferrer">PDQ / WP Dec 31 ↗</a></div>
@@ -2476,9 +2476,9 @@
               <strong>Urea (46-0-0)</strong>
               <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 25, 2026 (Dec 29 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/30/fertilizer-prices-mostly-lower-uan28" target="_blank" rel="noopener noreferrer">DTN Dec 30 ↗</a></div>
             </td>
-            <td class="mono" data-label="DTN U.S. Retail (USD)">$634 USD/st ($0.69 USD/lb N)</td>
+            <td class="mono num" data-label="DTN U.S. Retail (USD)">$634 USD/st ($0.69 USD/lb N)</td>
             <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,006 CAD/t (~$0.99 CAD/lb N)</strong></td>
-            <td data-label="YoY Trend"><span class="badge badge-success">+12% YoY (slightly lower MoM)</span></td>
+            <td data-label="YoY Trend" class="num"><span class="badge badge-success">+12% YoY (slightly lower MoM)</span></td>
             <td data-label="Winter / Spring Expectation">Down from $636 USD/st prior wk ($656 Nov); best dry-N benchmark before spring logistics tighten.</td>
           </tr>
         
@@ -2487,9 +2487,9 @@
               <strong>Anhydrous Ammonia (82-0-0)</strong>
               <div class="cred-meta"><span class="cred-tier tier-estimate">U.S. Retail Index (FX Est.)</span><span class="cred-date">As of Dec 25, 2026 (Dec 29 FX)</span><a class="source-link" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/30/fertilizer-prices-mostly-lower-uan28" target="_blank" rel="noopener noreferrer">DTN Dec 30 ↗</a></div>
             </td>
-            <td class="mono" data-label="DTN U.S. Retail (USD)">$1,003 USD/st ($0.61 USD/lb N)</td>
+            <td class="mono num" data-label="DTN U.S. Retail (USD)">$1,003 USD/st ($0.61 USD/lb N)</td>
             <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,591 CAD/t (~$0.88 CAD/lb N)</strong></td>
-            <td data-label="YoY Trend"><span class="badge badge-warning">+16% YoY (slightly lower MoM)</span></td>
+            <td data-label="YoY Trend" class="num"><span class="badge badge-warning">+16% YoY (slightly lower MoM)</span></td>
             <td data-label="Winter / Spring Expectation">Lowest $/lb N in DTN index ($0.61 USD / ~$0.88 CAD per lb N); down -$7 USD/st vs prior week.</td>
           </tr>
         
@@ -2500,7 +2500,7 @@
             </td>
             <td class="mono num" data-label="DTN U.S. Retail (USD)">$1,003 USD/ton</td>
             <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,591 CAD/t</strong></td>
-            <td data-label="YoY Trend"><span class="badge badge-error">+14% YoY (slightly lower MoM)</span></td>
+            <td data-label="YoY Trend" class="num"><span class="badge badge-error">+14% YoY (slightly lower MoM)</span></td>
             <td data-label="Winter / Spring Expectation">Remains tight on curtailed global runs (-$2 USD/st WoW); trim excess rates where soil-test P allows.</td>
           </tr>
         
@@ -2511,7 +2511,7 @@
             </td>
             <td class="mono num" data-label="DTN U.S. Retail (USD)">$937 USD/ton</td>
             <td class="mono" data-label="Est. SK CAD/t"><strong>~$1,487 CAD/t</strong></td>
-            <td data-label="YoY Trend"><span class="badge badge-warning">+8% YoY (slightly lower MoM)</span></td>
+            <td data-label="YoY Trend" class="num"><span class="badge badge-warning">+8% YoY (slightly lower MoM)</span></td>
             <td data-label="Winter / Spring Expectation">Down -$5 USD/st WoW; compare starter P banding vs. broadcast.</td>
           </tr>
         
@@ -2522,7 +2522,7 @@
             </td>
             <td class="mono num" data-label="DTN U.S. Retail (USD)">$507 USD/ton</td>
             <td class="mono" data-label="Est. SK CAD/t"><strong>~$804 CAD/t</strong></td>
-            <td data-label="YoY Trend"><span class="badge badge-neutral">+5% YoY (slightly lower MoM)</span></td>
+            <td data-label="YoY Trend" class="num"><span class="badge badge-neutral">+5% YoY (slightly lower MoM)</span></td>
             <td data-label="Winter / Spring Expectation">Most affordable major macronutrient; SK-mined supply remains steady.</td>
           </tr>
         
@@ -2533,7 +2533,7 @@
             </td>
             <td class="mono num" data-label="DTN U.S. Retail (USD)">$429 / $486 USD/st</td>
             <td class="mono" data-label="Est. SK CAD/t"><strong>~$681 / ~$771 CAD/t (~$1.10 CAD/lb N)</strong></td>
-            <td data-label="YoY Trend"><span class="badge badge-neutral">+5% / +4% YoY ($0.76–$0.77 USD/lb N)</span></td>
+            <td data-label="YoY Trend" class="num"><span class="badge badge-neutral">+5% / +4% YoY ($0.76–$0.77 USD/lb N)</span></td>
             <td data-label="Winter / Spring Expectation">Liquid N held steady-to-slightly firmer MoM; compare against Feb 3 SWEAP split-N rebate economics.</td>
           </tr>
         </tbody>
@@ -2718,7 +2718,7 @@
             <strong>BrettYoung 2027 Canola Early Book</strong>
             <div style="margin-top:4px;"><a class="source-link" href="https://brettyoung.ca/2027canola/" target="_blank" rel="noopener noreferrer">BrettYoung Early Book ↗</a></div>
           </td>
-          <td class="mono num" data-label="Window / Cutoff">Bonus 2 ends Mar 5, 2027</td>
+          <td class="mono" data-label="Window / Cutoff">Bonus 2 ends Mar 5, 2027</td>
           <td data-label="Offer &amp; Products">$25/bag (15–39 bags), $35/bag (40–79), $50/bag (80+) + draw for 3 × $5,000 Milwaukee tool vouchers (to Jun 30)</td>
           <td data-label="Buying Tip">Bonus 1 closed Nov 13; ask retailer about BY 6217TF special pricing before Bonus 2 closes Mar 5.</td>
         </tr>
@@ -2728,7 +2728,7 @@
             <strong>BASF Ag Rewards Western 2027</strong>
             <div style="margin-top:4px;"><a class="source-link" href="https://agriculture.basf.ca/west/programs/ag-rewards.html" target="_blank" rel="noopener noreferrer">BASF AgSolutions West ↗</a></div>
           </td>
-          <td class="mono num" data-label="Window / Cutoff">Opened Oct 1, 2026</td>
+          <td class="mono" data-label="Window / Cutoff">Opened Oct 1, 2026</td>
           <td data-label="Offer &amp; Products">Tiered grower rewards across qualifying BASF herbicides, fungicides &amp; seed treatments</td>
           <td data-label="Buying Tip">Run the BASF Reward Calculator and compare InVigor + chem stacking against generic actives.</td>
         </tr>
@@ -2738,7 +2738,7 @@
             <strong>Corteva Flex+ &amp; Range/Pasture</strong>
             <div style="margin-top:4px;"><a class="source-link" href="https://www.corteva.ca/en/offers/flex-rewards.html" target="_blank" rel="noopener noreferrer">Corteva Flex+ West ↗</a></div>
           </td>
-          <td class="mono num" data-label="Window / Cutoff">2027 Season Open</td>
+          <td class="mono" data-label="Window / Cutoff">2027 Season Open</td>
           <td data-label="Offer &amp; Products">Canola/corn/soy seed + crop protection stacking tiers; 8% rebate on $1,400+ Range &amp; Pasture products</td>
           <td data-label="Buying Tip">Don't overlook the 8% Range &amp; Pasture Partner rebate for cattle pasture brush/weed control (corteva.com/ca-en).</td>
         </tr>
@@ -3100,10 +3100,10 @@
             <strong>Rotary Combining (Class 6–10 + 30 ft Flex Header)</strong>
             <div style="margin-top:3px;"><a class="source-link" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide ↗</a></div>
           </td>
-          <td class="mono num" data-label="Brown / Low Rate">$44.79 / ac</td>
+          <td class="mono" data-label="Brown / Low Rate">$44.79 / ac</td>
           <td class="mono your-zone-col num" data-label="Dark Brown / Mid"><strong>$48.48 / ac</strong></td>
-          <td class="mono num" data-label="Black / High Rate">$54.83 / ac</td>
-          <td class="mono" style="white-space:nowrap;" data-label="Hourly Guide">$505.89 – $898.10 / hr + header</td>
+          <td class="mono" data-label="Black / High Rate">$54.83 / ac</td>
+          <td class="mono num" style="white-space:nowrap;" data-label="Hourly Guide">$505.89 – $898.10 / hr + header</td>
           <td data-label="Notes">Guide example: Class 8 ($684.79/hr) + flex hdr ($42.43/hr) @ 15 ac/hr = $48.48/ac.</td>
         </tr>
       
@@ -3112,10 +3112,10 @@
             <strong>Air Drill Seeding — Independent Openers (25–86 ft)</strong>
             <div style="margin-top:3px;"><a class="source-link" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide ↗</a></div>
           </td>
-          <td class="mono num" data-label="Brown / Low Rate">$33.84 / ac</td>
+          <td class="mono" data-label="Brown / Low Rate">$33.84 / ac</td>
           <td class="mono your-zone-col num" data-label="Dark Brown / Mid"><strong>$37.31 / ac</strong></td>
-          <td class="mono num" data-label="Black / High Rate">$43.82 / ac</td>
-          <td class="mono" style="white-space:nowrap;" data-label="Hourly Guide">$613.47 – $1,015.12 / hr</td>
+          <td class="mono" data-label="Black / High Rate">$43.82 / ac</td>
+          <td class="mono num" style="white-space:nowrap;" data-label="Hourly Guide">$613.47 – $1,015.12 / hr</td>
           <td data-label="Notes">Includes matching air cart &amp; 4WD tractor; 66–86 ft lowest/ac, 25–45 ft highest/ac.</td>
         </tr>
       
@@ -3124,10 +3124,10 @@
             <strong>Air Hoe Drill Seeding (27–72 ft + Cart + 4WD)</strong>
             <div style="margin-top:3px;"><a class="source-link" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide ↗</a></div>
           </td>
-          <td class="mono num" data-label="Brown / Low Rate">$31.98 / ac</td>
+          <td class="mono" data-label="Brown / Low Rate">$31.98 / ac</td>
           <td class="mono your-zone-col num" data-label="Dark Brown / Mid"><strong>$34.07 / ac</strong></td>
-          <td class="mono num" data-label="Black / High Rate">$36.16 / ac</td>
-          <td class="mono" style="white-space:nowrap;" data-label="Hourly Guide">$511.73 – $867.79 / hr</td>
+          <td class="mono" data-label="Black / High Rate">$36.16 / ac</td>
+          <td class="mono num" style="white-space:nowrap;" data-label="Hourly Guide">$511.73 – $867.79 / hr</td>
           <td data-label="Notes">Verify tractor HP/hydraulics match clay/Black soil draft before signing.</td>
         </tr>
       
@@ -3136,10 +3136,10 @@
             <strong>Air Disc Drill Seeding (30–70 ft + Cart + 4WD)</strong>
             <div style="margin-top:3px;"><a class="source-link" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide ↗</a></div>
           </td>
-          <td class="mono num" data-label="Brown / Low Rate">$35.11 / ac</td>
+          <td class="mono" data-label="Brown / Low Rate">$35.11 / ac</td>
           <td class="mono your-zone-col num" data-label="Dark Brown / Mid"><strong>$36.80 / ac</strong></td>
-          <td class="mono num" data-label="Black / High Rate">$38.49 / ac</td>
-          <td class="mono" style="white-space:nowrap;" data-label="Hourly Guide">$731.30 – $983.12 / hr</td>
+          <td class="mono" data-label="Black / High Rate">$38.49 / ac</td>
+          <td class="mono num" style="white-space:nowrap;" data-label="Hourly Guide">$731.30 – $983.12 / hr</td>
           <td data-label="Notes">Minimal disturbance seeding; adjust for stones &amp; wet residue.</td>
         </tr>
       
@@ -3148,10 +3148,10 @@
             <strong>High-Clearance Spraying (800–1,600 gal, 90–130 ft)</strong>
             <div style="margin-top:3px;"><a class="source-link" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide ↗</a></div>
           </td>
-          <td class="mono num" data-label="Brown / Low Rate">$9.34 / ac</td>
+          <td class="mono" data-label="Brown / Low Rate">$9.34 / ac</td>
           <td class="mono your-zone-col num" data-label="Dark Brown / Mid"><strong>$9.56 / ac</strong></td>
-          <td class="mono num" data-label="Black / High Rate">$9.78 / ac</td>
-          <td class="mono" style="white-space:nowrap;" data-label="Hourly Guide">$684.80 – $984.70 / hr</td>
+          <td class="mono" data-label="Black / High Rate">$9.78 / ac</td>
+          <td class="mono num" style="white-space:nowrap;" data-label="Hourly Guide">$684.80 – $984.70 / hr</td>
           <td data-label="Notes">Machine, fuel &amp; operator only (excludes chemical); commercial custom applicators run higher.</td>
         </tr>
       
@@ -3160,10 +3160,10 @@
             <strong>Self-Propelled Draper Swathing (25–40 ft)</strong>
             <div style="margin-top:3px;"><a class="source-link" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide ↗</a></div>
           </td>
-          <td class="mono num" data-label="Brown / Low Rate">$12.62 / ac</td>
+          <td class="mono" data-label="Brown / Low Rate">$12.62 / ac</td>
           <td class="mono your-zone-col num" data-label="Dark Brown / Mid"><strong>$13.27 / ac</strong></td>
-          <td class="mono num" data-label="Black / High Rate">$15.84 / ac</td>
-          <td class="mono" style="white-space:nowrap;" data-label="Hourly Guide">$205.98 – $264.94 / hr</td>
+          <td class="mono" data-label="Black / High Rate">$15.84 / ac</td>
+          <td class="mono num" style="white-space:nowrap;" data-label="Hourly Guide">$205.98 – $264.94 / hr</td>
           <td data-label="Notes">40 ft @ 21 ac/hr = $12.62/ac vs 25 ft @ 13 ac/hr = $15.84/ac.</td>
         </tr>
       
@@ -3184,10 +3184,10 @@
             <strong>Combine Header Bare Rental (Machine Only)</strong>
             <div style="margin-top:3px;"><a class="source-link" href="https://publications.saskatchewan.ca/#/products/76527" target="_blank" rel="noopener noreferrer">SK Rental Guide ↗</a></div>
           </td>
-          <td class="mono num" data-label="Brown / Low Rate">$20.38 / hr</td>
-          <td class="mono your-zone-col" data-label="Dark Brown / Mid"><strong>$42.43 – $74.97 / hr</strong></td>
-          <td class="mono num" data-label="Black / High Rate">$252.93 / hr</td>
-          <td class="mono" style="white-space:nowrap;" data-label="Hourly Guide">$20.38 – $252.93 / hr</td>
+          <td class="mono" data-label="Brown / Low Rate">$20.38 / hr</td>
+          <td class="mono your-zone-col num" data-label="Dark Brown / Mid"><strong>$42.43 – $74.97 / hr</strong></td>
+          <td class="mono" data-label="Black / High Rate">$252.93 / hr</td>
+          <td class="mono num" style="white-space:nowrap;" data-label="Hourly Guide">$20.38 – $252.93 / hr</td>
           <td data-label="Notes">30–35 ft rigid $20.38/hr · 30 ft flex $42.43/hr · 30 ft draper $74.97/hr · 12-row corn $252.93/hr.</td>
         </tr>
       </tbody>
@@ -3243,11 +3243,11 @@
             <strong>4WD &amp; Track Tractors (350–640 HP)</strong>
             <span class="price-sub">JD 9300–9RX 640 · Case IH Steiger · Versatile 620DT · NH T9</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$98,000</strong>
             <span class="price-sub">1998 JD 9300 · Avonlea</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$505,000</strong>
@@ -3259,7 +3259,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$925,000</strong>
             <span class="price-sub">2024 JD 9RX 640 · Maple Creek</span>
           </td>
@@ -3275,11 +3275,11 @@
             <strong>MFWD &amp; Utility/Loader Tractors (125–380 HP)</strong>
             <span class="price-sub">JD 6145M–8R 370 · Case IH Maxxum/Magnum · NH T8 · MF 6616</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$134,500</strong>
             <span class="price-sub">2014 MF 6616 · Swift Current</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$321,300</strong>
@@ -3291,7 +3291,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$780,000</strong>
             <span class="price-sub">2024 JD 8R 370 · Saskatoon</span>
           </td>
@@ -3307,11 +3307,11 @@
             <strong>Rotary Combines (Class 7–9)</strong>
             <span class="price-sub">JD S680–S7 900 · Case IH 8250/9250 · NH CR</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$155,000</strong>
             <span class="price-sub">2014 JD S680 · Assiniboia</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$442,400</strong>
@@ -3323,7 +3323,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$908,600</strong>
             <span class="price-sub">2025 JD S7 900 · Southey</span>
           </td>
@@ -3339,11 +3339,11 @@
             <strong>High-Clearance Self-Propelled Sprayers</strong>
             <span class="price-sub">JD 4730–616R · Case IH Patriot 4420/4450 (90–132 ft)</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$60,900</strong>
             <span class="price-sub">2010 Patriot 4420 · Swift Current</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$578,000</strong>
@@ -3355,7 +3355,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$1,053,800</strong>
             <span class="price-sub">2026 JD 616R · Swift Current</span>
           </td>
@@ -3371,11 +3371,11 @@
             <strong>Air Drills &amp; Seeding Systems (55–86 ft)</strong>
             <span class="price-sub">Bourgault 3320 / 3320QDA + 7700 Carts (200+ SK listings)</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$104,900</strong>
             <span class="price-sub">2013 Bourgault 3320 · Swift Current</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$281,900</strong>
@@ -3387,7 +3387,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$376,400</strong>
             <span class="price-sub">Bourgault 3320 76-ft pkg · Wynyard/Redvers</span>
           </td>
@@ -3403,11 +3403,11 @@
             <strong>Self-Propelled Swathers / Windrowers</strong>
             <span class="price-sub">MacDon 9352i/M100/M155 · JD W150/W170/W235</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$42,700</strong>
             <span class="price-sub">2005 MacDon 9352i · Moosomin</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$188,100</strong>
@@ -3419,7 +3419,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$430,200</strong>
             <span class="price-sub">2024 JD W170 · Humboldt</span>
           </td>
@@ -3435,11 +3435,11 @@
             <strong>Grain Carts (850–2,500 bu)</strong>
             <span class="price-sub">Brent 1282–2598 · Elmer's HM2000/2300 · Brandt XT · Unverferth</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$25,900</strong>
             <span class="price-sub">2009 Demco 850 · Emerald Park</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$160,500</strong>
@@ -3451,7 +3451,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$300,100</strong>
             <span class="price-sub">2024 Brent 2598 · Humboldt</span>
           </td>
@@ -3467,11 +3467,11 @@
             <strong>Round Balers (5×6 Pull-Type Net Wrap)</strong>
             <span class="price-sub">JD 560R/560M · Vermeer 605N · NH Roll-Belt 560</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$42,900</strong>
             <span class="price-sub">2018 NH Roll-Belt 560 · SK</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$63,200</strong>
@@ -3483,7 +3483,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$83,900</strong>
             <span class="price-sub">2023 JD 560M · Moosomin (ZR5 SP $209.7k)</span>
           </td>
@@ -3499,11 +3499,11 @@
             <strong>Bale Processors (Winter Feeding)</strong>
             <span class="price-sub">Highline CFR650/BP660/BP965 · Bale King 5200/5300 · Haybuster</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$9,500</strong>
             <span class="price-sub">2003 Haybuster 2650 · Paradise Hill</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$28,900</strong>
@@ -3515,7 +3515,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$63,500</strong>
             <span class="price-sub">2023 Highline BP 965 · Melfort</span>
           </td>
@@ -3531,11 +3531,11 @@
             <strong>Skid Steers (Cattle &amp; Yard Loaders)</strong>
             <span class="price-sub">JD 324G/330G/332G/333E · Bobcat S76</span>
           </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK Low">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK Low">
             <strong>$62,500</strong>
             <span class="price-sub">2016 JD 333E · Prince Albert</span>
           </td>
-          <td data-label="SK Avg &amp; Spread">
+          <td data-label="SK Avg &amp; Spread" class="num">
       <div class="range-bar-wrap">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
           <strong class="mono">$81,800</strong>
@@ -3547,7 +3547,7 @@
         </div>
       </div>
     </td>
-          <td class="mono" style="white-space:nowrap;" data-label="SK High">
+          <td class="mono num" style="white-space:nowrap;" data-label="SK High">
             <strong>$102,200</strong>
             <span class="price-sub">2025 Bobcat S76 · Maple Creek</span>
           </td>
@@ -3600,7 +3600,7 @@
             <div style="margin-top:3px;"><span class="badge badge-neutral">John Deere · Brandt</span></div>
             <span class="price-sub">Saskatoon · Prince Albert · Melfort · Watrous · Rosthern</span>
           </td>
-          <td data-label="Combines (CAD Range)">
+          <td data-label="Combines (CAD Range)" class="num">
             <strong class="mono">$43,000 – $945,000</strong>
             <span class="price-sub">2004 9760 STS ($43k) · 2010–11 9770/9870 ($94.9k–$98k) · 2009 T670 ($112k) · 2022–24 X9 1000 ($774k–$945k) in Saskatoon.</span>
           </td>
@@ -3623,7 +3623,7 @@
             <div style="margin-top:3px;"><span class="badge badge-neutral">John Deere · Bourgault · MacDon</span></div>
             <span class="price-sub">Swift Current · Yorkton · Humboldt · N. Battleford · Kindersley · Maple Creek · Wynyard · Kelvington · Kyle · Moosomin</span>
           </td>
-          <td data-label="Combines (CAD Range)">
+          <td data-label="Combines (CAD Range)" class="num">
             <strong class="mono">$188,200 – $854,000</strong>
             <span class="price-sub">2015 S690 Kelvington ($188.2k) · 2016 S680 Wynyard ($215.1k) · $461.8k–$854k Humboldt · 2023 Case IH 9250 Kyle ($648k).</span>
           </td>
@@ -3646,7 +3646,7 @@
             <div style="margin-top:3px;"><span class="badge badge-neutral">Case IH · New Holland · Bourgault</span></div>
             <span class="price-sub">Regina · Saskatoon · Swift Current · Weyburn · Radville · Estevan · Carlyle · Melfort · Humboldt · N. Battleford · PA · Assiniboia</span>
           </td>
-          <td data-label="Combines (CAD Range)">
+          <td data-label="Combines (CAD Range)" class="num">
             <strong class="mono">$134,900 – $750,000</strong>
             <span class="price-sub">2016 S690 Carlyle ($134.9k) · 2021–23 Case IH 8250/9250 ($337k–$611.9k) · 2020–25 NH CR8.90/CR9.90 ($390k–$750k).</span>
           </td>
@@ -3669,7 +3669,7 @@
             <div style="margin-top:3px;"><span class="badge badge-neutral">Case IH · New Holland</span></div>
             <span class="price-sub">Saskatoon · Kindersley · Outlook · Preeceville · Shaunavon · Unity · Yorkton · Moosomin</span>
           </td>
-          <td data-label="Combines (CAD Range)">
+          <td data-label="Combines (CAD Range)" class="num">
             <strong class="mono">$430,700 – $812,700</strong>
             <span class="price-sub">2023 Case IH 8250 Kindersley ($673.4k) · 2024–25 NH CR8.90 ($706.2k–$800k) · Featured SK harvest iron $430.7k–$812.7k.</span>
           </td>
@@ -3692,7 +3692,7 @@
             <div style="margin-top:3px;"><span class="badge badge-neutral">Case IH · Bourgault · MacDon</span></div>
             <span class="price-sub">Regina · Moose Jaw · Assiniboia · Davidson · Raymore · Watrous · Weyburn · Windthorst · Chamberlin</span>
           </td>
-          <td data-label="Combines (CAD Range)">
+          <td data-label="Combines (CAD Range)" class="num">
             <strong class="mono">$335,500 – $479,000+</strong>
             <span class="price-sub">2019 Case IH 9250 Watrous ($335.5k) · 2021 Case IH 9250 Watrous ($479k) · 2026 Case IH 8260 (Call Regina).</span>
           </td>
@@ -3715,7 +3715,7 @@
             <div style="margin-top:3px;"><span class="badge badge-neutral">John Deere · Bourgault · Agrifac</span></div>
             <span class="price-sub">Rosetown · Biggar · Central Butte · Davidson · Elrose · Outlook</span>
           </td>
-          <td data-label="Combines (CAD Range)">
+          <td data-label="Combines (CAD Range)" class="num">
             <strong class="mono">$289,600 – $723,100</strong>
             <span class="price-sub">Deep West-Central S780 pool: 2018–21 JD S780 Rosetown ($289.6k–$485.3k) · 2022 S780 ($498.7k–$530.9k) · 2024 S780 ($702.5k–$723.1k).</span>
           </td>
@@ -3738,7 +3738,7 @@
             <div style="margin-top:3px;"><span class="badge badge-neutral">CLAAS · Horsch · MacDon</span></div>
             <span class="price-sub">Emerald Park (Regina) · Saskatoon · Swift Current · Yorkton · Kindersley</span>
           </td>
-          <td data-label="Combines (CAD Range)">
+          <td data-label="Combines (CAD Range)" class="num">
             <strong class="mono">$600,000 – $1,050,000</strong>
             <span class="price-sub">2020–21 CLAAS LEXION 8700TT ($600k–$645k) · 2022–24 LEXION 8700TT ($700k–$985k) · 2025 8700TT ($1,050k).</span>
           </td>
@@ -3909,7 +3909,7 @@
                   </thead>
                   <tbody id="deadlines-tbody">
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Dec 31, 2026</td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Dec 31, 2026</td>
             <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-error">Passed</span></td>
             <td data-label="Program">
               <strong>SCIC Crop Insurance Premiums &amp; Claims + Tax Year-End</strong>
@@ -3920,7 +3920,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Jan 12–14, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-error">11 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-error">11 days</span></td>
             <td data-label="Program">
               <strong>Sask Crops Forum (FREE Producers) &amp; Crop Production Show</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskcrops.com/" target="_blank" rel="noopener noreferrer">SaskCrops &amp; CPS ↗</a></div>
@@ -3929,8 +3929,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Jan 26, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-error">25 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Jan 26, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-error">25 days</span></td>
             <td data-label="Program">
               <strong>Saskatchewan Cattle Association AGM &amp; Beef Tech Breakfast</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskbeef.com/" target="_blank" rel="noopener noreferrer">SCA Events ↗</a></div>
@@ -3939,8 +3939,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Feb 3, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">33 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Feb 3, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">33 days</span></td>
             <td data-label="Program">
               <strong>SWEAP / OFCAF Intake Reopens (SK Watersheds)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://saskwatersheds.ca/programs/" target="_blank" rel="noopener noreferrer">SWEAP Portal ↗</a></div>
@@ -3950,7 +3950,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Feb – mid-June 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">45 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">45 days</span></td>
             <td data-label="Program">
               <strong>SCIC <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Calf Seasonal Window</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC LPI ↗</a></div>
@@ -3959,8 +3959,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Mar 5, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">63 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Mar 5, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">63 days</span></td>
             <td data-label="Program">
               <strong>BrettYoung Canola Early Book Bonus 2</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://brettyoung.ca/2027canola/" target="_blank" rel="noopener noreferrer">BrettYoung ↗</a></div>
@@ -3969,8 +3969,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Mar 12, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">70 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Mar 12, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">70 days</span></td>
             <td data-label="Program">
               <strong>BayerValue West Early Book Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.cropscience.bayer.ca/rewards/bayervalue" target="_blank" rel="noopener noreferrer">BayerValue ↗</a></div>
@@ -3979,8 +3979,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Mar 31, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">89 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Mar 31, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">89 days</span></td>
             <td data-label="Program">
               <strong>SCIC Crop Insurance Contract Change Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Crop Ins. ↗</a></div>
@@ -3989,8 +3989,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Apr 1, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-warning">90 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Apr 1, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">90 days</span></td>
             <td data-label="Program">
               <strong>Federal Fuel Excise Relief Expiry &amp; 2027 APP Opening</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.ccga.ca/cash-advance/dates-and-deadlines" target="_blank" rel="noopener noreferrer">CCGA APP · SK Tax ↗</a></div>
@@ -3999,8 +3999,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Apr 30, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">119 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Apr 30, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">119 days</span></td>
             <td data-label="Program">
               <strong>2027 AgriStability Enrolment + FRWIP Dam Pre-Approval</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC / FRWIP ↗</a></div>
@@ -4010,7 +4010,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">May 15–31, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">150 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">150 days</span></td>
             <td data-label="Program">
               <strong>SCIC Bee (15), Camelina/Chickpea (21), Corn (30), Contract Price Option (31)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Contracts ↗</a></div>
@@ -4020,7 +4020,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Jun 20 &amp; Jun 25, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">175 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">175 days</span></td>
             <td data-label="Program">
               <strong>SCIC Final Seeding (Jun 20) &amp; Seeded Acreage Report (Jun 25)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Acreage ↗</a></div>
@@ -4029,8 +4029,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Jun 30, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">180 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Jun 30, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">180 days</span></td>
             <td data-label="Program">
               <strong>2026 AgriStability &amp; AgriInvest Statement A (No Penalty)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC AgriStability ↗</a></div>
@@ -4039,8 +4039,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Sep 30, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">272 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Sep 30, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">272 days</span></td>
             <td data-label="Program">
               <strong>SCIC Forage Report + Final 2026 AgriStability + Syngenta Reg</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC · Syngenta ↗</a></div>
@@ -4049,8 +4049,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Nov 15, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">318 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Nov 15, 2027</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">318 days</span></td>
             <td data-label="Program">
               <strong>SCIC Harvest Production Declaration &amp; Fall Seeded Report</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Harvest ↗</a></div>
@@ -4059,8 +4059,8 @@
           </tr>
         
           <tr class="">
-            <td class="mono num" style="white-space:nowrap;" data-label="Date">Feb 1, 2028</td>
-            <td style="white-space:nowrap;" data-label="Countdown" class="num"><span class="badge badge-neutral">396 days</span></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">Feb 1, 2028</td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">396 days</span></td>
             <td data-label="Program">
               <strong>Sustainable CAP Final Rebate Claim Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers" target="_blank" rel="noopener noreferrer">SK CAP Programs ↗</a></div>
@@ -4165,7 +4165,7 @@
               <strong>SWEAP / OFCAF (Watersheds)</strong>
               <div style="margin-top:4px;"><a class="source-link" href="https://saskwatersheds.ca/programs/" target="_blank" rel="noopener noreferrer">SWEAP Portal ↗</a></div>
             </td>
-            <td data-label="Status" class="num"><span class="badge badge-warning">Reopens Feb 3, 2027</span></td>
+            <td data-label="Status"><span class="badge badge-warning">Reopens Feb 3, 2027</span></td>
             <td data-label="Benefit / Cost-Share">Cost-share (up to 85% OFCAF) on split-N application equipment, soil testing/mapping &amp; cover crops</td>
             <td data-label="Key Rule / Deadline">Prepare equipment quotes and agronomy plans in January for the Feb 3 reopening.</td>
           </tr>
@@ -4175,7 +4175,7 @@
               <strong>AgriStability &amp; AgriInvest</strong>
               <div style="margin-top:4px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agriinvest" target="_blank" rel="noopener noreferrer">AAFC Programs ↗</a></div>
             </td>
-            <td data-label="Status" class="num"><span class="badge badge-success">2026/27 Cycle</span></td>
+            <td data-label="Status"><span class="badge badge-success">2026/27 Cycle</span></td>
             <td data-label="Benefit / Cost-Share">Whole-farm margin protection (AgriStability) + 1% matching savings up to $10,000/yr (AgriInvest)</td>
             <td data-label="Key Rule / Deadline">AgriInvest match &amp; SK CAP programs require the free online Agri-Environmental Risk Assessment.</td>
           </tr>
@@ -6288,6 +6288,6 @@
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
   <script src="./app.js?v=2026-12-28-de19484a"></script>
   <script src="./lib/baler-ai.js?v=2026-12-28-6ea8aff4"></script>
-  <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
+  <script src="./modern-prairie.js?v=2026-12-28-30568d10" defer></script>
 </body>
 </html>

@@ -40,25 +40,93 @@ function shouldConvertTable(table) {
 
 function applyTableLabels(table) {
   if (!shouldConvertTable(table)) return;
-  const headerEls = Array.from(table.querySelectorAll("thead th"));
-  const headers = headerEls.map((th) => th.textContent.replace(/\s+/g, " ").trim());
+  const theadRows = Array.from(table.querySelectorAll("thead tr"));
+  if (!theadRows.length) return;
+
+  // Resolve leaf header elements 1-to-1 with data columns (handles single-row and 2-row thead)
+  let leafHeaders = [];
+  if (theadRows.length === 1) {
+    leafHeaders = Array.from(theadRows[0].querySelectorAll("th"));
+  } else {
+    const firstRowThs = Array.from(theadRows[0].querySelectorAll("th"));
+    const lastRowThs = Array.from(theadRows[theadRows.length - 1].querySelectorAll("th"));
+    let lastIdx = 0;
+    firstRowThs.forEach((th) => {
+      const rs = Number(th.getAttribute("rowspan")) || 1;
+      const cs = Number(th.getAttribute("colspan")) || 1;
+      if (rs > 1) {
+        for (let k = 0; k < cs; k += 1) leafHeaders.push(th);
+      } else {
+        for (let k = 0; k < cs; k += 1) {
+          if (lastRowThs[lastIdx]) leafHeaders.push(lastRowThs[lastIdx]);
+          lastIdx += 1;
+        }
+      }
+    });
+  }
+  const headers = leafHeaders.map((th) => (th ? th.textContent.replace(/\s+/g, " ").trim() : ""));
   if (!headers.length) return;
 
   table.classList.add("bt-responsive-table");
-  table.querySelectorAll("tbody tr").forEach((row) => {
+  const bodyRows = Array.from(table.querySelectorAll("tbody tr")).filter((row) => {
     const cells = row.querySelectorAll("td");
-    // Skip full-width colspan notice rows
-    if (cells.length === 1 && cells[0].hasAttribute("colspan")) return;
-    cells.forEach((cell, index) => {
+    return !(cells.length === 1 && cells[0].hasAttribute("colspan"));
+  });
+
+  // Always apply mobile data-labels
+  bodyRows.forEach((row) => {
+    row.querySelectorAll("td").forEach((cell, index) => {
       if (headers[index]) {
         cell.setAttribute("data-label", headers[index]);
       }
-      const val = cell.textContent.trim();
-      if (/^[\$\+\-\d\.,%\s\/a-zA-Z]+$/.test(val) && /[\$\d%]/.test(val) && val.length <= 24) {
-        cell.classList.add("num");
-      }
     });
   });
+
+  // .equip-table has dedicated CSS alignment rules — do not auto-tag .num
+  if (table.classList.contains("equip-table")) return;
+
+  // Column-level numeric alignment so TH and every TD/tfoot cell in a column match
+  const footRows = Array.from(table.querySelectorAll("tfoot tr"));
+  const colCount = headers.length;
+  const placeholderRe = /^(?:—|-|–|N\/A)$/i;
+  const numericStartRe = /^[\+\-]?\s*\$?\s*\d/;
+
+  for (let colIdx = 0; colIdx < colCount; colIdx += 1) {
+    const th = leafHeaders[colIdx];
+    const colCells = [];
+    bodyRows.forEach((row) => {
+      const c = row.children[colIdx];
+      if (c && c.tagName === "TD") colCells.push(c);
+    });
+    const footCells = [];
+    footRows.forEach((row) => {
+      const c = row.children[colIdx];
+      if (c && (c.tagName === "TD" || c.tagName === "TH")) footCells.push(c);
+    });
+
+    if (colIdx === 0) {
+      if (th) th.classList.remove("num");
+      colCells.forEach((c) => c.classList.remove("num"));
+      footCells.forEach((c) => c.classList.remove("num"));
+      continue;
+    }
+
+    let nonEmptyCount = 0;
+    let numCount = 0;
+    let placeholderCount = 0;
+    colCells.forEach((c) => {
+      const val = c.textContent.trim();
+      if (!val) return;
+      nonEmptyCount += 1;
+      if (placeholderRe.test(val)) placeholderCount += 1;
+      else if (numericStartRe.test(val)) numCount += 1;
+    });
+
+    const isNumericCol = nonEmptyCount > 0 && numCount > 0 && (numCount + placeholderCount === nonEmptyCount);
+    if (th) th.classList.toggle("num", isNumericCol);
+    colCells.forEach((c) => c.classList.toggle("num", isNumericCol));
+    footCells.forEach((c) => c.classList.toggle("num", isNumericCol));
+  }
 }
 
 function initResponsiveTables() {
