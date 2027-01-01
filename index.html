@@ -77,7 +77,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
   <link rel="stylesheet" href="./styles.css?v=2026-12-28-af8d0b8e" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-4bdf152a" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-9541f15c" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -5513,45 +5513,98 @@
         </div>
       </section>
 
-      <!-- Page: Crop Intelligence (Phase 7) -->
+      <!-- Page: Crop Intelligence (Agronomy Desk) -->
       <section id="crop-intelligence" class="section-block page-view" data-page="crop-intelligence">
-        <div class="container" style="display:flex;flex-direction:column;gap:18px;">
+        <div class="container" style="display:flex;flex-direction:column;gap:16px;">
           <div class="panel">
             <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:10px;">
               <div>
-                <h2 style="margin:0;">Saskatchewan Crop Intelligence &amp; Agronomy Outlook</h2>
-                <p class="section-sub" style="margin:2px 0 0;">Saved farm locations, Growing Degree Days (Base 5&deg;C), seasonal precipitation &amp; soil moisture summaries.</p>
+                <h2 style="margin:0;">Saskatchewan Crop Intelligence &amp; Agronomy Desk</h2>
+                <p class="section-sub" style="margin:2px 0 0;">Live climate &amp; spray windows, 392 SaskSeed varieties, 64 herbicide recropping checks, scouting desk, seeding calculator &amp; rotation audit.</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <a href="#weather" class="btn btn-sm">Open 4-Hr Radar &rarr;</a>
-                <button type="button" id="bai-crop-ask-ai" class="bai-btn-teal">Ask Baler AI Weather Impact</button>
+                <button type="button" id="bai-crop-ask-ai" class="bai-btn-teal">Ask Baler AI Agronomy</button>
               </div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
               <div id="bai-crop-loc-chips" class="bai-loc-chips"></div>
               <form id="bai-crop-loc-form" style="display:flex;gap:6px;">
                 <input id="bai-crop-loc-input" type="text" class="sticky-select" placeholder="Add SK Town / RM..." aria-label="Add farm location" />
                 <button type="submit" class="btn btn-sm btn-primary">+ Save Location</button>
               </form>
             </div>
+            <div id="bai-crop-profile-strip" class="bai-crop-profile-strip" aria-live="polite"></div>
+            <div class="bai-eco-tabs bai-crop-tabs" role="tablist" aria-label="Crop intelligence tools" style="margin-top:12px;">
+              <button type="button" class="bai-eco-tab is-active" data-crop-tab="climate" role="tab" aria-selected="true">A. Climate, GDD &amp; Spray</button>
+              <button type="button" class="bai-eco-tab" data-crop-tab="varieties" role="tab" aria-selected="false">B. SaskSeed Varieties</button>
+              <button type="button" class="bai-eco-tab" data-crop-tab="recropping" role="tab" aria-selected="false">C. Herbicide Carryover</button>
+              <button type="button" class="bai-eco-tab" data-crop-tab="pests" role="tab" aria-selected="false">D. Pests &amp; Scouting</button>
+              <button type="button" class="bai-eco-tab" data-crop-tab="seeding" role="tab" aria-selected="false">E. Seeding Rate Calc</button>
+              <button type="button" class="bai-eco-tab" data-crop-tab="rotation" role="tab" aria-selected="false">F. Rotation Health</button>
+            </div>
           </div>
 
-          <div class="bai-report-grid">
-            <article class="panel">
-              <h3 style="margin:0 0 10px;">Growing Degree Days (Base 5&deg;C) &mdash; SK Seasonal Tracker</h3>
-              <div id="bai-gdd-chart"></div>
-            </article>
-            <article class="panel">
-              <h3 style="margin:0 0 10px;">Soil Moisture, Precipitation &amp; Crop Development</h3>
-              <ul class="bai-clean-list">
-                <li><strong>Precipitation &amp; Snowpack:</strong> Dec 21&ndash;22 ECCC storm delivered 15&ndash;30 cm snowpack across Central &amp; Southern SK, aiding winter wheat insulation and spring runoff recharge.</li>
-                <li><strong>AAFC Soil Moisture Monitor:</strong> Verify latest AAFC Canadian Drought Monitor maps before locking 2027 seeding fertilizer rates in Brown vs Black soil zones.</li>
-                <li><strong>Crop Development Stage:</strong> Winter dormancy (Dec 2026). Pre-seeding soil test review and seed germination/vigour checks recommended before March 2027.</li>
-              </ul>
-              <div class="bai-note-box" style="border-left-color:#DC2626;background:#FEF2F2;">
-                <strong>Health Canada PMRA Crop Protection Policy:</strong> Baler AI never generates definitive agronomic diagnoses from incomplete field data and never invents chemical application rates or tank-mix directions. Always follow <a href="https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php" target="_blank" rel="noopener noreferrer">Health Canada PMRA Registered Labels &#8599;</a>, the <a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection" target="_blank" rel="noopener noreferrer">SK Guide to Crop Protection &#8599;</a>, and a qualified Saskatchewan agronomist.
+          <!-- Tab A: Climate, GDD & 7-Day Spray Window -->
+          <div class="bai-crop-pane" data-crop-pane="climate" role="tabpanel">
+            <div id="bai-agronomy-live-agro"></div>
+            <div class="bai-report-grid" style="margin-top:14px;">
+              <article class="panel">
+                <h3 style="margin:0 0 10px;">Growing Degree Days (Base 5&deg;C) &amp; Crop Milestones</h3>
+                <div id="bai-gdd-chart"></div>
+              </article>
+              <article class="panel">
+                <h3 style="margin:0 0 10px;">Soil Moisture, Land Profile &amp; Seasonal Status</h3>
+                <div id="bai-crop-soil-dynamic"></div>
+              </article>
+            </div>
+            <div class="panel" style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h3 style="margin:0;">7-Day Spray Window Advisor (Delta-T, Wind &amp; Washoff)</h3>
+                  <p class="section-sub" style="margin:2px 0 0;font-size:12px;">Evaluated from ECCC GEM seamless forecast — Delta-T target 2&ndash;8&deg;C, wind &lt; 15 km/h (max &lt; 20 km/h), low rain risk.</p>
+                </div>
               </div>
-            </article>
+              <div id="bai-crop-spray-window"></div>
+            </div>
+            <div class="bai-pmra-banner" style="margin-top:14px;" role="note">
+              <strong>Health Canada PMRA Crop Protection Policy:</strong> Baler AI never generates definitive agronomic diagnoses from incomplete field data and never invents chemical application rates or tank-mix directions. Always follow <a href="https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php" target="_blank" rel="noopener noreferrer">Health Canada PMRA Registered Labels &#8599;</a>, the <a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection" target="_blank" rel="noopener noreferrer">SK Guide to Crop Protection &#8599;</a>, and a qualified Saskatchewan agronomist.
+            </div>
+          </div>
+
+          <!-- Tab B: SaskSeed 2026 Variety Selector -->
+          <div class="bai-crop-pane hidden" data-crop-pane="varieties" role="tabpanel">
+            <div class="panel">
+              <div id="bai-crop-varieties-host" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Tab C: Herbicide Recropping & Carryover Checker -->
+          <div class="bai-crop-pane hidden" data-crop-pane="recropping" role="tabpanel">
+            <div class="panel">
+              <div id="bai-crop-recropping-host" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Tab D: SK Pest, Disease & Weed Scouting Desk -->
+          <div class="bai-crop-pane hidden" data-crop-pane="pests" role="tabpanel">
+            <div class="panel">
+              <div id="bai-crop-pests-host" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Tab E: Seeding Rate & Target Stand Calculator -->
+          <div class="bai-crop-pane hidden" data-crop-pane="seeding" role="tabpanel">
+            <div class="panel">
+              <div id="bai-crop-seeding-host" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Tab F: Rotation Disease-Break Audit -->
+          <div class="bai-crop-pane hidden" data-crop-pane="rotation" role="tabpanel">
+            <div class="panel">
+              <div id="bai-crop-rotation-host" aria-live="polite"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -6285,12 +6338,12 @@
   <aside id="bai-global-profile-peek" class="bai-ai-profile-peek bai-global-profile-peek hidden" aria-label="Live Farm Profile Panel"></aside>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-28-0c1d1f37"></script>
+  <script src="./lib/economics.js?v=2026-12-28-5a953e00"></script>
   <script src="./lib/market-adapters.js?v=2026-12-28-9b23c02f"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
   <script src="./app.js?v=2026-12-28-de19484a"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-ff0cf6c7"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-41bf3ddb"></script>
   <script src="./modern-prairie.js?v=2026-12-28-30568d10" defer></script>
 </body>
 </html>

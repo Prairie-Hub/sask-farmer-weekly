@@ -130,14 +130,14 @@
   }
 
   const SPECIALTY_SPECIES_DEFAULTS = {
-    goats: { species: 'Goats', hayLbPerDay: 3.8, barleyLbPerDay: 0.8, vetMineralPerHead: 14, yardagePerHead: 12, pastureCostPerHead: 12, truckingPerSold: 12, marketLb: 3.45, heavyMarketLb: 3.05, breedingFemaleHd: 310, breedingMaleHd: 420, source: 'Beaver Hill / Johnstone SK', saleDate: 'Dec 21, 2026' },
-    sheep: { species: 'Sheep', hayLbPerDay: 4.0, barleyLbPerDay: 0.9, vetMineralPerHead: 14, yardagePerHead: 12, pastureCostPerHead: 12, truckingPerSold: 12, marketLb: 3.05, heavyMarketLb: 2.78, breedingFemaleHd: 265, breedingMaleHd: 450, source: 'Beaver Hill / Johnstone SK', saleDate: 'Dec 21, 2026' },
-    hogs: { species: 'Hogs', hayLbPerDay: 0, barleyLbPerDay: 5.5, vetMineralPerHead: 12, yardagePerHead: 18, pastureCostPerHead: 0, truckingPerSold: 10, marketLb: 0.85, heavyMarketLb: 0.85, breedingFemaleHd: 420, breedingMaleHd: 650, source: 'Sask Pork / AAFC Western', saleDate: 'Dec 2026' },
-    bison: { species: 'Bison', hayLbPerDay: 24, barleyLbPerDay: 2.0, vetMineralPerHead: 38, yardagePerHead: 45, pastureCostPerHead: 110, truckingPerSold: 55, marketLb: 2.18, heavyMarketLb: 2.18, breedingFemaleHd: 2600, breedingMaleHd: 3800, source: 'Canadian Bison Assoc.', saleDate: 'Dec 2026' },
-    ostriches: { species: 'Ostriches', hayLbPerDay: 4.0, barleyLbPerDay: 2.5, vetMineralPerHead: 22, yardagePerHead: 30, pastureCostPerHead: 25, truckingPerSold: 35, marketLb: 5.23, heavyMarketLb: 5.23, breedingFemaleHd: 1150, breedingMaleHd: 1250, source: 'SK Direct-Market Ref', saleDate: 'Q4 2026' },
-    alpacas: { species: 'Alpacas', hayLbPerDay: 3.5, barleyLbPerDay: 0.5, vetMineralPerHead: 25, yardagePerHead: 22, pastureCostPerHead: 20, truckingPerSold: 25, marketLb: 4.64, heavyMarketLb: 4.64, breedingFemaleHd: 650, breedingMaleHd: 750, source: 'SK Exotic / Direct Ref', saleDate: 'Q4 2026' },
-    poultry: { species: 'Poultry', hayLbPerDay: 0, barleyLbPerDay: 0.25, vetMineralPerHead: 2, yardagePerHead: 2, pastureCostPerHead: 0, truckingPerSold: 2, marketLb: 3.00, heavyMarketLb: 3.00, breedingFemaleHd: 18, breedingMaleHd: 18, source: 'SK Small-Flock Ref', saleDate: 'Q4 2026' },
-    horses: { species: 'Horses', hayLbPerDay: 24, barleyLbPerDay: 2.0, vetMineralPerHead: 65, yardagePerHead: 95, pastureCostPerHead: 140, truckingPerSold: 65, marketLb: 2.55, heavyMarketLb: 2.55, breedingFemaleHd: 2800, breedingMaleHd: 3200, source: 'Johnstone Horse Ref', saleDate: 'Q4 2026' },
+    goats: { species: 'Goats', hayLbPerDay: 3.8, barleyLbPerDay: 0.8, vetMineralPerHead: 14, yardagePerHead: 12, labourRepairsPerHead: 22, pastureCostPerHead: 12, truckingPerSold: 12, marketLb: 3.45, heavyMarketLb: 3.05, breedingFemaleHd: 310, breedingMaleHd: 420, source: 'Beaver Hill / Johnstone SK', saleDate: 'Dec 21, 2026' },
+    sheep: { species: 'Sheep', hayLbPerDay: 4.0, barleyLbPerDay: 0.9, vetMineralPerHead: 14, yardagePerHead: 12, labourRepairsPerHead: 22, pastureCostPerHead: 12, truckingPerSold: 12, marketLb: 3.05, heavyMarketLb: 2.78, breedingFemaleHd: 265, breedingMaleHd: 450, source: 'Beaver Hill / Johnstone SK', saleDate: 'Dec 21, 2026' },
+    hogs: { species: 'Hogs', hayLbPerDay: 0, barleyLbPerDay: 5.5, vetMineralPerHead: 12, yardagePerHead: 18, labourRepairsPerHead: 18, pastureCostPerHead: 0, truckingPerSold: 10, marketLb: 0.85, heavyMarketLb: 0.85, breedingFemaleHd: 420, breedingMaleHd: 650, source: 'Sask Pork / AAFC Western', saleDate: 'Dec 2026' },
+    bison: { species: 'Bison', hayLbPerDay: 24, barleyLbPerDay: 2.0, vetMineralPerHead: 38, yardagePerHead: 45, labourRepairsPerHead: 75, pastureCostPerHead: 110, truckingPerSold: 55, marketLb: 2.18, heavyMarketLb: 2.18, breedingFemaleHd: 2600, breedingMaleHd: 3800, source: 'Canadian Bison Assoc.', saleDate: 'Dec 2026' },
+    ostriches: { species: 'Ostriches', hayLbPerDay: 4.0, barleyLbPerDay: 2.5, vetMineralPerHead: 22, yardagePerHead: 30, labourRepairsPerHead: 35, pastureCostPerHead: 25, truckingPerSold: 35, marketLb: 5.23, heavyMarketLb: 5.23, breedingFemaleHd: 1150, breedingMaleHd: 1250, source: 'SK Direct-Market Ref', saleDate: 'Q4 2026' },
+    alpacas: { species: 'Alpacas', hayLbPerDay: 3.5, barleyLbPerDay: 0.5, vetMineralPerHead: 25, yardagePerHead: 22, labourRepairsPerHead: 28, pastureCostPerHead: 20, truckingPerSold: 25, marketLb: 4.64, heavyMarketLb: 4.64, breedingFemaleHd: 650, breedingMaleHd: 750, source: 'SK Exotic / Direct Ref', saleDate: 'Q4 2026' },
+    poultry: { species: 'Poultry', hayLbPerDay: 0, barleyLbPerDay: 0.25, vetMineralPerHead: 2, yardagePerHead: 2, labourRepairsPerHead: 3, pastureCostPerHead: 0, truckingPerSold: 2, marketLb: 3.00, heavyMarketLb: 3.00, breedingFemaleHd: 18, breedingMaleHd: 18, source: 'SK Small-Flock Ref', saleDate: 'Q4 2026' },
+    horses: { species: 'Horses', hayLbPerDay: 24, barleyLbPerDay: 2.0, vetMineralPerHead: 65, yardagePerHead: 95, labourRepairsPerHead: 120, pastureCostPerHead: 140, truckingPerSold: 65, marketLb: 2.55, heavyMarketLb: 2.55, breedingFemaleHd: 2800, breedingMaleHd: 3200, source: 'Johnstone Horse Ref', saleDate: 'Q4 2026' },
   };
 
   function resolveSpecialtyKey(species, name = '') {
@@ -209,6 +209,7 @@
           barleyLbPerDay: def.barleyLbPerDay,
           vetMineralPerHead: def.vetMineralPerHead,
           yardagePerHead: def.yardagePerHead,
+          labourRepairsPerHead: def.labourRepairsPerHead,
           pastureCostPerHead: def.pastureCostPerHead,
           truckingPerSold: def.truckingPerSold,
         },
@@ -234,6 +235,7 @@
         barleyLbPerDay: def.barleyLbPerDay,
         vetMineralPerHead: def.vetMineralPerHead,
         yardagePerHead: def.yardagePerHead,
+        labourRepairsPerHead: def.labourRepairsPerHead,
         pastureCostPerHead: def.pastureCostPerHead,
         truckingPerSold: def.truckingPerSold,
       },
@@ -400,6 +402,7 @@
       barleyLbPerDay: 0,
       vetMineralPerHead: 95,
       yardagePerHead: 90,
+      labourRepairsPerHead: 85,
       pastureCostPerHead: 95,
       assetValuePerHead: 3250,
     },
@@ -419,6 +422,7 @@
       barleyLbPerDay: 0,
       vetMineralPerHead: 22,
       yardagePerHead: 15,
+      labourRepairsPerHead: 18,
       pastureCostPerHead: 0,
       assetValuePerHead: null,
     },
@@ -438,6 +442,7 @@
       barleyLbPerDay: 2,
       vetMineralPerHead: 120,
       yardagePerHead: 110,
+      labourRepairsPerHead: 95,
       pastureCostPerHead: 115,
       assetValuePerHead: 6800,
     },
@@ -457,6 +462,7 @@
       barleyLbPerDay: 4,
       vetMineralPerHead: 65,
       yardagePerHead: 70,
+      labourRepairsPerHead: 65,
       pastureCostPerHead: 75,
       assetValuePerHead: 2950,
     },
@@ -476,6 +482,7 @@
       barleyLbPerDay: 7.5,
       vetMineralPerHead: 32,
       yardagePerHead: 95,
+      labourRepairsPerHead: 55,
       pastureCostPerHead: 0,
       purchaseWeightLb: 560,
       assetValuePerHead: null,
@@ -496,6 +503,7 @@
       barleyLbPerDay: 20,
       vetMineralPerHead: 35,
       yardagePerHead: 125,
+      labourRepairsPerHead: 65,
       pastureCostPerHead: 0,
       purchaseWeightLb: 850,
       assetValuePerHead: null,
@@ -516,6 +524,7 @@
       barleyLbPerDay: 0,
       vetMineralPerHead: 15,
       yardagePerHead: 10,
+      labourRepairsPerHead: 35,
       pastureCostPerHead: 0,
       assetValuePerHead: null,
     },
@@ -539,6 +548,7 @@
       barleyLbPerDay: 1,
       vetMineralPerHead: 12,
       yardagePerHead: 20,
+      labourRepairsPerHead: 40,
       pastureCostPerHead: 15,
       assetValuePerHead: null,
     },
@@ -1273,7 +1283,13 @@
     const yardageOverride = optNum(opts.yardageOverridePerHead);
     const yardagePerHd = yardageOverride != null ? nonNeg(yardageOverride, 0) : (spFeed && raw.yardagePerHead == null ? spFeed.yardagePerHead : nonNeg(g.yardagePerHead, 0));
     const yardageOut = round2(headCount * yardagePerHd);
-    const labourRepairsOut = round2(headCount * nonNeg(optNum(opts.labourRepairsPerHead), 0));
+    const labourOverride = optNum(opts.labourRepairsPerHead);
+    const labourPerHd = labourOverride != null
+      ? nonNeg(labourOverride, 0)
+      : (spFeed && raw.labourRepairsPerHead == null
+          ? nonNeg(spFeed.labourRepairsPerHead, 22)
+          : nonNeg(g.labourRepairsPerHead, 45));
+    const labourRepairsOut = round2(headCount * labourPerHd);
     const truckingOverride = optNum(opts.truckingOverridePerSold);
     const truckingPerSold = truckingOverride != null ? nonNeg(truckingOverride, 0) : (spFeed ? spFeed.truckingPerSold : (g.animalClass === 'fed_cattle' ? 52 : 42));
     const mktTruckOut = role === 'market' ? round2(headMarketed * truckingPerSold) : 0;

@@ -3856,5 +3856,257 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   .bai-wiz-s1-grid-5 { grid-template-columns: 1fr !important; }
 }
 
+/* === Crop Intelligence & Agronomy Desk === */
+.bai-pmra-banner {
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  border-left: 4px solid #DC2626;
+  background: #FEF2F2;
+  color: #7F1D1D;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.bai-pmra-banner a {
+  color: #991B1B;
+  font-weight: 600;
+  text-decoration: underline;
+}
+:root[data-theme="dark"] .bai-pmra-banner {
+  background: rgba(127, 29, 29, 0.22);
+  border-color: rgba(248, 113, 113, 0.35);
+  border-left-color: #F87171;
+  color: #FECACA;
+}
+:root[data-theme="dark"] .bai-pmra-banner a {
+  color: #FCA5A5;
+}
 
+.bai-crop-profile-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(40, 57, 47, 0.14);
+  background: rgba(21, 128, 61, 0.05);
+  font-size: 12px;
+}
+:root[data-theme="dark"] .bai-crop-profile-strip {
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(245, 245, 244, 0.14);
+  color: #E7E5E4;
+}
+.bai-crop-profile-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.bai-ci-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #E8F3EC;
+  color: #14532D;
+  border: 1px solid rgba(21, 128, 61, 0.22);
+}
+:root[data-theme="dark"] .bai-ci-pill {
+  background: rgba(22, 101, 52, 0.38);
+  color: #A7F3D0;
+  border-color: rgba(52, 211, 153, 0.32);
+}
 
+.bai-spray-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .bai-spray-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .bai-spray-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.bai-spray-card {
+  border-radius: 10px;
+  padding: 10px;
+  border: 1px solid rgba(40, 57, 47, 0.14);
+  background: #F8FAF9;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+}
+:root[data-theme="dark"] .bai-spray-card {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.14);
+}
+.bai-spray-card.is-good,
+:root[data-theme="dark"] .bai-spray-card.is-good { border-top: 3px solid #15803D; }
+.bai-spray-card.is-caution,
+:root[data-theme="dark"] .bai-spray-card.is-caution { border-top: 3px solid #D97706; }
+.bai-spray-card.is-hold,
+:root[data-theme="dark"] .bai-spray-card.is-hold { border-top: 3px solid #DC2626; }
+:root[data-theme="dark"] .bai-spray-card.is-good { border-top-color: #34D399; }
+:root[data-theme="dark"] .bai-spray-card.is-caution { border-top-color: #FBBF24; }
+:root[data-theme="dark"] .bai-spray-card.is-hold { border-top-color: #F87171; }
+.bai-spray-status {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.bai-spray-card.is-good .bai-spray-status { background: rgba(21, 128, 61, 0.14); color: #166534; }
+.bai-spray-card.is-caution .bai-spray-status { background: rgba(217, 119, 6, 0.16); color: #92400E; }
+.bai-spray-card.is-hold .bai-spray-status { background: rgba(220, 38, 38, 0.14); color: #991B1B; }
+:root[data-theme="dark"] .bai-spray-card.is-good .bai-spray-status { background: rgba(52, 211, 153, 0.18); color: #6EE7B7; }
+:root[data-theme="dark"] .bai-spray-card.is-caution .bai-spray-status { background: rgba(251, 191, 36, 0.18); color: #FDE68A; }
+:root[data-theme="dark"] .bai-spray-card.is-hold .bai-spray-status { background: rgba(248, 113, 113, 0.2); color: #FECACA; }
+
+.bai-ci-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+  margin-bottom: 12px;
+}
+.bai-ci-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bai-var-compare-tray {
+  margin-bottom: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(21, 128, 61, 0.35);
+  background: rgba(21, 128, 61, 0.05);
+}
+:root[data-theme="dark"] .bai-var-compare-tray {
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+.bai-var-trait-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(20, 36, 25, 0.08);
+  color: #1C2E22;
+}
+:root[data-theme="dark"] .bai-var-trait-pill {
+  background: rgba(245, 245, 244, 0.12);
+  color: #F5F5F4;
+}
+.bai-var-trait-pill.is-r { background: rgba(21, 128, 61, 0.16); color: #166534; }
+.bai-var-trait-pill.is-mr { background: rgba(14, 116, 144, 0.15); color: #155E75; }
+.bai-var-trait-pill.is-s { background: rgba(220, 38, 38, 0.15); color: #991B1B; }
+:root[data-theme="dark"] .bai-var-trait-pill.is-r { background: rgba(52, 211, 153, 0.2); color: #6EE7B7; }
+:root[data-theme="dark"] .bai-var-trait-pill.is-mr { background: rgba(56, 189, 248, 0.2); color: #7DD3FC; }
+:root[data-theme="dark"] .bai-var-trait-pill.is-s { background: rgba(248, 113, 113, 0.22); color: #FECACA; }
+
+.bai-dry-alert {
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  background: rgba(254, 243, 199, 0.7);
+  color: #78350F;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+:root[data-theme="dark"] .bai-dry-alert {
+  background: rgba(146, 64, 14, 0.24);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #FDE68A;
+}
+
+.bai-recrop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.bai-recrop-card {
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(40, 57, 47, 0.14);
+  border-left: 4px solid #64748B;
+  background: #FFFFFF;
+  font-size: 12px;
+}
+:root[data-theme="dark"] .bai-recrop-card {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.14);
+}
+.bai-recrop-card.is-clear { border-left: 4px solid #15803D; }
+.bai-recrop-card.is-caution { border-left: 4px solid #D97706; }
+.bai-recrop-card.is-block { border-left: 4px solid #DC2626; }
+:root[data-theme="dark"] .bai-recrop-card.is-clear { border-left-color: #34D399; }
+:root[data-theme="dark"] .bai-recrop-card.is-caution { border-left-color: #FBBF24; }
+:root[data-theme="dark"] .bai-recrop-card.is-block { border-left-color: #F87171; }
+:root[data-theme="dark"] .bai-recrop-card.is-clear span { color: #6EE7B7; font-weight: 600; }
+:root[data-theme="dark"] .bai-recrop-card.is-caution span { color: #FDE68A; font-weight: 600; }
+:root[data-theme="dark"] .bai-recrop-card.is-block span { color: #FCA5A5; font-weight: 600; }
+.bai-recrop-card.is-clear span { color: #166534; font-weight: 600; }
+.bai-recrop-card.is-caution span { color: #92400E; font-weight: 600; }
+.bai-recrop-card.is-block span { color: #991B1B; font-weight: 600; }
+.bai-recrop-card strong { display: block; font-size: 13px; margin-bottom: 3px; }
+
+.bai-pest-grid,
+.bai-rot-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.bai-pest-card,
+.bai-rot-card {
+  border-radius: 11px;
+  padding: 13px 14px;
+  border: 1px solid rgba(40, 57, 47, 0.14);
+  background: #FFFFFF;
+  font-size: 12.5px;
+  line-height: 1.48;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+:root[data-theme="dark"] .bai-pest-card,
+:root[data-theme="dark"] .bai-rot-card {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.14);
+  color: #E7E5E4;
+}
+.bai-rot-card.is-ok { border-left: 4px solid #15803D; }
+.bai-rot-card.is-watch { border-left: 4px solid #D97706; }
+.bai-rot-card.is-high { border-left: 4px solid #DC2626; }
+:root[data-theme="dark"] .bai-rot-card.is-ok { border-left-color: #34D399; }
+:root[data-theme="dark"] .bai-rot-card.is-watch { border-left-color: #FBBF24; }
+:root[data-theme="dark"] .bai-rot-card.is-high { border-left-color: #F87171; }
+
+#crop-intelligence table.data-table th,
+#crop-intelligence table.data-table td {
+  padding: 9px 10px;
+}
+#crop-intelligence .bai-agro-badge {
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  .bai-pest-grid,
+  .bai-rot-audit-grid { grid-template-columns: 1fr; }
+}

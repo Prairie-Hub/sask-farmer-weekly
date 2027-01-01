@@ -705,5 +705,35 @@ const editionsData = require('../data/editions.json');
   assert.ok(mixedUnitCalc.herdAssetValue > 35000, `Expected realistic value for 130 commercial does (> $35k), got $${mixedUnitCalc.herdAssetValue}`);
 }
 
-console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (16/16 suites).');
+// Suite 17: Seeding Rate Calculator & Rotation Disease-Break Audit
+{
+  const canolaSeed = econ.calculateSeedingRate({ crop: 'Canola', acres: 640 });
+  assert.ok(canolaSeed.rateLbAc > 4.5 && canolaSeed.rateLbAc < 7.5, `Expected realistic canola rate (~5.7 lb/ac), got ${canolaSeed.rateLbAc}`);
+  assert.ok(canolaSeed.bags50Lb > 0 && canolaSeed.totalSeedCost > 0, 'Expected positive bags and seed cost');
+
+  const wheatSeed = econ.calculateSeedingRate({ crop: 'CWRS Spring Wheat', acres: 1000 });
+  assert.ok(wheatSeed.rateLbAc > 85 && wheatSeed.rateLbAc < 130, `Expected realistic CWRS rate (~109 lb/ac), got ${wheatSeed.rateLbAc}`);
+  assert.ok(wheatSeed.rateBuAc > 1.4 && wheatSeed.rateBuAc < 2.2, `Expected realistic bu/ac rate, got ${wheatSeed.rateBuAc}`);
+
+  const peaSeed = econ.calculateSeedingRate({ crop: 'Yellow Peas', acres: 480 });
+  assert.ok(peaSeed.rateLbAc > 180 && peaSeed.rateLbAc < 270, `Expected realistic Yellow Peas rate, got ${peaSeed.rateLbAc}`);
+
+  const riskyAudit = econ.auditRotationDiseaseBreaks([
+    { id: 'p1', plotName: 'Home', crop: 'Canola', acres: 900, rotation: ['Canola', 'Canola', 'CWRS Wheat'] },
+    { id: 'p2', plotName: 'South', crop: 'Yellow Peas', acres: 500, rotation: ['Yellow Peas', 'Canola', 'Lentils'] },
+  ], [{ cropYear: 2025, totalAcres: 1400, crops: [{ crop: 'Canola', acres: 700 }, { crop: 'CWRS Wheat', acres: 700 }] }], 'black');
+  assert.equal(riskyAudit.overallStatus, 'high', 'Expected high risk for back-to-back canola & tight pulses');
+  assert.ok(riskyAudit.score < 70, `Expected lower health score for risky rotation, got ${riskyAudit.score}`);
+  assert.equal(riskyAudit.archiveTimeline.length, 1, 'Expected archive timeline row');
+
+  const healthyAudit = econ.auditRotationDiseaseBreaks([
+    { id: 'p1', plotName: 'Q1', crop: 'Canola', acres: 400, rotation: ['Canola', 'CWRS Wheat', 'Yellow Peas', 'Feed Barley', 'Oats', 'Flax'] },
+    { id: 'p2', plotName: 'Q2', crop: 'CWRS Wheat', acres: 400, rotation: ['CWRS Wheat', 'Yellow Peas', 'Feed Barley', 'Oats', 'Flax', 'Canola'] },
+    { id: 'p3', plotName: 'Q3', crop: 'Feed Barley', acres: 400, rotation: ['Feed Barley', 'Oats', 'Flax', 'Canola', 'CWRS Wheat', 'Yellow Peas'] },
+  ], [], 'dark_brown');
+  assert.equal(healthyAudit.overallStatus, 'ok', 'Expected ok status for diverse 6-yr rotation');
+  assert.equal(healthyAudit.score, 100, 'Expected 100 score for healthy rotation');
+}
+
+console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (17/17 suites).');
 

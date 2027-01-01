@@ -296,7 +296,101 @@ function zipDailyPayload(daily) {
       rain: daily.rain_sum?.[i] ?? 0,
       snow: daily.snowfall_sum?.[i] ?? 0,
       precip: daily.precipitation_sum?.[i] ?? 0,
+      windMaxKmh: daily.wind_speed_10m_max?.[i] ?? null,
+      gustMaxKmh: daily.wind_gusts_10m_max?.[i] ?? null,
+      rhMeanPct: daily.relative_humidity_2m_mean?.[i] ?? null,
     });
+  }
+  return out;
+}
+
+function computeDeltaT(tempC, rhPct) {
+  if (tempC == null || rhPct == null) return null;
+  const T = Number(tempC);
+  const RH = Math.max(5, Math.min(100, Number(rhPct)));
+  if (!Number.isFinite(T) || !Number.isFinite(RH)) return null;
+  const Tw =
+    T * Math.atan(0.151977 * Math.sqrt(RH + 8.313659)) +
+    Math.atan(T + RH) -
+    Math.atan(RH - 1.676331) +
+    0.00391838 * Math.pow(RH, 1.5) * Math.atan(0.023101 * RH) -
+    4.686035;
+  return Number((T - Tw).toFixed(1));
+}
+
+function buildSprayWindow7d(futureRows) {
+  const rows = Array.isArray(futureRows) ? futureRows.slice(0, 7) : [];
+  return rows.map((r) => {
+    const tmax = r.tmax != null ? Number(r.tmax) : null;
+    const tmin = r.tmin != null ? Number(r.tmin) : null;
+    const windMaxKmh = r.windMaxKmh != null ? Number(r.windMaxKmh) : null;
+    const gustMaxKmh = r.gustMaxKmh != null ? Number(r.gustMaxKmh) : null;
+    const rhMeanPct = r.rhMeanPct != null ? Math.round(Number(r.rhMeanPct)) : null;
+    const precipMm = Number(Number(r.precip || 0).toFixed(1));
+    const deltaT = tmax != null && rhMeanPct != null ? computeDeltaT(tmax, rhMeanPct) : null;
+
+    let status = 'good';
+    let reason = 'Good Spray Window';
+    if (tmax != null && tmax <= 2) {
+      status = 'hold';
+      reason = 'Too Cold / Dormant';
+    } else if (precipMm >= 2.0) {
+      status = 'hold';
+      reason = 'Rain / Washoff Risk';
+    } else if ((windMaxKmh != null && windMaxKmh >= 20) || (gustMaxKmh != null && gustMaxKmh >= 30)) {
+      status = 'hold';
+      reason = 'High Wind Drift Risk';
+    } else if (deltaT != null && (deltaT < 2 || deltaT > 10)) {
+      status = 'caution';
+      reason = deltaT < 2 ? 'Low Delta-T (Inversion Risk)' : 'High Delta-T (Evap Risk)';
+    } else if ((windMaxKmh != null && windMaxKmh >= 15) || (tmin != null && tmin <= 0)) {
+      status = 'caution';
+      reason = (tmin != null && tmin <= 0) ? 'Overnight Frost Risk' : 'Moderate Wind (15–19 km/h)';
+    }
+    return {
+      date: r.date,
+      tmax: tmax != null ? Number(tmax.toFixed(1)) : null,
+      tmin: tmin != null ? Number(tmin.toFixed(1)) : null,
+      windMaxKmh: windMaxKmh != null ? Number(windMaxKmh.toFixed(1)) : null,
+      gustMaxKmh: gustMaxKmh != null ? Number(gustMaxKmh.toFixed(1)) : null,
+      rhMeanPct,
+      precipMm,
+      deltaT,
+      status,
+      reason,
+    };
+  });
+}
+
+function buildGrowingSeasonSeries(growRows) {
+  const rows = Array.isArray(growRows) ? growRows : [];
+  if (!rows.length) return [];
+  const monthNames = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  let cumGdd5 = 0;
+  let cumRainMm = 0;
+  const out = [];
+  for (let i = 0; i < rows.length; i += 1) {
+    const r = rows[i];
+    if (r.tmax != null && r.tmin != null) {
+      cumGdd5 += Math.max(0, (Number(r.tmax) + Number(r.tmin)) / 2 - 5);
+    }
+    cumRainMm += Number(r.rain || 0);
+    const mo = Number(String(r.date || '').slice(5, 7));
+    const dy = Number(String(r.date || '').slice(8, 10));
+    const isMilestone = mo >= 5 && mo <= 9 && (dy === 1 || dy === 15);
+    const isLast = i === rows.length - 1;
+    if (isMilestone || isLast) {
+      const label = `${monthNames[mo] || ''} ${dy}`.trim();
+      const prev = out[out.length - 1];
+      if (!prev || prev.date !== r.date) {
+        out.push({
+          date: r.date,
+          label,
+          cumGdd5: Math.round(cumGdd5),
+          cumRainMm: Number(cumRainMm.toFixed(1)),
+        });
+      }
+    }
   }
   return out;
 }
@@ -458,7 +552,7 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
   const winterEnd = (curMonth >= 11 || curMonth <= 3) ? todayYmd : `${winterStartYear + 1}-03-31`;
   const winterEndMmDd = winterEnd.slice(5, 10);
 
-  const cacheKey = `agro_climate_v2:${loc.lat}:${loc.lon}:${todayYmd}:${start || ''}:${end || ''}`;
+  const cacheKey = `agro_climate_v3:${loc.lat}:${loc.lon}:${todayYmd}:${start || ''}:${end || ''}`;
   const kv = env && env.SUBSCRIBERS_KV;
   let payload = null;
   if (kv) {
@@ -474,10 +568,11 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
     const reqEndArchive = archiveMaxYmd;
 
     const tz = loc.province === 'AB' ? 'America/Edmonton' : 'America/Regina';
-    const dailyFields = 'temperature_2m_max,temperature_2m_min,rain_sum,snowfall_sum,precipitation_sum';
+    const archiveDailyFields = 'temperature_2m_max,temperature_2m_min,rain_sum,snowfall_sum,precipitation_sum';
+    const forecastDailyFields = 'temperature_2m_max,temperature_2m_min,rain_sum,snowfall_sum,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,relative_humidity_2m_mean';
 
-    const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=${dailyFields}&past_days=30&forecast_days=14&timezone=${encodeURIComponent(tz)}`;
-    const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${reqStart}&end_date=${reqEndArchive}&daily=${dailyFields}&timezone=${encodeURIComponent(tz)}`;
+    const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=${forecastDailyFields}&past_days=30&forecast_days=14&timezone=${encodeURIComponent(tz)}`;
+    const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${reqStart}&end_date=${reqEndArchive}&daily=${archiveDailyFields}&timezone=${encodeURIComponent(tz)}`;
 
     // Fetch current/seasonal archive + seamless past-30d/future-14d forecast + 10-yr historical normal in parallel
     const [fcRes, arRes, normals10Yr] = await Promise.all([
@@ -502,6 +597,8 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
 
     const growSummary = summarizeDaily(growRows);
     const winterSummary = summarizeDaily(winterRows);
+    const sprayWindow7d = buildSprayWindow7d(futureRows);
+    const growingSeasonSeries = buildGrowingSeasonSeries(growRows);
 
     const rainVs10Yr = classifyVs10YrNormal(growSummary.rainMm, normals10Yr ? normals10Yr.growRain10YrMm : null);
     const gddVs10Yr = classifyVs10YrNormal(growSummary.gdd5, normals10Yr ? normals10Yr.growGdd5_10Yr : null);
@@ -555,6 +652,8 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
         end: futureRows[futureRows.length - 1]?.date || null,
         ...summarizeDaily(futureRows),
       },
+      sprayWindow7d,
+      growingSeasonSeries,
       customWindow,
     };
 
