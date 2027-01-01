@@ -1224,6 +1224,12 @@ function buildFullSiteDataContext(editions, marketsHistory, weatherHistory) {
       const lStr = ed0.livestock.benchmarks.slice(0, 4).map((b) => `${b.label}: ${b.value}`).join(' | ');
       sections.push(`CURRENT LIVESTOCK (Canfax/SLS): ${lStr}`);
     }
+    if (Array.isArray(ed0.livestock?.specialtyBenchmarks) && ed0.livestock.specialtyBenchmarks.length) {
+      const spStr = ed0.livestock.specialtyBenchmarks
+        .map((r) => `${r.species} ${r.category}: $${r.priceCad} ${r.unit} (${r.source}, ${r.saleDate})`)
+        .join(' | ');
+      sections.push(`SHEEP, GOATS & SPECIALTY LIVESTOCK BENCHMARKS (${ed0.livestock.specialtySummaryDate || 'Prairie Ref'}): ${spStr}`);
+    }
     if (Array.isArray(ed0.deadlines) && ed0.deadlines.length) {
       sections.push(`UPCOMING SK DEADLINES: ${ed0.deadlines.slice(0, 5).map((d) => `${d.label || d.title} (${d.date})`).join('; ')}`);
     }
@@ -3165,11 +3171,20 @@ function extractProfileUpdateBlockFromReply(rawText, farmCtx) {
               grpObj.pricePerLb = Math.min(25, Math.round(Number(g.pricePerLb) * 100) / 100);
               grpObj.priceUnit = 'lb';
             }
+            if (g.expectedPrice != null && Number.isFinite(Number(g.expectedPrice)) && Number(g.expectedPrice) > 0) {
+              grpObj.expectedPrice = Math.min(100000, Math.round(Number(g.expectedPrice) * 100) / 100);
+            }
+            if (g.realizedPrice != null && Number.isFinite(Number(g.realizedPrice)) && Number(g.realizedPrice) > 0) {
+              grpObj.realizedPrice = Math.min(100000, Math.round(Number(g.realizedPrice) * 100) / 100);
+            }
+            if (g.headSold != null && Number.isFinite(Number(g.headSold)) && Number(g.headSold) >= 0) {
+              grpObj.headSold = Math.min(hd, Math.round(Number(g.headSold)));
+            }
             cleanGroups.push(grpObj);
             changes.push({
               label: `${sp} · ${nm}`,
               before: lp.replaceSpecies ? `Replace ${lp.replaceSpecies}` : 'Add / Update Group',
-              after: `${hd.toLocaleString()} head (~${wt} lb)${grpObj.pricePerHead ? ` · $${grpObj.pricePerHead}/hd` : (grpObj.pricePerLb ? ` · $${grpObj.pricePerLb}/lb` : '')}`,
+              after: `${hd.toLocaleString()} head (~${wt} lb)${grpObj.realizedPrice ? ` · Sold $${grpObj.realizedPrice}` : (grpObj.pricePerHead ? ` · $${grpObj.pricePerHead}/hd` : (grpObj.pricePerLb ? ` · $${grpObj.pricePerLb}/lb` : ''))}`,
             });
           }
           if (cleanGroups.length) {
@@ -3320,13 +3335,19 @@ function extractProfileUpdateBlockFromReply(rawText, farmCtx) {
             if (u.rentPerAcre != null && Number.isFinite(Number(u.rentPerAcre)) && Number(u.rentPerAcre) >= 0) cu.rentPerAcre = Math.min(1000, Math.round(Number(u.rentPerAcre) * 100) / 100);
             if (u.expectedYield != null && Number.isFinite(Number(u.expectedYield)) && Number(u.expectedYield) > 0) cu.expectedYield = Math.min(5000, Math.round(Number(u.expectedYield) * 100) / 100);
             if (u.targetPrice != null && Number.isFinite(Number(u.targetPrice)) && Number(u.targetPrice) > 0) cu.targetPrice = Math.min(5000, Math.round(Number(u.targetPrice) * 100) / 100);
+            if (u.expectedPrice != null && Number.isFinite(Number(u.expectedPrice)) && Number(u.expectedPrice) > 0) {
+              cu.expectedPrice = Math.min(5000, Math.round(Number(u.expectedPrice) * 100) / 100);
+              if (cu.targetPrice == null) cu.targetPrice = cu.expectedPrice;
+            }
+            if (u.realizedPrice != null && Number.isFinite(Number(u.realizedPrice)) && Number(u.realizedPrice) > 0) cu.realizedPrice = Math.min(5000, Math.round(Number(u.realizedPrice) * 100) / 100);
+            if (u.soldPct != null && Number.isFinite(Number(u.soldPct))) cu.soldPct = Math.min(100, Math.max(0, Math.round(Number(u.soldPct) * 10) / 10));
             if (u.residualNLbAc != null && Number.isFinite(Number(u.residualNLbAc)) && Number(u.residualNLbAc) >= 0) cu.residualNLbAc = Math.min(250, Math.round(Number(u.residualNLbAc)));
             if (u.fieldMoisture && validMoist.has(String(u.fieldMoisture).toLowerCase())) cu.fieldMoisture = String(u.fieldMoisture).toLowerCase();
             if (u.applicationMethod && validMethods.has(String(u.applicationMethod).toLowerCase())) {
               const am = String(u.applicationMethod).toLowerCase();
               cu.applicationMethod = am === 'anhydrous' ? 'fall_nh3' : (am === 'mid_row' ? 'side_band' : am);
             }
-            if (Object.keys(cu).length >= 2 || cu.targetPrice != null || cu.expectedYield != null || cu.acres != null || cu.rentPerAcre != null || cu.residualNLbAc != null) {
+            if (Object.keys(cu).length >= 2 || cu.targetPrice != null || cu.realizedPrice != null || cu.soldPct != null || cu.expectedYield != null || cu.acres != null || cu.rentPerAcre != null || cu.residualNLbAc != null) {
               cleanUps.push(cu);
               const prevP = cu.plotIndex != null
                 ? existingPlots[cu.plotIndex]
@@ -3337,7 +3358,9 @@ function extractProfileUpdateBlockFromReply(rawText, farmCtx) {
               if (cu.ownershipType) descParts.push(cu.ownershipType);
               if (cu.rentPerAcre != null) descParts.push(`$${cu.rentPerAcre}/ac rent`);
               if (cu.expectedYield != null) descParts.push(`${cu.expectedYield} bu/ac`);
-              if (cu.targetPrice != null) descParts.push(`$${cu.targetPrice}/bu`);
+              if (cu.targetPrice != null) descParts.push(`Exp $${cu.targetPrice}/bu`);
+              if (cu.realizedPrice != null) descParts.push(`Sold $${cu.realizedPrice}/bu`);
+              if (cu.soldPct != null) descParts.push(`${cu.soldPct}% sold`);
               if (cu.residualNLbAc != null) descParts.push(`${cu.residualNLbAc} lb res N`);
               if (cu.fieldMoisture) descParts.push(`${cu.fieldMoisture} moisture`);
               changes.push({ label: `Plot · ${lbl}`, before: prevP ? `${prevP.crop || ''} (${prevP.acres || 0} ac)` : 'Add / Update Plot', after: descParts.join(' · ') || cu.crop || 'Updated' });

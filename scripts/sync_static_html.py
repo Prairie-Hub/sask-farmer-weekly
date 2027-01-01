@@ -38,6 +38,7 @@ TARGET_IDS = [
     "livestock-summary-date",
     "sls-weights-tbody",
     "livestock-benchmarks",
+    "specialty-livestock-benchmarks",
     "upcoming-sales-list",
     "lpi-winter-note",
     "lpi-claim-window",

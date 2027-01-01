@@ -136,11 +136,25 @@ export async function onRequestPost(context) {
     passwordHash = await hashPassword(password, passwordSalt);
   }
 
+  const rawPhone = String(body.phone != null ? body.phone : ((existing && existing.phone) || '')).replace(/\D/g, '');
+  const phone = rawPhone.length === 11 && rawPhone.startsWith('1')
+    ? rawPhone.slice(1)
+    : (rawPhone.length === 10 ? rawPhone : (rawPhone.length === 0 ? '' : ((existing && existing.phone) || '')));
+  const VALID_CARRIERS = new Set(['none', 'sasktel', 'telus', 'bell', 'rogers', 'koodo', 'virgin', 'fido', 'freedom']);
+  const rawCarrier = String(body.smsCarrier != null ? body.smsCarrier : ((existing && existing.smsCarrier) || 'none')).trim().toLowerCase();
+  const smsCarrier = VALID_CARRIERS.has(rawCarrier) ? rawCarrier : 'none';
+  const priceAlertsOptIn = body.priceAlertsOptIn != null
+    ? Boolean(body.priceAlertsOptIn)
+    : Boolean(existing && existing.priceAlertsOptIn);
+
   const now = new Date().toISOString();
   const record = {
     email,
     name: name || (existing && existing.name) || '',
     town: town || (existing && existing.town) || '',
+    phone,
+    smsCarrier,
+    priceAlertsOptIn,
     farmScale,
     signupSource,
     soilZone,
@@ -179,6 +193,9 @@ export async function onRequestPost(context) {
       email: record.email,
       name: record.name,
       town: record.town,
+      phone: record.phone,
+      smsCarrier: record.smsCarrier,
+      priceAlertsOptIn: record.priceAlertsOptIn,
       farmScale: record.farmScale,
       soilZone: record.soilZone,
       operation: record.operation,

@@ -1730,7 +1730,192 @@
       },
       "slsUrl": "https://www.saskatoonlivestocksales.com/market-report/",
       "canfaxUrl": "https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-14-2026/",
-      "lpiUrl": "https://www.scic.ca/livestock-price-insurance"
+      "lpiUrl": "https://www.scic.ca/livestock-price-insurance",
+      "specialtyBenchmarks": [
+        {
+          "species": "Goats",
+          "category": "Market Kids (Light / Medium)",
+          "weightRange": "40–69 lb",
+          "priceCad": 360.0,
+          "unit": "CAD/cwt",
+          "pricePerLb": 3.6,
+          "pricePerHead": 198.0,
+          "source": "Beaver Hill Auction (Tofield, AB)",
+          "saleDate": "Dec 21, 2026",
+          "sourceUrl": "https://www.beaverhillauctions.com/reports-view.asp?id=512",
+          "note": "Weekly Prairie liquidity benchmark (~184–393 goats/wk) · Pair with Johnstone Moose Jaw SK sales"
+        },
+        {
+          "species": "Goats",
+          "category": "Heavy Market Kids / Yearlings",
+          "weightRange": "70–100+ lb",
+          "priceCad": 305.0,
+          "unit": "CAD/cwt",
+          "pricePerLb": 3.05,
+          "pricePerHead": 260.0,
+          "source": "Beaver Hill Auction (Tofield, AB)",
+          "saleDate": "Dec 21, 2026",
+          "sourceUrl": "https://www.beaverhillauctions.com/reports-view.asp?id=512",
+          "note": "Meat-type Boer/cross kids traded live by weight ($/cwt)"
+        },
+        {
+          "species": "Goats",
+          "category": "Breeding / Commercial Does (Nannies)",
+          "weightRange": "110–140 lb",
+          "priceCad": 310.0,
+          "unit": "CAD/head",
+          "pricePerLb": 2.58,
+          "pricePerHead": 310.0,
+          "source": "Prairie Auction Benchmark (Beaver Hill / Johnstone SK)",
+          "saleDate": "Dec 21, 2026",
+          "sourceUrl": "https://www.beaverhillauctions.com/reports-view.asp?id=512",
+          "note": "Latest Johnstone SK Sheep & Goat sale: September 26, 2026 · Commercial breeding/cull spread varies widely by age, udder & pregnancy status"
+        },
+        {
+          "species": "Goats",
+          "category": "Breeding Bucks (Billies)",
+          "weightRange": "150–200 lb",
+          "priceCad": 420.0,
+          "unit": "CAD/head",
+          "pricePerLb": 2.63,
+          "pricePerHead": 420.0,
+          "source": "Prairie Auction Benchmark (Beaver Hill / Johnstone SK)",
+          "saleDate": "Dec 21, 2026",
+          "sourceUrl": "https://www.beaverhillauctions.com/reports-view.asp?id=512",
+          "note": "Latest Johnstone SK Sheep & Goat sale: September 26, 2026 · Commercial herd sires; registered Boer bucks trade higher privately"
+        },
+        {
+          "species": "Sheep",
+          "category": "Light / Feeder Lambs",
+          "weightRange": "55–79 lb",
+          "priceCad": 305.0,
+          "unit": "CAD/cwt",
+          "pricePerLb": 3.05,
+          "pricePerHead": 205.0,
+          "source": "Beaver Hill Auction (Tofield, AB)",
+          "saleDate": "Dec 21, 2026",
+          "sourceUrl": "https://www.beaverhillauctions.com/reports-view.asp?id=512",
+          "note": "Weekly Prairie wool/hair lamb reference (~1,150–1,990 sheep/wk)"
+        },
+        {
+          "species": "Sheep",
+          "category": "Heavy / Slaughter Lambs",
+          "weightRange": "80–110+ lb",
+          "priceCad": 278.0,
+          "unit": "CAD/cwt",
+          "pricePerLb": 2.78,
+          "pricePerHead": 270.0,
+          "source": "Beaver Hill Auction (Tofield, AB)",
+          "saleDate": "Dec 21, 2026",
+          "sourceUrl": "https://www.beaverhillauctions.com/reports-view.asp?id=512",
+          "note": "Primary market-lamb cash-receipt benchmark for SK & AB flocks"
+        },
+        {
+          "species": "Sheep",
+          "category": "Ewes (Commercial / Cull)",
+          "weightRange": "135–165 lb",
+          "priceCad": 265.0,
+          "unit": "CAD/head",
+          "pricePerLb": 1.83,
+          "pricePerHead": 265.0,
+          "source": "Prairie Auction Benchmark (Beaver Hill / Johnstone SK)",
+          "saleDate": "Dec 21, 2026",
+          "sourceUrl": "https://www.beaverhillauctions.com/reports-view.asp?id=512",
+          "note": "Latest Johnstone SK Sheep & Goat sale: September 26, 2026 · Breeding dispersals trade above slaughter/cull ewe values"
+        },
+        {
+          "species": "Sheep",
+          "category": "Breeding Rams",
+          "weightRange": "180–240 lb",
+          "priceCad": 450.0,
+          "unit": "CAD/head",
+          "pricePerLb": 2.25,
+          "pricePerHead": 450.0,
+          "source": "Prairie Auction Benchmark (SK / AB)",
+          "saleDate": "Dec 2026",
+          "sourceUrl": "https://www.johnstoneauction.ca/_results/archivedsheepgoatsresults.html",
+          "note": "Commercial sound breeding rams; cull rams discount sharply"
+        },
+        {
+          "species": "Hogs",
+          "category": "Western Index 100 Market Hogs",
+          "weightRange": "~102 kg carcass (~260 lb live)",
+          "priceCad": 2.15,
+          "unit": "CAD/ckg",
+          "pricePerLb": 0.85,
+          "pricePerHead": 220.0,
+          "source": "Sask Pork / AAFC Western Reference",
+          "saleDate": "Dec 2026",
+          "sourceUrl": "https://saskpork.com/",
+          "note": "Indicative western carcass benchmark (~$220/hd gross equivalent)"
+        },
+        {
+          "species": "Bison",
+          "category": "Finished / Feeder Bison (Grade A)",
+          "weightRange": "1,000–1,150 lb live",
+          "priceCad": 4.6,
+          "unit": "CAD/lb rail (est.)",
+          "pricePerLb": 2.18,
+          "pricePerHead": 2400.0,
+          "source": "Canadian Bison Association (Reference)",
+          "saleDate": "Dec 2026",
+          "sourceUrl": "https://www.canadianbison.ca/",
+          "note": "Carcass-weight pricing ~$4.60/lb rail; confirm packer contract"
+        },
+        {
+          "species": "Ostriches",
+          "category": "Adult / Market Birds (SK Direct)",
+          "weightRange": "180–260 lb",
+          "priceCad": 1150.0,
+          "unit": "CAD/head",
+          "pricePerLb": 5.23,
+          "pricePerHead": 1150.0,
+          "source": "SK Specialty / Direct-Market Ref",
+          "saleDate": "Est. Q4 2026",
+          "sourceUrl": "https://www.johnstoneauction.ca/_results/archivedsheepgoatsresults.html",
+          "note": "Thin private-treaty market — override with your buyer quote"
+        },
+        {
+          "species": "Alpacas",
+          "category": "Commercial / Fibre Alpacas",
+          "weightRange": "120–160 lb",
+          "priceCad": 650.0,
+          "unit": "CAD/head",
+          "pricePerLb": 4.64,
+          "pricePerHead": 650.0,
+          "source": "SK Specialty / Johnstone Exotic Ref",
+          "saleDate": "Est. Q4 2026",
+          "sourceUrl": "https://www.johnstoneauction.ca/_results/archivedsheepgoatsresults.html",
+          "note": "Private-treaty fibre/companion stock — override with actual sale"
+        },
+        {
+          "species": "Poultry",
+          "category": "Laying Hens / Meat Birds",
+          "weightRange": "5–8 lb",
+          "priceCad": 18.0,
+          "unit": "CAD/head",
+          "pricePerLb": 3.0,
+          "pricePerHead": 18.0,
+          "source": "SK Direct / Small-Flock Ref",
+          "saleDate": "Est. Q4 2026",
+          "sourceUrl": "https://www.johnstoneauction.ca/_results/archivedsheepgoatsresults.html",
+          "note": "Non-quota small-flock / exotic poultry reference"
+        },
+        {
+          "species": "Horses",
+          "category": "Stock / Riding Horses (Auction Avg)",
+          "weightRange": "1,000–1,200 lb",
+          "priceCad": 2800.0,
+          "unit": "CAD/head",
+          "pricePerLb": 2.55,
+          "pricePerHead": 2800.0,
+          "source": "SK Auction Reference (Johnstone Horse Sales)",
+          "saleDate": "Est. Q4 2026",
+          "sourceUrl": "https://www.johnstoneauction.ca/",
+          "note": "Wide range by training, age & breeding — customize per horse"
+        }
+      ],
+      "specialtySummaryDate": "Beaver Hill Dec 21, 2026 (1,152 sheep · 184 goats) · Johnstone SK September 26, 2026 · Sask Pork / CBA Dec 2026"
     },
     "inputs": {
       "pulseCards": [
@@ -2584,6 +2769,7 @@
       livestockSummaryDate: document.getElementById('livestock-summary-date'),
       slsWeightsTbody: document.getElementById('sls-weights-tbody'),
       livestockBenchmarks: document.getElementById('livestock-benchmarks'),
+      specialtyLivestockBenchmarks: document.getElementById('specialty-livestock-benchmarks'),
       upcomingSalesList: document.getElementById('upcoming-sales-list'),
       lpiWinterNote: document.getElementById('lpi-winter-note'),
       lpiClaimWindow: document.getElementById('lpi-claim-window'),
@@ -7806,6 +7992,38 @@
       `;
       })
       .join('');
+    if (els.specialtyLivestockBenchmarks) {
+      const specRows = Array.isArray(liv.specialtyBenchmarks) ? liv.specialtyBenchmarks : [];
+      els.specialtyLivestockBenchmarks.innerHTML = specRows
+        .map((s) => {
+          const unit = String(s.unit || 'CAD/head');
+          const priceStr = unit.includes('cwt')
+            ? `$${Number(s.priceCad || 0).toFixed(2)}/cwt${s.pricePerHead ? ` · ~$${Number(s.pricePerHead).toFixed(0)}/hd` : ''}`
+            : `$${Number(s.priceCad || s.pricePerHead || 0).toFixed(0)}/hd`;
+          const metaParts = [];
+          if (s.weightRange) metaParts.push(s.weightRange);
+          if (s.source) metaParts.push(s.source);
+          if (s.saleDate) metaParts.push(s.saleDate);
+          const linkHtml = s.sourceUrl
+            ? `<a class="source-link" href="${escHtml(s.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(s.source || 'Source')} ↗</a>`
+            : '';
+          return `
+        <article class="livestock-bench-card">
+          <div class="livestock-bench-title">${escHtml(s.species || 'Specialty')} — ${escHtml(s.category || '')}</div>
+          <div class="livestock-bench-vals mono">
+            <div class="livestock-bench-line">${escHtml(priceStr)}</div>
+            ${s.weightRange ? `<div class="livestock-bench-line">${escHtml(s.weightRange)}</div>` : ''}
+          </div>
+          <div class="cred-meta">
+            <span class="cred-tier tier-broker">Auction / Industry</span>
+            <span class="cred-date">${escHtml(s.saleDate || '')}</span>
+            ${linkHtml}
+          </div>
+        </article>
+      `;
+        })
+        .join('');
+    }
     renderLivestockSales(ed);
     if (liv.lpi) {
       els.lpiWinterNote.textContent = liv.lpi.winterNote || '';
@@ -8452,6 +8670,9 @@
     const nameInput = document.getElementById('sub-name');
     const zoneSelect = document.getElementById('sub-zone');
     const opSelect = document.getElementById('sub-operation');
+    const phoneInput = document.getElementById('sub-phone');
+    const carrierSelect = document.getElementById('sub-carrier');
+    const priceAlertsInput = document.getElementById('sub-price-alerts');
     const consentInput = document.getElementById('sub-consent');
     const joinFields = document.getElementById('sub-join-fields');
     const submitBtn = document.getElementById('sub-submit-btn');
@@ -8465,6 +8686,9 @@
     const memberNameInput = document.getElementById('sub-member-name');
     const memberZoneSelect = document.getElementById('sub-member-zone');
     const memberOpSelect = document.getElementById('sub-member-op');
+    const memberPhoneInput = document.getElementById('sub-member-phone');
+    const memberCarrierSelect = document.getElementById('sub-member-carrier');
+    const memberPriceAlertsInput = document.getElementById('sub-member-price-alerts');
     const prefsForm = document.getElementById('sub-prefs-form');
     const memberFeedback = document.getElementById('sub-member-feedback');
     const signOutBtn = document.getElementById('sub-signout-btn');
@@ -8661,6 +8885,9 @@
         if (memberNameInput) memberNameInput.value = currentMember.name || '';
         if (memberZoneSelect) memberZoneSelect.value = currentMember.soilZone || profile.zone || 'dark_brown';
         if (memberOpSelect) memberOpSelect.value = currentMember.operation || profile.focus || 'mixed';
+        if (memberPhoneInput) memberPhoneInput.value = currentMember.phone || '';
+        if (memberCarrierSelect) memberCarrierSelect.value = currentMember.smsCarrier || 'none';
+        if (memberPriceAlertsInput) memberPriceAlertsInput.checked = Boolean(currentMember.priceAlertsOptIn);
         if (memberBadge) {
           const isActive = currentMember.status !== 'unsubscribed';
           memberBadge.textContent = isActive ? 'Subscribed · Weekly Email Active' : 'Paused · Unsubscribed';
@@ -8763,6 +8990,9 @@
         operation,
         farmScale,
         town,
+        phone,
+        smsCarrier,
+        priceAlertsOptIn,
         consent,
         signupSource,
         feedbackEl,
@@ -8802,6 +9032,9 @@
               region: soilZone === 'brown' ? 'sw' : soilZone === 'black' ? 'ne_east' : 'central',
               farmScale: farmScale || '',
               town: town || '',
+              phone: phone || '',
+              smsCarrier: smsCarrier || 'none',
+              priceAlertsOptIn: Boolean(priceAlertsOptIn),
               signupSource,
               consent: true,
             };
@@ -8877,6 +9110,9 @@
         name: nameInput ? nameInput.value.trim() : '',
         soilZone: zoneSelect ? zoneSelect.value : profile.zone,
         operation: opSelect ? opSelect.value : profile.focus,
+        phone: phoneInput ? phoneInput.value.trim() : '',
+        smsCarrier: carrierSelect ? carrierSelect.value : 'none',
+        priceAlertsOptIn: priceAlertsInput ? priceAlertsInput.checked : false,
         consent: consentInput ? consentInput.checked : true,
         signupSource: 'tab',
         feedbackEl: feedback,
@@ -8954,6 +9190,9 @@
               soilZone,
               operation,
               region,
+              phone: memberPhoneInput ? memberPhoneInput.value.trim() : '',
+              smsCarrier: memberCarrierSelect ? memberCarrierSelect.value : 'none',
+              priceAlertsOptIn: memberPriceAlertsInput ? memberPriceAlertsInput.checked : false,
               authMethod: currentMember.authMethod || 'gmail',
               updateOnly: true,
               consent: true,

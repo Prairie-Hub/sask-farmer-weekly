@@ -104,6 +104,10 @@ export async function onRequestPost(context) {
     subscriber: {
       email: record.email,
       name: record.name || '',
+      town: record.town || '',
+      phone: record.phone || '',
+      smsCarrier: record.smsCarrier || 'none',
+      priceAlertsOptIn: Boolean(record.priceAlertsOptIn),
       soilZone: record.soilZone || 'dark_brown',
       operation: record.operation || 'mixed',
       region: record.region || 'central',

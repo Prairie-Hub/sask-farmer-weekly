@@ -2602,6 +2602,38 @@ class TestFarmArchiveVault(unittest.TestCase):
         self.assertTrue(cp["allowOther"])
 
 
+    def test_price_alerts_and_phone_persistence(self):
+        # 1. Verify scripts/check_price_alerts.py carrier gateway formatting & dry-run
+        sys.path.insert(0, str(SITE_DIR / "scripts"))
+        import check_price_alerts as cpa
+
+        self.assertEqual(cpa.normalize_phone_10("1 (306) 555-0199"), "3065550199")
+        self.assertEqual(cpa.build_carrier_sms_address("306-555-0199", "sasktel"), "3065550199@pcs.sasktel.com")
+        self.assertIsNone(cpa.build_carrier_sms_address("306-555-0199", "none"))
+        dry = subprocess.run(
+            ["python3", "scripts/check_price_alerts.py", "--dry-run"],
+            cwd=str(SITE_DIR),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        dry_json = json.loads(dry.stdout)
+        self.assertTrue(dry_json.get("ok"))
+        self.assertGreaterEqual(dry_json.get("alertsTriggered", 0), 2)
+
+        # 2. Verify functions/api/subscribe.js, login.js, google-auth.js include phone, smsCarrier, priceAlertsOptIn
+        for fn_path in ("functions/api/subscribe.js", "functions/api/login.js", "functions/api/google-auth.js"):
+            txt = (SITE_DIR / fn_path).read_text(encoding="utf-8")
+            self.assertIn("phone", txt, f"{fn_path} missing phone")
+            self.assertIn("smsCarrier", txt, f"{fn_path} missing smsCarrier")
+            self.assertIn("priceAlertsOptIn", txt, f"{fn_path} missing priceAlertsOptIn")
+
+        # 3. Verify functions/api/farms.js preserves expectedPrice, realizedPrice, soldPct, headSold
+        farms_txt = (SITE_DIR / "functions/api/farms.js").read_text(encoding="utf-8")
+        for fld in ("expectedPrice", "realizedPrice", "soldPct", "headSold"):
+            self.assertIn(fld, farms_txt, f"functions/api/farms.js missing {fld}")
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
     runner = unittest.TextTestRunner(verbosity=2)

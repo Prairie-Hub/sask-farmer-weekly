@@ -674,5 +674,31 @@ const editionsData = require('../data/editions.json');
   assert.ok(grpWithOverrides.expenseBreakdown.some((x) => x.label === 'Labour & Repairs' && x.total > 0), 'Expected Labour & Repairs line in expenseBreakdown');
 }
 
-console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (15/15 suites).');
+// Suite 16: Specialty Livestock Benchmarks & 3-Price Basis (Blended / Market / Expected)
+{
+  const bm = econ.deriveLiveCattleBenchmarks({
+    livestock: {
+      specialtyBenchmarks: [
+        { species: 'Goats', category: 'Market Kids (Light / Medium)', weightRange: '40–69 lb', priceCad: 360, unit: 'CAD/cwt', pricePerLb: 3.6, pricePerHead: 198, source: 'Beaver Hill Auction', saleDate: 'Dec 21, 2026' },
+        { species: 'Goats', category: 'Breeding / Commercial Does (Nannies)', weightRange: '110–140 lb', priceCad: 310, unit: 'CAD/head', pricePerLb: 2.58, pricePerHead: 310, source: 'Prairie Benchmark', saleDate: 'Dec 21, 2026' },
+        { species: 'Sheep', category: 'Heavy Lambs', weightRange: '105+ lb', priceCad: 285, unit: 'CAD/cwt', pricePerLb: 2.85, pricePerHead: 315, source: 'Beaver Hill Auction', saleDate: 'Dec 21, 2026' },
+      ],
+    },
+  });
+  const goatGrp = { id: 'g1', animalClass: 'custom', species: 'Goats', name: 'Boer Market Kids', headCount: 40, weightLb: 55, role: 'market', priceUnit: 'head', expectedPrice: 180, realizedPrice: 210, headSold: 10 };
+  const doeGrp = { id: 'g2', animalClass: 'custom', species: 'Goats', name: 'Breeding Does', headCount: 50, weightLb: 120, role: 'breeding', priceUnit: 'head' };
+  const goatCalcMkt = econ.calculateHerdGroup(goatGrp, bm, { priceBasis: 'market' });
+  const goatCalcExp = econ.calculateHerdGroup(goatGrp, bm, { priceBasis: 'expected' });
+  const goatCalcBlend = econ.calculateHerdGroup(goatGrp, bm, { priceBasis: 'blended' });
+  const doeCalc = econ.calculateHerdGroup(doeGrp, bm);
+
+  assert.equal(goatCalcMkt.marketPrice, 198, 'Expected Beaver Hill market kid benchmark of $198/hd');
+  assert.ok(doeCalc.herdAssetValue < 50 * 1000, `Breeding does must NOT fall back to $3,250/hd cow value (got ${doeCalc.herdAssetValue})`);
+  assert.equal(goatCalcMkt.effectivePrice, 198, 'Market basis should use live market price');
+  assert.ok(Math.abs(goatCalcExp.effectivePrice - 180) < 0.5, `Expected basis should use farmer expected price (~180, got ${goatCalcExp.effectivePrice})`);
+  assert.ok(goatCalcBlend.effectivePrice > 180 && goatCalcBlend.effectivePrice <= 210, `Blended basis should blend realized ($210) with expected/market, got ${goatCalcBlend.effectivePrice}`);
+  assert.ok(doeCalc.totalCashOutflows < 50 * 400, `Goat feed/vet costs should reflect small ruminant defaults, got ${doeCalc.totalCashOutflows}`);
+}
+
+console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (16/16 suites).');
 
