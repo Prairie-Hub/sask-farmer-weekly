@@ -4,7 +4,7 @@
   "region": "Saskatchewan, Canada",
   "pmraLabelSearchUrl": "https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php",
   "skGuideUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection",
-  "ppmnUrl": "https://prairiepest.ca/",
+  "ppmnUrl": "https://prairiepest.ca/2018/research-updates/",
   "sources": [
     {
       "name": "Health Canada PMRA Pesticide Product Information Database",
@@ -18,7 +18,7 @@
     },
     {
       "name": "Prairie Pest Monitoring Network (AAFC Saskatoon)",
-      "url": "https://prairiepest.ca/",
+      "url": "https://prairiepest.ca/2018/research-updates/",
       "tier": "verified_official"
     },
     {
@@ -50,7 +50,7 @@
       "controlGroups": "Foliar insecticides: Group 28 (chlorantraniliprole — long residual, low impact on bees & beneficial insects), Group 3A (pyrethroids: lambda-cyhalothrin, deltamethrin), Group 1A/1B (carbaryl, malathion), or eco-bran baits for headlands.",
       "resistanceAndSafety": "Headland/border spraying when nymphs are concentrated in ditches saves cost and protects beneficial predators. Always check PMRA registered crop/PHI restrictions (especially on pulses & export cereals).",
       "sourceName": "Prairie Pest Monitoring Network / SK Ministry of Agriculture",
-      "sourceUrl": "https://prairiepest.ca/"
+      "sourceUrl": "https://prairiepest.ca/2018/research-updates/"
     },
     {
       "id": "wheat-midge",
@@ -62,7 +62,7 @@
       "controlGroups": "Best long-term defense: Midge-tolerant VB wheat varieties (Sm1 gene). Foliar rescue on susceptible varieties: Group 1B (dimethoate) — check current PMRA label status as chlorpyrifos registrations were phased out in Canada.",
       "resistanceAndSafety": "Preserve Sm1 midge-tolerance by strictly following VB stewardship (10% refuge blend, never save seed beyond 1 generation past Certified). Check PMRA label for current registered actives and bee/beneficial timing.",
       "sourceName": "Prairie Pest Monitoring Network / SaskWheat / SK Guide to Crop Protection",
-      "sourceUrl": "https://prairiepest.ca/"
+      "sourceUrl": "https://prairiepest.ca/2018/research-updates/"
     },
     {
       "id": "bertha-armyworm",
@@ -98,7 +98,7 @@
       "controlGroups": "Foliar insecticides applied in late evening when larvae surface to feed: Group 3A (pyrethroids) or Group 28 (chlorantraniliprole); patch spraying infested knolls often cuts cost significantly.",
       "resistanceAndSafety": "Subterranean pale western cutworms are harder to reach than climbing species — evening timing and adequate water volume per PMRA label are critical.",
       "sourceName": "Prairie Pest Monitoring Network / SK Guide to Crop Protection",
-      "sourceUrl": "https://prairiepest.ca/"
+      "sourceUrl": "https://prairiepest.ca/2018/research-updates/"
     },
     {
       "id": "cabbage-seedpod-weevil",
@@ -122,7 +122,7 @@
       "controlGroups": "Seed treatments: Group 4A (thiamethoxam, imidacloprid) in high-risk zones; foliar Group 3A only if severe early-edge migration occurs before egg-laying.",
       "resistanceAndSafety": "Where pea leaf weevil is chronic, Group 4A seed treatment protects nodules far more reliably than rescue foliar sprays. Check PMRA label.",
       "sourceName": "SaskPulse / Prairie Pest Monitoring Network",
-      "sourceUrl": "https://prairiepest.ca/"
+      "sourceUrl": "https://prairiepest.ca/2018/research-updates/"
     },
     {
       "id": "lygus-bugs",
@@ -268,7 +268,7 @@
       "controlGroups": "Pre-seed: Group 14 (saflufenacil, carfentrazone, sulfentrazone) + Group 9. Cereals: Group 4 (fluroxypyr, halauxifen) + Group 6 (bromoxynil) or Group 27. Canola: Group 10 (glufosinate) or Group 9 (glyphosate).",
       "managementNotes": "Cleavers seed is a major dockage contaminant in canola — clean up early in the 1–3 whorl stage before climbing.",
       "sourceName": "Canola Council / SK Guide to Crop Protection",
-      "sourceUrl": "https://www.canolacouncil.org/"
+      "sourceUrl": "https://www.canolacouncil.org/canola-encyclopedia/"
     },
     {
       "id": "volunteer-canola",
@@ -288,7 +288,7 @@
       "controlGroups": "Most effective timing: Pre-harvest (per PMRA PHI & buyer MRL rules — Keep It Clean!) or post-harvest fall application using Group 9 (glyphosate) + Group 4 (clopyralid, dicamba, 2,4-D — verify next-year pulse/canola re-cropping restrictions!). In-crop cereals: Group 4 (clopyralid, MCPA, dicamba).",
       "managementNotes": "ALWAYS check Keep It Clean (keepitclean.ca) buyer rules before any pre-harvest glyphosate application on oats, malt barley, or export pulses.",
       "sourceName": "SK Guide to Crop Protection / Keep It Clean Canada",
-      "sourceUrl": "https://keepitclean.ca/"
+      "sourceUrl": "https://keepitclean.ca/crops/canola/"
     }
   ]
 }

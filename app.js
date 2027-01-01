@@ -301,7 +301,7 @@
           "range": "Thu -2°C / -9°C (partly sunny) → Fri -2°C / -6°C (mostly cloudy, eve flurries) → Sat +1°C / -4°C (breezy SE) → Sun +2°C / -3°C (chance light snow) → Mon +1°C / -5°C (flurries)",
           "impact": "Mild New Year's weekend reaching above freezing; favourable for winter yard chores and hay hauling — monitor overnight black ice.",
           "sourceLabel": "Env. Canada SK",
-          "sourceUrl": "https://weather.gc.ca/city/pages/sk-41_metric_e.html"
+          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=50.288,-107.794"
         },
         {
           "name": "Central (Saskatoon / North Battleford)",
@@ -310,7 +310,7 @@
           "range": "Thu -3°C / -11°C (partly sunny, 30% flurries) → Fri -4°C / -7°C (mostly cloudy, eve flurries) → Sat 0°C / -5°C (SE gusts 50 km/h) → Sun +2°C / -4°C (30% light snow) → Mon +1°C / -6°C (40% flurries)",
           "impact": "Comfortable daytime shop/yard window through Sunday; watch Saturday SE wind gusts around grain doors and cattle windbreaks.",
           "sourceLabel": "Env. Canada SK",
-          "sourceUrl": "https://weather.gc.ca/city/pages/sk-40_metric_e.html"
+          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=52.131,-106.660"
         },
         {
           "name": "South-Central & SE (Regina / Moose Jaw)",
@@ -319,7 +319,7 @@
           "range": "Thu -3°C / -11°C (20% flurries/freezing drizzle) → Fri -4°C / -7°C (40% eve flurries, <1 cm) → Sat 0°C / -5°C (SE 20–35, gusts 50 km/h) → Sun +2°C / -4°C (30% light snow) → Mon +1°C / -5°C (40% flurries)",
           "impact": "Trace New Year's Eve freezing drizzle risk clears Friday; strong SE Saturday gusts may drift loose snow across rural roads.",
           "sourceLabel": "Env. Canada SK",
-          "sourceUrl": "https://weather.gc.ca/city/pages/sk-32_metric_e.html"
+          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=50.448,-104.616"
         },
         {
           "name": "East & Northeast (Yorkton / Prince Albert)",
@@ -328,7 +328,7 @@
           "range": "Thu -4°C / -11°C (mostly cloudy) → Fri -4°C / -7°C (eve flurries <1 cm) → Sat 0°C / -5°C (SE gusts 45–50 km/h) → Sun +1°C / -4°C (30% light snow) → Mon 0°C / -6°C (flurries)",
           "impact": "Snowpack holds firm with mild weekend highs; inspect livestock waterers and calf bedding ahead of light weekend snow.",
           "sourceLabel": "Env. Canada SK",
-          "sourceUrl": "https://weather.gc.ca/city/pages/sk-33_metric_e.html"
+          "sourceUrl": "https://weather.gc.ca/en/location/index.html?coords=53.203,-105.753"
         }
       ],
       "seasonal": {
@@ -3813,7 +3813,7 @@
         const lpiUrl = liv.lpiUrl || 'https://www.scic.ca/livestock-price-insurance';
         const abpUrl = 'https://abpdaily.com/cattle-report/';
         const canfaxUrl = liv.canfaxUrl || 'https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/';
-        const slsUrl = liv.slsUrl || 'https://www.saskatoonlivestocksales.com/';
+        const slsUrl = liv.slsUrl || 'https://www.saskatoonlivestocksales.com/market-report/';
 
         const cattleRows = selId === 'feeder_calves'
           ? [
@@ -7618,7 +7618,7 @@
           bid: `SLS 500 lb steers $5.90–$7.04/lb · 600 lb steers $5.20–$6.07/lb`,
           sourceTier: 'SK Auction & Crown',
           asOf: liv.summaryDate || core.issueDate,
-          sourceUrl: liv.slsUrl || 'https://www.saskatoonlivestocksales.com/',
+          sourceUrl: liv.slsUrl || 'https://www.saskatoonlivestocksales.com/market-report/',
           sourceLabel: 'SLS / SCIC LPI',
           basisNote: '500–700 lb steers gained +$7–$10/cwt WoW as tight Western herd supply keeps backgrounding demand firm.',
           officialRef: 'SCIC LPI Calf seasonal purchase window opens Feb–mid-June 2027 (covers Sept–Feb marketings).',
@@ -9612,7 +9612,7 @@
       if (!badge) {
         badge = document.createElement('a');
         badge.id = 'radar-fallback-badge';
-        badge.href = 'https://weather.gc.ca/map_e.html?layers=radar';
+        badge.href = 'https://weather.gc.ca/?zoom=6&center=52.13,-106.67&layers=radar';
         badge.target = '_blank';
         badge.rel = 'noopener noreferrer';
         badge.style.cssText =
