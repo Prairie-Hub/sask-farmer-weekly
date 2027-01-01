@@ -270,6 +270,17 @@ function sanitizeLivestockProfile(raw) {
       depositPct: clampNum(e.depositPct, 5, 100, 5),
     };
   });
+  const rawOa = src.operatingAssumptions && typeof src.operatingAssumptions === 'object' ? src.operatingAssumptions : {};
+  const optClamp = (v, min, max) => (v != null && v !== '' && Number.isFinite(Number(v)) ? clampNum(v, min, max, null) : null);
+  const operatingAssumptions = {
+    yardagePerHead: optClamp(rawOa.yardagePerHead, 0, 1000),
+    vetPerHead: optClamp(rawOa.vetPerHead, 0, 500),
+    pasturePerHead: optClamp(rawOa.pasturePerHead, 0, 600),
+    labourRepairsPerHead: optClamp(rawOa.labourRepairsPerHead, 0, 600),
+    truckingPerSold: optClamp(rawOa.truckingPerSold, 0, 300),
+    hayPriceTonne: optClamp(rawOa.hayPriceTonne, 20, 600),
+    barleyPriceBu: optClamp(rawOa.barleyPriceBu, 1.5, 18),
+  };
   return {
     enabled: Boolean(src.enabled && (herdGroups.length || enterprises.length)),
     premisesId: cleanStr(src.premisesId || '', 40),
@@ -278,6 +289,7 @@ function sanitizeLivestockProfile(raw) {
     homeGrownFeedPct: clampNum(src.homeGrownFeedPct, 0, 100, 70),
     winterFeedDays: clampNum(src.winterFeedDays, 0, 365, 190),
     notes: cleanStr(src.notes || '', 240),
+    operatingAssumptions,
     herdGroups,
     enterprises,
   };

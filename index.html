@@ -5277,14 +5277,17 @@
                 </div>
               </div>
               <div class="bai-eco-extra-head">
-                <strong>Per-Head Livestock Operating &amp; Feed Assumptions (Not Collected in Farm Portfolio)</strong>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <strong>Per-Head Livestock Operating &amp; Feed Assumptions (Auto-Filled from Profile or Live SK Defaults)</strong>
+                  <button type="button" id="eco-live-save-assumptions-btn" class="btn btn-sm">Save Assumptions to Profile</button>
+                </div>
                 <span>Leave blank to use live SK Ag / class defaults — edits update Herd Cash Margin, Break-Even ($/cwt), Monthly Cash Flow, and the Sell Simulator live.</span>
               </div>
               <div class="bai-form-grid">
                 <div class="bai-field"><label for="eco-live-yardage">Fuel, Bedding &amp; Yardage ($/hd)</label><input id="eco-live-yardage" type="number" min="0" max="1000" step="5" placeholder="Auto SK" /></div>
                 <div class="bai-field"><label for="eco-live-vet">Vet, Vaccines &amp; Mineral ($/hd)</label><input id="eco-live-vet" type="number" min="0" max="500" step="5" placeholder="Auto SK" /></div>
                 <div class="bai-field"><label for="eco-live-pasture">Pasture / Grazing ($/hd)</label><input id="eco-live-pasture" type="number" min="0" max="600" step="5" placeholder="Auto SK" /></div>
-                <div class="bai-field"><label for="eco-live-labour">Labour &amp; Repairs ($/hd)</label><input id="eco-live-labour" type="number" min="0" max="600" step="5" value="0" /></div>
+                <div class="bai-field"><label for="eco-live-labour">Labour &amp; Repairs ($/hd)</label><input id="eco-live-labour" type="number" min="0" max="600" step="5" placeholder="Auto SK" /></div>
                 <div class="bai-field"><label for="eco-live-trucking">Trucking &amp; Comm. ($/sold hd)</label><input id="eco-live-trucking" type="number" min="0" max="300" step="2" placeholder="Auto ($42–$52)" /></div>
                 <div class="bai-field"><label for="eco-live-hay">Hay Price ($/t)</label><input id="eco-live-hay" type="number" min="20" max="600" step="5" placeholder="Live SK" /></div>
                 <div class="bai-field"><label for="eco-live-barley">Feed Barley ($/bu)</label><input id="eco-live-barley" type="number" min="1.5" max="18" step="0.1" placeholder="Live SK" /></div>
@@ -6282,12 +6285,12 @@
   <aside id="bai-global-profile-peek" class="bai-ai-profile-peek bai-global-profile-peek hidden" aria-label="Live Farm Profile Panel"></aside>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-28-638100d4"></script>
+  <script src="./lib/economics.js?v=2026-12-28-0c1d1f37"></script>
   <script src="./lib/market-adapters.js?v=2026-12-28-9b23c02f"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
   <script src="./app.js?v=2026-12-28-de19484a"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-6ea8aff4"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-e1672576"></script>
   <script src="./modern-prairie.js?v=2026-12-28-30568d10" defer></script>
 </body>
 </html>
