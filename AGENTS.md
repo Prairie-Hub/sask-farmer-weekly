@@ -3,6 +3,8 @@
 > **CRITICAL FOR ALL SCHEDULED AUTOMATIONS (Every-2-Day Market Close & Weekly Sunday Auto-Update):**
 > This repository is **BALER AI** (*"Your farm. Your numbers. Smarter decisions."*), upgraded from Baler Twine — Saskatchewan Farm Weekly.
 > **NEVER revert, remove, overwrite, or downgrade any BALER AI component, API, AI binding, 5+ yr StatCan DB, profile-linked Economics, layout polish, or 4-hour HD radar upgrade**, even if an older scheduled trigger prompt mentions pre-AI wording.
+>
+> **Proactive Bug-Removal Default:** Whenever any math, unit (`$/lb` vs. `$/head`, `bu` vs. `t`), data, layout, or UI bug is spotted during any task or screenshot review, **fix it proactively by default** (with a regression test when applicable), verify with the test/QA suite, and report clearly what was fixed.
 
 ## Mandatory Retention Checklist (Enforced by `scripts/qa_layout.py` & `tests/test_baler_ai.py`)
 

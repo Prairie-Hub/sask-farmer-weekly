@@ -1104,14 +1104,28 @@
       liveMarketLabel = `SK Breeding Est. $${Math.round(hdVal).toLocaleString()}/hd`;
     }
 
-    const expectedUnitRaw = (g.expectedPrice != null && Number(g.expectedPrice) > 0)
-      ? Number(g.expectedPrice)
-      : (isPerHeadCustom && nonNeg(g.pricePerHead, 0) > 0
-          ? nonNeg(g.pricePerHead, 0)
-          : (g.pricePerLb != null && Number(g.pricePerLb) > 0 ? Number(g.pricePerLb) : null));
-    const expectedPriceLb = expectedUnitRaw != null
-      ? (isPerHeadCustom ? (weightLb > 0 ? round2(expectedUnitRaw / weightLb) : 0) : expectedUnitRaw)
-      : liveMarketLb;
+    let expectedUnitRaw = null;
+    let expectedPriceLb = liveMarketLb;
+    if (isPerHeadCustom) {
+      const rawHd = (g.expectedPrice != null && Number(g.expectedPrice) > 0)
+        ? Number(g.expectedPrice)
+        : (nonNeg(g.pricePerHead, 0) > 0 ? nonNeg(g.pricePerHead, 0) : null);
+      if (rawHd != null) {
+        expectedUnitRaw = rawHd;
+        expectedPriceLb = weightLb > 0 ? round2(rawHd / weightLb) : 0;
+      } else if (g.pricePerLb != null && Number(g.pricePerLb) > 0) {
+        expectedPriceLb = Number(g.pricePerLb);
+        expectedUnitRaw = round2(expectedPriceLb * weightLb);
+      }
+    } else {
+      const rawLb = (g.expectedPrice != null && Number(g.expectedPrice) > 0)
+        ? Number(g.expectedPrice)
+        : (g.pricePerLb != null && Number(g.pricePerLb) > 0 ? Number(g.pricePerLb) : null);
+      if (rawLb != null) {
+        expectedUnitRaw = rawLb;
+        expectedPriceLb = rawLb;
+      }
+    }
     const realizedUnitRaw = (g.realizedPrice != null && Number(g.realizedPrice) > 0) ? Number(g.realizedPrice) : null;
     const realizedPriceLb = realizedUnitRaw != null
       ? (isPerHeadCustom ? (weightLb > 0 ? round2(realizedUnitRaw / weightLb) : 0) : realizedUnitRaw)

@@ -698,6 +698,11 @@ const editionsData = require('../data/editions.json');
   assert.ok(Math.abs(goatCalcExp.effectivePrice - 180) < 0.5, `Expected basis should use farmer expected price (~180, got ${goatCalcExp.effectivePrice})`);
   assert.ok(goatCalcBlend.effectivePrice > 180 && goatCalcBlend.effectivePrice <= 210, `Blended basis should blend realized ($210) with expected/market, got ${goatCalcBlend.effectivePrice}`);
   assert.ok(doeCalc.totalCashOutflows < 50 * 400, `Goat feed/vet costs should reflect small ruminant defaults, got ${doeCalc.totalCashOutflows}`);
+
+  // Regression: custom species with priceUnit='head', blank pricePerHead, and pricePerLb=2.4 must NOT treat $2.40 as $/head ($312)
+  const mixedUnitGoats = { id: 'g3', animalClass: 'custom', species: 'Goats', name: 'Commercial Does', headCount: 130, weightLb: 120, role: 'breeding', priceUnit: 'head', pricePerHead: null, pricePerLb: 2.4 };
+  const mixedUnitCalc = econ.calculateHerdGroup(mixedUnitGoats, bm);
+  assert.ok(mixedUnitCalc.herdAssetValue > 35000, `Expected realistic value for 130 commercial does (> $35k), got $${mixedUnitCalc.herdAssetValue}`);
 }
 
 console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (16/16 suites).');
