@@ -378,9 +378,9 @@ const editionsData = require('../data/editions.json');
   assert.equal(adapters.formatUnavailableObservation('2026-12-18'), 'Data temporarily unavailable. Last verified observation: 2026-12-18.');
   assert.equal(adapters.dtnUsdStToCadTonne(636, 1.4394), 1009);
   assert.equal(adapters.dtnUsdStToCadTonne(1005, 1.4394), 1595);
-  assert.equal(adapters.CENTRAL_FERTILIZER_BENCHMARKS.products.urea.priceCadTonne, 1009);
-  assert.equal(adapters.CENTRAL_FERTILIZER_BENCHMARKS.products.map.priceCadTonne, 1595);
-  assert.equal(adapters.CENTRAL_FERTILIZER_BENCHMARKS.products.potash.priceCadTonne, 806);
+  assert.equal(adapters.CENTRAL_FERTILIZER_BENCHMARKS.products.urea.priceCadTonne, 1006);
+  assert.equal(adapters.CENTRAL_FERTILIZER_BENCHMARKS.products.map.priceCadTonne, 1591);
+  assert.equal(adapters.CENTRAL_FERTILIZER_BENCHMARKS.products.potash.priceCadTonne, 804);
 }
 
 // 12. Growing Degree Days (Base 5C)

@@ -1,5 +1,5 @@
 {
-  "generatedAtUtc": "2026-12-30T12:06:34Z",
+  "generatedAtUtc": "2027-01-01T03:30:15Z",
   "iceFutures": [
     {
       "as_of_date": "2026-12-10",
@@ -363,6 +363,50 @@
       "volume": "Fall '27 (Dec 24 ref)",
       "source_tier": "Official Exchange",
       "source_url": "https://www.producer.com/market-update/ice-closing-review-canola-higher-in-front-months/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "as_of_label": "Dec 31, 2026 (Official Close)",
+      "contract": "Mar '27 (RSH27)",
+      "cad_tonne": 787.5,
+      "cad_bu": 17.86,
+      "change_pct": "+0.65% (+$5.10/t Dec 31)",
+      "volume": "50,211 total (active front)",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "as_of_label": "Dec 31, 2026 (Official Close)",
+      "contract": "May '27 (RSK27)",
+      "cad_tonne": 796.7,
+      "cad_bu": 18.07,
+      "change_pct": "+0.77% (+$6.10/t Dec 31)",
+      "volume": "Spring carry (Mar/May -$7.90 to -$9.30)",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "as_of_label": "Dec 31, 2026 (Official Close)",
+      "contract": "Jul '27 (RSN27)",
+      "cad_tonne": 802.4,
+      "cad_bu": 18.2,
+      "change_pct": "+0.96% (+$7.60/t Dec 31)",
+      "volume": "Summer peak",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "as_of_label": "Dec 31, 2026 (Official Close)",
+      "contract": "Nov '27 (RSX27)",
+      "cad_tonne": 771.0,
+      "cad_bu": 17.49,
+      "change_pct": "+0.73% (+$5.60/t Dec 31)",
+      "volume": "Fall '27 new-crop",
+      "source_tier": "Official Exchange",
+      "source_url": "https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/"
     }
   ],
   "pdqRegional": [
@@ -1009,6 +1053,98 @@
       "curve_sep": 15.8,
       "source_tier": "Producer Commission Index",
       "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "quadrant": "ne",
+      "quadrant_label": "NE Sask",
+      "canola_tonne": 717.87,
+      "canola_bu": 16.28,
+      "cwrs_tonne": 308.44,
+      "cwrs_bu": 8.39,
+      "cwad_tonne": null,
+      "cwad_bu": null,
+      "cpsr_tonne": 238.83,
+      "cpsr_bu": 6.5,
+      "peas_tonne": 383.13,
+      "peas_bu": 10.43,
+      "curve_spot": 16.28,
+      "curve_jan": 16.35,
+      "curve_mar": 16.52,
+      "curve_may": 16.75,
+      "curve_jul": 17.07,
+      "curve_sep": 15.58,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "quadrant": "nw",
+      "quadrant_label": "NW Sask",
+      "canola_tonne": 713.85,
+      "canola_bu": 16.19,
+      "cwrs_tonne": 313.08,
+      "cwrs_bu": 8.52,
+      "cwad_tonne": 287.9,
+      "cwad_bu": 7.84,
+      "cpsr_tonne": 253.89,
+      "cpsr_bu": 6.91,
+      "peas_tonne": 383.02,
+      "peas_bu": 10.42,
+      "curve_spot": 16.19,
+      "curve_jan": 16.31,
+      "curve_mar": 16.5,
+      "curve_may": 16.76,
+      "curve_jul": 16.89,
+      "curve_sep": 15.43,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "quadrant": "se",
+      "quadrant_label": "SE Sask",
+      "canola_tonne": 729.41,
+      "canola_bu": 16.54,
+      "cwrs_tonne": 290.77,
+      "cwrs_bu": 7.91,
+      "cwad_tonne": 290.97,
+      "cwad_bu": 7.92,
+      "cpsr_tonne": 244.5,
+      "cpsr_bu": 6.65,
+      "peas_tonne": 374.81,
+      "peas_bu": 10.2,
+      "curve_spot": 16.54,
+      "curve_jan": 16.58,
+      "curve_mar": 16.76,
+      "curve_may": 17.06,
+      "curve_jul": 17.25,
+      "curve_sep": 15.98,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "quadrant": "sw",
+      "quadrant_label": "SW Sask",
+      "canola_tonne": 724.99,
+      "canola_bu": 16.44,
+      "cwrs_tonne": 298.09,
+      "cwrs_bu": 8.11,
+      "cwad_tonne": 287.45,
+      "cwad_bu": 7.82,
+      "cpsr_tonne": 247.87,
+      "cpsr_bu": 6.75,
+      "peas_tonne": 386.04,
+      "peas_bu": 10.51,
+      "curve_spot": 16.44,
+      "curve_jan": 16.49,
+      "curve_mar": 16.65,
+      "curve_may": 16.98,
+      "curve_jul": 17.2,
+      "curve_sep": 15.82,
+      "source_tier": "Producer Commission Index",
+      "source_url": "https://www.pdqinfo.ca/"
     }
   ],
   "fxRates": [
@@ -1115,6 +1251,30 @@
       "value": 1.4394,
       "cad_usd": 0.6947,
       "source_url": "https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/"
+    },
+    {
+      "obs_date": "2026-12-30",
+      "series_id": "V39079",
+      "label": "Target for the overnight rate (business daily)",
+      "value": 2.75,
+      "cad_usd": null,
+      "source_url": "https://www.bankofcanada.ca/valet/observations/V39079/json?recent=3"
+    },
+    {
+      "obs_date": "2026-12-30",
+      "series_id": "V80691311",
+      "label": "Prime rate",
+      "value": 4.95,
+      "cad_usd": null,
+      "source_url": "https://www.bankofcanada.ca/valet/observations/V80691311/json?recent=3"
+    },
+    {
+      "obs_date": "2026-12-31",
+      "series_id": "FXUSDCAD",
+      "label": "USD/CAD",
+      "value": 1.4434,
+      "cad_usd": 0.6928,
+      "source_url": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=3"
     }
   ],
   "cropCashBids": [
@@ -1502,6 +1662,39 @@
       "source_tier": "Commission & SK Broker",
       "source_label": "Rayglen Dec 23",
       "source_url": "https://www.rayglen.com/grain-news/"
+    },
+    {
+      "as_of_date": "2026-12-30",
+      "as_of_label": "Dec 30, 2026",
+      "crop": "Durum (1 CWAD 13.0%)",
+      "bid": "PDQ SK $287.45–$290.97/t ($7.82–$7.92/bu) · Summer #1 $9.00+ FOB",
+      "signal": "Summer Deferral",
+      "official_ref": "AAFC Dec 18 raised 2026/27 durum carryout to 1.800 MMT (vs 1.102 MMT last year) on 7.326 MMT crop.",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ / WP Dec 30",
+      "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-121/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "as_of_label": "Dec 31, 2026",
+      "crop": "Canola (#1 Canada)",
+      "bid": "PDQ SK Spot $16.19–$16.54/bu ($714–$729/t) · May $16.75–$17.06 · Jul $16.89–$17.25",
+      "signal": "Scale Targets / Carry",
+      "official_ref": "StatCan Nov record 1.188 MMT crush (4.79 MMT YTD); AAFC Dec 18 ending stocks 1.707 MMT (-10% YoY); CGC holiday wk ended Dec 27 exports 19.5 kt & domestic use 141.8 kt.",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ / WP Dec 31",
+      "source_url": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-31/"
+    },
+    {
+      "as_of_date": "2026-12-31",
+      "as_of_label": "Dec 31, 2026",
+      "crop": "Spring Wheat (1 CWRS 13.5%)",
+      "bid": "PDQ SK $290.77–$313.08/t ($7.91–$8.52/bu) · CPSR 11.5% $6.50–$6.91/bu",
+      "signal": "Steady / Soft Basis",
+      "official_ref": "AAFC Dec 18 lifted all-wheat exports to 29.250 MMT (+300 kt); Black Sea port strikes Dec 22–23 underpin risk.",
+      "source_tier": "Producer Commission Index",
+      "source_label": "PDQ / WP Dec 31",
+      "source_url": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-122/"
     }
   ],
   "livestockBenchmarks": [
@@ -1941,6 +2134,66 @@
       "yoy": "+5% YoY ($0.76–$0.77 USD/lb N)",
       "source_tier": "U.S. Retail Index (FX Est.)",
       "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly"
+    },
+    {
+      "as_of_date": "2026-12-25",
+      "as_of_label": "Dec 25, 2026 (Dec 29 FX)",
+      "nutrient": "Urea (46-0-0)",
+      "usd_short_ton": "$634 USD/st ($0.69 USD/lb N)",
+      "est_cad_tonne": "~$1,006 CAD/t (~$0.99 CAD/lb N)",
+      "yoy": "+12% YoY (slightly lower MoM)",
+      "source_tier": "U.S. Retail Index (FX Est.)",
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/30/fertilizer-prices-mostly-lower-uan28"
+    },
+    {
+      "as_of_date": "2026-12-25",
+      "as_of_label": "Dec 25, 2026 (Dec 29 FX)",
+      "nutrient": "Anhydrous Ammonia (82-0-0)",
+      "usd_short_ton": "$1,003 USD/st ($0.61 USD/lb N)",
+      "est_cad_tonne": "~$1,591 CAD/t (~$0.88 CAD/lb N)",
+      "yoy": "+16% YoY (slightly lower MoM)",
+      "source_tier": "U.S. Retail Index (FX Est.)",
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/30/fertilizer-prices-mostly-lower-uan28"
+    },
+    {
+      "as_of_date": "2026-12-25",
+      "as_of_label": "Dec 25, 2026 (Dec 29 FX)",
+      "nutrient": "MAP Phosphate (11-52-0)",
+      "usd_short_ton": "$1,003 USD/ton",
+      "est_cad_tonne": "~$1,591 CAD/t",
+      "yoy": "+14% YoY (slightly lower MoM)",
+      "source_tier": "U.S. Retail Index (FX Est.)",
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/30/fertilizer-prices-mostly-lower-uan28"
+    },
+    {
+      "as_of_date": "2026-12-25",
+      "as_of_label": "Dec 25, 2026 (Dec 29 FX)",
+      "nutrient": "DAP Phosphate (18-46-0)",
+      "usd_short_ton": "$937 USD/ton",
+      "est_cad_tonne": "~$1,487 CAD/t",
+      "yoy": "+8% YoY (slightly lower MoM)",
+      "source_tier": "U.S. Retail Index (FX Est.)",
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/30/fertilizer-prices-mostly-lower-uan28"
+    },
+    {
+      "as_of_date": "2026-12-25",
+      "as_of_label": "Dec 25, 2026 (Dec 29 FX)",
+      "nutrient": "Potash MOP (0-0-60)",
+      "usd_short_ton": "$507 USD/ton",
+      "est_cad_tonne": "~$804 CAD/t",
+      "yoy": "+5% YoY (slightly lower MoM)",
+      "source_tier": "U.S. Retail Index (FX Est.)",
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/30/fertilizer-prices-mostly-lower-uan28"
+    },
+    {
+      "as_of_date": "2026-12-25",
+      "as_of_label": "Dec 25, 2026 (Dec 29 FX)",
+      "nutrient": "UAN28 / UAN32 Liquid",
+      "usd_short_ton": "$429 / $486 USD/st",
+      "est_cad_tonne": "~$681 / ~$771 CAD/t (~$1.10 CAD/lb N)",
+      "yoy": "+5% / +4% YoY ($0.76–$0.77 USD/lb N)",
+      "source_tier": "U.S. Retail Index (FX Est.)",
+      "source_url": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/30/fertilizer-prices-mostly-lower-uan28"
     }
   ]
 }

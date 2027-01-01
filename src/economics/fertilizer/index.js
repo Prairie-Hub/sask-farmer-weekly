@@ -24,19 +24,19 @@
   } = V;
 
   // Guaranteed nutrient analyses (% by weight, standard North American fertilizer grade N-P2O5-K2O-S)
-  // Default CAD/t synced to Dec 14–18 DTN survey @ Dec 29 BoC FX (1.4394 × 1.10231)
+  // Default CAD/t synced to Dec 21–25 DTN survey (pub. Dec 30) @ Dec 29 BoC FX (1.4394 × 1.10231)
   const FERTILIZER_CATALOG = {
-    urea: { code: 'urea', name: 'Urea (46-0-0)', nPct: 46, pPct: 0, kPct: 0, sPct: 0, primary: 'N', defaultCadTonne: 1009, form: 'Granular solid' },
-    nh3: { code: 'nh3', name: 'Anhydrous Ammonia (82-0-0)', nPct: 82, pPct: 0, kPct: 0, sPct: 0, primary: 'N', defaultCadTonne: 1603, form: 'Pressurized gas' },
+    urea: { code: 'urea', name: 'Urea (46-0-0)', nPct: 46, pPct: 0, kPct: 0, sPct: 0, primary: 'N', defaultCadTonne: 1006, form: 'Granular solid' },
+    nh3: { code: 'nh3', name: 'Anhydrous Ammonia (82-0-0)', nPct: 82, pPct: 0, kPct: 0, sPct: 0, primary: 'N', defaultCadTonne: 1591, form: 'Pressurized gas' },
     uan: { code: 'uan', name: 'UAN 28% (28-0-0)', nPct: 28, pPct: 0, kPct: 0, sPct: 0, primary: 'N', defaultCadTonne: 681, form: 'Liquid' },
     esn: { code: 'esn', name: 'ESN Controlled-Release (44-0-0)', nPct: 44, pPct: 0, kPct: 0, sPct: 0, primary: 'N', defaultCadTonne: 1210, form: 'Polymer-coated granular' },
-    map: { code: 'map', name: 'MAP (11-52-0)', nPct: 11, pPct: 52, kPct: 0, sPct: 0, primary: 'P2O5', defaultCadTonne: 1595, form: 'Granular solid' },
-    dap: { code: 'dap', name: 'DAP (18-46-0)', nPct: 18, pPct: 46, kPct: 0, sPct: 0, primary: 'P2O5', defaultCadTonne: 1495, form: 'Granular solid' },
+    map: { code: 'map', name: 'MAP (11-52-0)', nPct: 11, pPct: 52, kPct: 0, sPct: 0, primary: 'P2O5', defaultCadTonne: 1591, form: 'Granular solid' },
+    dap: { code: 'dap', name: 'DAP (18-46-0)', nPct: 18, pPct: 46, kPct: 0, sPct: 0, primary: 'P2O5', defaultCadTonne: 1487, form: 'Granular solid' },
     ams: { code: 'ams', name: 'Ammonium Sulphate (21-0-0-24)', nPct: 21, pPct: 0, kPct: 0, sPct: 24, primary: 'S', defaultCadTonne: 860, form: 'Granular crystalline' },
-    potash: { code: 'potash', name: 'Potash / MOP (0-0-60)', nPct: 0, pPct: 0, kPct: 60, sPct: 0, primary: 'K2O', defaultCadTonne: 806, form: 'Granular solid' },
+    potash: { code: 'potash', name: 'Potash / MOP (0-0-60)', nPct: 0, pPct: 0, kPct: 60, sPct: 0, primary: 'K2O', defaultCadTonne: 804, form: 'Granular solid' },
     mesz: { code: 'mesz', name: 'MESZ (12-40-0-10S-1Zn)', nPct: 12, pPct: 40, kPct: 0, sPct: 10, primary: 'P2O5', defaultCadTonne: 1690, form: 'Granular co-granulated' },
     elemental_s: { code: 'elemental_s', name: 'Elemental Sulphur (0-0-0-90)', nPct: 0, pPct: 0, kPct: 0, sPct: 90, primary: 'S', defaultCadTonne: 920, form: 'Pastille / bentonite' },
-    custom: { code: 'custom', name: 'Custom Blend', nPct: 0, pPct: 0, kPct: 0, sPct: 0, primary: 'Total', defaultCadTonne: 1009, form: 'Custom blend' },
+    custom: { code: 'custom', name: 'Custom Blend', nPct: 0, pPct: 0, kPct: 0, sPct: 0, primary: 'Total', defaultCadTonne: 1006, form: 'Custom blend' },
   };
 
   /**
@@ -65,7 +65,7 @@
       warnings.push('Zero nutrient concentration entered; nutrient unit costs are undefined.');
     }
 
-    const baseCostPerTonne = nonNeg(raw.costPerTonne, base.defaultCadTonne || 1009);
+    const baseCostPerTonne = nonNeg(raw.costPerTonne, base.defaultCadTonne || 1006);
     const transportHandlingPerTonne = nonNeg(raw.transportHandlingPerTonne, 0);
     const blendingPerTonne = nonNeg(raw.blendingPerTonne, 0);
     const applicationCostPerAc = nonNeg(raw.applicationCostPerAc, 0);
@@ -215,7 +215,7 @@
       if (nPct + pPct + kPct + sPct > 100) {
         errors.push(`Component ${cat.name} analysis exceeds 100%.`);
       }
-      const cadT = nonNeg(item.costPerTonne, cat.defaultCadTonne || 1009);
+      const cadT = nonNeg(item.costPerTonne, cat.defaultCadTonne || 1006);
       let rateLbAc = 0;
       let pct = nonNeg(item.pct, 0);
       if (mode === 'dropdown') {

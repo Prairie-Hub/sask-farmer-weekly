@@ -1501,7 +1501,7 @@ function runDeterministicTools(query, farmCtx, chunks, equipCtx, currentEdition,
 
   // Tool 3: Fertilizer Nutrient Economics & Marginal ROI (Reconciled Dec 18 DTN / Dec 24 FX Benchmarks)
   if (/(fertilizer|nitrogen|\bn\b|urea|nh3|anhydrous|map|dap|uan|potash|sulphate|blend|nutrient|top[\s-]?dress|split[\s-]?n)/i.test(q)) {
-    const ureaCostPerTonne = parsePromptNum(query, /urea[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1009);
+    const ureaCostPerTonne = parsePromptNum(query, /urea[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1006);
     const nh3CostPerTonne = parsePromptNum(query, /(?:nh3|anhydrous)[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1603);
     const uanCostPerTonne = parsePromptNum(query, /uan[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 681);
     const mapCostPerTonne = parsePromptNum(query, /map[^0-9$]*\$?([0-9,]+(?:\.[0-9]+)?)/i, 1595);
@@ -1777,7 +1777,7 @@ function buildFollowUps(query) {
     return [
       'Compare adding +25 lb N/ac via split-N UAN vs upfront Urea on Canola',
       'How does El Niño spring moisture risk affect Dark Brown vs Black soil N rates?',
-      'Should I prepay urea now at ~$1,009/t or wait until spring?',
+      'Should I prepay urea now at ~$1,006/t or wait until spring?',
     ];
   }
   if (/canola|market|wheat|basis|grain/i.test(q)) {
