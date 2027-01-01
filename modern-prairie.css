@@ -4300,3 +4300,76 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   border-top-color: rgba(245, 245, 244, 0.16);
 }
 
+/* Farmer-First Seed Decision Desk: Quick Picks & Profit Colors */
+.bai-seed-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+@media (max-width: 780px) {
+  .bai-seed-picks { grid-template-columns: 1fr; }
+}
+.bai-seed-pick-card {
+  border-radius: 10px;
+  padding: 11px 13px;
+  border: 1px solid rgba(40, 57, 47, 0.14);
+  background: #F8FAF9;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+:root[data-theme="dark"] .bai-seed-pick-card {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.14);
+  color: #E7E5E4;
+}
+.bai-seed-pick-card.is-profit { border-top: 3px solid #15803D; }
+.bai-seed-pick-card.is-value { border-top: 3px solid #D97706; }
+.bai-seed-pick-card.is-early { border-top: 3px solid #0284C7; }
+:root[data-theme="dark"] .bai-seed-pick-card.is-profit { border-top-color: #34D399; }
+:root[data-theme="dark"] .bai-seed-pick-card.is-value { border-top-color: #FBBF24; }
+:root[data-theme="dark"] .bai-seed-pick-card.is-early { border-top-color: #38BDF8; }
+.bai-seed-pick-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.78;
+}
+.bai-seed-pick-card.is-profit .bai-seed-pick-eyebrow { color: #166534; opacity: 1; }
+.bai-seed-pick-card.is-value .bai-seed-pick-eyebrow { color: #92400E; opacity: 1; }
+.bai-seed-pick-card.is-early .bai-seed-pick-eyebrow { color: #0369A1; opacity: 1; }
+:root[data-theme="dark"] .bai-seed-pick-card.is-profit .bai-seed-pick-eyebrow { color: #6EE7B7; }
+:root[data-theme="dark"] .bai-seed-pick-card.is-value .bai-seed-pick-eyebrow { color: #FDE68A; }
+:root[data-theme="dark"] .bai-seed-pick-card.is-early .bai-seed-pick-eyebrow { color: #7DD3FC; }
+.bai-seed-pick-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.bai-seed-pick-sub {
+  font-size: 12px;
+  opacity: 0.86;
+  line-height: 1.35;
+}
+.bai-seed-pick-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+.bai-net-pos { color: #15803D !important; font-weight: 700; }
+.bai-net-neg { color: #DC2626 !important; font-weight: 700; }
+:root[data-theme="dark"] .bai-net-pos { color: #34D399 !important; }
+:root[data-theme="dark"] .bai-net-neg { color: #F87171 !important; }
+.bai-plain-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+
