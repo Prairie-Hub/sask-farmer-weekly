@@ -4371,5 +4371,43 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   gap: 4px;
   align-items: center;
 }
+.bai-sort-th {
+  cursor: pointer;
+  user-select: none;
+}
+.bai-sort-th .bai-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: inherit;
+}
+.bai-sort-th:hover .bai-sort-btn,
+.bai-sort-th.is-sorted .bai-sort-btn {
+  color: #15803D;
+}
+:root[data-theme="dark"] .bai-sort-th:hover .bai-sort-btn,
+:root[data-theme="dark"] .bai-sort-th.is-sorted .bai-sort-btn {
+  color: #34D399;
+}
+.bai-sort-ind {
+  font-size: 11px;
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+.bai-sort-th.is-sorted .bai-sort-ind {
+  opacity: 1;
+  color: #15803D;
+}
+:root[data-theme="dark"] .bai-sort-th.is-sorted .bai-sort-ind {
+  color: #34D399;
+}
 
 
