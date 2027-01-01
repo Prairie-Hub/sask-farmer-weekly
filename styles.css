@@ -12629,3 +12629,7 @@ body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab.is-open {
   .bai-herd-flow-legend.is-dimmed .bai-herd-flow-leg-item { opacity: 0.45; }
   .bai-herd-flow-legend.is-dimmed .bai-herd-flow-leg-item.is-active { opacity: 1; background: rgba(56, 189, 248, 0.14); }
 }
+
+.bai-cf-svg-wrap { position: relative; }
+.bai-cf-hit { fill: transparent; cursor: crosshair; }
+.bai-cf-hit:hover { fill: rgba(148, 163, 184, 0.08); }
