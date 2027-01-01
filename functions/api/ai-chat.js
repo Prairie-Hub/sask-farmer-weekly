@@ -1823,6 +1823,22 @@ function buildDeterministicResponse(query, farmCtx, chunks, toolRun, retrievedAt
   const parts = [];
   if (farmCtx && farmCtx.farmName) {
     parts.push(`Using your shared farm portfolio (**${farmCtx.farmName}**${farmCtx.soilZone ? ` · ${farmCtx.soilZone} soil zone` : ''}${farmCtx.totalAcres ? ` · ${farmCtx.totalAcres.toLocaleString()} ac` : ''}):`);
+    const lp = farmCtx.landProfile;
+    if (lp && typeof lp === 'object') {
+      const lpBits = [];
+      if (lp.rmName) lpBits.push(`RM: ${lp.rmName}`);
+      if (lp.primaryLld) lpBits.push(`LLD: ${lp.primaryLld}`);
+      if (lp.watershed) lpBits.push(`Watershed: ${lp.watershed}`);
+      if (lp.soilTexture) lpBits.push(`Texture: ${String(lp.soilTexture).replace(/_/g, ' ')}`);
+      if (lp.organicMatterPct != null) lpBits.push(`OM: ${lp.organicMatterPct}%`);
+      if (lp.salinityRisk && lp.salinityRisk !== 'none') lpBits.push(`Salinity: ${lp.salinityRisk}`);
+      if (lp.tillageSystem) lpBits.push(`Tillage: ${String(lp.tillageSystem).replace(/_/g, ' ')}`);
+      if (lp.efpStatus) lpBits.push(`EFP: ${String(lp.efpStatus).replace(/_/g, ' ')}`);
+      const nonFarm = (Number(lp.wetlandAcres) || 0) + (Number(lp.salineAcres) || 0) + (Number(lp.bushAcres) || 0) + (Number(lp.yardAcres) || 0);
+      if (nonFarm > 0) lpBits.push(`Non-farmable: ${nonFarm} ac (Wetland ${lp.wetlandAcres || 0}, Saline ${lp.salineAcres || 0}, Bush ${lp.bushAcres || 0}, Yard ${lp.yardAcres || 0})`);
+      if (Array.isArray(lp.grantNeeds) && lp.grantNeeds.length) lpBits.push(`Grant Needs: ${lp.grantNeeds.join(', ')}`);
+      if (lpBits.length) parts.push(`- **Land, Soil & Conservation Profile:** ${lpBits.join(' · ')}`);
+    }
   }
 
   if (toolRun.toolResults.length) {

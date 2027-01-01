@@ -77,7 +77,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
   <link rel="stylesheet" href="./styles.css?v=2026-12-28-af8d0b8e" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-8ee5bf3c" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-e5d0b1cb" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -5915,14 +5915,15 @@
             <button type="button" class="bai-wiz-tpl-btn" data-wiz-template="black_canola">5,000 ac Black Soil Canola/Wheat</button>
             <button type="button" class="bai-wiz-tpl-btn" data-wiz-template="sw_ranch">SW SK Cattle Ranch</button>
           </div>
-          <div class="bai-wiz-id-grid" style="margin-top:10px;">
+
+          <div class="bai-wiz-id-grid" style="margin-top:8px;">
             <div class="bai-field">
               <label for="bai-wiz-name">Portfolio / Farm Name</label>
-              <input id="bai-wiz-name" type="text" maxlength="90" required placeholder="e.g. Home Quarter Mixed / South Ranch Portfolio" />
+              <input id="bai-wiz-name" type="text" maxlength="90" required placeholder="e.g. Prairie View Acres" />
             </div>
             <div class="bai-field">
-              <label for="bai-wiz-loc">Nearest SK Town / RM</label>
-              <input id="bai-wiz-loc" type="text" maxlength="90" required placeholder="e.g. Rosetown / RM 287, SK" />
+              <label for="bai-wiz-loc">Nearest SK Town / Area</label>
+              <input id="bai-wiz-loc" type="text" maxlength="90" required placeholder="e.g. Rosetown / Central SK" />
             </div>
             <div class="bai-field">
               <label for="bai-wiz-crop-year">Crop Year</label>
@@ -5934,41 +5935,169 @@
             </div>
           </div>
 
-          <div id="bai-wiz-s1-rollup" class="bai-wiz-s1-rollup" aria-live="polite"></div>
-
-          <div style="margin-top:12px;">
-            <label style="display:block;font-size:12px;font-weight:700;color:#28392F;margin-bottom:8px;">Select Your Saskatchewan Soil Zone</label>
-            <div class="bai-zone-card-grid" id="bai-wiz-zone-cards">
+          <div style="margin-top:10px;">
+            <label class="bai-wiz-s1-lbl">Saskatchewan Soil Zone</label>
+            <div class="bai-zone-card-grid bai-zone-pills-compact" id="bai-wiz-zone-cards">
               <button type="button" class="bai-visual-choice" data-wiz-zone-card="brown">
                 <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#C88A4B,#9A632C);"></span>
                 <div>
-                  <strong>Brown Soil Zone (SW SK)</strong>
-                  <span>Swift Current, Shaunavon, Kindersley &middot; Lower rainfall, high durum, lentil &amp; mustard fit.</span>
+                  <strong>Brown</strong>
+                  <span>SW SK · Dry</span>
                 </div>
               </button>
               <button type="button" class="bai-visual-choice is-selected" data-wiz-zone-card="dark_brown">
                 <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#7B5230,#4E321B);"></span>
                 <div>
-                  <strong>Dark Brown Soil Zone (Central / SE)</strong>
-                  <span>Saskatoon, Rosetown, Regina, Moose Jaw &middot; Balanced moisture for canola, CWRS &amp; pulses.</span>
+                  <strong>Dark Brown</strong>
+                  <span>Central / SE SK</span>
                 </div>
               </button>
               <button type="button" class="bai-visual-choice" data-wiz-zone-card="black">
                 <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#2C3530,#141B17);"></span>
                 <div>
-                  <strong>Black Soil Zone (East / NE SK)</strong>
-                  <span>Yorkton, Melfort, Humboldt, Tisdale &middot; Higher organic matter &amp; top canola/wheat yield potential.</span>
+                  <strong>Black</strong>
+                  <span>East / NE SK</span>
                 </div>
               </button>
               <button type="button" class="bai-visual-choice" data-wiz-zone-card="gray">
                 <span class="bai-zone-swatch" style="background:linear-gradient(180deg,#7E8C84,#536059);"></span>
                 <div>
-                  <strong>Gray Wooded Zone (North SK)</strong>
-                  <span>Prince Albert, Meadow Lake, Nipawin &middot; Shorter frost-free window; high sulphur &amp; forage focus.</span>
+                  <strong>Gray Wooded</strong>
+                  <span>North SK</span>
                 </div>
               </button>
             </div>
           </div>
+
+          <div id="bai-wiz-s1-rollup" class="bai-wiz-s1-rollup bai-wiz-s1-rollup-compact" aria-live="polite"></div>
+
+          <div class="bai-wiz-s1-card">
+            <div class="bai-wiz-s1-card-head">
+              <strong>Land Location &amp; Jurisdiction</strong>
+              <span>Unlocks local RM, SCIC risk-area, and WSA / watershed context for Baler AI</span>
+            </div>
+            <div class="bai-wiz-s1-grid">
+              <div class="bai-field">
+                <label for="bai-wiz-rm">SK Rural Municipality (RM # / Name)</label>
+                <input id="bai-wiz-rm" type="text" maxlength="80" placeholder="e.g. RM #287 St. Andrews" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-lld">Primary Legal Land Description (LLD)</label>
+                <input id="bai-wiz-lld" type="text" maxlength="60" placeholder="e.g. NE-14-30-15-W3" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-watershed">Watershed / Conservation District</label>
+                <input id="bai-wiz-watershed" type="text" maxlength="80" placeholder="e.g. South Saskatchewan River" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bai-wiz-s1-card">
+            <div class="bai-wiz-s1-card-head">
+              <strong>Soil Quality &amp; Management Profile</strong>
+              <span>Used for fertilizer/tillage advice and mandatory SK CAP grant eligibility</span>
+            </div>
+            <div class="bai-wiz-s1-grid">
+              <div class="bai-field">
+                <label for="bai-wiz-soil-texture">Primary Soil Texture</label>
+                <select id="bai-wiz-soil-texture">
+                  <option value="">Not specified</option>
+                  <option value="heavy_clay">Heavy Clay</option>
+                  <option value="clay_loam">Clay Loam</option>
+                  <option value="loam">Loam</option>
+                  <option value="silt_loam">Silt Loam</option>
+                  <option value="sandy_loam">Sandy Loam</option>
+                  <option value="mixed">Mixed / Variable</option>
+                </select>
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-soil-om">Organic Matter (%)</label>
+                <input id="bai-wiz-soil-om" type="number" min="0" max="15" step="0.1" placeholder="e.g. 4.2" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-salinity">Salinity Risk</label>
+                <select id="bai-wiz-salinity">
+                  <option value="none">None / Minimal</option>
+                  <option value="low">Low</option>
+                  <option value="moderate">Moderate</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-tillage">Tillage System</label>
+                <select id="bai-wiz-tillage">
+                  <option value="zero_till">Zero-Till / Direct Seed</option>
+                  <option value="min_till">Minimum Tillage</option>
+                  <option value="conventional">Conventional Tillage</option>
+                </select>
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-soil-test-status">Soil Testing Status</label>
+                <select id="bai-wiz-soil-test-status">
+                  <option value="recent_2yr">Tested (Last 2 Years)</option>
+                  <option value="3_5yr">Older Test (3–5 Years)</option>
+                  <option value="none">Not Currently Tested</option>
+                </select>
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-efp">Environmental Farm Plan (EFP)</label>
+                <select id="bai-wiz-efp">
+                  <option value="not_started">Not Started Yet</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="completed">Completed &amp; Approved</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="bai-wiz-s1-card">
+            <div class="bai-wiz-s1-card-head">
+              <strong>Wetlands, Non-Farmable &amp; Conservation Acres</strong>
+              <span>Keeps non-farmable acres separate and matches RALP, FRWIP, SWEAP &amp; WSA drainage programs</span>
+            </div>
+            <div class="bai-wiz-s1-grid bai-wiz-s1-grid-5">
+              <div class="bai-field">
+                <label for="bai-wiz-wetland-acres">Wetland / Slough (ac)</label>
+                <input id="bai-wiz-wetland-acres" type="number" min="0" step="1" value="0" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-wetland-status">Wetland Status</label>
+                <select id="bai-wiz-wetland-status">
+                  <option value="none">None Tracked</option>
+                  <option value="intact">Intact / Natural</option>
+                  <option value="partial_drained">Partially Drained</option>
+                  <option value="wsa_permitted">WSA Permitted</option>
+                  <option value="planning_apply">Planning WSA Application</option>
+                </select>
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-saline-acres">Saline / Marginal (ac)</label>
+                <input id="bai-wiz-saline-acres" type="number" min="0" step="1" value="0" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-bush-acres">Bush / Riparian (ac)</label>
+                <input id="bai-wiz-bush-acres" type="number" min="0" step="1" value="0" />
+              </div>
+              <div class="bai-field">
+                <label for="bai-wiz-yard-acres">Yard / Dugout / Waste (ac)</label>
+                <input id="bai-wiz-yard-acres" type="number" min="0" step="1" value="0" />
+              </div>
+            </div>
+
+            <div style="margin-top:10px;">
+              <label class="bai-wiz-s1-lbl">Water, Infrastructure &amp; Conservation Needs (for Grant Matching)</label>
+              <div class="bai-wiz-needs-grid">
+                <label class="bai-wiz-need-chip"><input type="checkbox" data-wiz-grant-need="dugout_well" /> Dugout / Well</label>
+                <label class="bai-wiz-need-chip"><input type="checkbox" data-wiz-grant-need="buried_pipeline" /> Buried Pipeline</label>
+                <label class="bai-wiz-need-chip"><input type="checkbox" data-wiz-grant-need="cross_fencing" /> Cross-Fencing</label>
+                <label class="bai-wiz-need-chip"><input type="checkbox" data-wiz-grant-need="wintering_site" /> Wintering Site</label>
+                <label class="bai-wiz-need-chip"><input type="checkbox" data-wiz-grant-need="marginal_forage" /> Marginal-to-Forage</label>
+                <label class="bai-wiz-need-chip"><input type="checkbox" data-wiz-grant-need="cover_soil_map" /> Cover Crop / Soil Map</label>
+              </div>
+            </div>
+          </div>
+
+          <div id="bai-wiz-s1-grant-preview" class="bai-wiz-grant-preview" aria-live="polite"></div>
         </div>
 
         <!-- STEP 2: Unified Operations — Crops & Land Plots (Owned/Rented) + Cattle Herd Inventory -->
@@ -6158,7 +6287,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-f2961aa7"></script>
   <script src="./app.js?v=2026-12-28-de19484a"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-3461dfb4"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-02a3c942"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>

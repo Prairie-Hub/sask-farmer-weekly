@@ -375,6 +375,40 @@ function sanitizeBalanceSheet(raw) {
   return out;
 }
 
+function sanitizeLandProfile(raw) {
+  const lp = raw && typeof raw === 'object' ? raw : {};
+  const validTextures = new Set(['clay_loam', 'heavy_clay', 'loam', 'sandy_loam', 'silt_loam', 'mixed', '']);
+  const validSalinity = new Set(['none', 'low', 'moderate', 'high']);
+  const validTillage = new Set(['zero_till', 'min_till', 'conventional']);
+  const validSoilTest = new Set(['recent_2yr', '3_5yr', 'none']);
+  const validEfp = new Set(['completed', 'in_progress', 'not_started']);
+  const validWetland = new Set(['none', 'intact', 'partial_drained', 'wsa_permitted', 'planning_apply']);
+  const validNeeds = new Set(['dugout_well', 'buried_pipeline', 'cross_fencing', 'wintering_site', 'marginal_forage', 'cover_soil_map']);
+  const needs = Array.isArray(lp.grantNeeds)
+    ? Array.from(new Set(lp.grantNeeds.map((x) => String(x || '').trim()).filter((x) => validNeeds.has(x))))
+    : [];
+  const om = lp.organicMatterPct != null && lp.organicMatterPct !== ''
+    ? Math.round(clampNum(lp.organicMatterPct, 0, 15, 0) * 10) / 10
+    : null;
+  return {
+    rmName: cleanStr(lp.rmName || '', 80),
+    primaryLld: cleanStr(lp.primaryLld || '', 60),
+    watershed: cleanStr(lp.watershed || '', 80),
+    soilTexture: validTextures.has(lp.soilTexture) ? lp.soilTexture : '',
+    organicMatterPct: om,
+    salinityRisk: validSalinity.has(lp.salinityRisk) ? lp.salinityRisk : 'none',
+    tillageSystem: validTillage.has(lp.tillageSystem) ? lp.tillageSystem : 'zero_till',
+    soilTestStatus: validSoilTest.has(lp.soilTestStatus) ? lp.soilTestStatus : 'recent_2yr',
+    efpStatus: validEfp.has(lp.efpStatus) ? lp.efpStatus : 'not_started',
+    wetlandAcres: Math.max(0, Math.round(Number(lp.wetlandAcres) || 0)),
+    wetlandStatus: validWetland.has(lp.wetlandStatus) ? lp.wetlandStatus : 'none',
+    salineAcres: Math.max(0, Math.round(Number(lp.salineAcres) || 0)),
+    bushAcres: Math.max(0, Math.round(Number(lp.bushAcres) || 0)),
+    yardAcres: Math.max(0, Math.round(Number(lp.yardAcres) || 0)),
+    grantNeeds: needs,
+  };
+}
+
 function sanitizeFarm(input) {
   const validZones = new Set(['brown', 'dark_brown', 'black', 'gray', 'grey']);
   const rawZone = String(input.soilZone || '').toLowerCase();
@@ -406,6 +440,7 @@ function sanitizeFarm(input) {
   const offFarmIncomes = sanitizeOffFarmIncomes(input.offFarmIncomes);
   const inventory = sanitizeInventory(input.inventory);
   const balanceSheet = sanitizeBalanceSheet(input.balanceSheet);
+  const landProfile = sanitizeLandProfile(input.landProfile);
   const cropYear = Math.round(clampNum(input.cropYear, 2024, 2035, 2026));
   const autoLiveSummary = summarizeLivestockText(livestockProfile);
   const rawTotalAc = Math.max(0, Number(input.totalAcres) || 0);
@@ -451,6 +486,7 @@ function sanitizeFarm(input) {
     crops,
     inventory,
     balanceSheet,
+    landProfile,
     cropRotation: cleanStr(input.cropRotation || 'Canola -> CWRS Wheat -> Pulse/Barley', 180),
     soilTest: {
       residualNLbAc: Math.max(0, Number(st.residualNLbAc) || 0),

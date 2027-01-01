@@ -3622,5 +3622,179 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   border-top-color: rgba(245, 245, 244, 0.14) !important;
 }
 
+/* Marginal Fertilizer ROI card — dark/light theme fix */
+.bai-fert-roi-card {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #D3E6D8;
+  border-radius: 10px;
+  background: #F7FCF9;
+}
+.bai-fert-roi-title {
+  font-size: 13px;
+  color: #123822;
+}
+.bai-fert-roi-note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: #4B5B51;
+}
+:root[data-theme="dark"] .bai-fert-roi-card {
+  background: #181614;
+  border-color: rgba(52, 211, 153, 0.25);
+}
+:root[data-theme="dark"] .bai-fert-roi-title {
+  color: #ECFDF5;
+}
+:root[data-theme="dark"] .bai-fert-roi-note {
+  color: #A8A29E;
+}
+
+/* Redesigned Step 1 — Compact Soil Zone Pills, Land/Soil/Wetland Cards & Grant Preview */
+.bai-wiz-s1-lbl {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #28392F;
+  margin-bottom: 6px;
+}
+:root[data-theme="dark"] .bai-wiz-s1-lbl {
+  color: #E7E5E4;
+}
+.bai-zone-pills-compact {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.bai-zone-pills-compact .bai-visual-choice {
+  padding: 8px 10px !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+.bai-zone-pills-compact .bai-zone-swatch {
+  width: 8px !important;
+  height: 28px !important;
+  border-radius: 999px !important;
+  flex-shrink: 0;
+}
+.bai-zone-pills-compact .bai-visual-choice strong {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.bai-zone-pills-compact .bai-visual-choice span {
+  display: block;
+  font-size: 10.5px;
+  opacity: 0.78;
+}
+.bai-wiz-s1-card {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(40, 57, 47, 0.14);
+  border-radius: 12px;
+  background: #FAFDFB;
+}
+:root[data-theme="dark"] .bai-wiz-s1-card {
+  background: #141715;
+  border-color: rgba(245, 245, 244, 0.14);
+}
+.bai-wiz-s1-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.bai-wiz-s1-card-head strong {
+  font-size: 13px;
+}
+.bai-wiz-s1-card-head span {
+  font-size: 11px;
+  opacity: 0.72;
+}
+.bai-wiz-s1-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.bai-wiz-s1-grid-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.bai-wiz-needs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.bai-wiz-need-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(40, 57, 47, 0.2);
+  background: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+:root[data-theme="dark"] .bai-wiz-need-chip {
+  background: #201E1B;
+  border-color: rgba(245, 245, 244, 0.2);
+  color: #F5F5F4;
+}
+.bai-wiz-need-chip input {
+  margin: 0;
+  accent-color: #15803d;
+}
+.bai-wiz-grant-preview {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(21, 128, 61, 0.28);
+  background: rgba(21, 128, 61, 0.06);
+  font-size: 12px;
+}
+:root[data-theme="dark"] .bai-wiz-grant-preview {
+  background: rgba(21, 128, 61, 0.12);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: #ECFDF5;
+}
+.bai-wiz-grant-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.bai-wiz-grant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #15803d;
+  color: #FFFFFF;
+}
+.bai-wiz-grant-pill.is-warn {
+  background: #B45309;
+  color: #FFFBEB;
+}
+.bai-wiz-grant-pill a {
+  color: inherit;
+  text-decoration: underline;
+}
+@media (max-width: 960px) {
+  .bai-zone-pills-compact { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .bai-wiz-s1-grid,
+  .bai-wiz-s1-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .bai-zone-pills-compact,
+  .bai-wiz-s1-grid,
+  .bai-wiz-s1-grid-5 { grid-template-columns: 1fr !important; }
+}
+
 
 
