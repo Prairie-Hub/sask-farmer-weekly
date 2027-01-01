@@ -1915,7 +1915,9 @@
           "note": "Wide range by training, age & breeding — customize per horse"
         }
       ],
-      "specialtySummaryDate": "Beaver Hill Dec 21, 2026 (1,152 sheep · 184 goats) · Johnstone SK September 26, 2026 · Sask Pork / CBA Dec 2026"
+      "specialtySummaryDate": "Beaver Hill Dec 21, 2026 (1,152 sheep · 184 goats) · Johnstone SK September 26, 2026 · Sask Pork / CBA Dec 2026",
+      "johnstoneUrl": "https://www.johnstoneauction.ca/_results/archivedsheepgoatsresults.html",
+      "beaverHillUrl": "https://www.beaverhillauctions.com/reports.asp"
     },
     "inputs": {
       "pulseCards": [

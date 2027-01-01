@@ -230,6 +230,14 @@ def main() -> int:
     for sid, entry in payload["series"].items():
         yoy = f"{entry['yoyPct']:+.1f}%" if entry["yoyPct"] is not None else "n/a"
         print(f"  - {sid:18s}: {entry['latestValue']:>5.1f} ({entry['latestDate']}, YoY {yoy})")
+    spec_script = SITE_DIR / "scripts" / "fetch_specialty_livestock.py"
+    if spec_script.is_file():
+        try:
+            import subprocess
+            import sys
+            subprocess.run([sys.executable, str(spec_script)], cwd=str(SITE_DIR), check=False, timeout=25)
+        except Exception as exc:
+            print(f"[SPECIALTY WARN] Preserve-on-failure: {exc}")
     return 0
 
 
