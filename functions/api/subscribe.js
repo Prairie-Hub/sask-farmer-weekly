@@ -66,7 +66,10 @@ export async function onRequestPost(context) {
 
   const key = `sub:${email}`;
   const existingRaw = await env.SUBSCRIBERS_KV.get(key);
-  const existing = existingRaw ? JSON.parse(existingRaw) : null;
+  let existing = null;
+  if (existingRaw) {
+    try { existing = JSON.parse(existingRaw); } catch { existing = null; }
+  }
 
   // Verify signed session if present
   let verifiedSessionEmail = '';
@@ -91,6 +94,7 @@ export async function onRequestPost(context) {
         return jsonResponse({
           ok: false,
           accountExists: true,
+          needsGoogleAuth: existing.authMethod === 'google_oauth',
           error: existing.authMethod === 'google_oauth'
             ? 'An account already exists for that email via Google Sign-In. Please switch to Sign In and use "Continue with Google".'
             : 'An account already exists for that email. Please switch to Sign In.',

@@ -17,6 +17,13 @@ function toHex(bytes) {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+function constantTimeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 async function hashPassword(password, saltHex) {
   const enc = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
@@ -48,7 +55,6 @@ export async function onRequestPost(context) {
 
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
-  const authMethod = body.authMethod === 'account' ? 'account' : 'gmail';
 
   if (!email || email.length > 160 || !EMAIL_RE.test(email)) {
     return jsonResponse({ ok: false, error: 'Please enter a valid email address.' }, 400);
@@ -63,13 +69,25 @@ export async function onRequestPost(context) {
     }, 404);
   }
 
-  const record = JSON.parse(raw);
+  let record;
+  try {
+    record = JSON.parse(raw);
+  } catch {
+    return jsonResponse({ ok: false, error: 'Account record is unreadable. Please contact support.' }, 500);
+  }
 
   if (!record.passwordHash || !record.passwordSalt) {
+    if (record.authMethod === 'google_oauth' || email.endsWith('@gmail.com') || email.endsWith('@googlemail.com')) {
+      return jsonResponse({
+        ok: false,
+        needsGoogleAuth: true,
+        error: 'This account uses Google Sign-In. Please click "Continue with Google" to verify your identity.',
+      }, 401);
+    }
     return jsonResponse({
       ok: false,
-      needsGoogleAuth: true,
-      error: 'This account uses Google Sign-In. Please click "Continue with Google" to verify your identity.',
+      needsPasswordReset: true,
+      error: 'This email account does not have a password set yet. Please sign in with Google or contact support.',
     }, 401);
   }
 
@@ -81,11 +99,19 @@ export async function onRequestPost(context) {
     }, 401);
   }
   const candidateHash = await hashPassword(password, record.passwordSalt);
-  if (candidateHash !== record.passwordHash) {
+  if (!constantTimeEqual(candidateHash, String(record.passwordHash))) {
     return jsonResponse({
       ok: false,
       error: 'Incorrect password. Please try again.',
     }, 401);
+  }
+
+  const now = new Date().toISOString();
+  record.lastLoginAt = now;
+  try {
+    await env.SUBSCRIBERS_KV.put(`sub:${email}`, JSON.stringify(record));
+  } catch {
+    // Non-fatal: do not block login on transient KV write error.
   }
 
   let sessionToken = '';
@@ -95,6 +121,9 @@ export async function onRequestPost(context) {
   };
   if (globalThis.BalerSession && typeof globalThis.BalerSession.issueSessionToken === 'function') {
     sessionToken = await globalThis.BalerSession.issueSessionToken(record.email, env, 'producer');
+    if (!sessionToken) {
+      return jsonResponse({ ok: false, error: 'Sign-in session service is temporarily unavailable. Please try again.' }, 503);
+    }
     headers['Set-Cookie'] = globalThis.BalerSession.buildSessionCookie(sessionToken);
   }
 
@@ -104,10 +133,13 @@ export async function onRequestPost(context) {
     subscriber: {
       email: record.email,
       name: record.name || '',
+      picture: record.picture || '',
+      verified: Boolean(record.verified),
       town: record.town || '',
       phone: record.phone || '',
       smsCarrier: record.smsCarrier || 'none',
       priceAlertsOptIn: Boolean(record.priceAlertsOptIn),
+      farmScale: record.farmScale || '',
       soilZone: record.soilZone || 'dark_brown',
       operation: record.operation || 'mixed',
       region: record.region || 'central',
@@ -115,6 +147,7 @@ export async function onRequestPost(context) {
       authMethod: record.authMethod || 'account',
       status: record.status || 'active',
       subscribedAt: record.subscribedAt,
+      lastLoginAt: record.lastLoginAt,
       updatedAt: record.updatedAt,
     },
   }), { status: 200, headers });

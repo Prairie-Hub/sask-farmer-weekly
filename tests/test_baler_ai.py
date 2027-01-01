@@ -1268,6 +1268,74 @@ class TestDirectiveSecurityAndAiEngine(unittest.TestCase):
         self.assertTrue(out["results"][0]["body"].get("needsGoogleAuth"))
         self.assertEqual(out["results"][1]["status"], 401)
 
+    def test_login_hardening_and_duplicate_google_conflict(self) -> None:
+        out = run_api_steps(
+            [
+                # 0: Create password account
+                {
+                    "handler": "subscribe",
+                    "method": "POST",
+                    "body": {"email": "logincheck@saskfarm.ca", "password": "correcthorse1", "authMethod": "account", "consent": True},
+                    "unauthenticated": True,
+                },
+                # 1: Wrong password -> 401
+                {
+                    "handler": "login",
+                    "method": "POST",
+                    "body": {"email": "logincheck@saskfarm.ca", "password": "wrongpassword", "authMethod": "account"},
+                    "unauthenticated": True,
+                },
+                # 2: Correct password -> 200 with sessionToken, Set-Cookie, lastLoginAt
+                {
+                    "handler": "login",
+                    "method": "POST",
+                    "body": {"email": "logincheck@saskfarm.ca", "password": "correcthorse1", "authMethod": "account"},
+                    "unauthenticated": True,
+                },
+                # 3: Missing SESSION_SECRET / ADMIN_API_KEY -> 503 (never empty cookie)
+                {
+                    "handler": "login",
+                    "method": "POST",
+                    "body": {"email": "logincheck@saskfarm.ca", "password": "correcthorse1", "authMethod": "account"},
+                    "env": {"SESSION_SECRET": "", "ADMIN_API_KEY": ""},
+                    "unauthenticated": True,
+                },
+                # 4: Duplicate signup on Google OAuth account -> 409 with accountExists & needsGoogleAuth
+                {
+                    "handler": "subscribe",
+                    "method": "POST",
+                    "body": {"email": "oauthdup@gmail.com", "password": "newpassword1", "authMethod": "account", "consent": True},
+                    "unauthenticated": True,
+                },
+            ],
+            kv_initial={
+                "sub:oauthdup@gmail.com": json.dumps({
+                    "email": "oauthdup@gmail.com",
+                    "name": "OAuth Grower",
+                    "provider": "google",
+                    "authMethod": "google_oauth",
+                    "passwordHash": None,
+                    "passwordSalt": None,
+                    "status": "active",
+                })
+            },
+        )
+        self.assertEqual(out["results"][0]["status"], 200)
+        self.assertEqual(out["results"][1]["status"], 401)
+        res_ok = out["results"][2]
+        self.assertEqual(res_ok["status"], 200)
+        self.assertTrue(res_ok["body"].get("sessionToken"))
+        self.assertTrue(res_ok["body"]["subscriber"].get("lastLoginAt"))
+        set_cookie = (res_ok.get("headers") or {}).get("set-cookie", "")
+        self.assertIn("baler_session=", set_cookie)
+        res_503 = out["results"][3]
+        self.assertEqual(res_503["status"], 503)
+        self.assertNotIn("baler_session=", (res_503.get("headers") or {}).get("set-cookie", ""))
+        res_dup = out["results"][4]
+        self.assertEqual(res_dup["status"], 409)
+        self.assertTrue(res_dup["body"].get("accountExists"))
+        self.assertTrue(res_dup["body"].get("needsGoogleAuth"))
+
     def test_farms_privacy_export_and_full_erasure(self) -> None:
         out = run_api_steps(
             [

@@ -4104,6 +4104,54 @@ table.data-table tbody tr:hover {
   width: 100%;
 }
 
+.google-gsi-wrap.is-highlighted {
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 0 0 3px rgba(27, 82, 53, 0.35);
+  background: rgba(27, 82, 53, 0.08);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.sub-pw-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sub-pw-input-wrap input {
+  width: 100%;
+  padding-right: 62px;
+}
+
+.sub-pw-toggle {
+  position: absolute;
+  right: 8px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sub-pw-toggle:hover,
+.sub-pw-toggle:focus-visible {
+  color: var(--pine);
+  background: rgba(27, 82, 53, 0.09);
+  outline: none;
+}
+
+:root[data-theme="dark"] .sub-pw-toggle:hover,
+:root[data-theme="dark"] .sub-pw-toggle:focus-visible {
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.14);
+}
+
 /* ===== Row 1: Compact HD FutureCast SK Radar (+4 Hr) + Active Farm Area Regional Outlook ===== */
 .aw-radar-split {
   display: grid;

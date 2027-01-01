@@ -8718,6 +8718,49 @@
     const GOOGLE_CLIENT_ID = '635729868191-91j47k3rt4cqsqfggf9b9o79hj1r7n0e.apps.googleusercontent.com';
     let googleInitialized = false;
 
+    let googleGsiReady = false;
+
+    function highlightGoogleButton(slotId) {
+      const slot = document.getElementById(slotId);
+      const wrap = slot ? slot.closest('.google-gsi-wrap') : null;
+      if (!wrap) return;
+      wrap.classList.remove('is-highlighted');
+      void wrap.offsetWidth;
+      wrap.classList.add('is-highlighted');
+      setTimeout(() => wrap.classList.remove('is-highlighted'), 2600);
+    }
+
+    function renderGoogleButtons() {
+      if (!googleGsiReady || !(window.google && window.google.accounts && window.google.accounts.id)) return;
+      const slots = ['modal-google-btn', 'tab-google-btn'];
+      slots.forEach((id) => {
+        const slot = document.getElementById(id);
+        if (!slot) return;
+        const parentW = slot.parentElement ? slot.parentElement.clientWidth : 0;
+        const width = Math.min(360, Math.max(220, parentW || Math.min(340, window.innerWidth - 64)));
+        try {
+          slot.innerHTML = '';
+          window.google.accounts.id.renderButton(slot, {
+            type: 'standard',
+            theme: 'outline',
+            size: 'large',
+            text: 'continue_with',
+            shape: 'rectangular',
+            width,
+          });
+        } catch { /* ignore offline GSI errors */ }
+      });
+    }
+
+    function showGoogleFallbackIfEmpty() {
+      ['modal-google-btn', 'tab-google-btn'].forEach((id) => {
+        const slot = document.getElementById(id);
+        if (slot && !slot.querySelector('iframe')) {
+          slot.innerHTML = '<div class="muted" style="font-size:12px;text-align:center;">Google Sign-In unavailable in this browser — use Email &amp; Password below.</div>';
+        }
+      });
+    }
+
     async function handleGoogleCredential(response) {
       if (!response || !response.credential) return;
       const isModalOpen = Boolean(modal && !modal.classList.contains('hidden'));
@@ -8726,6 +8769,7 @@
       try {
         const res = await fetch('/api/google-auth', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             credential: response.credential,
@@ -8761,9 +8805,13 @@
     }
 
     function initGoogleIdentity(attempt = 0) {
-      if (googleInitialized) return;
+      if (googleInitialized) {
+        renderGoogleButtons();
+        return;
+      }
       if (window.google && window.google.accounts && window.google.accounts.id) {
         googleInitialized = true;
+        googleGsiReady = true;
         try {
           window.google.accounts.id.initialize({
             client_id: GOOGLE_CLIENT_ID,
@@ -8771,36 +8819,15 @@
             auto_select: false,
             cancel_on_tap_outside: true,
           });
-          const modalSlot = document.getElementById('modal-google-btn');
-          if (modalSlot) {
-            modalSlot.innerHTML = '';
-            window.google.accounts.id.renderButton(modalSlot, {
-              type: 'standard',
-              theme: 'outline',
-              size: 'large',
-              text: 'continue_with',
-              shape: 'rectangular',
-              width: Math.min(360, Math.max(260, (modalSlot.parentElement?.clientWidth || 340))),
-            });
-          }
-          const tabSlot = document.getElementById('tab-google-btn');
-          if (tabSlot) {
-            tabSlot.innerHTML = '';
-            window.google.accounts.id.renderButton(tabSlot, {
-              type: 'standard',
-              theme: 'outline',
-              size: 'large',
-              text: 'continue_with',
-              shape: 'rectangular',
-              width: Math.min(360, Math.max(260, (tabSlot.parentElement?.clientWidth || 340))),
-            });
-          }
+          renderGoogleButtons();
           if (!currentMember && !navigator.webdriver) {
             window.google.accounts.id.prompt();
           }
         } catch { /* ignore offline GSI errors */ }
       } else if (attempt < 30) {
         setTimeout(() => initGoogleIdentity(attempt + 1), 200);
+      } else {
+        showGoogleFallbackIfEmpty();
       }
     }
 
@@ -8862,13 +8889,18 @@
       }
     }
 
-    function openModal() {
+    function openModal(initialMode) {
       if (!modal) return;
+      if (initialMode === 'login' || initialMode === 'join') {
+        setModalMode(initialMode);
+      }
       if (modalZone) modalZone.value = profile.zone || 'dark_brown';
       if (modalOp) modalOp.value = profile.focus || 'mixed';
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => renderGoogleButtons());
     }
+    window.openBalerAuthModal = openModal;
 
     function renderState() {
       if (zoneSelect) zoneSelect.value = profile.zone || 'dark_brown';
@@ -8902,6 +8934,9 @@
     function syncTabFormLabels() {
       if (pwWrap) pwWrap.classList.toggle('hidden', provider !== 'account');
       if (joinFields) joinFields.classList.toggle('hidden', mode === 'login');
+      const pwHint = document.getElementById('sub-pw-hint');
+      if (pwHint) pwHint.classList.toggle('hidden', mode === 'login');
+      if (pwInput) pwInput.setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
       if (dividerLabel) {
         dividerLabel.textContent =
           provider === 'gmail' ? 'Continue with your Gmail address' : 'Sign in or register with a Baler Twine account';
@@ -8921,6 +8956,9 @@
     function syncModalLabels() {
       if (modalPwWrap) modalPwWrap.classList.toggle('hidden', modalProvider !== 'account');
       if (modalJoinExtra) modalJoinExtra.classList.toggle('hidden', modalMode === 'login');
+      const modalPwHint = document.getElementById('modal-pw-hint');
+      if (modalPwHint) modalPwHint.classList.toggle('hidden', modalMode === 'login');
+      if (modalPw) modalPw.setAttribute('autocomplete', modalMode === 'login' ? 'current-password' : 'new-password');
       if (modalDivider) {
         modalDivider.textContent =
           modalProvider === 'gmail' ? 'Continue with your Gmail address' : 'Use your own Baler Twine email & password';
@@ -8994,6 +9032,8 @@
         feedbackEl,
         btnEl,
         onNeedsPassword,
+        onNeedsGoogleAuth,
+        onAccountExists,
         onNotFound,
         onSuccess,
       } = opts;
@@ -9004,9 +9044,16 @@
         showFeedback(feedbackEl, 'Please enter a valid email address.', true);
         return;
       }
-      if (authMethod === 'account' && (!password || password.length < 6)) {
-        showFeedback(feedbackEl, 'Please enter a password of at least 6 characters.', true);
-        return;
+      if (authMethod === 'account') {
+        if (isLogin) {
+          if (!password) {
+            showFeedback(feedbackEl, 'Please enter your Baler Twine account password.', true);
+            return;
+          }
+        } else if (!password || password.length < 6) {
+          showFeedback(feedbackEl, 'Please enter a password of at least 6 characters.', true);
+          return;
+        }
       }
       if (!isLogin && !consent) {
         showFeedback(feedbackEl, 'Please check the consent box to receive the free Sunday weekly brief.', true);
@@ -9037,6 +9084,7 @@
 
         const res = await fetch(endpoint, {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
@@ -9045,6 +9093,14 @@
         if (!res.ok || !data || !data.ok) {
           if (data && data.needsPassword && onNeedsPassword) {
             onNeedsPassword(data.error);
+            return;
+          }
+          if (data && data.accountExists && onAccountExists) {
+            onAccountExists(data.error, Boolean(data.needsGoogleAuth));
+            return;
+          }
+          if (data && data.needsGoogleAuth && onNeedsGoogleAuth) {
+            onNeedsGoogleAuth(data.error);
             return;
           }
           if (data && data.notFound && onNotFound) {
@@ -9087,6 +9143,18 @@
       })
     );
 
+    document.querySelectorAll('[data-pw-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.pwToggle;
+        const input = targetId ? document.getElementById(targetId) : null;
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      });
+    });
+
     document.querySelectorAll('[data-close-auth-modal]').forEach((el) => {
       el.addEventListener('click', () => closeModal(true));
     });
@@ -9117,6 +9185,16 @@
           setProvider('account');
           showFeedback(feedback, msg, true);
           if (pwInput) pwInput.focus();
+        },
+        onNeedsGoogleAuth: (msg) => {
+          showFeedback(feedback, msg, true);
+          highlightGoogleButton('tab-google-btn');
+        },
+        onAccountExists: (msg, needsGoogle) => {
+          setMode('login');
+          showFeedback(feedback, msg, true);
+          if (needsGoogle) highlightGoogleButton('tab-google-btn');
+          else if (pwInput) pwInput.focus();
         },
         onNotFound: (msg) => {
           setMode('join');
@@ -9155,6 +9233,16 @@
             showFeedback(modalFeedback, msg, true);
             if (modalPw) modalPw.focus();
           },
+          onNeedsGoogleAuth: (msg) => {
+            showFeedback(modalFeedback, msg, true);
+            highlightGoogleButton('modal-google-btn');
+          },
+          onAccountExists: (msg, needsGoogle) => {
+            setModalMode('login');
+            showFeedback(modalFeedback, msg, true);
+            if (needsGoogle) highlightGoogleButton('modal-google-btn');
+            else if (modalPw) modalPw.focus();
+          },
           onNotFound: (msg) => {
             setModalMode('join');
             showFeedback(modalFeedback, msg, true);
@@ -9179,6 +9267,7 @@
           if (currentMember.sessionToken) reqHeaders['X-Baler-Session'] = currentMember.sessionToken;
           const res = await fetch('/api/subscribe', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: reqHeaders,
             body: JSON.stringify({
               email: currentMember.email,
@@ -9221,8 +9310,12 @@
             STORAGE_KEY,
             'baler_ai_farms_v1', 'baler_ai_active_farm_v1', 'baler_ai_scenarios_v1', 'baler_ai_conversations_v1',
             'baler_ai_farms_v2', 'baler_ai_active_farm_v2', 'baler_ai_scenarios_v2', 'baler_ai_conversations_v2',
+            'baler_ai_farm_archive_v1',
             'baler_ai_owner_v2',
           ].forEach((k) => localStorage.removeItem(k));
+        } catch { /* ignore */ }
+        try {
+          window.google?.accounts?.id?.disableAutoSelect?.();
         } catch { /* ignore */ }
         clearFeedback(memberFeedback);
         renderState();
@@ -9244,6 +9337,7 @@
           if (currentMember.sessionToken) reqHeaders['X-Baler-Session'] = currentMember.sessionToken;
           const res = await fetch(endpoint, {
             method: 'POST',
+            credentials: 'same-origin',
             headers: reqHeaders,
             body: JSON.stringify(
               isResub
@@ -9280,8 +9374,8 @@
       });
     }
 
-    // Open popup when clicking Sign In in header/mobile drawer if not signed in yet
-    document.querySelectorAll('.main-nav a.nav-subscribe-link, #mobile-drawer a[href="#subscribe"]').forEach((link) => {
+    // Open popup in Sign In mode when clicking Sign In in header/topbar/sidebar/mobile drawer if not signed in yet
+    document.querySelectorAll('.main-nav a.nav-subscribe-link, #mobile-drawer a[href="#subscribe"], #bai-user-pill, #bai-sidebar a[href="#subscribe"]').forEach((link) => {
       link.addEventListener('click', (ev) => {
         if (!currentMember) {
           ev.preventDefault();
@@ -9289,9 +9383,37 @@
           const menuBtn = document.getElementById('mobile-menu-btn');
           if (drawer) drawer.classList.remove('open');
           if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-          openModal();
+          openModal('login');
         }
       });
+    });
+
+    window.addEventListener('baler:authchange', () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        currentMember = raw ? JSON.parse(raw) : null;
+      } catch {
+        currentMember = null;
+      }
+      renderState();
+    });
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEY) {
+        try {
+          currentMember = ev.newValue ? JSON.parse(ev.newValue) : null;
+        } catch {
+          currentMember = null;
+        }
+        renderState();
+        window.dispatchEvent(new CustomEvent('baler:authchange'));
+      }
+    });
+
+    window.addEventListener('baler:pagechange', (ev) => {
+      if (ev && ev.detail && ev.detail.pageId === 'subscribe') {
+        requestAnimationFrame(() => renderGoogleButtons());
+      }
     });
 
     setProvider('account');

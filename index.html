@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-af8d0b8e" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-70b6c3aa" />
   <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-ee18a94a" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -4820,8 +4820,11 @@
                   </div>
 
                   <div id="sub-password-wrap" class="sub-field">
-                    <label for="sub-password">Password <span style="color:var(--muted);font-weight:400;">(min 6 characters)</span></label>
-                    <input id="sub-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Enter your Baler Twine password" />
+                    <label for="sub-password">Password <span id="sub-pw-hint" style="color:var(--muted);font-weight:400;">(min 6 characters)</span></label>
+                    <div class="sub-pw-input-wrap">
+                      <input id="sub-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Enter your Baler Twine password" />
+                      <button type="button" class="sub-pw-toggle" data-pw-toggle="sub-password" aria-label="Show password">Show</button>
+                    </div>
                   </div>
 
                   <div id="sub-join-fields" class="sub-form">
@@ -5963,7 +5966,10 @@
 
         <div id="modal-password-wrap" class="sub-field">
           <label for="modal-password">Password <span id="modal-pw-hint" style="color:var(--muted);font-weight:400;">(min 6 characters)</span></label>
-          <input id="modal-password" type="password" autocomplete="current-password" minlength="6" placeholder="Enter your password" />
+          <div class="sub-pw-input-wrap">
+            <input id="modal-password" type="password" autocomplete="current-password" minlength="6" placeholder="Enter your password" />
+            <button type="button" class="sub-pw-toggle" data-pw-toggle="modal-password" aria-label="Show password">Show</button>
+          </div>
         </div>
 
         <div id="modal-join-extra" class="sub-form">
@@ -6438,8 +6444,8 @@
   <script src="./lib/market-adapters.js?v=2026-12-28-9b23c02f"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
-  <script src="./app.js?v=2026-12-28-fede22c5"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-56854f56"></script>
+  <script src="./app.js?v=2026-12-28-560cd0bd"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-942621e5"></script>
   <script src="./modern-prairie.js?v=2026-12-28-30568d10" defer></script>
 </body>
 </html>

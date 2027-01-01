@@ -77,7 +77,10 @@ export async function onRequestPost(context) {
 
   const key = `sub:${email}`;
   const existingRaw = await env.SUBSCRIBERS_KV.get(key);
-  const existing = existingRaw ? JSON.parse(existingRaw) : null;
+  let existing = null;
+  if (existingRaw) {
+    try { existing = JSON.parse(existingRaw); } catch { existing = null; }
+  }
 
   const googleName = String(info.name || info.given_name || '').trim().slice(0, 80);
   const googlePicture = String(info.picture || '').trim().slice(0, 300);
@@ -124,6 +127,9 @@ export async function onRequestPost(context) {
   };
   if (globalThis.BalerSession && typeof globalThis.BalerSession.issueSessionToken === 'function') {
     sessionToken = await globalThis.BalerSession.issueSessionToken(record.email, env, 'producer');
+    if (!sessionToken) {
+      return jsonResponse({ ok: false, error: 'Sign-in session service is temporarily unavailable. Please try again.' }, 503);
+    }
     headers['Set-Cookie'] = globalThis.BalerSession.buildSessionCookie(sessionToken);
   }
 
