@@ -998,7 +998,7 @@
     const zeroCol = isDark ? 'rgba(226,232,240,0.68)' : 'rgba(51,65,85,0.62)';
     const projCol = isDark ? '#34D399' : '#15803D';
     const lossCol = isDark ? '#F87171' : '#DC2626';
-    const eqCol = isDark ? '#38BDF8' : '#0284C7';
+    const eqCol = isDark ? '#FB923C' : '#EA580C';
     const uccCol = isDark ? '#FBBF24' : '#B45309';
     const bookCol = isDark ? '#A78BFA' : '#6D28D9';
     const pillBg = isDark ? '#1C1917' : '#F1F5F9';
@@ -1202,10 +1202,15 @@
         ${posAreas}
         ${zeroLine}
         ${paybackHtml}
-        <path d="${eqPath}" fill="none" stroke="${eqCol}" stroke-width="2.1" stroke-linecap="round" pointer-events="none"/>
-        <path d="${projPath}" fill="none" stroke="${projCol}" stroke-width="2.6" stroke-linecap="round" pointer-events="none"/>
-        ${rows.map((r) => `<circle cx="${xAt(r.year).toFixed(1)}" cy="${yCf(Number(r.cumDiscEcf) || 0).toFixed(1)}" r="2.4" fill="${eqCol}" pointer-events="none"/>`).join('')}
-        ${rows.map((r) => `<circle cx="${xAt(r.year).toFixed(1)}" cy="${yCf(Number(r.cumDiscFcf) || 0).toFixed(1)}" r="3.1" fill="${projCol}" pointer-events="none"/>`).join('')}
+        <path d="${projPath}" fill="none" stroke="${projCol}" stroke-width="2.8" stroke-linecap="round" pointer-events="none"/>
+        <path d="${eqPath}" fill="none" stroke="${eqCol}" stroke-width="2.3" stroke-dasharray="7 4" stroke-linecap="round" pointer-events="none"/>
+        ${rows.map((r) => `<circle cx="${xAt(r.year).toFixed(1)}" cy="${yCf(Number(r.cumDiscFcf) || 0).toFixed(1)}" r="3.4" fill="${projCol}" pointer-events="none"/>`).join('')}
+        ${rows.map((r) => {
+          const cx = xAt(r.year);
+          const cy = yCf(Number(r.cumDiscEcf) || 0);
+          const s = 3.8;
+          return `<polygon points="${cx.toFixed(1)},${(cy - s).toFixed(1)} ${(cx + s).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + s).toFixed(1)} ${(cx - s).toFixed(1)},${cy.toFixed(1)}" fill="${cardBg}" stroke="${eqCol}" stroke-width="1.8" pointer-events="none"/>`;
+        }).join('')}
         ${p1EndCallouts}
 
         <line x1="${padL}" y1="${dividerY}" x2="${W - padR}" y2="${dividerY}" stroke="${divCol}" stroke-width="1" pointer-events="none"/>
