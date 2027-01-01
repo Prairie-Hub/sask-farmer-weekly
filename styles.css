@@ -12600,12 +12600,12 @@ body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab.is-open {
 
 /* Livestock Herd Flow (3-column Total Herd -> Species -> Subgroups) */
 .bai-herd-flow-wrap { display: block; width: 100%; }
-.bai-herd-flow-svg { display: block; width: 100%; height: auto; max-height: 360px; }
+.bai-herd-flow-svg { display: block; width: 100%; height: auto; max-height: 540px; }
 .bai-herd-flow-ribbon { transition: fill-opacity 0.15s ease; cursor: pointer; }
 .bai-herd-flow-ribbon:hover { fill-opacity: 0.55 !important; }
-.bai-herd-flow-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(128,128,128,0.18); }
+.bai-herd-flow-legend { display: none; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(128,128,128,0.18); }
 .bai-herd-flow-leg-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; min-width: 0; }
 @media (max-width: 640px) {
   .bai-herd-flow-svg-wrap { display: none; }
-  .bai-herd-flow-legend { border-top: none; margin-top: 4px; padding-top: 0; grid-template-columns: 1fr; }
+  .bai-herd-flow-legend { display: grid; border-top: none; margin-top: 4px; padding-top: 0; grid-template-columns: 1fr; }
 }
