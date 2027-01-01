@@ -2692,6 +2692,7 @@
     { id: 'markets', label: 'Markets', title: 'Grain & Livestock Market Intelligence' },
     { id: 'weather', label: 'Weather', title: 'Weather & 4-Hour FutureCast Radar' },
     { id: 'crop-intelligence', label: 'Crop Intelligence', title: 'Crop Intelligence & Growing Degree Days' },
+    { id: 'livestock-intelligence', label: 'Livestock Intelligence', title: 'Livestock Intelligence & Herd Decision Desk' },
     { id: 'inputs', label: 'Inputs', title: 'Input Price Intelligence & 2027 Budgets' },
     { id: 'equipment', label: 'Equipment', title: 'Equipment Marketplace & Rentals' },
     { id: 'grants', label: 'Grants & Programs', title: 'Grants, Deadlines & Government Programs' },

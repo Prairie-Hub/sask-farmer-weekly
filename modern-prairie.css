@@ -4410,4 +4410,121 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   color: #34D399;
 }
 
+/* Agronomic Risks & Immediate Herd Threats */
+.bai-risk-summary {
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #F8FAF9;
+  border: 1px solid rgba(40, 57, 47, 0.12);
+  margin-bottom: 10px;
+}
+:root[data-theme="dark"] .bai-risk-summary {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.14);
+}
+.bai-risk-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.bai-risk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bai-risk-row {
+  border-radius: 9px;
+  padding: 9px 11px;
+  border: 1px solid rgba(40, 57, 47, 0.14);
+  border-left: 3.5px solid #15803D;
+  background: #F8FAF9;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.42;
+}
+:root[data-theme="dark"] .bai-risk-row {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.14);
+  border-left-color: #34D399;
+  color: #E7E5E4;
+}
+.bai-risk-row.is-high { border-left-color: #DC2626; }
+.bai-risk-row.is-watch { border-left-color: #D97706; }
+.bai-risk-row.is-ok { border-left-color: #15803D; }
+:root[data-theme="dark"] .bai-risk-row.is-high { border-left-color: #F87171; }
+:root[data-theme="dark"] .bai-risk-row.is-watch { border-left-color: #FBBF24; }
+:root[data-theme="dark"] .bai-risk-row.is-ok { border-left-color: #34D399; }
+.bai-risk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bai-risk-sev {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(21, 128, 61, 0.14);
+  color: #166534;
+}
+.bai-risk-row.is-high .bai-risk-sev { background: rgba(220, 38, 38, 0.14); color: #991B1B; }
+.bai-risk-row.is-watch .bai-risk-sev { background: rgba(217, 119, 6, 0.16); color: #92400E; }
+:root[data-theme="dark"] .bai-risk-sev { background: rgba(52, 211, 153, 0.18); color: #6EE7B7; }
+:root[data-theme="dark"] .bai-risk-row.is-high .bai-risk-sev { background: rgba(248, 113, 113, 0.2); color: #FECACA; }
+:root[data-theme="dark"] .bai-risk-row.is-watch .bai-risk-sev { background: rgba(251, 191, 36, 0.18); color: #FDE68A; }
+
+/* Livestock Intelligence KPI Grid */
+.bai-live-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 780px) {
+  .bai-live-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.bai-live-kpi-card {
+  border-radius: 10px;
+  padding: 12px 13px;
+  border: 1px solid rgba(40, 57, 47, 0.14);
+  background: #F8FAF9;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+:root[data-theme="dark"] .bai-live-kpi-card {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.14);
+  color: #E7E5E4;
+}
+.bai-live-kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+}
+.bai-live-kpi-val {
+  font-size: 20px;
+  font-weight: 700;
+  color: #15803D;
+}
+:root[data-theme="dark"] .bai-live-kpi-val {
+  color: #34D399;
+}
+.bai-live-kpi-sub {
+  font-size: 11px;
+  opacity: 0.72;
+}
+
 
