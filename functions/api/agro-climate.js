@@ -318,6 +318,14 @@ function computeDeltaT(tempC, rhPct) {
   return Number((T - Tw).toFixed(1));
 }
 
+function computeWindChillC(tempC, windKmh) {
+  if (tempC == null || !Number.isFinite(Number(tempC))) return null;
+  const T = Number(tempC);
+  const V = Number(windKmh || 0);
+  if (T > 10 || V < 4.8) return Number(T.toFixed(1));
+  return Number((13.12 + 0.6215 * T - 11.37 * Math.pow(V, 0.16) + 0.3965 * T * Math.pow(V, 0.16)).toFixed(1));
+}
+
 function buildSprayWindow7d(futureRows) {
   const rows = Array.isArray(futureRows) ? futureRows.slice(0, 7) : [];
   return rows.map((r) => {
@@ -327,7 +335,9 @@ function buildSprayWindow7d(futureRows) {
     const gustMaxKmh = r.gustMaxKmh != null ? Number(r.gustMaxKmh) : null;
     const rhMeanPct = r.rhMeanPct != null ? Math.round(Number(r.rhMeanPct)) : null;
     const precipMm = Number(Number(r.precip || 0).toFixed(1));
+    const snowCm = Number(Number(r.snow || 0).toFixed(1));
     const deltaT = tmax != null && rhMeanPct != null ? computeDeltaT(tmax, rhMeanPct) : null;
+    const windChillMinC = tmin != null ? computeWindChillC(tmin, windMaxKmh || 0) : null;
 
     let status = 'good';
     let reason = 'Good Spray Window';
@@ -347,6 +357,40 @@ function buildSprayWindow7d(futureRows) {
       status = 'caution';
       reason = (tmin != null && tmin <= 0) ? 'Overnight Frost Risk' : 'Moderate Wind (15–19 km/h)';
     }
+
+    let winterStatus = 'good';
+    let winterReason = 'Good Hauling & Yard Ops';
+    if ((tmin != null && tmin <= -25) || (windChillMinC != null && windChillMinC <= -35)) {
+      winterStatus = 'hold';
+      winterReason = 'Extreme Cold / Hydraulics';
+    } else if (snowCm >= 5 || (snowCm >= 1 && ((gustMaxKmh != null && gustMaxKmh >= 40) || (windMaxKmh != null && windMaxKmh >= 25)))) {
+      winterStatus = 'hold';
+      winterReason = 'Blowing Snow / Poor Roads';
+    } else if ((gustMaxKmh != null && gustMaxKmh >= 40) || (windMaxKmh != null && windMaxKmh >= 25)) {
+      winterStatus = 'caution';
+      winterReason = 'Gusty Hauling / Drifting';
+    } else if ((tmin != null && tmin <= -18) || (windChillMinC != null && windChillMinC <= -26)) {
+      winterStatus = 'caution';
+      winterReason = 'Cold Snap / Extra Bedding';
+    } else if (snowCm >= 1 || precipMm >= 1) {
+      winterStatus = 'caution';
+      winterReason = 'Light Snow / Slick Yards';
+    }
+
+    let binAeration = 'Good to Cool / Aerate';
+    if (snowCm >= 1 || precipMm >= 1 || (rhMeanPct != null && rhMeanPct >= 88)) {
+      binAeration = 'Hold Fans (High RH/Snow)';
+    } else if (tmax != null && tmax <= -15) {
+      binAeration = 'Very Cold — Check Core';
+    }
+
+    let livestockStress = 'Normal Winter Feed';
+    if (windChillMinC != null && windChillMinC <= -32) {
+      livestockStress = 'Severe Windchill (+Feed)';
+    } else if (windChillMinC != null && windChillMinC <= -22) {
+      livestockStress = 'Cold Stress (+Bedding)';
+    }
+
     return {
       date: r.date,
       tmax: tmax != null ? Number(tmax.toFixed(1)) : null,
@@ -355,9 +399,15 @@ function buildSprayWindow7d(futureRows) {
       gustMaxKmh: gustMaxKmh != null ? Number(gustMaxKmh.toFixed(1)) : null,
       rhMeanPct,
       precipMm,
+      snowCm,
+      windChillMinC,
       deltaT,
       status,
       reason,
+      winterStatus,
+      winterReason,
+      binAeration,
+      livestockStress,
     };
   });
 }
@@ -552,7 +602,7 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
   const winterEnd = (curMonth >= 11 || curMonth <= 3) ? todayYmd : `${winterStartYear + 1}-03-31`;
   const winterEndMmDd = winterEnd.slice(5, 10);
 
-  const cacheKey = `agro_climate_v3:${loc.lat}:${loc.lon}:${todayYmd}:${start || ''}:${end || ''}`;
+  const cacheKey = `agro_climate_v4:${loc.lat}:${loc.lon}:${todayYmd}:${start || ''}:${end || ''}`;
   const kv = env && env.SUBSCRIBERS_KV;
   let payload = null;
   if (kv) {
@@ -598,6 +648,8 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
     const growSummary = summarizeDaily(growRows);
     const winterSummary = summarizeDaily(winterRows);
     const sprayWindow7d = buildSprayWindow7d(futureRows);
+    const allDormant = sprayWindow7d.length > 0 && sprayWindow7d.every((d) => d.tmax != null && d.tmax <= 4);
+    const seasonMode = ((curMonth >= 11 || curMonth <= 3) && allDormant) ? 'winter' : 'growing';
     const growingSeasonSeries = buildGrowingSeasonSeries(growRows);
 
     const rainVs10Yr = classifyVs10YrNormal(growSummary.rainMm, normals10Yr ? normals10Yr.growRain10YrMm : null);
@@ -652,6 +704,7 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
         end: futureRows[futureRows.length - 1]?.date || null,
         ...summarizeDaily(futureRows),
       },
+      seasonMode,
       sprayWindow7d,
       growingSeasonSeries,
       customWindow,

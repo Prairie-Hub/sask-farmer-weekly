@@ -1152,7 +1152,7 @@
               <div id="weather-daily-strip" class="aw-daily-grid">
             <article class="aw-day-card is-today">
               <div class="aw-day-head">
-                <span class="aw-day-name">Tonight</span>
+                <span class="aw-day-name">Today</span>
                 <span class="aw-day-date">Dec 28</span>
               </div>
               <div class="aw-day-icon"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M9.5 22h16.5a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.4-1.4A4.5 4.5 0 0 0 9.5 22z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"></path><circle cx="12.5" cy="26.5" r="1.6" fill="#38BDF8"></circle><circle cx="18" cy="28.5" r="1.7" fill="#38BDF8"></circle><circle cx="23.5" cy="26.5" r="1.6" fill="#38BDF8"></circle></svg></div>
@@ -1161,8 +1161,8 @@
                 <span>30%</span>
               </div>
               <div class="aw-day-temps">
-                <span class="aw-temp-hi is-secondary-period" title="Daytime high">-3°</span>
-                <span class="aw-temp-lo is-active-period" title="Active overnight low (SK CST)">-11°</span>
+                <span class="aw-temp-hi is-active-period" title="Active daytime high (SK CST)">-3°</span>
+                <span class="aw-temp-lo is-secondary-period" title="Overnight low">-11°</span>
               </div>
               <div class="aw-temp-bar-track" aria-hidden="true">
                 <span class="aw-temp-bar-fill" style="left:0.0%;width:61.5%;"></span>
@@ -5536,7 +5536,7 @@
             </div>
             <div id="bai-crop-profile-strip" class="bai-crop-profile-strip" aria-live="polite"></div>
             <div class="bai-eco-tabs bai-crop-tabs" role="tablist" aria-label="Crop intelligence tools" style="margin-top:12px;">
-              <button type="button" class="bai-eco-tab is-active" data-crop-tab="climate" role="tab" aria-selected="true">A. Climate, GDD &amp; Spray</button>
+              <button type="button" class="bai-eco-tab is-active" data-crop-tab="climate" role="tab" aria-selected="true">A. Climate, GDD &amp; 7-Day Ops</button>
               <button type="button" class="bai-eco-tab" data-crop-tab="varieties" role="tab" aria-selected="false">B. SaskSeed Varieties</button>
               <button type="button" class="bai-eco-tab" data-crop-tab="recropping" role="tab" aria-selected="false">C. Herbicide Carryover</button>
               <button type="button" class="bai-eco-tab" data-crop-tab="pests" role="tab" aria-selected="false">D. Pests &amp; Scouting</button>
@@ -5561,9 +5561,10 @@
             <div class="panel" style="margin-top:14px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
                 <div>
-                  <h3 style="margin:0;">7-Day Spray Window Advisor (Delta-T, Wind &amp; Washoff)</h3>
-                  <p class="section-sub" style="margin:2px 0 0;font-size:12px;">Evaluated from ECCC GEM seamless forecast — Delta-T target 2&ndash;8&deg;C, wind &lt; 15 km/h (max &lt; 20 km/h), low rain risk.</p>
+                  <h3 id="bai-crop-ops-title" style="margin:0;">7-Day Field Operations Advisor</h3>
+                  <p id="bai-crop-ops-sub" class="section-sub" style="margin:2px 0 0;font-size:12px;">Automatically switches between Winter Farm Ops (hauling, bins &amp; livestock) and Spray Window (Delta-T, wind &amp; washoff) by season.</p>
                 </div>
+                <div id="bai-crop-ops-toggle" class="bai-ci-filter-pills"></div>
               </div>
               <div id="bai-crop-spray-window"></div>
             </div>
@@ -6343,7 +6344,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
   <script src="./app.js?v=2026-12-28-de19484a"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-41bf3ddb"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-17b5979e"></script>
   <script src="./modern-prairie.js?v=2026-12-28-30568d10" defer></script>
 </body>
 </html>
