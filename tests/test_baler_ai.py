@@ -2619,7 +2619,29 @@ class TestFarmArchiveVault(unittest.TestCase):
         )
         dry_json = json.loads(dry.stdout)
         self.assertTrue(dry_json.get("ok"))
-        self.assertGreaterEqual(dry_json.get("alertsTriggered", 0), 2)
+        self.assertGreaterEqual(dry_json.get("targetHits", 0), 2)
+        self.assertGreaterEqual(dry_json.get("priceSwings", 0), 1)
+
+        # 1b. Verify price swing threshold (>=4% fires, 1% does not) and repeat-key deduplication
+        ed = json.loads((SITE_DIR / "data" / "weekly-issue.json").read_text(encoding="utf-8"))
+        snap = cpa.build_price_snapshot(ed)
+        self.assertIn("crop:canola", snap)
+        sub_fx = {"email": "farmer@example.ca", "priceAlertsOptIn": True, "status": "active", "phone": "306-555-0144", "smsCarrier": "sasktel"}
+        farm_fx = {"farms": [{"farmName": "Swing Test Farm", "plots": [{"plotName": "East", "landType": "crop", "crop": "Canola", "expectedPrice": 99.0}]}]}
+        # 5% move -> fires
+        prev_big = dict(snap)
+        prev_big["crop:canola"] = round(snap["crop:canola"] / 1.05, 4)
+        hits_big = cpa.evaluate_farm_alerts(sub_fx, farm_fx, ed, set(), prev_snapshot=prev_big, swing_pct=4.0, today_str="2027-01-01")
+        self.assertEqual(len(hits_big), 1)
+        self.assertEqual(hits_big[0]["alertType"], "price_swing")
+        # Repeat with same sent_keys -> deduplicated
+        hits_dup = cpa.evaluate_farm_alerts(sub_fx, farm_fx, ed, {hits_big[0]["itemKey"]}, prev_snapshot=prev_big, swing_pct=4.0, today_str="2027-01-01")
+        self.assertEqual(len(hits_dup), 0)
+        # 1% move -> silent
+        prev_small = dict(snap)
+        prev_small["crop:canola"] = round(snap["crop:canola"] / 1.01, 4)
+        hits_small = cpa.evaluate_farm_alerts(sub_fx, farm_fx, ed, set(), prev_snapshot=prev_small, swing_pct=4.0, today_str="2027-01-01")
+        self.assertEqual(len(hits_small), 0)
 
         # 2. Verify functions/api/subscribe.js, login.js, google-auth.js include phone, smsCarrier, priceAlertsOptIn
         for fn_path in ("functions/api/subscribe.js", "functions/api/login.js", "functions/api/google-auth.js"):

@@ -1,0 +1,57 @@
+name: Price Swing & Target Alerts
+
+on:
+  schedule:
+    # 4:30 PM Saskatchewan CST (UTC-6 year-round), Monday–Friday
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run without sending emails/SMS or updating KV'
+        required: false
+        type: boolean
+        default: false
+      swing_pct:
+        description: 'Minimum % move to trigger a price-swing alert'
+        required: false
+        type: string
+        default: '4.0'
+
+permissions:
+  contents: read
+
+jobs:
+  check-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Refresh specialty livestock benchmarks (best-effort)
+        run: python3 scripts/fetch_specialty_livestock.py || true
+
+      - name: Check price targets & swings and dispatch alerts
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BALERTWINE_SMTP_USER: ${{ secrets.BALERTWINE_SMTP_USER }}
+          BALERTWINE_SMTP_APP_PASSWORD: ${{ secrets.BALERTWINE_SMTP_APP_PASSWORD }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_SWING_PCT: ${{ inputs.swing_pct }}
+        run: |
+          SWING_PCT="${INPUT_SWING_PCT:-4.0}"
+          if [ "$INPUT_DRY_RUN" = "true" ] || [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+              echo "::notice::CLOUDFLARE_API_TOKEN secret is not configured yet; running --dry-run preview."
+            fi
+            python3 scripts/check_price_alerts.py --dry-run --swing-pct "$SWING_PCT"
+          else
+            python3 scripts/check_price_alerts.py --swing-pct "$SWING_PCT"
+          fi
