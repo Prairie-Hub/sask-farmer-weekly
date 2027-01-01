@@ -1183,6 +1183,9 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         const next = document.getElementById('bai-wiz-next');
                         if (next) next.click();
                         const hasLandPie = Boolean(document.querySelector('#bai-wiz-land-pie svg.bai-land-pie-svg'));
+                        const startsLocked = document.querySelectorAll('#bai-wiz-crop-rows .bai-plot-card input').length === 0;
+                        const editPlot0 = document.querySelector('#bai-wiz-crop-rows [data-edit-plot="0"]');
+                        if (editPlot0) editPlot0.click();
                         const ownBefore = Number(document.getElementById('bai-wiz-owned-acres')?.value || 0);
                         const rentBtn = document.querySelector('#bai-wiz-crop-rows [data-plot-own-mode="0:rented"]');
                         if (rentBtn) rentBtn.click();
@@ -1197,6 +1200,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         const hasOldSchoolBtn = Boolean(document.querySelector('#bai-wiz-crop-rows [data-blend-mode$=":old_school"]'));
                         return {
                             hasLandPie,
+                            startsLocked,
                             ownershipLiveSync: ownAfter < ownBefore,
                             beforePlots,
                             afterPlots,
@@ -1208,6 +1212,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 )
                 if (
                     not wiz_step2["hasLandPie"]
+                    or not wiz_step2["startsLocked"]
                     or not wiz_step2["ownershipLiveSync"]
                     or wiz_step2["afterPlots"] != wiz_step2["beforePlots"] + 1
                     or not wiz_step2["hasFertDropdown"]
@@ -1226,8 +1231,11 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         if (catTab) catTab.click();
                         const enBtn = document.querySelector('#bai-wiz-live-builder [data-wiz-live-enabled="1"]');
                         if (enBtn && !enBtn.classList.contains('is-selected')) enBtn.click();
+                        const grpCount = document.querySelectorAll('#bai-wiz-live-builder .bai-wiz-live-card').length;
                         const stBtn = document.querySelector('#bai-wiz-live-builder [data-wiz-live-starter="cow_calf_80"]');
-                        if (stBtn && !document.querySelector('#bai-wiz-live-builder input[data-wiz-grp-f="registrationNumber"]')) stBtn.click();
+                        if (stBtn && grpCount === 0) stBtn.click();
+                        const editGrp0 = document.querySelector('#bai-wiz-live-builder [data-edit-grp="0"]');
+                        if (editGrp0) editGrp0.click();
                         const hasPid = Boolean(document.querySelector('#bai-wiz-live-builder input[data-wiz-lp="premisesId"]'));
                         const hasReg = Boolean(document.querySelector('#bai-wiz-live-builder input[data-wiz-grp-f="registrationNumber"]'));
                         const hasClassBtns = Boolean(document.getElementById('bai-wiz-live-species') && document.getElementById('bai-wiz-live-class') && document.getElementById('bai-wiz-live-add-btn'));

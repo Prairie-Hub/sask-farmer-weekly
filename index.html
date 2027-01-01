@@ -6152,14 +6152,17 @@
       </form>
 
       <div class="bai-wiz-foot">
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button type="button" id="bai-wiz-prev" class="btn btn-sm hidden">&larr; Back</button>
           <span id="bai-wiz-step-hint" style="font-size:12px;color:#5D6C63;font-weight:600;">Step 1 of 4 &middot; Portfolio Identity &amp; Soil Zone</span>
+          <span id="bai-wiz-dirty-pill" class="bai-pill bai-pill-warning hidden" style="font-size:11px;">Unsaved changes</span>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" class="btn btn-sm" data-close-farm-wizard>Cancel</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="bai-wiz-undo-save" class="btn btn-sm hidden">Undo Last Save</button>
+          <button type="button" id="bai-wiz-discard" class="btn btn-sm hidden">Discard Changes</button>
+          <button type="button" class="btn btn-sm" data-close-farm-wizard>Close</button>
           <button type="button" id="bai-wiz-next" class="bai-btn-teal">Next: Crops, Land &amp; Cattle &rarr;</button>
-          <button type="button" id="bai-wiz-save" class="bai-btn-mint-hero hidden" style="padding:9px 16px;font-size:13.5px;">Save My Farm Portfolio &#10003;</button>
+          <button type="button" id="bai-wiz-save" class="bai-btn-mint-hero" style="padding:9px 16px;font-size:13.5px;">Save Profile &#10003;</button>
         </div>
       </div>
     </div>
@@ -6171,7 +6174,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-0ebecf27"></script>
   <script src="./app.js?v=2026-12-28-a17734b4"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-d38f087a"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-bcdd000c"></script>
   <script src="./modern-prairie.js?v=2026-12-28-6f1dbfb9" defer></script>
 </body>
 </html>
