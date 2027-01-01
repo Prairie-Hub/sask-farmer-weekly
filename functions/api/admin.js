@@ -112,11 +112,39 @@ async function buildSiteAnalytics(kv) {
   }
 
   let activeSubscribers = null;
+  let smsAlertsOptInCount = 0;
+  let subscribers = [];
   if (typeof kv.list === 'function') {
     try {
       const listed = await kv.list({ prefix: 'sub:' });
-      const keys = listed && Array.isArray(listed.keys) ? listed.keys : [];
-      activeSubscribers = keys.length;
+      const keys = (listed && Array.isArray(listed.keys) ? listed.keys : []).slice(0, 200);
+      const rawSubs = await Promise.all(keys.map((k) => kv.get(k.name).catch(() => null)));
+      subscribers = rawSubs
+        .map((r) => {
+          if (!r) return null;
+          try {
+            const v = JSON.parse(r);
+            if (!v || typeof v !== 'object' || !v.email) return null;
+            return {
+              email: String(v.email),
+              name: String(v.name || ''),
+              status: String(v.status || 'active'),
+              soilZone: String(v.soilZone || ''),
+              operation: String(v.operation || ''),
+              authMethod: String(v.authMethod || ''),
+              phone: v.phone ? 'Saved' : '',
+              smsCarrier: String(v.smsCarrier || 'none'),
+              priceAlertsOptIn: Boolean(v.priceAlertsOptIn),
+              subscribedAt: String(v.subscribedAt || ''),
+            };
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean)
+        .sort((a, b) => String(b.subscribedAt || '').localeCompare(String(a.subscribedAt || '')));
+      activeSubscribers = subscribers.filter((s) => s.status !== 'unsubscribed').length;
+      smsAlertsOptInCount = subscribers.filter((s) => s.status !== 'unsubscribed' && s.priceAlertsOptIn).length;
     } catch {
       activeSubscribers = null;
     }
@@ -140,6 +168,8 @@ async function buildSiteAnalytics(kv) {
     unique7dVisitors: unique7d.size,
     prints7d,
     activeSubscribers,
+    smsAlertsOptInCount,
+    subscribers,
     topTabs,
     topCalcs,
     zones,

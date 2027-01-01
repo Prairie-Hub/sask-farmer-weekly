@@ -9340,6 +9340,9 @@
     const queue = [];
     let flushTimer = null;
 
+    const ADMIN_TRACK_IGNORE = new Set(['ruwindafdo@gmail.com', 'ruwindfdo@gmail.com', 'balertwineweekly@gmail.com']);
+    const ADMIN_DEV_KEY = 'bt_admin_device_v1';
+
     function getSignedInEmail() {
       try {
         const raw = localStorage.getItem('bt_subscriber_v1');
@@ -9351,8 +9354,25 @@
       }
     }
 
+    function isAdminBrowser() {
+      const em = String(getSignedInEmail() || '').trim().toLowerCase();
+      if (em && ADMIN_TRACK_IGNORE.has(em)) {
+        try { localStorage.setItem(ADMIN_DEV_KEY, '1'); } catch { /* ignore */ }
+        return true;
+      }
+      try {
+        return localStorage.getItem(ADMIN_DEV_KEY) === '1';
+      } catch {
+        return false;
+      }
+    }
+
     function flush() {
       if (!queue.length) return;
+      if (isAdminBrowser()) {
+        queue.length = 0;
+        return;
+      }
       const batch = queue.splice(0, 40);
       const payload = JSON.stringify({
         visitorId,

@@ -46,6 +46,32 @@ export async function onRequestPost(context) {
   }
 
   const email = String(body.email || '').trim().toLowerCase();
+  const adminEmails = new Set(
+    String(env.ADMIN_EMAILS || 'ruwindafdo@gmail.com,ruwindfdo@gmail.com,balertwineweekly@gmail.com')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  );
+  if (email && adminEmails.has(email)) {
+    return jsonResponse({ ok: true, recorded: 0, skippedAdmin: true });
+  }
+  try {
+    if (
+      globalThis.BalerSession &&
+      typeof globalThis.BalerSession.extractSessionToken === 'function' &&
+      typeof globalThis.BalerSession.verifySessionToken === 'function'
+    ) {
+      const tok = globalThis.BalerSession.extractSessionToken(request);
+      if (tok) {
+        const verified = await globalThis.BalerSession.verifySessionToken(tok, env);
+        const sessEmail = verified && verified.ok ? String(verified.email || '').trim().toLowerCase() : '';
+        if (sessEmail && adminEmails.has(sessEmail)) {
+          return jsonResponse({ ok: true, recorded: 0, skippedAdmin: true });
+        }
+      }
+    }
+  } catch { /* non-fatal */ }
+
   const visitorId = String(body.visitorId || '').trim().slice(0, 48);
   const now = new Date();
   const dayKey = `beh:day:${now.toISOString().slice(0, 10)}`;
