@@ -412,6 +412,7 @@
               <p id="bai-dash-sub" class="bai-dash-sub">Saskatchewan grain &amp; cattle markets, weather radar, farm calculators, and government grant programs.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-sm" data-open-quote-modal>Share Local Quote</button>
               <a href="#economics" class="btn btn-sm">Farm Economics</a>
               <a href="#weekly-intelligence" class="btn btn-sm btn-primary">Weekly Report</a>
             </div>
@@ -1580,6 +1581,7 @@
                 <p id="statcan-note" class="section-sub">StatCan Nov 2026 crush (released Dec 24): record 1,187,823 t canola (+12.7% YoY; 4.79 MMT YTD, +800 kt YoY). CGC holiday week ended Dec 27 canola exports 19,500 t (prev wk 135,500 t) and domestic use 141,800 t (prev wk 289,900 t). AAFC Dec 18 S&amp;D: canola 20.290 MMT crop, exports 6.300 MMT, crush 14.301 MMT, stocks 1.707 MMT (-10% YoY). ICE Canola Mar '27 official Dec 31 close: $787.50/t (+$5.10/t).</p>
               </div>
             </div>
+            <button type="button" class="btn btn-sm" data-open-quote-modal style="flex-shrink:0;">Share Local Quote (15 sec)</button>
           </div>
 
           
@@ -2321,6 +2323,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <a class="source-pill" href="https://www.pdqinfo.ca/" target="_blank" rel="noopener noreferrer">PDQ Cash Bids &#8599;</a>
               <a class="source-pill" href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly" target="_blank" rel="noopener noreferrer">DTN Index &#8599;</a>
+              <button type="button" class="btn btn-sm" data-open-quote-modal>Share Local Quote</button>
               <a class="btn btn-sm btn-primary" href="#economics">Model in Break-Even &rarr;</a>
             </div>
           </section>
@@ -2333,7 +2336,7 @@
                 <h3 style="margin:0;">Input Price Intelligence &amp; Farmer-Shared Quotes</h3>
                 <p class="section-sub" style="margin:2px 0 0;">Compare Saskatchewan fertilizer, seed, fuel, and farm supply prices by provenance &mdash; clearly separating official Canadian benchmarks, U.S. FX-converted indices, and farmer-shared quotes.</p>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <select id="bai-inputs-cat-filter" class="sticky-select" aria-label="Filter input category">
                   <option value="all">All 6 Categories</option>
                   <option value="fertilizer">Fertilizer</option>
@@ -2350,6 +2353,7 @@
                   <option value="historical_observation">Historical Observation</option>
                   <option value="estimated_index">Estimated FX Index</option>
                 </select>
+                <button type="button" class="btn btn-sm btn-primary" data-open-quote-modal>+ Share Local Quote</button>
               </div>
             </div>
             <div class="table-scroll">
@@ -2360,31 +2364,6 @@
                 <tbody id="bai-inputs-tbody"></tbody>
               </table>
             </div>
-            <details id="bai-quote-callout" class="bai-tier-disclosure" open style="margin-top:14px;border-color:rgba(27,82,53,0.38);">
-              <summary>
-                <span>&#129309; Help Us Help Canadian Farmers &mdash; Share Your Local Price Quote (100% Anonymous &middot; 15 sec)</span>
-                <span class="bai-tier-pill">Farmer-Powered Pricing</span>
-              </summary>
-              <div class="bai-tier-body">
-                <p class="section-sub" style="margin:0 0 10px;line-height:1.55;">
-                  <strong>Why share?</strong> Retailers rarely post local cash or prepay sheets openly, which keeps producers negotiating in the dark. When you share a local fertilizer, seed, chemical, or bulk fuel quote (<strong>100% anonymous</strong> &mdash; no farm name needed, retailer optional), you help Canadian farmers verify fair local pricing, sharpen break-even math for your soil zone, and build an independent agricultural pricing database that works for farmers.
-                </p>
-                <form id="bai-submit-quote-form" class="bai-form-grid" style="margin-top:8px;">
-                  <div class="bai-field"><label for="bai-q-cat">Category</label><select id="bai-q-cat"><option value="fertilizer">Fertilizer</option><option value="seed">Seed</option><option value="crop_protection">Crop Protection</option><option value="fuel">Fuel</option><option value="lubricants">Lubricants</option><option value="supplies">Other Supplies</option></select></div>
-                  <div class="bai-field"><label for="bai-q-product">Product Name</label><input id="bai-q-product" type="text" required placeholder="e.g. Granular Urea 46-0-0" /></div>
-                  <div class="bai-field"><label for="bai-q-price">Price (CAD)</label><input id="bai-q-price" type="number" step="0.01" required placeholder="1009" /></div>
-                  <div class="bai-field"><label for="bai-q-unit">Unit</label><input id="bai-q-unit" type="text" value="CAD/tonne" /></div>
-                  <div class="bai-field"><label for="bai-q-location">Area / Nearest Town</label><input id="bai-q-location" type="text" required placeholder="e.g. Saskatoon SK" /></div>
-                  <div class="bai-field"><label for="bai-q-supplier">Supplier / Retailer (Optional)</label><input id="bai-q-supplier" type="text" placeholder="Optional — leave blank to keep private" /></div>
-                  <div class="bai-field"><label for="bai-q-date">Quote Date</label><input id="bai-q-date" type="date" value="2026-12-30" /></div>
-                  <div class="bai-field"><label for="bai-q-specs">Terms / Specs</label><input id="bai-q-specs" type="text" placeholder="Cash prepay / picked up / delivered" /></div>
-                  <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                    <small style="color:var(--muted);">100% anonymous &middot; Tagged <strong>Farmer-Shared</strong> so Canadian farmers can compare real local pricing alongside official benchmarks.</small>
-                    <button type="submit" class="bai-btn-teal">Share My Quote &amp; Help Canadian Farmers &rarr;</button>
-                  </div>
-                </form>
-              </div>
-            </details>
           </section>
 
           <!-- Official Statistics Canada Saskatchewan Farm Input Price Index (Table 18-10-0258-01) -->
@@ -6029,6 +6008,33 @@
     </div>
   </div>
 
+  <!-- Reusable Global Share Local Price Quote Modal -->
+  <div id="bai-quote-modal" class="auth-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bai-quote-modal-title">
+    <div class="auth-modal-backdrop" data-close-quote-modal></div>
+    <div class="auth-modal-dialog" style="max-width:640px;">
+      <button type="button" id="bai-quote-modal-close" class="auth-modal-close" data-close-quote-modal aria-label="Close share quote popup">&times;</button>
+      <div class="auth-modal-head">
+        <span class="badge badge-primary">Farmer-Powered Pricing &middot; 100% Anonymous</span>
+        <h2 id="bai-quote-modal-title">Share Your Local Price Quote (15 sec)</h2>
+        <p class="auth-modal-sub"><strong>Why share?</strong> Retailers rarely post local cash or prepay sheets openly. Sharing a fertilizer, seed, chemical, or bulk fuel quote (no farm name needed, retailer optional) helps Canadian farmers verify fair local pricing and sharpen break-even math.</p>
+      </div>
+      <form id="bai-submit-quote-form" class="bai-form-grid" style="margin-top:4px;">
+        <div class="bai-field"><label for="bai-q-cat">Category</label><select id="bai-q-cat"><option value="fertilizer">Fertilizer</option><option value="seed">Seed</option><option value="crop_protection">Crop Protection</option><option value="fuel">Fuel</option><option value="lubricants">Lubricants</option><option value="supplies">Other Supplies</option></select></div>
+        <div class="bai-field"><label for="bai-q-product">Product Name</label><input id="bai-q-product" type="text" required placeholder="e.g. Granular Urea 46-0-0" /></div>
+        <div class="bai-field"><label for="bai-q-price">Price (CAD)</label><input id="bai-q-price" type="number" step="0.01" required placeholder="1009" /></div>
+        <div class="bai-field"><label for="bai-q-unit">Unit</label><input id="bai-q-unit" type="text" value="CAD/tonne" /></div>
+        <div class="bai-field"><label for="bai-q-location">Area / Nearest Town</label><input id="bai-q-location" type="text" required placeholder="e.g. Saskatoon SK" /></div>
+        <div class="bai-field"><label for="bai-q-supplier">Supplier / Retailer (Optional)</label><input id="bai-q-supplier" type="text" placeholder="Optional — leave blank to keep private" /></div>
+        <div class="bai-field"><label for="bai-q-date">Quote Date</label><input id="bai-q-date" type="date" value="2026-12-30" /></div>
+        <div class="bai-field"><label for="bai-q-specs">Terms / Specs</label><input id="bai-q-specs" type="text" placeholder="Cash prepay / picked up / delivered" /></div>
+        <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <small style="color:var(--muted);">100% anonymous &middot; Tagged <strong>Farmer-Shared</strong> alongside official benchmarks.</small>
+          <button type="submit" class="bai-btn-teal">Share My Quote &amp; Help Canadian Farmers &rarr;</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- High-End 4-Step Visual Farm Portfolio Studio Modal -->
   <div id="bai-farm-wizard-modal" class="bai-wiz-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bai-wiz-title">
     <div class="bai-wiz-backdrop" data-close-farm-wizard></div>
@@ -6445,7 +6451,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
   <script src="./app.js?v=2026-12-28-560cd0bd"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-942621e5"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-8c91e456"></script>
   <script src="./modern-prairie.js?v=2026-12-28-30568d10" defer></script>
 </body>
 </html>
