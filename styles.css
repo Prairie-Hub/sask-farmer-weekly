@@ -12600,9 +12600,21 @@ body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab.is-open {
 
 /* Livestock Herd Flow (3-column Total Herd -> Species -> Subgroups) */
 .bai-herd-flow-wrap { display: block; width: 100%; }
+.bai-herd-flow-svg-wrap { position: relative; }
 .bai-herd-flow-svg { display: block; width: 100%; height: auto; max-height: 540px; }
-.bai-herd-flow-ribbon { transition: fill-opacity 0.15s ease; cursor: pointer; }
-.bai-herd-flow-ribbon:hover { fill-opacity: 0.55 !important; }
+.bai-herd-flow-svg .bai-hf-item { transition: opacity 0.16s ease, filter 0.16s ease; cursor: pointer; }
+.bai-herd-flow-svg.is-dimmed .bai-hf-item { opacity: 0.16; }
+.bai-herd-flow-svg.is-dimmed .bai-hf-item.is-active { opacity: 1; }
+.bai-herd-flow-svg.is-dimmed .bai-herd-flow-ribbon.is-active { filter: brightness(1.25); }
+.bai-herd-flow-svg.is-dimmed .bai-hf-node.is-active { filter: drop-shadow(0 0 6px currentColor); }
+.bai-hf-tooltip { position: absolute; pointer-events: none; z-index: 20; opacity: 0; transform: translateY(4px); transition: opacity 0.12s ease, transform 0.12s ease; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; padding: 9px 12px; color: #f8fafc; font-size: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); min-width: 185px; line-height: 1.35; }
+.bai-hf-tooltip.is-visible { opacity: 1; transform: translateY(0); }
+.bai-hf-tip-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.bai-hf-tip-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; display: inline-block; }
+.bai-hf-tip-badge { margin-left: auto; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+.bai-hf-tip-val { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 2px; }
+.bai-hf-tip-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: #cbd5e1; }
+.bai-hf-tip-share { font-size: 10.5px; color: #94a3b8; margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
 .bai-herd-flow-legend { display: none; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(128,128,128,0.18); }
 .bai-herd-flow-leg-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; min-width: 0; }
 @media (max-width: 640px) {
