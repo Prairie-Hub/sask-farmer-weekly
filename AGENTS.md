@@ -122,3 +122,14 @@
    - **Backend Auth, Security & Dual-Deploy Compatibility:** Keep explicit relative ES imports (`import './_session.js';` / `import './_stripe.js';`) across `functions/api/*.js`, HTML-escaped + token/session-verified `/api/unsubscribe`, session-gated `/api/agro-climate?history=1`, server-side `planTier` in `/api/ai-chat`, approved-only public `GET` + PII stripping in `/api/directory` & `/api/inputs`, constant-time `ADMIN_API_KEY` compare + paginated `kv.list` in `/api/admin`, aligned `_headers` / `_middleware.js` security headers (`preload` HSTS, `DENY`), and distinct synthetic `CF-Connecting-IP` headers in `scripts/eval_baler_ai.py` (**15/15 PASS** without weakening production rate limits).
    - **WCAG AA Contrast & Light/Dark Polish:** Keep `--muted` and darkened light-mode amber (`#9A5B00` / `#9A5D0A`), radar orange (`#C2410C`), and SEO eyebrow green (`#14532D`) tokens so zero text fails WCAG AA in either Dark or Light mode. Keep `#bai-q-supplier` placeholder unclipped.
 
+9. **2027-01-02 37-Feature Roadmap Delivery, Concept 2 Map Overlay & Programmatic SEO Engine (NEVER REVERT):**
+   - **All 37 Roadmap Features Across Sections 1–4:** Quick Wins, Medium-Effort Farmer Features, 113-URL Programmatic SEO Engine, Cab PWA, OCR Extraction, Cash-Basis Tax Planner, and Function-Calling AI Tools + D1/R2 adapter are live and retained.
+   - **Concept 2 SK Farm Map Floating Glass Control Overlay:** Preserve the redesigned floating glass control overlay over the interactive Saskatchewan Farm Map (`#summary` / `#sticky-filter-bar`).
+   - **New Deterministic Economics, AI, PWA & Automation Modules (bundled in `_worker.js` via `scripts/deploy_cloudflare.py`):**
+     - Economics Tabs A–H (`qa_layout.py` enforces `tabs >= 8`): `src/economics/grain-marketing/index.js`, `src/economics/harvest/index.js`, `src/economics/brrm/index.js`, `src/economics/land/index.js`, `src/economics/tax/index.js` (Cash-Basis Tax Planner).
+     - Native Function-Calling AI Tools & Dual-Mode D1/R2 Adapter: `functions/lib/ai-tools.js` (`globalThis.BalerAiTools`) backed by `migrations/003_d1_r2_documents_tools.sql`.
+     - OCR Extraction Endpoint: `functions/api/ocr-extract.js` (`/api/ocr-extract`).
+     - Cab PWA (offline/installable): `manifest.webmanifest`, `sw.js`, `assets/js/cab_pwa.js`.
+     - Agro Alerts & Weekly StatCan/CGC Automation: `scripts/check_agro_alerts.py`, `.github/workflows/statcan-cgc-weekly.yml`.
+   - **113-URL Programmatic SEO Engine & OG Asset:** Keep `carryover` and `varieties` deployed in `ALLOW_DIRS`, routes `/issues/`, `/carryover/`, `/varieties/`, `/tools/canola-breakeven-{brown,dark-brown,black}/`, `/markets/{saskatoon,regina,swift-current,yorkton,rosetown}/`, and weekly OG share image `assets/baler-twine-og-weekly.jpg`.
+

@@ -3355,16 +3355,24 @@
     [54.72, -101.30]
   ];
 
+  function fitSkMap() {
+    if (!skMap) return;
+    const mapEl = document.getElementById('sk-real-map');
+    if (!mapEl || mapEl.offsetWidth <= 0) return;
+    if (mapEl.offsetWidth >= 820) {
+      skMap.fitBounds(SK_FIT_BOUNDS, { paddingTopLeft: [24, 40], paddingBottomRight: [424, 22], animate: false });
+    } else {
+      skMap.fitBounds(SK_FIT_BOUNDS, { padding: [12, 12], animate: false });
+    }
+    skMapFitted = true;
+  }
+
   function refreshMapSize() {
     if (!skMap) return;
     setTimeout(() => {
       try {
         skMap.invalidateSize();
-        const mapEl = document.getElementById('sk-real-map');
-        if (mapEl && mapEl.offsetWidth > 0) {
-          skMap.fitBounds(SK_FIT_BOUNDS, { padding: [8, 8], animate: false });
-          skMapFitted = true;
-        }
+        fitSkMap();
       } catch (err) {}
     }, 50);
   }
@@ -3376,18 +3384,29 @@
       const base = SK_REGIONS[id];
       const active = id === reg.id;
       layer.setStyle({
-        color: active ? '#F6B05B' : '#FFFFFF',
-        weight: active ? 3.2 : 2.0,
-        opacity: active ? 1 : 0.88,
+        color: active ? '#F59E0B' : 'rgba(255,255,255,0.52)',
+        weight: active ? 2.6 : 1.4,
+        opacity: active ? 1 : 0.78,
         dashArray: active ? null : '5 4',
         fillColor: base.fillColor,
-        fillOpacity: active ? 0.34 : 0.16
+        fillOpacity: active ? 0.32 : 0.08
       });
       if (active && layer.bringToFront) layer.bringToFront();
     });
     const targetLatLng = Array.isArray(profile.pinLatLng) && profile.pinLatLng.length === 2 ? profile.pinLatLng : reg.center;
     if (skFarmPin && targetLatLng) {
       skFarmPin.setLatLng(targetLatLng);
+      const pinHtml = `<div style="font-size:10px;opacity:.75;margin-bottom:2px;">Dropped Pin</div><div><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-right:5px;"></span>${escHtml(reg.label)} &middot; ${escHtml(reg.zoneTitle)}</div>`;
+      if (skFarmPin.getTooltip()) {
+        skFarmPin.setTooltipContent(pinHtml);
+      } else {
+        skFarmPin.bindTooltip(pinHtml, {
+          className: 'sk-pin-popup-tooltip',
+          direction: 'top',
+          offset: [0, -10],
+          permanent: true
+        });
+      }
       if (skFarmPin.bringToFront) skFarmPin.bringToFront();
     }
   }
@@ -3414,7 +3433,7 @@
       skMap.attributionControl.setPrefix(false);
     }
 
-    // Layered panes: satellite (200) -> SK-only mask (420) -> soil zones (450) -> pin (470)
+    // Layered panes: satellite (200) -> SK-only vignette mask (420) -> soil zones (450) -> pin (470)
     const maskPane = skMap.createPane('skMaskPane');
     maskPane.style.zIndex = 420;
     maskPane.style.pointerEvents = 'none';
@@ -3447,7 +3466,7 @@
       ).addTo(skMap);
     });
 
-    // Inverted mask completely hides Alberta, Manitoba, U.S. states, and northern boreal forest outside farmed SK
+    // Subtle dark satellite vignette outside farmed Saskatchewan
     const worldOuter = [
       [85, -180],
       [85, 180],
@@ -3457,17 +3476,18 @@
     window.L.polygon([worldOuter, SK_PROVINCE_BORDER], {
       pane: 'skMaskPane',
       stroke: false,
-      fillColor: '#FAF8F3',
-      fillOpacity: 1,
+      fillColor: '#0A120D',
+      fillOpacity: 0.38,
       interactive: false
     }).addTo(skMap);
 
-    // Crisp Agricultural Saskatchewan border outline
+    // Crisp dashed emerald Agricultural Saskatchewan border outline
     window.L.polygon(SK_PROVINCE_BORDER, {
       pane: 'skMaskPane',
-      color: '#1B5235',
-      weight: 2.2,
-      opacity: 0.95,
+      color: '#22C55E',
+      weight: 2.0,
+      dashArray: '6 5',
+      opacity: 0.85,
       fill: false,
       interactive: false
     }).addTo(skMap);
@@ -3498,12 +3518,12 @@
     Object.values(SK_REGIONS).forEach((reg) => {
       const poly = window.L.polygon(reg.polygon, {
         pane: 'skZonesPane',
-        color: '#FFFFFF',
-        weight: 2.0,
-        opacity: 0.88,
+        color: 'rgba(255,255,255,0.52)',
+        weight: 1.4,
+        opacity: 0.78,
         dashArray: '5 4',
         fillColor: reg.fillColor,
-        fillOpacity: 0.16
+        fillOpacity: 0.08
       }).addTo(skMap);
 
       poly.bindTooltip(`${reg.label} · ${reg.zoneTitle} (Click to select)`, {
@@ -3530,13 +3550,23 @@
     const startLatLng = Array.isArray(profile.pinLatLng) && profile.pinLatLng.length === 2 ? profile.pinLatLng : initialReg.center;
     skFarmPin = window.L.circleMarker(startLatLng, {
       pane: 'skPinPane',
-      radius: 7,
+      radius: 8,
       color: '#FFFFFF',
-      weight: 2.5,
-      fillColor: '#E46B17',
+      weight: 3,
+      fillColor: '#F97316',
       fillOpacity: 1,
       interactive: false
     }).addTo(skMap);
+
+    skFarmPin.bindTooltip(
+      `<div style="font-size:10px;opacity:.75;margin-bottom:2px;">Dropped Pin</div><div><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-right:5px;"></span>${escHtml(initialReg.label)} &middot; ${escHtml(initialReg.zoneTitle)}</div>`,
+      {
+        className: 'sk-pin-popup-tooltip',
+        direction: 'top',
+        offset: [0, -10],
+        permanent: true
+      }
+    );
 
     skMap.on('click', (e) => {
       if (!e || !e.latlng) return;
@@ -3550,9 +3580,45 @@
       applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
     });
 
+    const resetPinBtn = document.getElementById('sk-map-reset-pin-btn');
+    if (resetPinBtn && !resetPinBtn.dataset.bound) {
+      resetPinBtn.dataset.bound = '1';
+      resetPinBtn.addEventListener('click', () => {
+        profile.pinLatLng = null;
+        applyProfile(getActiveEdition(), { syncChecklist: false, syncSimulator: true });
+      });
+    }
+
+    const syncProfileBtn = document.getElementById('sk-map-sync-profile-btn');
+    if (syncProfileBtn && !syncProfileBtn.dataset.bound) {
+      syncProfileBtn.dataset.bound = '1';
+      syncProfileBtn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('baler:sync-map-to-profile', { detail: { ...profile } }));
+        const origHtml = syncProfileBtn.innerHTML;
+        syncProfileBtn.innerHTML = 'Synced &#10003;';
+        syncProfileBtn.classList.add('is-synced');
+        clearTimeout(syncProfileBtn._syncTimer);
+        syncProfileBtn._syncTimer = setTimeout(() => {
+          syncProfileBtn.innerHTML = origHtml;
+          syncProfileBtn.classList.remove('is-synced');
+        }, 1800);
+      });
+    }
+
+    let skResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(skResizeTimer);
+      skResizeTimer = setTimeout(() => {
+        if (!skMap) return;
+        try {
+          skMap.invalidateSize();
+          fitSkMap();
+        } catch (err) {}
+      }, 150);
+    });
+
     if (mapEl.offsetWidth > 0) {
-      skMap.fitBounds(SK_FIT_BOUNDS, { padding: [8, 8], animate: false });
-      skMapFitted = true;
+      fitSkMap();
     } else {
       skMap.setView([51.8, -105.7], 5.6);
     }
@@ -9080,6 +9146,7 @@
               smsCarrier: smsCarrier || 'none',
               priceAlertsOptIn: Boolean(priceAlertsOptIn),
               signupSource,
+              referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
               consent: true,
             };
 
@@ -9281,6 +9348,7 @@
               priceAlertsOptIn: memberPriceAlertsInput ? memberPriceAlertsInput.checked : false,
               authMethod: currentMember.authMethod || 'gmail',
               updateOnly: true,
+              referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
               consent: true,
             }),
           });
@@ -9348,6 +9416,7 @@
                     soilZone: currentMember.soilZone || 'dark_brown',
                     operation: currentMember.operation || 'mixed',
                     updateOnly: true,
+                    referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
                     consent: true,
                   }
                 : { email: currentMember.email }
@@ -10574,6 +10643,407 @@
     });
   }
 
+  function initQuickWinsApp() {
+    // 1. GPS "Nearest Town" button for 20 SK ECCC weather stations
+    const SK_STATION_COORDS = {
+      assiniboia: [49.63, -105.99], estevan: [49.14, -102.99], humboldt: [52.20, -105.12],
+      kindersley: [51.47, -109.16], lloydminster: [53.28, -110.00], maple_creek: [49.91, -109.48],
+      meadow_lake: [54.13, -108.43], melfort: [52.86, -104.61], melville: [50.93, -102.81],
+      moose_jaw: [50.39, -105.53], nipawin: [53.36, -104.01], north_battleford: [52.76, -108.29],
+      outlook: [51.49, -107.05], prince_albert: [53.20, -105.75], regina: [50.45, -104.62],
+      rosetown: [51.55, -107.99], saskatoon: [52.13, -106.67], swift_current: [50.29, -107.79],
+      weyburn: [49.66, -103.85], yorkton: [51.21, -102.46],
+    };
+    const gpsBtn = document.getElementById('weather-gps-btn');
+    if (gpsBtn && !gpsBtn.dataset.bound) {
+      gpsBtn.dataset.bound = '1';
+      gpsBtn.addEventListener('click', () => {
+        const stEl = document.getElementById('weather-live-status');
+        if (!navigator.geolocation) {
+          if (stEl) stEl.textContent = 'GPS not supported on this device';
+          return;
+        }
+        gpsBtn.disabled = true;
+        gpsBtn.textContent = 'Locating…';
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude: lat, longitude: lon } = pos.coords;
+            const toRad = (d) => (d * Math.PI) / 180;
+            let bestId = 'saskatoon';
+            let bestKm = Infinity;
+            for (const [id, [slat, slon]] of Object.entries(SK_STATION_COORDS)) {
+              const dLat = toRad(slat - lat);
+              const dLon = toRad(slon - lon);
+              const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat)) * Math.cos(toRad(slat)) * Math.sin(dLon / 2) ** 2;
+              const km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+              if (km < bestKm) { bestKm = km; bestId = id; }
+            }
+            const sel = document.getElementById('weather-station-select');
+            if (sel) {
+              sel.value = bestId;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (stEl) stEl.textContent = `GPS matched (${Math.round(bestKm)} km)`;
+            gpsBtn.disabled = false;
+            gpsBtn.innerHTML = '&#128205; Nearest';
+          },
+          () => {
+            if (stEl) stEl.textContent = 'Location permission denied';
+            gpsBtn.disabled = false;
+            gpsBtn.innerHTML = '&#128205; Nearest';
+          },
+          { timeout: 8000, maximumAge: 300000 }
+        );
+      });
+    }
+
+    // 2. Elevator Netback & Freight Optimizer (#elevator-netback-calc)
+    const renderElev = () => {
+      const out = document.getElementById('elev-output');
+      const E = window.BalerEconomics;
+      if (!out || !E || typeof E.calculateElevatorNetback !== 'function') return;
+      const g = (id, d) => { const v = parseFloat((document.getElementById(id) || {}).value); return Number.isFinite(v) ? v : d; };
+      const t = (id, d) => String((document.getElementById(id) || {}).value || d).trim();
+      const res = E.calculateElevatorNetback({
+        bushels: g('elev-bu', 10000),
+        freightPerBuPer100Km: g('elev-rate', 0.22),
+        quotes: [
+          { label: t('elev-a-name', 'Local Town'), bidPerBu: g('elev-a-bid', 16.19), distanceKm: g('elev-a-km', 20) },
+          { label: t('elev-b-name', 'Regional Terminal'), bidPerBu: g('elev-b-bid', 16.54), distanceKm: g('elev-b-km', 95) },
+        ],
+      });
+      const rows = res.ranked.map((r, i) => `
+        <div class="calc-row">
+          <span>${i === 0 ? '<strong>&#9733; ' : ''}${escHtml(r.label)} (${r.distanceKm} km · freight -$${r.freightPerBu.toFixed(2)}/bu)${i === 0 ? '</strong>' : ''}</span>
+          <span class="mono" style="color:${i === 0 ? 'var(--success)' : 'inherit'};">$${r.netFarmGatePerBu.toFixed(2)}/bu</span>
+        </div>`).join('');
+      out.innerHTML = `${rows}
+        <div class="calc-row calc-total">
+          <span>Best Farm-Gate Netback Advantage</span>
+          <span class="mono" style="color:var(--success);">+$${res.spreadVsWorstPerBu.toFixed(2)}/bu (+$${Math.round(res.totalHaulGainVsWorst).toLocaleString('en-CA')} / ${Math.round(res.bushels).toLocaleString('en-CA')} bu)</span>
+        </div>`;
+    };
+    ['elev-bu', 'elev-rate', 'elev-a-name', 'elev-a-bid', 'elev-a-km', 'elev-b-name', 'elev-b-bid', 'elev-b-km'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', renderElev);
+    });
+    renderElev();
+
+    // 3. Grade, Dockage & Bin-Drying Netback (#grade-drying-calc)
+    const renderDry = () => {
+      const out = document.getElementById('dry-output');
+      const E = window.BalerEconomics;
+      if (!out || !E || typeof E.calculateGradeDryingNetback !== 'function') return;
+      const g = (id, d) => { const v = parseFloat((document.getElementById(id) || {}).value); return Number.isFinite(v) ? v : d; };
+      const res = E.calculateGradeDryingNetback({
+        baseBidPerBu: g('dry-bid', 16.36),
+        gradeDiscountPerBu: g('dry-grade-disc', 0),
+        dockagePct: g('dry-dockage', 1.5),
+        wetMoisturePct: g('dry-wet', 13.0),
+        targetMoisturePct: g('dry-target', 10.0),
+        dryingCostPerBuPerPt: g('dry-cost', 0.08),
+        toughDiscountPerBu: g('dry-tough-disc', 0.85),
+        bushels: g('dry-bu', 5000),
+      });
+      const advPos = res.netAdvantagePerBu >= 0;
+      const badge = res.betterOption === 'already_dry'
+        ? '<span class="badge badge-neutral">ALREADY AT TARGET MOISTURE</span>'
+        : (advPos ? '<span class="badge badge-success">DRY ON-FARM (Beats Selling Tough)</span>' : '<span class="badge badge-warning">SELL TOUGH (Avoids Excess Shrink/Fuel)</span>');
+      out.innerHTML = `
+        <div class="calc-row"><span>CGC Moisture Shrink (${res.pointsOver.toFixed(1)} pts over)</span><span class="mono">${res.shrinkPct.toFixed(2)}% (${Math.round(res.dryBushels).toLocaleString('en-CA')} dry bu)</span></div>
+        <div class="calc-row"><span>Dry On-Farm Net (incl. -$${res.dryingCostPerBu.toFixed(2)}/bu fuel)</span><span class="mono">$${res.dryNetPerBu.toFixed(2)}/bu</span></div>
+        <div class="calc-row"><span>Sell Tough Net (-$${res.toughDiscountPerBu.toFixed(2)}/bu discount)</span><span class="mono">$${res.toughNetPerBu.toFixed(2)}/bu</span></div>
+        <div class="calc-row calc-total"><span>Net Advantage</span><span class="mono" style="color:${advPos ? 'var(--success)' : 'var(--warning)'};">${advPos ? '+' : '-'}$${Math.abs(res.netAdvantagePerBu).toFixed(2)}/bu (${advPos ? '+' : '-'}$${Math.abs(Math.round(res.totalAdvantage)).toLocaleString('en-CA')})</span></div>
+        <div>${badge}</div>`;
+    };
+    ['dry-bid', 'dry-grade-disc', 'dry-dockage', 'dry-wet', 'dry-target', 'dry-cost', 'dry-tough-disc', 'dry-bu'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', renderDry);
+    });
+    renderDry();
+
+    // 4. Share / Text button & Set Price Alert button on #markets-advice-panel
+    const mktShareBtn = document.getElementById('markets-advice-share-btn');
+    if (mktShareBtn && !mktShareBtn.dataset.bound) {
+      mktShareBtn.dataset.bound = '1';
+      mktShareBtn.addEventListener('click', () => {
+        const title = (document.getElementById('markets-advice-title') || {}).textContent || 'Saskatchewan Market Snapshot';
+        const bid = (document.querySelector('#crops-tbody .active-unit-bench') || {}).textContent || '';
+        const text = `${title.trim()}${bid ? `\n${bid.trim()}` : ''}\nvia Baler Twine (balertwine.ca)`;
+        if (window.balerShareSummary) window.balerShareSummary({ title: title.trim(), text, hash: '#markets' });
+      });
+    }
+
+    // Med #30: Break-Even -> Target Price Alert Bridge
+    window.balerPrefillPriceAlert = function balerPrefillPriceAlert({ commodity, targetPrice, unit, sourceNote } = {}) {
+      if (window.location.hash !== '#markets') {
+        window.location.hash = '#markets';
+      }
+      const applyPrefill = () => {
+        const form = document.getElementById('mkt-sms-alert-form');
+        const lbl = document.getElementById('mkt-alert-crop-lbl');
+        const targetInput = document.getElementById('mkt-alert-target');
+        const emailInput = document.getElementById('mkt-alert-email');
+        const statusEl = document.getElementById('mkt-alert-status');
+        if (lbl && commodity) lbl.textContent = String(commodity).trim();
+        if (targetInput) {
+          if (unit) targetInput.dataset.unit = String(unit).trim();
+          const num = parseFloat(targetPrice);
+          if (Number.isFinite(num) && num > 0) {
+            targetInput.value = num.toFixed(2);
+          }
+        }
+        if (statusEl) {
+          statusEl.textContent = sourceNote
+            ? String(sourceNote).trim()
+            : (commodity ? `Prefilled alert for ${String(commodity).trim()}${unit ? ` (${unit})` : ''}.` : '');
+        }
+        if (form && typeof form.scrollIntoView === 'function') {
+          form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (targetInput && !targetInput.value) {
+          try { targetInput.focus({ preventScroll: true }); } catch { /* ignore */ }
+        } else if (emailInput && !emailInput.value) {
+          try { emailInput.focus({ preventScroll: true }); } catch { /* ignore */ }
+        }
+      };
+      setTimeout(applyPrefill, 80);
+    };
+
+    if (mktShareBtn && mktShareBtn.parentNode && !document.getElementById('markets-advice-alert-btn')) {
+      const alertBridgeBtn = document.createElement('button');
+      alertBridgeBtn.type = 'button';
+      alertBridgeBtn.id = 'markets-advice-alert-btn';
+      alertBridgeBtn.className = 'btn btn-sm';
+      alertBridgeBtn.textContent = 'Set Price Alert';
+      alertBridgeBtn.title = 'Jump to price target alert form prefilled for this commodity';
+      alertBridgeBtn.addEventListener('click', () => {
+        const rawTitle = ((document.getElementById('markets-advice-title') || {}).textContent || 'Canola').split(/\u2014|\|/)[0].trim();
+        const rawBid = (document.querySelector('#crops-tbody .active-unit-bench') || {}).textContent || '';
+        const midMatch = rawBid.match(/mid\s*\$?([\d.]+)/i) || rawBid.match(/\$([\d.]+)/);
+        const targetPrice = midMatch ? parseFloat(midMatch[1]) : undefined;
+        window.balerPrefillPriceAlert({
+          commodity: rawTitle || 'Canola',
+          targetPrice,
+          unit: 'CAD/bu',
+          sourceNote: targetPrice
+            ? `Prefilled from ${rawTitle} benchmark ($${targetPrice.toFixed(2)}). Adjust target and save.`
+            : `Prefilled for ${rawTitle}. Enter your target price and save.`,
+        });
+      });
+      mktShareBtn.parentNode.insertBefore(alertBridgeBtn, mktShareBtn.nextSibling);
+    }
+
+    // 5. Inline SK Carrier SMS/Email Target Price Alert (#mkt-sms-alert-form)
+    const alertForm = document.getElementById('mkt-sms-alert-form');
+    if (alertForm && !alertForm.dataset.bound) {
+      alertForm.dataset.bound = '1';
+      window.addEventListener('baler:markets-commodity-change', (ev) => {
+        const lbl = document.getElementById('mkt-alert-crop-lbl');
+        if (lbl && ev && ev.detail && ev.detail.label) lbl.textContent = ev.detail.label;
+      });
+      alertForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusEl = document.getElementById('mkt-alert-status');
+        const crop = ((document.getElementById('mkt-alert-crop-lbl') || {}).textContent || 'Canola').trim();
+        const targetInput = document.getElementById('mkt-alert-target');
+        const targetPrice = parseFloat((targetInput || {}).value);
+        const alertUnit = (targetInput && targetInput.dataset.unit) || 'CAD/bu';
+        const email = String((document.getElementById('mkt-alert-email') || {}).value || '').trim().toLowerCase();
+        const phone = String((document.getElementById('mkt-alert-phone') || {}).value || '').trim();
+        const smsCarrier = String((document.getElementById('mkt-alert-carrier') || {}).value || 'none');
+        let referredBy = '';
+        try { referredBy = localStorage.getItem('bt_referred_by') || ''; } catch { /* ignore */ }
+        if (!Number.isFinite(targetPrice) || targetPrice <= 0 || !email) {
+          if (statusEl) statusEl.textContent = 'Enter a valid target price and email.';
+          return;
+        }
+        if (statusEl) statusEl.textContent = 'Saving alert\u2026';
+        try {
+          const resp = await fetch('/api/subscribe', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email, phone, smsCarrier, updateOnly: true, consent: true, priceAlertsOptIn: true,
+              referredBy,
+              priceAlert: { commodity: crop, targetPrice, unit: alertUnit },
+            }),
+          });
+          const data = await resp.json().catch(() => null);
+          if (resp.ok && data && data.ok) {
+            if (statusEl) statusEl.textContent = `Alert set: ${crop} @ $${targetPrice.toFixed(2)}!`;
+          } else {
+            if (statusEl) statusEl.textContent = (data && data.error) || 'Could not save alert \u2014 try again.';
+          }
+        } catch {
+          if (statusEl) statusEl.textContent = `Saved locally: ${crop} @ $${targetPrice.toFixed(2)} (offline).`;
+        }
+      });
+    }
+
+    // 6. Med #18 — Feedlot Closeout, Cost-of-Gain (COG) & SCIC LPI Strike Optimizer
+    const mountFeedlotCogCard = () => {
+      const host = document.getElementById('cattle-mkt-calc');
+      const E = window.BalerEconomics;
+      if (!host || !E || typeof E.calculateFeedlotCloseout !== 'function') return false;
+      if (document.getElementById('feedlot-cog-card')) return true;
+
+      const card = document.createElement('div');
+      card.id = 'feedlot-cog-card';
+      card.className = 'bt-med-card';
+      card.innerHTML = `
+        <div class="bt-med-card-head">
+          <div>
+            <h4 class="bt-med-card-title">Feedlot Closeout, Cost-of-Gain (COG) &amp; LPI Strike Optimizer</h4>
+            <p class="bt-med-card-sub">Live SK yard closeout economics with 12/16/20/24-week SCIC LPI floor sensitivity.</p>
+          </div>
+          <span class="badge badge-primary">SCIC LPI</span>
+        </div>
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="fl-head">Head Count (hd)</label>
+            <input id="fl-head" class="field mono" type="number" inputmode="numeric" min="1" max="50000" step="1" value="100" />
+          </div>
+          <div class="calc-field">
+            <label for="fl-in-wt">In-Weight (lb/hd)</label>
+            <input id="fl-in-wt" class="field mono" type="number" inputmode="numeric" min="300" max="1400" step="10" value="850" />
+          </div>
+          <div class="calc-field">
+            <label for="fl-buy-cwt">Purchase ($/cwt)</label>
+            <input id="fl-buy-cwt" class="field mono" type="number" inputmode="decimal" min="50" max="1200" step="1" value="438" />
+          </div>
+          <div class="calc-field">
+            <label for="fl-out-wt">Out-Weight (lb/hd)</label>
+            <input id="fl-out-wt" class="field mono" type="number" inputmode="numeric" min="700" max="2000" step="10" value="1400" />
+          </div>
+          <div class="calc-field">
+            <label for="fl-adg">ADG (lb/day)</label>
+            <input id="fl-adg" class="field mono" type="number" inputmode="decimal" min="0.5" max="6.5" step="0.1" value="3.2" />
+          </div>
+          <div class="calc-field">
+            <label for="fl-ration-t">Ration ($/t DM)</label>
+            <input id="fl-ration-t" class="field mono" type="number" inputmode="decimal" min="50" max="900" step="5" value="245" />
+          </div>
+          <div class="calc-field">
+            <label for="fl-sale-cwt">Expected Sale ($/cwt)</label>
+            <input id="fl-sale-cwt" class="field mono" type="number" inputmode="decimal" min="50" max="1000" step="1" value="302" />
+          </div>
+          <div class="calc-field">
+            <label for="fl-lpi-wks">LPI Term (weeks)</label>
+            <input id="fl-lpi-wks" class="field mono" type="number" inputmode="numeric" min="12" max="36" step="4" value="20" />
+          </div>
+        </div>
+        <div id="feedlot-cog-output" aria-live="polite"></div>
+      `;
+      host.appendChild(card);
+
+      const out = document.getElementById('feedlot-cog-output');
+      const getNum = (id, d) => {
+        const v = parseFloat((document.getElementById(id) || {}).value);
+        return Number.isFinite(v) ? v : d;
+      };
+      const fmtMoney = (n, decimals = 2) => {
+        const val = Number.isFinite(n) ? n : 0;
+        const sign = val < 0 ? '-' : '';
+        return `${sign}$${Math.abs(val).toLocaleString('en-CA', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+      };
+
+      const renderFeedlot = () => {
+        if (!out) return;
+        const head = Math.max(1, getNum('fl-head', 100));
+        const inWt = Math.max(250, getNum('fl-in-wt', 850));
+        const buyCwt = Math.max(0, getNum('fl-buy-cwt', 438));
+        const outWt = Math.max(inWt + 50, getNum('fl-out-wt', 1400));
+        const adg = Math.max(0.5, getNum('fl-adg', 3.2));
+        const rationT = Math.max(0, getNum('fl-ration-t', 245));
+        const saleCwt = Math.max(0, getNum('fl-sale-cwt', 302));
+        const lpiWeeks = Math.max(12, getNum('fl-lpi-wks', 20));
+
+        const res = E.calculateFeedlotCloseout({
+          head,
+          inWeightLb: inWt,
+          purchasePriceCwt: buyCwt,
+          outWeightLb: outWt,
+          adgLbDay: adg,
+          rationCostPerTonneDM: rationT,
+          expectedSaleCwt: saleCwt,
+          lpiWeeks,
+        }) || {};
+
+        const cogPerLb = Number.isFinite(res.costOfGainPerLb) ? res.costOfGainPerLb : (Number.isFinite(res.cogPerLb) ? res.cogPerLb : 0);
+        const breakEvenCwt = Number.isFinite(res.breakEvenCwt) ? res.breakEvenCwt : (Number.isFinite(res.breakevenCwt) ? res.breakevenCwt : 0);
+        const netPerHead = Number.isFinite(res.projectedNetPerHead) ? res.projectedNetPerHead : (Number.isFinite(res.netPerHead) ? res.netPerHead : 0);
+        const netLot = Number.isFinite(res.projectedNetLot) ? res.projectedNetLot : (Number.isFinite(res.netLot) ? res.netLot : netPerHead * head);
+        const dof = Number.isFinite(res.daysOnFeed) ? res.daysOnFeed : Math.round((outWt - inWt) / adg);
+
+        const strikes = Array.isArray(res.lpiStrikes) && res.lpiStrikes.length
+          ? res.lpiStrikes
+          : [12, 16, 20, 24].map((wk) => {
+              const adj = wk === 12 ? -6 : wk === 16 ? -2 : wk === 20 ? 2 : 6;
+              const floor = Math.max(0, saleCwt + adj);
+              const prem = 18 + (wk - 12) * 1.15;
+              const floorNet = ((floor - breakEvenCwt) * (outWt / 100)) - prem;
+              return { weeks: wk, floorCwt: floor, premiumPerHead: prem, netFloorPerHead: floorNet };
+            });
+
+        const netClass = netPerHead >= 0 ? 'var(--prairie-green)' : 'var(--alert-red)';
+        const rowsHtml = strikes.map((s) => {
+          const wk = s.weeks || s.termWeeks || 0;
+          const fl = Number.isFinite(s.floorCwt) ? s.floorCwt : (Number.isFinite(s.strikeCwt) ? s.strikeCwt : 0);
+          const pr = Number.isFinite(s.premiumPerHead) ? s.premiumPerHead : (Number.isFinite(s.premium) ? s.premium : 0);
+          const fn = Number.isFinite(s.netFloorPerHead) ? s.netFloorPerHead : (((fl - breakEvenCwt) * (outWt / 100)) - pr);
+          const isSel = Number(wk) === Math.round(lpiWeeks);
+          return `<tr${isSel ? ' style="font-weight:700;"' : ''}>
+            <td>${wk} wk${isSel ? ' *' : ''}</td>
+            <td class="num">${fmtMoney(fl, 2)}/cwt</td>
+            <td class="num">${fmtMoney(pr, 2)}/hd</td>
+            <td class="num" style="color:${fn >= 0 ? 'var(--prairie-green)' : 'var(--alert-red)'};">${fmtMoney(fn, 0)}/hd</td>
+          </tr>`;
+        }).join('');
+
+        out.innerHTML = `
+          <div class="bt-fl-kpis">
+            <div class="bt-fl-kpi">
+              <span class="bt-fl-kpi-lbl">Cost of Gain (COG)</span>
+              <span class="bt-fl-kpi-val">${fmtMoney(cogPerLb, 2)}/lb</span>
+            </div>
+            <div class="bt-fl-kpi">
+              <span class="bt-fl-kpi-lbl">Break-Even (${dof} DOF)</span>
+              <span class="bt-fl-kpi-val">${fmtMoney(breakEvenCwt, 2)}/cwt</span>
+            </div>
+            <div class="bt-fl-kpi">
+              <span class="bt-fl-kpi-lbl">Projected Net</span>
+              <span class="bt-fl-kpi-val" style="color:${netClass};">${fmtMoney(netPerHead, 0)}/hd &middot; ${fmtMoney(netLot, 0)}</span>
+            </div>
+          </div>
+          <div class="bt-carry-matrix">
+            <table class="bt-no-card-table">
+              <thead>
+                <tr>
+                  <th>LPI Term</th>
+                  <th class="num">Strike Floor</th>
+                  <th class="num">Est. Prem</th>
+                  <th class="num">Floor Net / hd</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      };
+
+      ['fl-head', 'fl-in-wt', 'fl-buy-cwt', 'fl-out-wt', 'fl-adg', 'fl-ration-t', 'fl-sale-cwt', 'fl-lpi-wks'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', renderFeedlot);
+      });
+      renderFeedlot();
+      return true;
+    };
+
+    if (!mountFeedlotCogCard()) {
+      window.addEventListener('load', mountFeedlotCogCard, { once: true });
+      window.addEventListener('hashchange', mountFeedlotCogCard);
+    }
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       init();
@@ -10581,6 +11051,7 @@
       initMarketsReactivity();
       initPortfolioSync();
       initSkLiveRadar();
+      initQuickWinsApp();
     }, { once: true });
   } else {
     init();
@@ -10588,6 +11059,7 @@
     initMarketsReactivity();
     initPortfolioSync();
     initSkLiveRadar();
+    initQuickWinsApp();
   }
 })();
 

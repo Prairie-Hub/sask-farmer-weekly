@@ -238,9 +238,11 @@
     const hasLiveOutArr = includeLivestock && isArr12(raw.livestockMonthlyOutflows);
     const hasOffFarmArr = includeOffFarm && isArr12(raw.offFarmMonthlyInflows);
 
-    // Operating Line of Credit (LOC) settings
+    // Operating Line of Credit (LOC) & APP (CCGA) Cash Advance settings
     const locInterestRatePct = nonNeg(raw.locInterestRatePct, 0); // default 0 preserves exact legacy totalOutflows when omitted
     const locLimit = nonNeg(raw.locLimit, 350000);
+    const appInterestFreeLimit = nonNeg(raw.appInterestFreeLimit, 0);
+    const appInterestBearingRatePct = nonNeg(raw.appInterestBearingRatePct, 4.2);
     const grainDeliveryDelayMonths = Math.max(0, Math.min(6, Math.round(nonNeg(raw.grainDeliveryDelayMonths, 0))));
     const salesWeights = shiftSalesWeights(SK_MONTH_WEIGHTS, grainDeliveryDelayMonths);
 
@@ -248,6 +250,7 @@
     let lowestBalance = openingCash;
     let peakLocUsed = 0;
     let totalLocInterest = 0;
+    let activeAppInterestSaved = 0;
     const shortfallMonths = [];
 
     const months = SK_MONTH_WEIGHTS.map((m, idx) => {
@@ -290,11 +293,17 @@
         }
       }
 
-      // Monthly LOC interest accrues if prior closing balance was negative
+      // Monthly LOC interest accrues if prior closing balance was negative (after optional 0% APP advance tier)
       const priorLoc = runningCash < 0 ? Math.abs(runningCash) : 0;
-      const locInterest = priorLoc > 0 && locInterestRatePct > 0
+      const appCovered = appInterestFreeLimit > 0 ? Math.min(priorLoc, appInterestFreeLimit) : 0;
+      const locChargeable = Math.max(0, priorLoc - appCovered);
+      const locInterestNoApp = priorLoc > 0 && locInterestRatePct > 0
         ? round2(priorLoc * (locInterestRatePct / 100 / 12))
         : 0;
+      const locInterest = locChargeable > 0 && locInterestRatePct > 0
+        ? round2(locChargeable * (locInterestRatePct / 100 / 12))
+        : 0;
+      activeAppInterestSaved = round2(activeAppInterestSaved + (locInterestNoApp - locInterest));
       totalLocInterest = round2(totalLocInterest + locInterest);
 
       const totalOutflow = round2(prepay + inpPurch + op + pay + rent + loan + mach + tax + other + liveExp + locInterest);
@@ -412,6 +421,36 @@
       locDeltaFromOffFarm = round2(peakOperatingLineNeeded - farmOnlyPeakLoc);
     }
 
+    // APP (CCGA) 0% Cash Advance Arbitrage summary (no recursion when called with _skipAppCompare)
+    const arbRate = locInterestRatePct > 0 ? locInterestRatePct : 5.45;
+    let appArbitrage = null;
+    if (!raw._skipAppCompare && !raw._skipGrainCompare && !raw._skipFarmCompare) {
+      const calcSavedForApp = (limit) => round2(
+        months.reduce((sum, m, i) => {
+          const priorBal = i === 0 ? openingCash : months[i - 1].closingBalance;
+          const draw = priorBal < 0 ? Math.abs(priorBal) : 0;
+          return sum + Math.min(draw, limit) * (arbRate / 100 / 12);
+        }, 0)
+      );
+      const baseInt = round2(
+        months.reduce((sum, m, i) => {
+          const priorBal = i === 0 ? openingCash : months[i - 1].closingBalance;
+          const draw = priorBal < 0 ? Math.abs(priorBal) : 0;
+          return sum + draw * (arbRate / 100 / 12);
+        }, 0)
+      );
+      appArbitrage = {
+        locRatePct: round2(arbRate),
+        appBearingRatePct: round2(appInterestBearingRatePct),
+        peakLocUsed: peakOperatingLineNeeded,
+        annualLocInterestWithoutApp: baseInt,
+        interestSavedAt100kApp: calcSavedForApp(100000),
+        interestSavedAt250kApp: calcSavedForApp(250000),
+        activeAppLimit: round2(appInterestFreeLimit),
+        activeAppInterestSaved: round2(activeAppInterestSaved),
+      };
+    }
+
     return {
       enterpriseScope,
       openingCash: round2(openingCash),
@@ -423,6 +462,7 @@
       totalInflows,
       totalOutflows,
       totalLocInterest,
+      appArbitrage,
       annualNetCashFlow,
       endingCash: runningCash,
       endingWorkingCapitalProxy,

@@ -72,17 +72,48 @@
     };
   }
 
+  function resolveScicOverlay(baseInput, userShocks, opts) {
+    const overlay = (opts && opts.scicFloorOverlay) || (userShocks && userShocks.scicFloorOverlay) || (baseInput && baseInput.scicFloorOverlay) || null;
+    if (!overlay || overlay.enabled === false) return null;
+    const coveragePct = nonNeg(overlay.coveragePct, 70);
+    const ltYield = overlay.longTermAvgYield !== undefined ? nonNeg(overlay.longTermAvgYield, nonNeg(baseInput.expectedYield, 42)) : nonNeg(baseInput.expectedYield, 42);
+    const basePx = overlay.basePrice !== undefined ? nonNeg(overlay.basePrice, nonNeg(baseInput.expectedPrice, 16.09)) : nonNeg(baseInput.expectedPrice, 16.09);
+    const revenueFloorPerAc = overlay.revenueFloorPerAc !== undefined
+      ? nonNeg(overlay.revenueFloorPerAc, 0)
+      : round2(ltYield * (coveragePct / 100) * basePx);
+    const premiumPerAc = nonNeg(overlay.premiumPerAc, 0);
+    return { coveragePct, revenueFloorPerAc, premiumPerAc };
+  }
+
+  function applyScicOverlayToCase(scenario, overlay, acres) {
+    if (!overlay) return scenario;
+    const scicIndemnityPerAc = round2(Math.max(0, overlay.revenueFloorPerAc - scenario.grossRevenuePerAc));
+    const scicIndemnityTotal = round2(scicIndemnityPerAc * acres);
+    const scicPremiumTotal = round2(overlay.premiumPerAc * acres);
+    return {
+      ...scenario,
+      scicIndemnityPerAc,
+      scicIndemnityTotal,
+      scicNetReturnPerAc: round2(scenario.netReturnPerAc + scicIndemnityPerAc - overlay.premiumPerAc),
+      scicWholeFarmProfit: round2(scenario.wholeFarmProfit + scicIndemnityTotal - scicPremiumTotal),
+    };
+  }
+
   /**
    * Run BASE, OPTIMISTIC, ADVERSE, and USER-DEFINED stress scenarios + Tornado ranking.
+   * Supports optional `scicFloorOverlay` (in baseInput, userShocks, or 3rd opts arg).
    */
-  function simulateFarmFinancialRisk(baseInput = {}, userShocks = {}) {
-    const baseCase = {
+  function simulateFarmFinancialRisk(baseInput = {}, userShocks = {}, opts = {}) {
+    const overlay = resolveScicOverlay(baseInput, userShocks, opts);
+    const acres = Math.max(0.01, nonNeg(baseInput.acres, 640));
+
+    const baseCase = applyScicOverlayToCase({
       id: 'base',
       label: 'BASE CASE',
       ...applyShocksToBase(baseInput, {}),
-    };
+    }, overlay, acres);
 
-    const optimisticCase = {
+    const optimisticCase = applyScicOverlayToCase({
       id: 'optimistic',
       label: 'OPTIMISTIC CASE',
       description: '+10% grain price, +10% yield, -8% fertilizer, -5% fuel',
@@ -93,9 +124,9 @@
         fuelPct: -5,
         interestRateDeltaPct: -0.5,
       }),
-    };
+    }, overlay, acres);
 
-    const adverseCase = {
+    const adverseCase = applyScicOverlayToCase({
       id: 'adverse',
       label: 'ADVERSE CASE',
       description: '-12% grain price, -15% yield, +12% fertilizer, +15% fuel, +1.5% interest',
@@ -107,14 +138,14 @@
         cropProtectionPct: 8,
         interestRateDeltaPct: 1.5,
       }),
-    };
+    }, overlay, acres);
 
-    const userCase = {
+    const userCase = applyScicOverlayToCase({
       id: 'user',
       label: 'USER-DEFINED CASE',
       description: 'Custom multi-factor stress test',
       ...applyShocksToBase(baseInput, userShocks),
-    };
+    }, overlay, acres);
 
     // Tornado chart drivers: symmetric single-factor stress tests sorted by whole-farm swing
     const driverDefs = [
@@ -156,7 +187,7 @@
       workingCapitalDelta: round2(userCase.peakWorkingCapitalNeed - baseCase.peakWorkingCapitalNeed),
     };
 
-    return {
+    const result = {
       cases: [baseCase, optimisticCase, adverseCase, userCase],
       baseCase,
       optimisticCase,
@@ -167,6 +198,10 @@
       methodologyDisclosure:
         'Illustrative deterministic stress scenarios — NOT statistically estimated probabilities. Commodity prices and yields often exhibit regional correlation (e.g., Prairie drought reducing yields while firming local basis); evaluate adverse combinations accordingly.',
     };
+    if (overlay) {
+      result.scicFloorOverlay = overlay;
+    }
+    return result;
   }
 
   return {

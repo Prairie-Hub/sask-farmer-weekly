@@ -3981,8 +3981,9 @@ export async function onRequestPost(context) {
         '- Use `baler-choices` ONLY when you are genuinely asking a question with 2–4 concrete choices (do NOT emit it on simple greetings or when a Profile/Archive Approval Card is already attached below for this turn). NEVER write raw HTML or fake buttons.',
         '',
         'MULTIMODAL DOCUMENT & PHOTO ANALYSIS (WHEN FILES ARE ATTACHED):',
-        '- **Soil Test PDFs / Lab Reports:** Extract every clearly legible nutrient (N, P, K, S ppm or lb/ac, pH, OM%, salts/EC, sampling depth 0–6" / 6–24"), summarize in a clean Markdown table, compare against Saskatchewan crop targets, and show exact fertilizer savings or adjustments.',
-        '- **Dealer Fertilizer / Seed / Input Quotes & Grain Tickets:** Extract unit prices ($/tonne, $/bag, $/bu, dockage, moisture, freight/blending fees), convert to $/lb nutrient or $/ac, and benchmark directly against current Saskatchewan DTN/market baselines.',
+        '- **Soil Test PDFs / Lab Reports:** Extract every clearly legible nutrient (N, P, K, S ppm or lb/ac, pH, OM%, salinity/EC, depth 0–6" / 6–24") into a clean Markdown table. Flag herbicide carryover watchouts when pH >= 7.5 or OM <= 2.0%, compare against SK crop targets, never fabricate missing values, and always propose a **consent-gated** `soilTest` update (never auto-save without farmer confirmation).',
+        '- **Grain Scale Tickets:** Extract elevator, crop, grade, net tonnes/bushels, moisture %, dockage %, protein %, and price/bu (using official SCIC/CGC bushel weights: canola 50, wheat/durum/peas/lentils 60, barley 48, flax 56, oats 34 lb/bu). Never fabricate unreadable numbers, and propose a **consent-gated** `inventory` update for the farmer to review & confirm.',
+        '- **Dealer Fertilizer / Seed / Input Quotes:** Extract product, supplier, quote date, unit price, and freight/blending fees. Convert USD/short ton to CAD/tonne using current BoC FX when quoted in USD/st, benchmark against current Saskatchewan baselines (Fair-Price Gauge), never fabricate chemical application rates (refer to Health Canada PMRA label & a licensed P.Ag.), and keep any profile save strictly consent-gated.',
         '- **Field Photos (Weeds, Insects, Crop Disease, Frost/Hail):** Describe visible diagnostic traits carefully, give top Saskatchewan differential possibilities with official scouting thresholds & registered Canadian mode-of-action groups, and ALWAYS remind the farmer to confirm in-field with a licensed P.Ag. and follow the registered Health Canada PMRA label for rates.',
         '- If any part of an uploaded image/PDF is blurry or cut off, say so plainly instead of guessing.',
         '',
@@ -4040,8 +4041,22 @@ export async function onRequestPost(context) {
               : `ACTIVE-YEAR PROFILE EDITING ENABLED (${(farmCtx && farmCtx.cropYear) || 2026} CROP YEAR ONLY — HARD FIREWALL AROUND LOCKED 5-YEAR ARCHIVE): Whenever the farmer asks you to update, edit, fix, swap, add, remove, or change anything in their active **${(farmCtx && farmCtx.cropYear) || 2026} Farm Portfolio** across ALL 6 sections — (1) Identity & Soil, (2) Crops/Plots/Ownership/Fert, (3) Livestock Herd (any species/group), (4) Grain Bins & % Sold, (5) Off-Farm Income, (6) Operating Costs, Machinery & Balance Sheet — and the numbers are clear from this turn or earlier in the chat, DO NOT tell them to go edit Farm Portfolio settings manually and NEVER claim you lack database permissions! Confirm the exact changes in 1–3 friendly sentences and end your reply with a fenced block tagged \`baler-profile-update\` containing STRICT single-object JSON so the app attaches a real 1-click **Confirm & Save** Approval Card (nothing changes until they click Confirm & Save):\n\`\`\`baler-profile-update\n{"summary":"Replace Goats with 4 groups (200 head)","livestockPatch":{"enabled":true,"replaceSpecies":"Goats","addHerdGroups":[{"species":"Goats","name":"Breeding Does","headCount":5,"sex":"cow","weightLb":120,"role":"breeding"},{"species":"Goats","name":"Commercial Does","headCount":130,"sex":"cow","weightLb":120,"role":"breeding"},{"species":"Goats","name":"Bucks","headCount":15,"sex":"bull","weightLb":160,"role":"breeding"},{"species":"Goats","name":"Kids/Growers","headCount":50,"sex":"other","weightLb":40,"role":"market"}]}}\n\`\`\`\nSupported keys: \`summary\`, \`livestockPatch\` (\`enabled\`, \`replaceSpecies\`, \`removeGroups[]\`, \`addHerdGroups[]\` with \`species\`, \`name\`, \`headCount\`, \`sex\`, \`weightLb\`, \`role\`, optional \`pricePerHead\`/\`pricePerLb\`, \`pastureAcres\`, \`hayAcres\`, \`winterFeedDays\`, \`premisesId\`), \`patch\` (\`farmName\`, \`cropYear\`, \`soilZone\`, \`location\`, \`landRentPerAcre\`, \`otherExpensesPerAcre\`, \`machinery\`, \`soilTest\`, \`balanceSheet\`, \`removePlots[]\`, \`plotUpdates[]\`, \`removeInventory[]\`, \`inventoryUpdates[]\`), \`offFarmPatch\` (\`addStreams[]\`, \`removeStreams[]\`). NEVER emit \`baler-profile-update\` for general Q&A or to edit/delete the **Locked 5-Year Historical Archive**.`),
       ].filter(Boolean).join('\n');
 
+  let boundedToolPlan = { toolsExecuted: [], groundingBlock: '' };
+  if (
+    !isSimpleGreeting
+    && globalThis.BalerAiTools
+    && typeof globalThis.BalerAiTools.runBoundedToolPlan === 'function'
+  ) {
+    try {
+      boundedToolPlan = await globalThis.BalerAiTools.runBoundedToolPlan(message, farmCtx, env, null);
+    } catch (_) {
+      boundedToolPlan = { toolsExecuted: [], groundingBlock: '' };
+    }
+  }
+
   const userPrompt = [
     toolRun.toolResults.length ? `VERIFIED DETERMINISTIC CALCULATIONS ALREADY RUN FOR THIS QUESTION:\n${toolRun.toolResults.map((t) => `- [${t.tool}] ${t.summary}`).join('\n')}` : '',
+    boundedToolPlan && boundedToolPlan.groundingBlock ? boundedToolPlan.groundingBlock : '',
     untrustedContext ? `RETRIEVED VERIFIED SOURCES (retrieved ${retrievedAt}):\n${untrustedContext}` : 'RETRIEVED VERIFIED SOURCES: None matched directly. Rely strictly on the verified current & historical site data above or explicitly state when data is unavailable.',
     `FARMER\'S QUESTION:\n${message}`,
   ].filter(Boolean).join('\n\n');

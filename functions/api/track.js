@@ -11,6 +11,8 @@ const VALID_TYPES = new Set([
   'print_brief',
   'issue_switch',
   'map_pin',
+  'referral_visit',
+  'share_click',
 ]);
 
 function jsonResponse(data, status = 200) {
@@ -93,6 +95,7 @@ export async function onRequestPost(context) {
         outboundHosts: {},
         prints: 0,
         issueSwitches: {},
+        referrals: {},
       };
 
   if (visitorId && !dayStats.uniqueVisitors.includes(visitorId) && dayStats.uniqueVisitors.length < 5000) {
@@ -130,6 +133,10 @@ export async function onRequestPost(context) {
       dayStats.prints = (dayStats.prints || 0) + 1;
     } else if (ev.type === 'issue_switch') {
       bump(dayStats.issueSwitches, target);
+    } else if (ev.type === 'referral_visit' || ev.type === 'share_click') {
+      dayStats.referrals = dayStats.referrals || {};
+      bump(dayStats.referrals, ev.type);
+      if (target) bump(dayStats.referrals, `${ev.type}:${target}`);
     }
   }
 

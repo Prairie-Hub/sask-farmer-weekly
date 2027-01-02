@@ -11,7 +11,12 @@
       require('./machinery/index.js'),
       require('./livestock/index.js'),
       require('./cashflow/index.js'),
-      require('./sensitivity/index.js')
+      require('./sensitivity/index.js'),
+      require('./grain-marketing/index.js'),
+      require('./harvest/index.js'),
+      require('./brrm/index.js'),
+      require('./land/index.js'),
+      require('./tax/index.js')
     );
   } else {
     root.BalerEconomics = factory(
@@ -22,10 +27,15 @@
       root.BalerEconomicsMachinery,
       root.BalerEconomicsLivestock,
       root.BalerEconomicsCashFlow,
-      root.BalerEconomicsSensitivity
+      root.BalerEconomicsSensitivity,
+      root.BalerEconomicsGrainMarketing,
+      root.BalerEconomicsHarvest,
+      root.BalerEconomicsBrrm,
+      root.BalerEconomicsLand,
+      root.BalerEconomicsTax
     );
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (V, Crop, Fert, Rot, Mach, Live, Cf, Sens) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (V, Crop, Fert, Rot, Mach, Live, Cf, Sens, Gm, Harv, Brrm, Land, Tax) {
   'use strict';
 
   function calculateGddSeries(dailyTemps = [], baseC = 5) {
@@ -295,6 +305,11 @@
     ...Live,
     ...Cf,
     ...Sens,
+    ...Gm,
+    ...Harv,
+    ...Brrm,
+    ...Land,
+    ...Tax,
     calculateGddSeries,
     SEEDING_CROP_DEFAULTS,
     calculateSeedingRate,

@@ -1573,6 +1573,101 @@
     };
   }
 
+  /**
+   * Calculate Feedlot Closeout economics, Cost of Gain, Break-Even sale price, and SCIC LPI strike options (Item #18).
+   */
+  function calculateFeedlotCloseout(raw = {}) {
+    const headCount = Math.max(1, Math.round(nonNeg(raw.headCount, 100)));
+    const inWeightLb = Math.max(100, nonNeg(raw.inWeightLb, 650));
+    const purchasePricePerCwt = nonNeg(raw.purchasePricePerCwt, 395);
+    const targetOutWeightLb = Math.max(inWeightLb, nonNeg(raw.targetOutWeightLb, 1350));
+    const adgLbPerDay = Math.max(0.1, nonNeg(raw.adgLbPerDay, 3.2));
+    const dmConversionRatio = Math.max(1, nonNeg(raw.dmConversionRatio, 6.5));
+    const rationCostPerTonneDm = nonNeg(raw.rationCostPerTonneDm, 310);
+    const yardagePerHeadDay = nonNeg(raw.yardagePerHeadDay, 0.65);
+    const vetProcessingPerHead = nonNeg(raw.vetProcessingPerHead, 45);
+    const deathLossPct = Math.min(50, Math.max(0, num(raw.deathLossPct, 1.5)));
+    const shrinkPct = Math.min(25, Math.max(0, num(raw.shrinkPct, 3.0)));
+    const interestRatePct = Math.max(0, num(raw.interestRatePct, 5.45));
+    const expectedSalePricePerCwt = nonNeg(raw.expectedSalePricePerCwt, 275);
+    const lpiWeeks = Math.max(12, Math.min(36, Math.round(num(raw.lpiWeeks, 20))));
+
+    const totalGainLb = round2(Math.max(0, targetOutWeightLb - inWeightLb));
+    const daysOnFeed = totalGainLb > 0 ? Math.round(totalGainLb / adgLbPerDay) : 0;
+
+    const purchaseCostPerHead = (inWeightLb / 100) * purchasePricePerCwt;
+    const feedDmLbPerHead = totalGainLb * dmConversionRatio;
+    const feedCostPerHeadRaw = (feedDmLbPerHead / LB_PER_TONNE) * rationCostPerTonneDm;
+    const feedCostPerHead = round2(feedCostPerHeadRaw);
+    const yardageTotalPerHeadRaw = daysOnFeed * yardagePerHeadDay;
+    const yardageTotalPerHead = round2(yardageTotalPerHeadRaw);
+
+    const avgCapitalAtRisk = purchaseCostPerHead + 0.5 * (feedCostPerHeadRaw + yardageTotalPerHeadRaw + vetProcessingPerHead);
+    const interestPerHeadRaw = avgCapitalAtRisk * (interestRatePct / 100) * (daysOnFeed / 365);
+    const interestPerHead = round2(interestPerHeadRaw);
+
+    const deathLossFrac = deathLossPct / 100;
+    const deathLossCostPerHeadRaw = avgCapitalAtRisk * deathLossFrac;
+    const deathLossCostPerHead = round2(deathLossCostPerHeadRaw);
+
+    const feedOnlyCogPerLb = totalGainLb > 0 ? round2(feedCostPerHeadRaw / totalGainLb) : 0;
+    const totalNonPurchaseCostPerHead = feedCostPerHeadRaw + yardageTotalPerHeadRaw + vetProcessingPerHead + interestPerHeadRaw + deathLossCostPerHeadRaw;
+    const totalCostOfGainPerLb = totalGainLb > 0 ? round2(totalNonPurchaseCostPerHead / totalGainLb) : 0;
+
+    const totalCostPerHead = purchaseCostPerHead + totalNonPurchaseCostPerHead;
+    const shrunkOutWeightLb = targetOutWeightLb * (1 - shrinkPct / 100);
+    const breakEvenSalePerCwt = shrunkOutWeightLb > 0 ? round2((totalCostPerHead / shrunkOutWeightLb) * 100) : 0;
+
+    const projectedGrossPerHead = round2((shrunkOutWeightLb / 100) * expectedSalePricePerCwt);
+    const projectedNetPerHead = round2(projectedGrossPerHead - totalCostPerHead);
+    const projectedLotNet = round2(projectedNetPerHead * headCount);
+
+    const lpiConfigs = [
+      { weeks: 12, strikeFactor: 0.95, premiumRate: 0.014 },
+      { weeks: 16, strikeFactor: 0.955, premiumRate: 0.018 },
+      { weeks: 20, strikeFactor: 0.96, premiumRate: 0.022 },
+      { weeks: 24, strikeFactor: 0.965, premiumRate: 0.026 },
+    ];
+    const lpiStrikeOptions = lpiConfigs.map((cfg) => {
+      const strikePerCwt = round2(expectedSalePricePerCwt * cfg.strikeFactor);
+      const estPremiumPerCwt = round2(strikePerCwt * cfg.premiumRate);
+      return {
+        weeks: cfg.weeks,
+        strikePerCwt,
+        estPremiumPerCwt,
+        netFloorPerCwt: round2(strikePerCwt - estPremiumPerCwt),
+      };
+    });
+
+    return {
+      headCount,
+      inWeightLb: round2(inWeightLb),
+      targetOutWeightLb: round2(targetOutWeightLb),
+      shrunkOutWeightLb: round2(shrunkOutWeightLb),
+      purchasePricePerCwt: round2(purchasePricePerCwt),
+      expectedSalePricePerCwt: round2(expectedSalePricePerCwt),
+      adgLbPerDay: round2(adgLbPerDay),
+      dmConversionRatio: round2(dmConversionRatio),
+      lpiWeeks,
+      daysOnFeed,
+      totalGainLb,
+      purchaseCostPerHead: round2(purchaseCostPerHead),
+      feedCostPerHead,
+      yardageTotalPerHead,
+      vetProcessingPerHead: round2(vetProcessingPerHead),
+      interestPerHead,
+      deathLossCostPerHead,
+      totalCostPerHead: round2(totalCostPerHead),
+      totalCostOfGainPerLb,
+      feedOnlyCogPerLb,
+      breakEvenSalePerCwt,
+      projectedGrossPerHead,
+      projectedNetPerHead,
+      projectedLotNet,
+      lpiStrikeOptions,
+    };
+  }
+
   return {
     MONTH_KEYS,
     LIVESTOCK_TEMPLATES,
@@ -1590,5 +1685,6 @@
     calculateLivestockEnterprise,
     calculateLivestockPortfolio,
     simulateLivestockRisk,
+    calculateFeedlotCloseout,
   };
 });

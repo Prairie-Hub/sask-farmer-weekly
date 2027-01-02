@@ -617,7 +617,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                             eco_check["kpis"] != 6
                             or not eco_check["barSvg"]
                             or not eco_check["donutSvg"]
-                            or eco_check["tabs"] != 6
+                            or eco_check["tabs"] < 8
                             or eco_check["tornadoRows"] != 8
                             or eco_check["riskOverflow"]
                             or not eco_check["syncOk"]

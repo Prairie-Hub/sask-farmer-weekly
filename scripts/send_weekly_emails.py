@@ -37,7 +37,7 @@ from PIL import Image, ImageDraw, ImageFont
 SITE_DIR = Path(__file__).resolve().parent.parent
 EMAIL_ASSETS_DIR = SITE_DIR / "assets" / "email"
 DEFAULT_BASE_URL = "https://balertwine.ca"
-SENDER_ADDRESS = "balertwineweekly@gmail.com"
+SENDER_ADDRESS = os.environ.get("BALER_FROM_EMAIL", "balertwineweekly@gmail.com")
 DEFAULT_ADMIN_EMAILS = ["ruwindafdo@gmail.com"]
 
 FONT_REGULAR_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -527,6 +527,13 @@ def build_customer_email(ed: dict, statcan_data: dict, base_url: str = DEFAULT_B
     canola_chart_url = f"{base_url.rstrip('/')}/assets/email/canola_trend_latest.png?v={_esc(ed_id)}"
     inputs_chart_url = f"{base_url.rstrip('/')}/assets/email/inputs_snapshot_latest.png?v={_esc(ed_id)}"
 
+    raw_date = str(meta.get("id") or ed.get("issue_date") or "").strip()
+    read_online_url = (
+        f"{base_url.rstrip('/')}/issues/{raw_date}/"
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", raw_date)
+        else f"{base_url.rstrip('/')}/"
+    )
+
     subject = f"Baler Twine — Saskatchewan Farm Weekly ({week_label})"
 
     # 2x2 KPI strip from macroTicker[:4]
@@ -700,7 +707,7 @@ def build_customer_email(ed: dict, statcan_data: dict, base_url: str = DEFAULT_B
                     </a>
                   </td>
                   <td valign="middle" align="right" style="white-space:nowrap;">
-                    <a href="{_esc(base_url)}/" style="display:inline-block;background:#D97706;color:#FFFFFF;font-size:12px;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;">Read Online &#8599;</a>
+                    <a href="{_esc(read_online_url)}" style="display:inline-block;background:#D97706;color:#FFFFFF;font-size:12px;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;">Read Online &#8599;</a>
                   </td>
                 </tr>
               </table>
@@ -855,6 +862,21 @@ def build_customer_email(ed: dict, statcan_data: dict, base_url: str = DEFAULT_B
                   <a href="{_esc(base_url)}/#ask-ai" style="display:inline-block;background:#D97706;color:#FFFFFF;font-size:12px;font-weight:700;padding:8px 13px;border-radius:7px;text-decoration:none;margin:3px;">Ask Baler AI</a>
                   <a href="{_esc(base_url)}/#economics" style="display:inline-block;background:#1E5B3A;color:#FFFFFF;font-size:12px;font-weight:700;padding:8px 13px;border-radius:7px;text-decoration:none;margin:3px;border:1px solid #6EE7B7;">Farm Economics</a>
                 </td></tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Forward to a Neighbor Referral Block -->
+          <tr>
+            <td style="padding:0 24px 16px 24px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F0F7F2;border:1px solid #C6DEC9;border-radius:10px;">
+                <tr>
+                  <td style="padding:14px 18px;text-align:center;">
+                    <div style="font-size:13.5px;font-weight:800;color:#143624;margin-bottom:4px;">Know a Neighbour Who&rsquo;d Find This Useful?</div>
+                    <div style="font-size:12px;color:#3E4D43;margin-bottom:10px;">Forward this week&rsquo;s briefing or share the free signup link with another Saskatchewan farm.</div>
+                    <a href="https://balertwine.ca/?ref=neighbor#subscribe" style="display:inline-block;background:#156B43;color:#FFFFFF;font-size:12px;font-weight:700;padding:8px 16px;border-radius:7px;text-decoration:none;">Share Baler Twine (Free) &rarr;</a>
+                  </td>
+                </tr>
               </table>
             </td>
           </tr>

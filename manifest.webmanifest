@@ -1,0 +1,24 @@
+{
+  "name": "Baler Twine — SK Farm Intelligence",
+  "short_name": "Baler Twine",
+  "start_url": "/#summary",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0F1713",
+  "theme_color": "#143D28",
+  "description": "Offline-capable Saskatchewan grain, cattle, weather, inputs, and farm economics intelligence.",
+  "icons": [
+    {
+      "src": "/assets/baler-twine-logo.png",
+      "sizes": "622x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/baler-twine-og.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

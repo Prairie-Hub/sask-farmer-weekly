@@ -154,6 +154,60 @@
       { driver: 'Custom Rental Rate (+15%)', ...evalDelta({ rentalRatePerUnit: round2(rentalRatePerUnit * 1.15) }) },
     ];
 
+    // OPTIONAL AFTER-TAX CCA / AIIP ANALYSIS (backward-compatible; default marginalTaxRatePct = 0)
+    const CCA_CLASS_RATES = { 10: 30, 8: 20, 16: 40 };
+    const marginalTaxRatePct = Math.min(60, Math.max(0, V.num(raw.marginalTaxRatePct, 0)));
+    const rawCcaClass = Number(raw.ccaClass);
+    const ccaClass = CCA_CLASS_RATES[rawCcaClass] !== undefined ? rawCcaClass : 10;
+    const ccaRatePct = CCA_CLASS_RATES[ccaClass];
+    const ccaRate = ccaRatePct / 100;
+    const aiipFirstYear = raw.aiipFirstYear === undefined ? true : Boolean(raw.aiipFirstYear);
+    const taxRate = marginalTaxRatePct / 100;
+    const discR = discountRatePct / 100;
+
+    const ccaSchedule = [];
+    let ucc = purchaseCost;
+    let totalCcaTaxShieldPvRaw = 0;
+    for (let yr = 1; yr <= usefulLifeYears; yr++) {
+      const openingUcc = ucc;
+      const mult = yr === 1 ? (aiipFirstYear ? 1.5 : 0.5) : 1.0;
+      const ccaDeduction = Math.min(openingUcc, openingUcc * ccaRate * mult);
+      const closingUcc = Math.max(0, openingUcc - ccaDeduction);
+      const taxShield = ccaDeduction * taxRate;
+      const taxShieldPv = taxShield / Math.pow(1 + discR, yr);
+      totalCcaTaxShieldPvRaw += taxShieldPv;
+      ccaSchedule.push({
+        year: yr,
+        openingUcc: round2(openingUcc),
+        ccaDeduction: round2(ccaDeduction),
+        closingUcc: round2(closingUcc),
+        taxShield: round2(taxShield),
+        taxShieldPv: round2(taxShieldPv),
+      });
+      ucc = closingUcc;
+    }
+
+    const totalCcaTaxShieldPv = round2(totalCcaTaxShieldPvRaw);
+    const afterTaxOwnPv = round2(purchaseCost + pvOperatingAndMaint * (1 - taxRate) - pvSalvageInflow - totalCcaTaxShieldPvRaw);
+    const afterTaxRentPv = round2(presentValueRental * (1 - taxRate));
+    const afterTaxSavings = round2(Math.abs(afterTaxRentPv - afterTaxOwnPv));
+    const afterTaxRecommendation = afterTaxOwnPv < afterTaxRentPv
+      ? 'Ownership'
+      : (afterTaxRentPv < afterTaxOwnPv ? 'Rental / Custom' : 'Break Even');
+
+    const afterTax = {
+      marginalTaxRatePct: round2(marginalTaxRatePct),
+      ccaClass,
+      ccaRatePct,
+      aiipFirstYear,
+      ccaSchedule,
+      totalCcaTaxShieldPv,
+      afterTaxOwnPv,
+      afterTaxRentPv,
+      afterTaxRecommendation,
+      afterTaxSavings,
+    };
+
     return {
       usageUnit,
       annualUsage: round2(annualUsage),
@@ -194,6 +248,7 @@
       recommendation,
       scenarios,
       driverSensitivity,
+      afterTax,
       accountingNote:
         'Economic ownership cost counts straight-line depreciation plus opportunity/interest cost on average investment — loan principal repayments are tracked separately under cash-flow debt service and are NEVER double-counted with depreciation.',
     };

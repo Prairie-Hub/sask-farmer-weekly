@@ -7,7 +7,42 @@ import './_session.js';
 const VALID_CATEGORIES = new Set(['fertilizer', 'seed', 'crop_protection', 'fuel', 'lubricants', 'supplies']);
 const ACTIVE_BOC_FX_USDCAD = 1.4394;
 const SHORT_TON_TO_METRIC_TONNE = 1.10231;
-const dtnCadTonne = (usdShortTon) => Math.round(usdShortTon * ACTIVE_BOC_FX_USDCAD * SHORT_TON_TO_METRIC_TONNE);
+const dtnCadTonne = (usdShortTon, fxRate = ACTIVE_BOC_FX_USDCAD) => Math.round(usdShortTon * fxRate * SHORT_TON_TO_METRIC_TONNE);
+
+async function fetchLiveBocFx(env) {
+  const fallback = { usdCad: ACTIVE_BOC_FX_USDCAD, obsDate: '2026-12-29', source: 'cached_fallback' };
+  if (env && String(env.OFFLINE_MODE || '').toLowerCase() === 'true') return fallback;
+  const kv = env && env.SUBSCRIBERS_KV;
+  if (kv) {
+    try {
+      const cached = await kv.get('fx:boc:usdcad', 'json');
+      if (cached && Number.isFinite(cached.usdCad) && cached.usdCad > 1.0 && cached.usdCad < 2.0) {
+        return cached;
+      }
+    } catch (_) {}
+  }
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+    const resp = await fetch('https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=1', {
+      signal: ctrl ? ctrl.signal : undefined,
+      headers: { 'User-Agent': 'BalerTwine-Inputs/1.0' },
+    });
+    if (timer) clearTimeout(timer);
+    if (!resp.ok) return fallback;
+    const data = await resp.json();
+    const obs = data && Array.isArray(data.observations) ? data.observations[data.observations.length - 1] : null;
+    const val = obs && obs.FXUSDCAD ? Number(obs.FXUSDCAD.v) : NaN;
+    if (!Number.isFinite(val) || val < 1.0 || val > 2.0) return fallback;
+    const result = { usdCad: Math.round(val * 10000) / 10000, obsDate: String(obs.d || ''), source: 'boc_valet_live' };
+    if (kv) {
+      try { await kv.put('fx:boc:usdcad', JSON.stringify(result), { expirationTtl: 21600 }); } catch (_) {}
+    }
+    return result;
+  } catch (_) {
+    return fallback;
+  }
+}
 
 const SEEDED_OBSERVATIONS = [
   {
@@ -242,6 +277,97 @@ function cleanStr(val, max = 180) {
   return String(val == null ? '' : val).trim().slice(0, max);
 }
 
+function getFxAdjustedSeeded(liveFx) {
+  const fxScale = (liveFx && Number.isFinite(liveFx.usdCad) ? liveFx.usdCad : ACTIVE_BOC_FX_USDCAD) / ACTIVE_BOC_FX_USDCAD;
+  return SEEDED_OBSERVATIONS.map((obs) => {
+    if (obs.verificationTier === 'estimated_index' && obs.category === 'fertilizer' && Number.isFinite(obs.priceCad)) {
+      return { ...obs, priceCad: Math.round(obs.priceCad * fxScale) };
+    }
+    return obs;
+  });
+}
+
+function matchBenchmarkRule(productName, category) {
+  const text = `${productName || ''} ${category || ''}`.toLowerCase();
+  if (/\b(urea|46-0-0)\b/.test(text)) return { key: 'urea', obsId: 'obs-urea-dtn-2026-12-25', matchRe: /\b(urea|46-0-0)\b/i };
+  if (/\b(nh3|anhydrous|82-0-0)\b/.test(text)) return { key: 'nh3', obsId: 'obs-nh3-dtn-2026-12-25', matchRe: /\b(nh3|anhydrous|82-0-0)\b/i };
+  if (/\b(map|11-52-0)\b/.test(text)) return { key: 'map', obsId: 'obs-map-dtn-2026-12-25', matchRe: /\b(map|11-52-0)\b/i };
+  if (/\b(dap|18-46-0)\b/.test(text)) return { key: 'dap', obsId: 'obs-dap-dtn-2026-12-25', matchRe: /\b(dap|18-46-0)\b/i };
+  if (/\b(potash|mop|0-0-60)\b/.test(text)) return { key: 'potash', obsId: 'obs-potash-dtn-2026-12-25', matchRe: /\b(potash|mop|0-0-60)\b/i };
+  if (/\b(uan|28-0-0)\b/.test(text)) return { key: 'uan', obsId: 'obs-uan28-dtn-2026-12-25', matchRe: /\b(uan|28-0-0)\b/i };
+  if (/\b(diesel|fuel|marked|dyed)\b/.test(text) || category === 'fuel') {
+    const isClear = /\bclear\b/.test(text) && !/\b(marked|dyed|farm)\b/.test(text);
+    return {
+      key: 'diesel',
+      obsId: isClear ? 'obs-diesel-clear-sk-2026-12-30' : 'obs-diesel-marked-sk-2026-12-30',
+      matchRe: /\b(diesel|fuel)\b/i,
+    };
+  }
+  if (/\b(glyphos|roundup|herbicide|chem|crop_protection)\b/.test(text) || category === 'crop_protection') {
+    return { key: 'herbicide', obsId: 'obs-chem-guide-2026', matchRe: /\b(glyphos|roundup|herbicide|chem)\b/i };
+  }
+  if (/\b(twine|baler\s*twine)\b/.test(text) || category === 'supplies') {
+    return { key: 'twine', obsId: 'obs-twine-20k-sk-2026', matchRe: /\btwine\b/i };
+  }
+  if (category === 'seed') {
+    return { key: 'seed', obsId: 'obs-canola-seed-2026', matchRe: /\bseed\b/i };
+  }
+  if (category === 'lubricants') {
+    return { key: 'lubricants', obsId: 'obs-lube-sk-2026', matchRe: /\b(oil|lube|15w-?40)\b/i };
+  }
+  return null;
+}
+
+function computeFairPriceGauge({ category, productName, priceCad, unit }, fxAdjustedSeeded, approvedCommunityQuotes) {
+  if (!Number.isFinite(priceCad) || priceCad <= 0) return null;
+  const rule = matchBenchmarkRule(productName, category);
+  if (!rule) return null;
+
+  const seededMatch = fxAdjustedSeeded.find((o) => o.id === rule.obsId);
+  if (!seededMatch || !Number.isFinite(seededMatch.priceCad) || seededMatch.priceCad <= 0) return null;
+
+  const communityMatches = (Array.isArray(approvedCommunityQuotes) ? approvedCommunityQuotes : []).filter((q) => {
+    if (!q || q.moderationStatus !== 'approved' || !Number.isFinite(Number(q.priceCad)) || Number(q.priceCad) <= 0) return false;
+    return rule.matchRe.test(`${q.productName || ''} ${q.specifications || ''}`) || (q.category === category && rule.key === category);
+  });
+
+  const basePrice = Number(seededMatch.priceCad);
+  let benchmarkCad = basePrice;
+  const communitySampleSize = communityMatches.length;
+  if (communitySampleSize > 0) {
+    const commAvg = communityMatches.reduce((s, q) => s + Number(q.priceCad), 0) / communitySampleSize;
+    // Lightly blend approved community quotes while keeping seeded FX benchmark as anchor
+    const commWeight = Math.min(0.4, communitySampleSize * 0.1);
+    benchmarkCad = Number((basePrice * (1 - commWeight) + commAvg * commWeight).toFixed(2));
+  } else {
+    benchmarkCad = Number(basePrice.toFixed(2));
+  }
+
+  const deltaCad = Number((priceCad - benchmarkCad).toFixed(2));
+  const deltaPct = Number((((priceCad - benchmarkCad) / benchmarkCad) * 100).toFixed(1));
+  const verdict = deltaPct <= -5
+    ? 'below_benchmark'
+    : (deltaPct >= 5 ? 'above_benchmark' : 'near_benchmark');
+  const absPct = Math.abs(deltaPct).toFixed(1);
+  const absDelta = Math.abs(deltaCad).toFixed(benchmarkCad < 20 ? 2 : 0);
+  const unitLabel = cleanStr(unit || seededMatch.unit || 'CAD', 32);
+  const summaryText = verdict === 'below_benchmark'
+    ? `Your quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${unitLabel}) is ${absPct}% ($${absDelta}) below the SK benchmark of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}).`
+    : (verdict === 'above_benchmark'
+        ? `Your quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${unitLabel}) is ${absPct}% ($${absDelta}) above the SK benchmark of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}).`
+        : `Your quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${unitLabel}) is within ±5% of the SK benchmark of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}).`);
+
+  return {
+    benchmarkCad,
+    benchmarkLabel: `${seededMatch.productName} (${seededMatch.verificationLabel})`,
+    deltaCad,
+    deltaPct,
+    verdict,
+    summaryText,
+    communitySampleSize,
+  };
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -254,12 +380,15 @@ export async function onRequestGet(context) {
     try { userQuotes = raw ? JSON.parse(raw) : []; } catch { userQuotes = []; }
   }
 
+  const liveFx = await fetchLiveBocFx(env);
+  const fxAdjustedSeeded = getFxAdjustedSeeded(liveFx);
+
   // Strictly preserve verificationTier — user quotes are NEVER upgraded to verified_supplier automatically
   const publicUserQuotes = userQuotes
     .filter((q) => q && q.moderationStatus === 'approved')
     .map(({ submittedBy, ...pub }) => pub);
   const combined = [
-    ...SEEDED_OBSERVATIONS,
+    ...fxAdjustedSeeded,
     ...publicUserQuotes,
   ].filter((item) => {
     if (category && category !== 'all' && item.category !== category) return false;
@@ -269,6 +398,7 @@ export async function onRequestGet(context) {
 
   return jsonResponse({
     ok: true,
+    fx: liveFx,
     quotes: combined,
     tiers: [
       { id: 'verified_supplier', label: 'Verified Supplier Quotation' },
@@ -349,16 +479,32 @@ export async function onRequestPost(context) {
     moderationStatus: 'pending_review',
   };
 
+  let existingList = [];
   if (env.SUBSCRIBERS_KV) {
     const raw = await env.SUBSCRIBERS_KV.get('inputs:user_quotes');
-    const list = raw ? JSON.parse(raw) : [];
-    list.unshift(record);
-    await env.SUBSCRIBERS_KV.put('inputs:user_quotes', JSON.stringify(list.slice(0, 200)));
+    try { existingList = raw ? JSON.parse(raw) : []; } catch { existingList = []; }
+    if (!Array.isArray(existingList)) existingList = [];
+  }
+
+  const liveFx = await fetchLiveBocFx(env);
+  const fxAdjustedSeeded = getFxAdjustedSeeded(liveFx);
+  const approvedCommunityQuotes = existingList.filter((q) => q && q.moderationStatus === 'approved');
+  const fairPriceGauge = computeFairPriceGauge(
+    { category, productName, priceCad: record.priceCad, unit },
+    fxAdjustedSeeded,
+    approvedCommunityQuotes
+  );
+
+  if (env.SUBSCRIBERS_KV) {
+    existingList.unshift(record);
+    await env.SUBSCRIBERS_KV.put('inputs:user_quotes', JSON.stringify(existingList.slice(0, 200)));
   }
 
   return jsonResponse({
     ok: true,
     quote: record,
+    fairPriceGauge,
+    fx: liveFx,
     note: 'Quotation recorded as User-Submitted (Unverified) and queued for review. User submissions are never displayed as verified market prices.',
   }, 201);
 }

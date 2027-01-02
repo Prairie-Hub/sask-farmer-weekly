@@ -766,5 +766,291 @@ const editionsData = require('../data/editions.json');
   assert.equal(potSeed.targetPlantsSqFt, 0.45, `Expected 0.45 plants/sq ft preserved, got ${potSeed.targetPlantsSqFt}`);
 }
 
-console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (18/18 suites).');
+// 19. Low-Effort Quick Wins Economics Tests (APP Arbitrage, Elevator Netback, Grade/Drying Netback)
+{
+  const cfNoApp = econ.calculateMonthlyCashFlow({ openingCash: 0, locInterestRatePct: 5.45, expectedGrainSales: 600000, inputPrepayments: 200000, operatingExpenses: 220000, landRent: 80000, loanPayments: 60000, machineryCosts: 40000 });
+  const cfWithApp = econ.calculateMonthlyCashFlow({ openingCash: 0, locInterestRatePct: 5.45, appInterestFreeLimit: 100000, expectedGrainSales: 600000, inputPrepayments: 200000, operatingExpenses: 220000, landRent: 80000, loanPayments: 60000, machineryCosts: 40000 });
+  assert.ok(cfNoApp.appArbitrage && cfNoApp.appArbitrage.interestSavedAt100kApp > 0, 'Expected positive 100k APP savings estimate');
+  assert.ok(cfWithApp.totalLocInterest < cfNoApp.totalLocInterest, '0% APP advance must strictly reduce annual LOC interest');
+
+  const elev = econ.calculateElevatorNetback({
+    bushels: 10000,
+    freightPerBuPer100Km: 0.22,
+    quotes: [
+      { label: 'Local Town (15 km)', bidPerBu: 16.20, distanceKm: 15 },
+      { label: 'Terminal (120 km)', bidPerBu: 16.65, distanceKm: 120 },
+    ],
+  });
+  assert.equal(elev.bestOption.label, 'Terminal (120 km)', 'Terminal netback should beat local after freight');
+  assert.ok(elev.spreadVsWorstPerBu > 0.20, `Expected netback spread > $0.20/bu, got ${elev.spreadVsWorstPerBu}`);
+
+  const dry = econ.calculateGradeDryingNetback({
+    bushels: 5000, baseBidPerBu: 16.36, dockagePct: 1.5, wetMoisturePct: 13.0, targetMoisturePct: 10.0,
+    dryingCostPerBuPerPt: 0.08, toughDiscountPerBu: 0.85,
+  });
+  assert.ok(dry.shrinkPct > 3.0 && dry.shrinkPct < 3.6, `Expected CGC canola shrink ~3.33%, got ${dry.shrinkPct}`);
+  assert.ok(['dry_on_farm', 'sell_tough'].includes(dry.betterOption));
+}
+
+// 20. Grain Marketing & Contract Book (#13)
+{
+  const book = econ.calculateGrainContractBook({
+    crop: 'Canola',
+    totalExpectedBu: 20000,
+    liveBidPerBu: 16.50,
+    contracts: [
+      { id: 'c1', type: 'Flat Cash', bushels: 5000, pricePerBu: 17.10, deliveryWindow: 'Oct', buyer: 'Viterra', status: 'Open' },
+      { id: 'c2', type: 'Basis', bushels: 4000, futuresPerBu: 16.80, basisPerBu: -0.60, deliveryWindow: 'Nov', buyer: 'Cargill', status: 'Open' },
+      { id: 'c3', type: 'HTA', bushels: 3000, futuresPerBu: 17.00, basisPerBu: -0.40, deliveryWindow: 'Dec', buyer: 'G3', status: 'Open' },
+    ],
+  });
+  assert.equal(book.pricedBu, 12000);
+  assert.equal(book.unpricedBu, 8000);
+  assert.equal(book.pctPriced, 60);
+  assert.equal(book.contractRows[0].effectivePricePerBu, 17.10);
+  assert.equal(book.contractRows[1].effectivePricePerBu, 16.20);
+  assert.equal(book.contractRows[2].effectivePricePerBu, 16.60);
+  assert.equal(book.contractRows[0].mtmDeltaTotal, 3000);
+  assert.equal(book.contractRows[1].mtmDeltaTotal, -1200);
+  assert.equal(book.contractRows[2].mtmDeltaTotal, 300);
+  assert.equal(book.markToMarketDeltaTotal, 2100);
+  assert.equal(book.warnings.length, 0);
+  assert.ok(book.blendedPortfolioPerBu > 16.50 && book.blendedPortfolioPerBu < 17.10);
+
+  const over = econ.calculateGrainContractBook({
+    crop: 'CWRS Wheat',
+    totalExpectedBu: 10000,
+    liveBidPerBu: 8.50,
+    contracts: [{ id: 'o1', type: 'Flat Cash', bushels: 12000, pricePerBu: 9.00 }],
+  });
+  assert.equal(over.pctPriced, 120);
+  assert.equal(over.unpricedBu, 0);
+  assert.ok(over.warnings.some((w) => /over-contracted/i.test(w)), 'Expected over-contracted warning');
+}
+
+// 21. Harvest: CGC Moisture Shrink, Wet/Dry Blend & Bin Probe Safety (#14)
+{
+  const shrink = econ.calculateCgcMoistureShrink({
+    crop: 'Canola',
+    wetBushels: 10000,
+    startMoisturePct: 12.0,
+    targetMoisturePct: 10.0,
+    handlingLossPct: 0.5,
+    dryingCostPerPtPerBu: 0.04,
+    grainPricePerBu: 16.5,
+  });
+  assert.ok(Math.abs(shrink.moistureShrinkPct - 2.22) < 0.05, `Expected ~2.22% moisture shrink, got ${shrink.moistureShrinkPct}`);
+  assert.ok(Math.abs(shrink.totalShrinkPct - 2.72) < 0.05, `Expected ~2.72% total shrink, got ${shrink.totalShrinkPct}`);
+  assert.equal(shrink.dryingCostTotal, 800);
+  assert.ok(shrink.dryBushels < 10000 && shrink.waterLossBushels > 200);
+  assert.ok(shrink.dryNetValue > 150000);
+
+  const blendSolved = econ.calculateWetDryBlend({
+    wetBushels: 5000,
+    wetMoisturePct: 18.0,
+    dryBushels: 0,
+    dryMoisturePct: 12.0,
+    targetMoisturePct: 14.5,
+  });
+  assert.ok(Math.abs(blendSolved.dryBushelsNeeded - 7000) < 1, `Expected 7000 dry bu needed, got ${blendSolved.dryBushelsNeeded}`);
+  assert.equal(blendSolved.blendedMoisturePct, 14.5);
+  assert.equal(blendSolved.blendedTotalBushels, 12000);
+
+  const blendFixed = econ.calculateWetDryBlend({
+    wetBushels: 4000,
+    wetMoisturePct: 12.0,
+    dryBushels: 4000,
+    dryMoisturePct: 8.0,
+  });
+  assert.equal(blendFixed.blendedMoisturePct, 10.0);
+  assert.equal(blendFixed.blendedTotalBushels, 8000);
+
+  const canolaSafe = econ.evaluateBinProbeSafety({ crop: 'Canola', moisturePct: 8.2, grainTempC: 10, bushels: 5000 });
+  assert.equal(canolaSafe.status, 'safe');
+  assert.equal(canolaSafe.dryThresholdPct, 8.5);
+
+  const canolaRiskCool = econ.evaluateBinProbeSafety({ crop: 'Canola', moisturePct: 10.8, grainTempC: 10, bushels: 5000 });
+  const canolaRiskHot = econ.evaluateBinProbeSafety({ crop: 'Canola', moisturePct: 10.8, grainTempC: 24, bushels: 5000 });
+  assert.equal(canolaRiskHot.status, 'spoil_risk');
+  assert.ok(canolaRiskHot.safeDaysEstimate < canolaRiskCool.safeDaysEstimate, 'Higher grain temp >15C must sharply cut safe days');
+
+  assert.equal(econ.evaluateBinProbeSafety({ crop: 'Wheat', moisturePct: 14.5, grainTempC: 12 }).dryThresholdPct, 14.5);
+  assert.equal(econ.evaluateBinProbeSafety({ crop: 'Barley', moisturePct: 14.8, grainTempC: 12 }).dryThresholdPct, 14.8);
+  assert.equal(econ.evaluateBinProbeSafety({ crop: 'Oats', moisturePct: 13.5, grainTempC: 12 }).dryThresholdPct, 13.5);
+  assert.equal(econ.evaluateBinProbeSafety({ crop: 'Peas', moisturePct: 16.0, grainTempC: 12 }).dryThresholdPct, 16.0);
+  assert.equal(econ.evaluateBinProbeSafety({ crop: 'Lentils', moisturePct: 14.0, grainTempC: 12 }).dryThresholdPct, 14.0);
+}
+
+// 22. BRRM: AgriStability 5-Year Olympic Average Margin (#19)
+{
+  const agri = econ.calculateAgriStability({
+    historicalMargins: [100000, 300000, 200000, 250000, 150000],
+    currentProgramMargin: 100000,
+  });
+  // Sorted: [100k, 150k, 200k, 250k, 300k] -> trimmed [150k, 200k, 250k] -> avg 200k
+  assert.equal(agri.olympicRefMargin, 200000);
+  assert.equal(agri.triggerMargin, 140000);
+  assert.equal(agri.marginShortfall, 40000);
+  assert.equal(agri.estimatedPayout, 32000);
+  assert.equal(agri.paymentTriggered, true);
+  assert.equal(agri.revenueDropToTrigger, 0);
+
+  const agriNoPay = econ.calculateAgriStability({
+    historicalMargins: [200000, 200000],
+    currentProgramMargin: 180000,
+  });
+  assert.equal(agriNoPay.olympicRefMargin, 200000);
+  assert.equal(agriNoPay.paymentTriggered, false);
+  assert.equal(agriNoPay.estimatedPayout, 0);
+  assert.equal(agriNoPay.revenueDropToTrigger, 40000);
+
+  const agri3 = econ.calculateAgriStability({
+    historicalMargins: [100000, 180000, 500000],
+    currentProgramMargin: 100000,
+  });
+  assert.equal(agri3.olympicRefMargin, 180000);
+
+  const agriCap = econ.calculateAgriStability({
+    historicalMargins: [10000000, 10000000, 10000000, 10000000, 10000000],
+    currentProgramMargin: 0,
+  });
+  assert.equal(agriCap.estimatedPayout, 3000000, 'AgriStability payout must be capped at $3,000,000');
+}
+
+// 23. Land: Farmland Buy vs Rent & DSCR Stress Covenant (#21)
+{
+  const land = econ.calculateFarmlandBuyVsRent({});
+  assert.equal(land.totalPurchasePrice, 512000);
+  assert.equal(land.downPayment, 102400);
+  assert.equal(land.loanPrincipal, 409600);
+  assert.ok(land.annualDebtService > 28000 && land.annualDebtService < 31000);
+  assert.ok(land.totalAnnualOwnershipCostPerAcre > land.annualDebtServicePerAcre);
+  assert.equal(land.stressedRatePct, 7.25);
+  assert.ok(land.stressedAnnualDebtService > land.annualDebtService);
+  assert.ok(land.stressedDscr < land.baseDscr);
+  assert.equal(typeof land.passesBaseCovenant, 'boolean');
+  assert.equal(typeof land.passesStressCovenant, 'boolean');
+  assert.ok(Number.isFinite(land.impliedAppreciationBreakevenPct));
+}
+
+// 24. Livestock: Feedlot Closeout & LPI Strike Options (#18)
+{
+  const fl = econ.calculateFeedlotCloseout({});
+  assert.equal(fl.totalGainLb, 700);
+  assert.ok(fl.daysOnFeed > 210 && fl.daysOnFeed < 225, `Expected ~219 DOF, got ${fl.daysOnFeed}`);
+  assert.ok(fl.feedCostPerHead > 500 && fl.feedCostPerHead < 800);
+  assert.ok(fl.totalCostOfGainPerLb > fl.feedOnlyCogPerLb);
+  assert.ok(fl.breakEvenSalePerCwt > 240 && fl.breakEvenSalePerCwt < 340);
+  assert.equal(fl.projectedLotNet, Number((fl.projectedNetPerHead * 100).toFixed(2)));
+  assert.equal(fl.lpiStrikeOptions.length, 4);
+  assert.deepEqual(fl.lpiStrikeOptions.map((o) => o.weeks), [12, 16, 20, 24]);
+  for (const opt of fl.lpiStrikeOptions) {
+    assert.ok(opt.strikePerCwt > opt.netFloorPerCwt && opt.estPremiumPerCwt > 0);
+  }
+}
+
+// 25. Crop Profitability & Sensitivity: SCIC Coverage Options & Floor Overlay (#20)
+{
+  const scic = econ.calculateScicCoverageOptions({
+    crop: 'Canola',
+    acres: 640,
+    longTermAvgYield: 42,
+    basePrice: 16.5,
+    contractPrice: 17.2,
+    variableCostPerAc: 310,
+    totalCostPerAc: 465,
+    hailCoveragePerAc: 200,
+    hailRatePct: 3.5,
+  });
+  assert.equal(scic.tiers.length, 4);
+  assert.deepEqual(scic.tiers.map((t) => t.coveragePct), [50, 60, 70, 80]);
+  assert.ok(scic.tiers[3].revenueFloorPerAc > scic.tiers[0].revenueFloorPerAc);
+  assert.ok(scic.tiers[2].contractPriceFloorPerAc > scic.tiers[2].revenueFloorPerAc);
+  assert.equal(scic.tiers[0].hailPremiumPerAc, 7);
+
+  const simNoOverlay = econ.simulateFarmFinancialRisk({ acres: 640, expectedYield: 42, expectedPrice: 16.5 });
+  assert.equal(simNoOverlay.adverseCase.scicIndemnityPerAc, undefined, 'No overlay should preserve legacy output');
+
+  const simWithOverlay = econ.simulateFarmFinancialRisk(
+    { acres: 640, expectedYield: 42, expectedPrice: 16.5 },
+    { grainPricePct: -20, yieldPct: -35 },
+    { scicFloorOverlay: { coveragePct: 70, longTermAvgYield: 42, basePrice: 16.5, premiumPerAc: 15 } }
+  );
+  assert.ok(simWithOverlay.userCase.scicIndemnityPerAc > 0, 'Deep yield/price drop should trigger SCIC indemnity');
+  assert.ok(simWithOverlay.userCase.scicWholeFarmProfit > simWithOverlay.userCase.wholeFarmProfit);
+}
+
+// 26. Machinery: After-Tax CCA & AIIP First-Year Option (#24)
+{
+  const machBase = econ.calculateMachineryOwnVsRent({});
+  assert.equal(machBase.afterTax.marginalTaxRatePct, 0);
+  assert.equal(machBase.afterTax.ccaClass, 10);
+  assert.equal(machBase.afterTax.ccaRatePct, 30);
+  assert.equal(machBase.afterTax.totalCcaTaxShieldPv, 0);
+  assert.equal(machBase.afterTax.afterTaxOwnPv, machBase.presentValueOwnership);
+  assert.equal(machBase.afterTax.afterTaxRentPv, machBase.presentValueRental);
+
+  const machAiip = econ.calculateMachineryOwnVsRent({ marginalTaxRatePct: 27, ccaClass: 10, aiipFirstYear: true });
+  const machHalf = econ.calculateMachineryOwnVsRent({ marginalTaxRatePct: 27, ccaClass: 10, aiipFirstYear: false });
+  assert.ok(machAiip.afterTax.totalCcaTaxShieldPv > machHalf.afterTax.totalCcaTaxShieldPv, 'AIIP 1.5x should produce higher PV tax shield than half-year rule');
+  assert.ok(machAiip.afterTax.ccaSchedule[0].ccaDeduction > machHalf.afterTax.ccaSchedule[0].ccaDeduction * 2.5);
+  assert.ok(machAiip.afterTax.afterTaxOwnPv < machAiip.presentValueOwnership);
+
+  const machClass16 = econ.calculateMachineryOwnVsRent({ marginalTaxRatePct: 27, ccaClass: 16 });
+  assert.equal(machClass16.afterTax.ccaRatePct, 40);
+  const machClass8 = econ.calculateMachineryOwnVsRent({ marginalTaxRatePct: 27, ccaClass: 8 });
+  assert.equal(machClass8.afterTax.ccaRatePct, 20);
+}
+
+// 27. Tax Planner: Cash-Basis Sole Prop & Corporate SBD Smoothing (#36)
+{
+  const sp = econ.calculateCashBasisTaxPlan({
+    projectedNetFarmIncome: 240000,
+    entityType: 'sole_prop',
+    deferredGrainTickets: 40000,
+    inputPrepayAmount: 35000,
+    rrspContribution: 10000,
+  });
+  assert.equal(sp.entityType, 'sole_prop');
+  assert.equal(sp.baselineTaxableIncome, 240000);
+  assert.equal(sp.adjustedTaxableIncome, 155000);
+  assert.ok(sp.baselineTax > sp.adjustedTax, 'Deferrals + RRSP should lower current-year sole prop tax');
+  assert.equal(sp.estimatedTaxDeferredOrSaved, Number((sp.baselineTax - sp.adjustedTax).toFixed(2)));
+  assert.equal(sp.baselineMarginalRatePct, 43.5);
+  assert.equal(sp.adjustedMarginalRatePct, 40.5);
+  assert.equal(sp.sbdHeadroomRemaining, null);
+  assert.ok(/CRA|CPA/i.test(sp.disclaimer), 'Expected explicit CRA/CPA disclaimer');
+
+  const spZero = econ.calculateCashBasisTaxPlan({
+    projectedNetFarmIncome: 0,
+    entityType: 'sole_prop',
+    deferredGrainTickets: 0,
+    inputPrepayAmount: 0,
+  });
+  assert.equal(spZero.baselineTax, 0);
+  assert.equal(spZero.adjustedTax, 0);
+  assert.equal(spZero.effectiveRateBeforePct, 0);
+  assert.equal(spZero.effectiveRateAfterPct, 0);
+
+  const corp = econ.calculateCashBasisTaxPlan({
+    projectedNetFarmIncome: 650000,
+    entityType: 'corp',
+    deferredGrainTickets: 100000,
+    inputPrepayAmount: 75000,
+    corpSmallBusinessLimit: 500000,
+  });
+  assert.equal(corp.entityType, 'corp');
+  assert.equal(corp.baselineTaxableIncome, 650000);
+  assert.equal(corp.adjustedTaxableIncome, 475000);
+  assert.equal(corp.baselineMarginalRatePct, 27);
+  assert.equal(corp.adjustedMarginalRatePct, 10);
+  // Baseline corp tax: 500k*10% + 100k*16% + 50k*27% = 50000 + 16000 + 13500 = 79500
+  assert.equal(corp.baselineTax, 79500);
+  // Adjusted corp tax: 475k*10% = 47500
+  assert.equal(corp.adjustedTax, 47500);
+  assert.equal(corp.estimatedTaxDeferredOrSaved, 32000);
+  assert.equal(corp.sbdHeadroomRemaining, 25000);
+}
+
+console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (27/27 suites).');
 

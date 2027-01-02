@@ -15,7 +15,10 @@ User-agent: anthropic-ai
 Disallow: /
 
 User-agent: PerplexityBot
-Disallow: /
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
 
 User-agent: Scrapy
 Disallow: /

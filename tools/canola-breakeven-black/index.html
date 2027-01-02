@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canola Break-Even Calculator — Black &amp; Gray Soil Zone (SK) | Baler Twine</title>
+  <meta name="description" content="Free Saskatchewan Black &amp; Gray Soil Zone canola break-even calculator: 50 bu/ac benchmark, $624.00/ac total cost, $12.48/bu break-even." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://balertwine.ca/tools/canola-breakeven-black/" />
+  <link rel="alternate" type="application/rss+xml" title="Baler Twine — Saskatchewan Farm Weekly" href="https://balertwine.ca/rss.xml" />
+  <meta property="og:site_name" content="Baler Twine — SK Farm Intelligence" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Canola Break-Even Calculator — Black &amp; Gray Soil Zone (SK) | Baler Twine" />
+  <meta property="og:description" content="Free Saskatchewan Black &amp; Gray Soil Zone canola break-even calculator: 50 bu/ac benchmark, $624.00/ac total cost, $12.48/bu break-even." />
+  <meta property="og:url" content="https://balertwine.ca/tools/canola-breakeven-black/" />
+  <meta property="og:image" content="https://balertwine.ca/assets/baler-twine-og-weekly.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Canola Break-Even Calculator — Black &amp; Gray Soil Zone (SK) | Baler Twine" />
+  <meta name="twitter:description" content="Free Saskatchewan Black &amp; Gray Soil Zone canola break-even calculator: 50 bu/ac benchmark, $624.00/ac total cost, $12.48/bu break-even." />
+  <meta name="twitter:image" content="https://balertwine.ca/assets/baler-twine-og-weekly.jpg" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "name": "Saskatchewan Canola Break-Even Calculator — Black & Gray Soil Zone", "description": "Higher-moisture Black soil zone budgets support top-end canola yield targets with higher fertility, fungicide, and land-cost commitments.", "url": "https://balertwine.ca/tools/canola-breakeven-black/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "inLanguage": "en-CA", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Baler Twine", "item": "https://balertwine.ca/"}, {"@type": "ListItem", "position": 2, "name": "Canola Break-Even", "item": "https://balertwine.ca/tools/saskatchewan-canola-breakeven-calculator/"}, {"@type": "ListItem", "position": 3, "name": "Black & Gray Soil Zone", "item": "https://balertwine.ca/tools/canola-breakeven-black/"}]}]}</script>
+  <style>
+    :root { --bg:#EAE6DC; --surface:#F6F4EC; --subtle:#EFECE3; --ink:#1A241E; --muted:#4E5E54; --pine:#143D28; --green:#15803D; --amber:#B45309; --red:#991B1B; --border:rgba(30,48,38,.14); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .wrap { max-width:980px; margin:0 auto; padding:22px 18px 48px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:24px; }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); font-weight:800; font-size:1.05rem; }
+    .brand-mark { width:32px; height:32px; border-radius:8px; background:var(--pine); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:.82rem; font-weight:800; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:700; font-size:.92rem; border:1px solid var(--border); background:var(--surface); color:var(--ink); cursor:pointer; }
+    .btn-primary { background:var(--pine); border-color:var(--pine); color:#fff; }
+    .btn-primary:hover { background:var(--green); border-color:var(--green); }
+    .eyebrow { display:inline-block; font-size:.76rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--green); background:rgba(21,128,61,.1); padding:4px 10px; border-radius:999px; margin-bottom:10px; }
+    .eyebrow-warn { color:var(--amber); background:rgba(180,83,9,.12); }
+    h1 { font-family:Georgia,serif; font-size:clamp(1.65rem,3.4vw,2.3rem); line-height:1.18; margin:0 0 12px; color:var(--pine); }
+    h2 { font-family:Georgia,serif; font-size:1.28rem; margin:0 0 12px; color:var(--pine); }
+    h3 { font-family:Georgia,serif; font-size:1.05rem; margin:14px 0 8px; color:var(--pine); }
+    .lead { font-size:1.03rem; color:var(--muted); margin:0 0 18px; max-width:760px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 1px 3px rgba(28,36,30,.05); }
+    .card-warn { border-left:4px solid #D97706; background:#FFFBEB; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:18px 0 22px; }
+    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .kpi-l { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:4px; }
+    .kpi-v { font-size:1.12rem; font-weight:800; color:var(--pine); }
+    .kpi-s { font-size:.78rem; color:var(--muted); margin-top:2px; }
+    ul { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px; }
+    .faq { border-top:1px solid var(--border); padding:10px 0; }
+    .faq:first-of-type { border-top:0; }
+    .faq summary { font-weight:700; cursor:pointer; color:var(--ink); }
+    .faq p { margin:6px 0 0; color:var(--muted); font-size:.95rem; }
+    .sib-grid { display:flex; flex-wrap:wrap; gap:8px; }
+    .sib-link { padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--subtle); color:var(--ink); text-decoration:none; font-size:.85rem; font-weight:600; }
+    .sib-link:hover { border-color:var(--pine); color:var(--pine); }
+    .sib-link.is-current { background:var(--pine); border-color:var(--pine); color:#fff; }
+    .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { font-size:.76rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:var(--subtle); }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.78rem; font-weight:700; white-space:nowrap; }
+    .pill-ok { background:rgba(21,128,61,.12); color:#14532D; }
+    .pill-warn { background:rgba(217,119,6,.15); color:#92400E; }
+    .pill-bad { background:rgba(185,28,28,.12); color:#7F1D1D; }
+    .pill-muted { background:rgba(30,48,38,.08); color:var(--muted); }
+    .calc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
+    .calc-field label { display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:4px; }
+    .calc-field input, .calc-field select { width:100%; padding:9px 10px; border:1px solid rgba(30,48,38,.25); border-radius:8px; background:#fff; font-size:.95rem; color:var(--ink); }
+    .calc-out { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; padding:14px; background:var(--subtle); border:1px solid var(--border); border-radius:10px; }
+    .calc-out .ov { font-size:1.25rem; font-weight:800; color:var(--pine); }
+    .calc-out .ol { font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; }
+    .card-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+    .mini-card { display:block; text-decoration:none; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; transition:border-color .15s; }
+    .mini-card:hover { border-color:var(--pine); }
+    .mini-card strong { display:block; color:var(--pine); font-size:1rem; margin-bottom:4px; }
+    .mini-card span { font-size:.84rem; color:var(--muted); }
+    .search-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .search-row input, .search-row select { padding:9px 12px; border:1px solid rgba(30,48,38,.25); border-radius:8px; background:#fff; font-size:.95rem; color:var(--ink); }
+    .search-row input { flex:1; min-width:200px; }
+    .breadcrumb { font-size:.82rem; color:var(--muted); margin-bottom:12px; }
+    .breadcrumb a { color:var(--pine); text-decoration:none; }
+    .nav-prevnext { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .disclaimer { font-size:.82rem; color:var(--muted); margin-top:10px; }
+    footer { margin-top:26px; padding-top:14px; border-top:1px solid var(--border); font-size:.82rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+    footer a { color:var(--pine); }
+    @media (max-width:640px) {
+      .wrap { padding:16px 14px 36px; }
+      .card { padding:15px; }
+      .kpis { grid-template-columns:1fr 1fr; }
+    }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/"><span class="brand-mark">BT</span><span>Baler Twine · SK Farm Intelligence</span></a>
+      <a class="btn btn-primary" href="/#economics">Open Full Economics Desk →</a>
+    </header>
+    <main>
+      <nav class="breadcrumb"><a href="/">Baler Twine</a> / <a href="/tools/saskatchewan-canola-breakeven-calculator/">Canola Break-Even</a> / Black &amp; Gray Soil Zone</nav>
+      <span class="eyebrow">East &amp; Northeast SK (Yorkton / Melfort / Tisdale)</span>
+      <h1>Saskatchewan Canola Break-Even — Black &amp; Gray Soil Zone</h1>
+      <p class="lead">Higher-moisture Black soil zone budgets support top-end canola yield targets with higher fertility, fungicide, and land-cost commitments.</p>
+
+      <section class="kpis">
+        <div class="kpi"><div class="kpi-l">Benchmark Yield</div><div class="kpi-v">50 bu/ac</div></div>
+        <div class="kpi"><div class="kpi-l">Total Cost / Acre</div><div class="kpi-v">$624.00/ac</div></div>
+        <div class="kpi"><div class="kpi-l">Est. Break-Even</div><div class="kpi-v">$12.48/bu</div></div>
+        <div class="kpi"><div class="kpi-l">Current SK Bid / SCIC</div><div class="kpi-v">$16.36 / $14.06</div></div>
+      </section>
+
+      <section class="card" id="mini-calc">
+        <h2>Interactive Canola Break-Even Calculator (Black &amp; Gray Soil Zone)</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:.9rem;">Adjust your expected yield, costs, and target price for instant Saskatchewan $/bu break-even and $/ac net margin.</p>
+        <div class="calc-grid">
+          
+          <div class="calc-field"><label for="be-yield">Target Yield (bu/ac)</label><input id="be-yield" type="number" inputmode="decimal" step="0.5" min="1" value="50" /></div>
+          <div class="calc-field"><label for="be-price">Expected Price ($/bu)</label><input id="be-price" type="number" inputmode="decimal" step="0.05" min="0" value="16.36" /></div>
+          <div class="calc-field"><label for="be-seed">Seed ($/ac)</label><input id="be-seed" type="number" inputmode="decimal" step="1" min="0" value="87" /></div>
+          <div class="calc-field"><label for="be-fert">Fertilizer ($/ac)</label><input id="be-fert" type="number" inputmode="decimal" step="1" min="0" value="160" /></div>
+          <div class="calc-field"><label for="be-chem">Crop Protection ($/ac)</label><input id="be-chem" type="number" inputmode="decimal" step="1" min="0" value="88" /></div>
+          <div class="calc-field"><label for="be-other">Other Variable ($/ac)</label><input id="be-other" type="number" inputmode="decimal" step="1" min="0" value="109" /></div>
+          <div class="calc-field"><label for="be-fixed">Fixed + Land ($/ac)</label><input id="be-fixed" type="number" inputmode="decimal" step="1" min="0" value="180" /></div>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <div><div class="ol">Break-Even Price</div><div class="ov" id="be-out-price">—</div></div>
+          <div><div class="ol">Total Cost / Acre</div><div class="ov" id="be-out-cost">—</div></div>
+          <div><div class="ol">Gross Revenue / Acre</div><div class="ov" id="be-out-rev">—</div></div>
+          <div><div class="ol">Net Margin / Acre</div><div class="ov" id="be-out-margin">—</div></div>
+        </div>
+        <p class="disclaimer">Benchmarks reflect Baler Twine's SK crop budget defaults. For LOC interest, 12-month cash flow, and machinery ownership, open the full calculator.</p>
+      </section>
+      <script>
+      (function(){
+        const zones = {};
+        const $ = id => document.getElementById(id);
+        const fmt = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+        function calc(){
+          const y = Math.max(0.1, parseFloat($("be-yield").value) || 0);
+          const p = parseFloat($("be-price").value) || 0;
+          const cost = (parseFloat($("be-seed").value)||0) + (parseFloat($("be-fert").value)||0) + (parseFloat($("be-chem").value)||0) + (parseFloat($("be-other").value)||0) + (parseFloat($("be-fixed").value)||0);
+          const rev = y * p;
+          const margin = rev - cost;
+          $("be-out-price").textContent = fmt(cost / y) + "/bu";
+          $("be-out-cost").textContent = fmt(cost) + "/ac";
+          $("be-out-rev").textContent = fmt(rev) + "/ac";
+          const mEl = $("be-out-margin");
+          mEl.textContent = (margin >= 0 ? "+" : "") + fmt(margin) + "/ac";
+          mEl.style.color = margin >= 0 ? "#15803D" : "#991B1B";
+        }
+        const zSel = $("be-zone");
+        if (zSel) {
+          zSel.addEventListener("change", function(){
+            const z = zones[zSel.value];
+            if (!z) return;
+            $("be-yield").value = z.yield;
+            $("be-seed").value = z.seed;
+            $("be-fert").value = z.fert;
+            $("be-chem").value = z.chem;
+            $("be-other").value = z.otherVar;
+            $("be-fixed").value = z.fixed;
+            calc();
+          });
+        }
+        ["be-yield","be-price","be-seed","be-fert","be-chem","be-other","be-fixed"].forEach(id => $(id).addEventListener("input", calc));
+        calc();
+      })();
+      </script>
+
+      <section class="card">
+        <h2>Compare Other Saskatchewan Soil Zones</h2>
+        <nav class="sib-grid">
+          <a class="sib-link" href="/tools/canola-breakeven-brown/">Brown Soil Zone</a> <a class="sib-link" href="/tools/canola-breakeven-dark-brown/">Dark Brown Soil Zone</a> <a class="sib-link is-current" href="/tools/canola-breakeven-black/">Black &amp; Gray Soil Zone</a>
+          <a class="sib-link" href="/tools/saskatchewan-canola-breakeven-calculator/">All-Zone Calculator</a>
+        </nav>
+      </section>
+    </main>
+    <footer>
+      <span>&copy; 2026 Baler Twine · Saskatoon, Saskatchewan, Canada · Updated 2026-12-28</span>
+      <span><a href="/">Home</a> · <a href="/issues/">Issues</a> · <a href="/carryover/">Carryover</a> · <a href="/varieties/">Varieties</a> · <a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></span>
+    </footer>
+  </div>
+</body>
+</html>

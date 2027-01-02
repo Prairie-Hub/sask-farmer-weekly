@@ -33,6 +33,8 @@ ROOT_ALLOW_FILES = {
     "sitemap.xml",
     "rss.xml",
     "google0f2696c92750283a.html",
+    "manifest.webmanifest",
+    "sw.js",
     "LICENSE",
 }
 
@@ -48,6 +50,8 @@ ALLOW_DIRS = {
     "weather",
     "issues",
     "tools",
+    "carryover",
+    "varieties",
 }
 
 SKIP_FILENAMES = {
@@ -71,6 +75,7 @@ EXTRA_MIME = {
     ".webp": "image/webp",
     ".ico": "image/x-icon",
     ".woff2": "font/woff2",
+    ".webmanifest": "application/manifest+json; charset=utf-8",
 }
 
 
@@ -138,6 +143,11 @@ def _build_worker_js() -> str:
         "src/economics/livestock/index.js",
         "src/economics/cashflow/index.js",
         "src/economics/sensitivity/index.js",
+        "src/economics/grain-marketing/index.js",
+        "src/economics/harvest/index.js",
+        "src/economics/brrm/index.js",
+        "src/economics/land/index.js",
+        "src/economics/tax/index.js",
         "src/economics/index.js",
         "assets/js/crop_units.js",
         "assets/js/equipment_npv.js",
@@ -159,6 +169,12 @@ def _build_worker_js() -> str:
     if stripe_path.is_file():
         parts.append("// Shared Stripe billing module: functions/api/_stripe.js")
         parts.append(stripe_path.read_text(encoding="utf-8"))
+
+    # Inject shared AI Function-Calling Tools & D1/R2 adapter if present (functions/lib/ai-tools.js -> globalThis.BalerAiTools)
+    ai_tools_path = fn_dir / "lib" / "ai-tools.js"
+    if ai_tools_path.is_file():
+        parts.append("// Shared AI tools & D1/R2 module: functions/lib/ai-tools.js")
+        parts.append(ai_tools_path.read_text(encoding="utf-8"))
 
     mw_path = fn_dir / "_middleware.js"
     has_mw = mw_path.is_file()
@@ -296,7 +312,16 @@ REQUIRED_DEPLOY_FILES = (
     "data/sk_recropping_restrictions.json",
     "assets/js/crop_units.js",
     "assets/js/equipment_npv.js",
+    "assets/js/cab_pwa.js",
+    "functions/lib/ai-tools.js",
     "src/economics/livestock/index.js",
+    "src/economics/grain-marketing/index.js",
+    "src/economics/harvest/index.js",
+    "src/economics/brrm/index.js",
+    "src/economics/land/index.js",
+    "src/economics/tax/index.js",
+    "manifest.webmanifest",
+    "sw.js",
     "migrations/002_customer_agro_climate.sql",
 )
 
@@ -312,6 +337,7 @@ REQUIRED_API_ROUTES = (
     "/api/inputs",
     "/api/login",
     "/api/logout",
+    "/api/ocr-extract",
     "/api/pests",
     "/api/stripe-checkout",
     "/api/stripe-portal",

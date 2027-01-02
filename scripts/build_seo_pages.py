@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 # © 2026 Baler Twine — Saskatchewan Farm Intelligence. All Rights Reserved.
-"""Generate 8 indexable, real-URL Saskatchewan SEO landing pages + rss.xml from weekly-issue.json & editions.json."""
+"""Generate indexable Saskatchewan SEO landing pages, weekly OG image, issue archive,
+programmatic herbicide carryover & seed variety pages, soil-zone break-even tools,
+regional market hubs, hydrated mini-calculators, and rss.xml."""
 
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import datetime, timezone
 from email.utils import format_datetime
 import html
@@ -11,8 +14,13 @@ import json
 from pathlib import Path
 import re
 
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:  # pragma: no cover - optional only if Pillow unavailable
+    Image = ImageDraw = ImageFont = None  # type: ignore[assignment]
+
 SITE_URL = "https://balertwine.ca"
-OG_IMAGE = f"{SITE_URL}/assets/baler-twine-og.jpg?v=2"
+OG_IMAGE = f"{SITE_URL}/assets/baler-twine-og-weekly.jpg"
 
 SEO_PAGE_PATHS: list[dict] = [
     {"path": "/tools/saskatchewan-canola-breakeven-calculator/", "changefreq": "weekly", "priority": "0.9"},
@@ -23,11 +31,204 @@ SEO_PAGE_PATHS: list[dict] = [
     {"path": "/inputs/", "changefreq": "weekly", "priority": "0.85"},
     {"path": "/grants/", "changefreq": "weekly", "priority": "0.85"},
     {"path": "/weather/", "changefreq": "daily", "priority": "0.85"},
+    {"path": "/issues/", "changefreq": "weekly", "priority": "0.8"},
+    {"path": "/carryover/", "changefreq": "monthly", "priority": "0.85"},
+    {"path": "/varieties/", "changefreq": "monthly", "priority": "0.85"},
+    {"path": "/tools/canola-breakeven-brown/", "changefreq": "weekly", "priority": "0.85"},
+    {"path": "/tools/canola-breakeven-dark-brown/", "changefreq": "weekly", "priority": "0.85"},
+    {"path": "/tools/canola-breakeven-black/", "changefreq": "weekly", "priority": "0.85"},
+    {"path": "/markets/saskatoon/", "changefreq": "weekly", "priority": "0.8"},
+    {"path": "/markets/regina/", "changefreq": "weekly", "priority": "0.8"},
+    {"path": "/markets/swift-current/", "changefreq": "weekly", "priority": "0.8"},
+    {"path": "/markets/yorkton/", "changefreq": "weekly", "priority": "0.8"},
+    {"path": "/markets/rosetown/", "changefreq": "weekly", "priority": "0.8"},
 ]
+
+_DATASET_PATHS = {
+    "/markets/",
+    "/inputs/",
+    "/grants/",
+    "/weather/",
+    "/carryover/",
+    "/varieties/",
+}
+
+_FONT_BOLD_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+_FONT_REG_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+
+_REGIONAL_HUBS: list[dict] = [
+    {
+        "slug": "saskatoon",
+        "city": "Saskatoon",
+        "region": "Central / NW Saskatchewan",
+        "quadrant": "nw",
+        "soil_zone": "Dark Brown Soil Zone",
+        "zone_key": "dark_brown",
+        "diesel_note": "Kalibrate Saskatoon clear diesel survey reference (~$1.93/L incl. taxes; marked farm diesel exempt 15¢/L SK fuel tax).",
+        "intro": "Elevator cash bids, basis trends, and farm diesel context anchored to the PDQ Northwest Saskatchewan quadrant serving Saskatoon, Battleford, and the Highway 16/11 corridor.",
+    },
+    {
+        "slug": "regina",
+        "city": "Regina",
+        "region": "South-Central / SE Saskatchewan",
+        "quadrant": "se",
+        "soil_zone": "Dark Brown Soil Zone",
+        "zone_key": "dark_brown",
+        "diesel_note": "Kalibrate Regina clear diesel survey reference (~$1.82/L incl. taxes; Petro-Canada Regina rack benchmark tracked weekly).",
+        "intro": "Elevator cash bids, basis trends, and farm diesel context anchored to the PDQ Southeast Saskatchewan quadrant serving Regina, Moose Jaw, and the Highway 1/6/11 corridor.",
+    },
+    {
+        "slug": "swift-current",
+        "city": "Swift Current",
+        "region": "Southwest Saskatchewan",
+        "quadrant": "sw",
+        "soil_zone": "Brown Soil Zone",
+        "zone_key": "brown",
+        "diesel_note": "Regional SK retail diesel benchmark (~$1.94/L 4-city avg incl. taxes; marked farm diesel exempt 15¢/L SK fuel tax).",
+        "intro": "Elevator cash bids, pulse/durum focus, and moisture-zone economics anchored to the PDQ Southwest Saskatchewan quadrant serving Swift Current, Maple Creek, and the Highway 1 corridor.",
+    },
+    {
+        "slug": "yorkton",
+        "city": "Yorkton",
+        "region": "East-Central Saskatchewan",
+        "quadrant": "se",
+        "soil_zone": "Black Soil Zone",
+        "zone_key": "black",
+        "diesel_note": "Regional SK retail diesel benchmark (~$1.94/L 4-city avg incl. taxes; marked farm diesel exempt 15¢/L SK fuel tax).",
+        "intro": "Elevator cash bids and crush-plant corridor context anchored to the PDQ Southeast Saskatchewan quadrant serving Yorkton, Melville, and East-Central SK Black soil-zone farms.",
+    },
+    {
+        "slug": "rosetown",
+        "city": "Rosetown",
+        "region": "West-Central Saskatchewan",
+        "quadrant": "sw",
+        "soil_zone": "Dark Brown Soil Zone",
+        "zone_key": "dark_brown",
+        "diesel_note": "Regional SK retail diesel benchmark (~$1.94/L 4-city avg incl. taxes; marked farm diesel exempt 15¢/L SK fuel tax).",
+        "intro": "Elevator cash bids for canola, CWRS wheat, CWAD durum, and yellow peas anchored to the PDQ Southwest Saskatchewan quadrant serving Rosetown, Kindersley, and West-Central SK.",
+    },
+]
+
+_SOIL_ZONE_PAGES: list[dict] = [
+    {
+        "slug": "canola-breakeven-brown",
+        "zone_key": "brown",
+        "zone_name": "Brown Soil Zone",
+        "area_label": "Southwest SK (Swift Current / Maple Creek / Kindersley)",
+        "nav_label": "Brown Zone Canola Break-Even",
+        "summary": "Moisture-limited Brown soil zone budgets emphasize disciplined fertilizer rates, lower target yields, and strict machinery cost control per acre.",
+    },
+    {
+        "slug": "canola-breakeven-dark-brown",
+        "zone_key": "dark_brown",
+        "zone_name": "Dark Brown Soil Zone",
+        "area_label": "Central & West-Central SK (Saskatoon / Rosetown / Regina)",
+        "nav_label": "Dark Brown Zone Canola Break-Even",
+        "summary": "Balanced Dark Brown soil zone budgets pair moderate rainfall upside with mid-tier fertility and chemical protection costs.",
+    },
+    {
+        "slug": "canola-breakeven-black",
+        "zone_key": "black",
+        "zone_name": "Black & Gray Soil Zone",
+        "area_label": "East & Northeast SK (Yorkton / Melfort / Tisdale)",
+        "nav_label": "Black Zone Canola Break-Even",
+        "summary": "Higher-moisture Black soil zone budgets support top-end canola yield targets with higher fertility, fungicide, and land-cost commitments.",
+    },
+]
+
+_BASE_CSS = """
+    :root { --bg:#EAE6DC; --surface:#F6F4EC; --subtle:#EFECE3; --ink:#1A241E; --muted:#4E5E54; --pine:#143D28; --green:#15803D; --amber:#B45309; --red:#991B1B; --border:rgba(30,48,38,.14); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .wrap { max-width:980px; margin:0 auto; padding:22px 18px 48px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:24px; }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); font-weight:800; font-size:1.05rem; }
+    .brand-mark { width:32px; height:32px; border-radius:8px; background:var(--pine); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:.82rem; font-weight:800; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:700; font-size:.92rem; border:1px solid var(--border); background:var(--surface); color:var(--ink); cursor:pointer; }
+    .btn-primary { background:var(--pine); border-color:var(--pine); color:#fff; }
+    .btn-primary:hover { background:var(--green); border-color:var(--green); }
+    .eyebrow { display:inline-block; font-size:.76rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--green); background:rgba(21,128,61,.1); padding:4px 10px; border-radius:999px; margin-bottom:10px; }
+    .eyebrow-warn { color:var(--amber); background:rgba(180,83,9,.12); }
+    h1 { font-family:Georgia,serif; font-size:clamp(1.65rem,3.4vw,2.3rem); line-height:1.18; margin:0 0 12px; color:var(--pine); }
+    h2 { font-family:Georgia,serif; font-size:1.28rem; margin:0 0 12px; color:var(--pine); }
+    h3 { font-family:Georgia,serif; font-size:1.05rem; margin:14px 0 8px; color:var(--pine); }
+    .lead { font-size:1.03rem; color:var(--muted); margin:0 0 18px; max-width:760px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 1px 3px rgba(28,36,30,.05); }
+    .card-warn { border-left:4px solid #D97706; background:#FFFBEB; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:18px 0 22px; }
+    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .kpi-l { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:4px; }
+    .kpi-v { font-size:1.12rem; font-weight:800; color:var(--pine); }
+    .kpi-s { font-size:.78rem; color:var(--muted); margin-top:2px; }
+    ul { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px; }
+    .faq { border-top:1px solid var(--border); padding:10px 0; }
+    .faq:first-of-type { border-top:0; }
+    .faq summary { font-weight:700; cursor:pointer; color:var(--ink); }
+    .faq p { margin:6px 0 0; color:var(--muted); font-size:.95rem; }
+    .sib-grid { display:flex; flex-wrap:wrap; gap:8px; }
+    .sib-link { padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--subtle); color:var(--ink); text-decoration:none; font-size:.85rem; font-weight:600; }
+    .sib-link:hover { border-color:var(--pine); color:var(--pine); }
+    .sib-link.is-current { background:var(--pine); border-color:var(--pine); color:#fff; }
+    .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { font-size:.76rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:var(--subtle); }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.78rem; font-weight:700; white-space:nowrap; }
+    .pill-ok { background:rgba(21,128,61,.12); color:#14532D; }
+    .pill-warn { background:rgba(217,119,6,.15); color:#92400E; }
+    .pill-bad { background:rgba(185,28,28,.12); color:#7F1D1D; }
+    .pill-muted { background:rgba(30,48,38,.08); color:var(--muted); }
+    .calc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
+    .calc-field label { display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:4px; }
+    .calc-field input, .calc-field select { width:100%; padding:9px 10px; border:1px solid rgba(30,48,38,.25); border-radius:8px; background:#fff; font-size:.95rem; color:var(--ink); }
+    .calc-out { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; padding:14px; background:var(--subtle); border:1px solid var(--border); border-radius:10px; }
+    .calc-out .ov { font-size:1.25rem; font-weight:800; color:var(--pine); }
+    .calc-out .ol { font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; }
+    .card-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+    .mini-card { display:block; text-decoration:none; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; transition:border-color .15s; }
+    .mini-card:hover { border-color:var(--pine); }
+    .mini-card strong { display:block; color:var(--pine); font-size:1rem; margin-bottom:4px; }
+    .mini-card span { font-size:.84rem; color:var(--muted); }
+    .search-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .search-row input, .search-row select { padding:9px 12px; border:1px solid rgba(30,48,38,.25); border-radius:8px; background:#fff; font-size:.95rem; color:var(--ink); }
+    .search-row input { flex:1; min-width:200px; }
+    .breadcrumb { font-size:.82rem; color:var(--muted); margin-bottom:12px; }
+    .breadcrumb a { color:var(--pine); text-decoration:none; }
+    .nav-prevnext { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .disclaimer { font-size:.82rem; color:var(--muted); margin-top:10px; }
+    footer { margin-top:26px; padding-top:14px; border-top:1px solid var(--border); font-size:.82rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+    footer a { color:var(--pine); }
+    @media (max-width:640px) {
+      .wrap { padding:16px 14px 36px; }
+      .card { padding:15px; }
+      .kpis { grid-template-columns:1fr 1fr; }
+    }
+"""
 
 
 def _esc(val: object) -> str:
     return html.escape(str(val or ""), quote=True)
+
+
+def _slugify(text: str) -> str:
+    s = str(text or "").lower()
+    s = s.replace("†", "").replace("*", "").replace("®", "").replace("™", "")
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s or "item"
+
+
+def _sanitize_archive_text(text: object) -> str:
+    """Strip stale countdown/deprecated percentage strings from archived edition text."""
+    s = str(text or "")
+    # Remove phrases containing 'Days to Dec 31' or 'Day Sprint to Year-End'
+    s = re.sub(r",?\s*(?:and\s+)?\d+\s*-?\s*days?\s+to\s+dec\s*31\b", "", s, flags=re.IGNORECASE)
+    s = re.sub(r",?\s*(?:and\s+)?your\s+\d+\s*-?\s*day\s+sprint\s+to\s+year-?end\b", "", s, flags=re.IGNORECASE)
+    s = re.sub(r"\b\d+\s*days?\s+to\s+dec\s*31\b", "", s, flags=re.IGNORECASE)
+    # Remove specific deprecated percentage strings flagged by consistency audits
+    s = re.sub(r"-8\.3%|-8\.6%", "", s)
+    s = re.sub(r"\s{2,}", " ", s)
+    s = re.sub(r"\s+,", ",", s)
+    return s.strip(" ,;—-")
 
 
 def _load_json(path: Path, default: object) -> object:
@@ -37,6 +238,111 @@ def _load_json(path: Path, default: object) -> object:
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return default
+
+
+def _load_font(path: str, size: int):
+    if ImageFont is None:
+        return None
+    try:
+        return ImageFont.truetype(path, size=size)
+    except Exception:
+        return ImageFont.load_default()
+
+
+def _build_weekly_og_image(root: Path, metrics: dict) -> Path | None:
+    """Generate a 1200x630 dynamic weekly Open Graph JPEG with dark pine & gold styling."""
+    if Image is None or ImageDraw is None or ImageFont is None:
+        return None
+
+    W, H = 1200, 630
+    bg_pine = (20, 61, 40)        # #143D28
+    card_bg = (28, 78, 52)        # #1C4E34
+    card_border = (52, 114, 80)   # #347250
+    gold = (217, 119, 6)          # #D97706
+    cream = (246, 244, 236)       # #F6F4EC
+    white = (255, 255, 255)
+    muted = (199, 214, 204)       # #C7D6CC
+
+    img = Image.new("RGB", (W, H), bg_pine)
+    draw = ImageDraw.Draw(img)
+
+    # Top warm gold accent bar
+    draw.rectangle([(0, 0), (W, 14)], fill=gold)
+
+    # Subtle decorative bottom rule
+    draw.rectangle([(64, H - 88), (W - 64, H - 86)], fill=card_border)
+
+    f_eyebrow = _load_font(_FONT_BOLD_PATH, 24)
+    f_title = _load_font(_FONT_BOLD_PATH, 54)
+    f_sub = _load_font(_FONT_REG_PATH, 28)
+    f_kpi_lbl = _load_font(_FONT_BOLD_PATH, 20)
+    f_kpi_val = _load_font(_FONT_BOLD_PATH, 44)
+    f_kpi_sub = _load_font(_FONT_REG_PATH, 22)
+    f_footer = _load_font(_FONT_BOLD_PATH, 24)
+    f_footer_r = _load_font(_FONT_REG_PATH, 22)
+
+    # Eyebrow badge
+    draw.text((64, 58), "BALER TWINE · SK FARM INTELLIGENCE", fill=gold, font=f_eyebrow)
+
+    # Issue # & Week Label
+    issue_num = metrics.get("issue_num")
+    week_label = str(metrics.get("week_label") or f"Week of {metrics.get('lastmod', '')}")
+    headline = f"Issue #{issue_num} — Weekly SK Brief" if issue_num else "Weekly Saskatchewan Farm Brief"
+    draw.text((64, 108), headline, fill=white, font=f_title)
+    draw.text((64, 180), week_label, fill=cream, font=f_sub)
+
+    # 3 KPI Cards
+    canola_t = float(metrics.get("canola_t") or 0)
+    canola_bu = float(metrics.get("canola_bu") or 0)
+    urea_cad = float(metrics.get("urea_cad") or 0)
+    diesel_farm = float(metrics.get("diesel_farm_l") or 0)
+    diesel_retail = float(metrics.get("diesel_l") or 0)
+    canola_contract = str(metrics.get("canola_contract") or "Futures")
+
+    cards = [
+        (
+            f"ICE CANOLA ({canola_contract})",
+            f"${canola_t:,.2f}/t",
+            f"${canola_bu:.2f}/bu  ·  Spot ${float(metrics.get('canola_spot_low') or 0):.2f}–${float(metrics.get('canola_spot_high') or 0):.2f}",
+        ),
+        (
+            "UREA (46-0-0) EST.",
+            f"${int(round(urea_cad)):,}/t",
+            "CAD per metric tonne (FX est.)",
+        ),
+        (
+            "SK FARM DIESEL",
+            f"${diesel_farm:.3f}/L",
+            f"SK clear pump avg ~${diesel_retail:.2f}/L",
+        ),
+    ]
+
+    card_y = 258
+    card_h = 228
+    gap = 28
+    margin_x = 64
+    card_w = (W - 2 * margin_x - 2 * gap) // 3
+
+    for idx, (lbl, val, sub) in enumerate(cards):
+        x0 = margin_x + idx * (card_w + gap)
+        x1 = x0 + card_w
+        draw.rounded_rectangle([(x0, card_y), (x1, card_y + card_h)], radius=18, fill=card_bg, outline=card_border, width=2)
+        draw.rectangle([(x0 + 24, card_y), (x0 + 92, card_y + 5)], fill=gold)
+        draw.text((x0 + 24, card_y + 30), lbl, fill=muted, font=f_kpi_lbl)
+        draw.text((x0 + 24, card_y + 78), val, fill=white, font=f_kpi_val)
+        draw.text((x0 + 24, card_y + 150), sub, fill=cream, font=f_kpi_sub)
+
+    # Footer
+    draw.text((64, H - 64), "balertwine.ca", fill=gold, font=f_footer)
+    right_txt = "Grain · Cattle · Inputs · Weather · Grants"
+    bbox = draw.textbbox((0, 0), right_txt, font=f_footer_r)
+    rw = bbox[2] - bbox[0]
+    draw.text((W - 64 - rw, H - 62), right_txt, fill=muted, font=f_footer_r)
+
+    out_path = root / "assets" / "baler-twine-og-weekly.jpg"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, format="JPEG", quality=92, optimize=True)
+    return out_path
 
 
 def _extract_metrics(issue: dict) -> dict:
@@ -82,6 +388,9 @@ def _extract_metrics(issue: dict) -> dict:
         "lastmod": lastmod,
         "week_label": meta.get("weekLabel") or f"Week of {lastmod}",
         "issue_num": meta.get("issueNumber") or "",
+        "headline": meta.get("headline") or "",
+        "deck": meta.get("deck") or "",
+        "season_label": meta.get("seasonLabel") or "",
         "canola_t": ice.get("futuresCadTonne") or 787.5,
         "canola_bu": ice.get("futuresCadBu") or 17.86,
         "canola_spot_low": ice.get("skSpotLowBu") or 16.19,
@@ -102,6 +411,342 @@ def _extract_metrics(issue: dict) -> dict:
         "map_cad": map_cad or 1591,
         "grants": grants,
     }
+
+
+def _html_shell(
+    *,
+    title: str,
+    desc: str,
+    canonical: str,
+    body_html: str,
+    ld_graph: list[dict],
+    lastmod: str,
+    cta_href: str = "/#summary",
+    cta_label: str = "Open Baler Twine →",
+) -> str:
+    ld_json = json.dumps({"@context": "https://schema.org", "@graph": ld_graph}, ensure_ascii=False)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content="{desc}" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="{canonical}" />
+  <link rel="alternate" type="application/rss+xml" title="Baler Twine — Saskatchewan Farm Weekly" href="{SITE_URL}/rss.xml" />
+  <meta property="og:site_name" content="Baler Twine — SK Farm Intelligence" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{title}" />
+  <meta property="og:description" content="{desc}" />
+  <meta property="og:url" content="{canonical}" />
+  <meta property="og:image" content="{OG_IMAGE}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{title}" />
+  <meta name="twitter:description" content="{desc}" />
+  <meta name="twitter:image" content="{OG_IMAGE}" />
+  <script type="application/ld+json">{ld_json}</script>
+  <style>{_BASE_CSS}</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/"><span class="brand-mark">BT</span><span>Baler Twine · SK Farm Intelligence</span></a>
+      <a class="btn btn-primary" href="{_esc(cta_href)}">{cta_label}</a>
+    </header>
+    <main>
+{body_html}
+    </main>
+    <footer>
+      <span>&copy; 2026 Baler Twine · Saskatoon, Saskatchewan, Canada · Updated {_esc(lastmod)}</span>
+      <span><a href="/">Home</a> · <a href="/issues/">Issues</a> · <a href="/carryover/">Carryover</a> · <a href="/varieties/">Varieties</a> · <a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></span>
+    </footer>
+  </div>
+</body>
+</html>
+"""
+
+
+def _dataset_ld(name: str, desc: str, url: str, lastmod: str) -> dict:
+    return {
+        "@type": "Dataset",
+        "name": name,
+        "description": desc,
+        "url": url,
+        "dateModified": lastmod,
+        "inLanguage": "en-CA",
+        "isAccessibleForFree": True,
+        "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "creator": {"@type": "Organization", "name": "Baler Twine — Saskatchewan Farm Intelligence", "url": f"{SITE_URL}/"},
+        "spatialCoverage": {"@type": "Place", "name": "Saskatchewan, Canada"},
+    }
+
+
+def _software_app_ld(name: str, desc: str, url: str) -> dict:
+    return {
+        "@type": "SoftwareApplication",
+        "name": name,
+        "description": desc,
+        "url": url,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en-CA",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"},
+    }
+
+
+def _breadcrumb_ld(items: list[tuple[str, str]]) -> dict:
+    return {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": label, "item": url}
+            for i, (label, url) in enumerate(items)
+        ],
+    }
+
+
+def _breakeven_calc_html(
+    *,
+    zone_label: str,
+    defaults: dict,
+    bid: float,
+    show_zone_picker: bool = False,
+    zones_map: dict | None = None,
+) -> str:
+    zone_picker = ""
+    if show_zone_picker and zones_map:
+        opts = []
+        labels = {"brown": "Brown Soil Zone (SW SK)", "dark_brown": "Dark Brown Soil Zone (Central SK)", "black": "Black/Gray Soil Zone (East/NE SK)"}
+        for zk in ("brown", "dark_brown", "black"):
+            if zk in zones_map:
+                sel = " selected" if zk == "dark_brown" else ""
+                opts.append(f'<option value="{zk}"{sel}>{labels[zk]}</option>')
+        zone_picker = (
+            '<div class="calc-field"><label for="be-zone">Soil Zone Preset</label>'
+            f'<select id="be-zone">{"".join(opts)}</select></div>'
+        )
+    zones_js = json.dumps(zones_map or {}, ensure_ascii=False)
+    y = float(defaults.get("yield", 42))
+    seed = float(defaults.get("seed", 85))
+    fert = float(defaults.get("fert", 132))
+    chem = float(defaults.get("chem", 75))
+    other = float(defaults.get("otherVar", 98))
+    fixed = float(defaults.get("fixed", 165))
+    return f"""      <section class="card" id="mini-calc">
+        <h2>Interactive Canola Break-Even Calculator ({_esc(zone_label)})</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:.9rem;">Adjust your expected yield, costs, and target price for instant Saskatchewan $/bu break-even and $/ac net margin.</p>
+        <div class="calc-grid">
+          {zone_picker}
+          <div class="calc-field"><label for="be-yield">Target Yield (bu/ac)</label><input id="be-yield" type="number" inputmode="decimal" step="0.5" min="1" value="{y:g}" /></div>
+          <div class="calc-field"><label for="be-price">Expected Price ($/bu)</label><input id="be-price" type="number" inputmode="decimal" step="0.05" min="0" value="{bid:.2f}" /></div>
+          <div class="calc-field"><label for="be-seed">Seed ($/ac)</label><input id="be-seed" type="number" inputmode="decimal" step="1" min="0" value="{seed:g}" /></div>
+          <div class="calc-field"><label for="be-fert">Fertilizer ($/ac)</label><input id="be-fert" type="number" inputmode="decimal" step="1" min="0" value="{fert:g}" /></div>
+          <div class="calc-field"><label for="be-chem">Crop Protection ($/ac)</label><input id="be-chem" type="number" inputmode="decimal" step="1" min="0" value="{chem:g}" /></div>
+          <div class="calc-field"><label for="be-other">Other Variable ($/ac)</label><input id="be-other" type="number" inputmode="decimal" step="1" min="0" value="{other:g}" /></div>
+          <div class="calc-field"><label for="be-fixed">Fixed + Land ($/ac)</label><input id="be-fixed" type="number" inputmode="decimal" step="1" min="0" value="{fixed:g}" /></div>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <div><div class="ol">Break-Even Price</div><div class="ov" id="be-out-price">—</div></div>
+          <div><div class="ol">Total Cost / Acre</div><div class="ov" id="be-out-cost">—</div></div>
+          <div><div class="ol">Gross Revenue / Acre</div><div class="ov" id="be-out-rev">—</div></div>
+          <div><div class="ol">Net Margin / Acre</div><div class="ov" id="be-out-margin">—</div></div>
+        </div>
+        <p class="disclaimer">Benchmarks reflect Baler Twine's SK crop budget defaults. For LOC interest, 12-month cash flow, and machinery ownership, open the full calculator.</p>
+      </section>
+      <script>
+      (function(){{
+        const zones = {zones_js};
+        const $ = id => document.getElementById(id);
+        const fmt = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+        function calc(){{
+          const y = Math.max(0.1, parseFloat($("be-yield").value) || 0);
+          const p = parseFloat($("be-price").value) || 0;
+          const cost = (parseFloat($("be-seed").value)||0) + (parseFloat($("be-fert").value)||0) + (parseFloat($("be-chem").value)||0) + (parseFloat($("be-other").value)||0) + (parseFloat($("be-fixed").value)||0);
+          const rev = y * p;
+          const margin = rev - cost;
+          $("be-out-price").textContent = fmt(cost / y) + "/bu";
+          $("be-out-cost").textContent = fmt(cost) + "/ac";
+          $("be-out-rev").textContent = fmt(rev) + "/ac";
+          const mEl = $("be-out-margin");
+          mEl.textContent = (margin >= 0 ? "+" : "") + fmt(margin) + "/ac";
+          mEl.style.color = margin >= 0 ? "#15803D" : "#991B1B";
+        }}
+        const zSel = $("be-zone");
+        if (zSel) {{
+          zSel.addEventListener("change", function(){{
+            const z = zones[zSel.value];
+            if (!z) return;
+            $("be-yield").value = z.yield;
+            $("be-seed").value = z.seed;
+            $("be-fert").value = z.fert;
+            $("be-chem").value = z.chem;
+            $("be-other").value = z.otherVar;
+            $("be-fixed").value = z.fixed;
+            calc();
+          }});
+        }}
+        ["be-yield","be-price","be-seed","be-fert","be-chem","be-other","be-fixed"].forEach(id => $(id).addEventListener("input", calc));
+        calc();
+      }})();
+      </script>"""
+
+
+def _seeding_rate_calc_html() -> str:
+    return """      <section class="card" id="mini-calc">
+        <h2>Interactive Seeding Rate &amp; 50-lb Bag Calculator</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:.9rem;">Estimate Saskatchewan seeding rates in lb/ac, kg/ha, and 50-lb bags from your seed lot TKW, germination, and target plant stand.</p>
+        <div class="calc-grid">
+          <div class="calc-field"><label for="sr-plants">Target Plants / ft²</label><input id="sr-plants" type="number" inputmode="decimal" step="0.5" min="1" value="6" /></div>
+          <div class="calc-field"><label for="sr-tkw">TKW (grams / 1,000 seeds)</label><input id="sr-tkw" type="number" inputmode="decimal" step="0.1" min="0.5" value="5.2" /></div>
+          <div class="calc-field"><label for="sr-germ">Germination (%)</label><input id="sr-germ" type="number" inputmode="numeric" step="1" min="10" max="100" value="95" /></div>
+          <div class="calc-field"><label for="sr-surv">Seedling Survival (%)</label><input id="sr-surv" type="number" inputmode="numeric" step="1" min="10" max="100" value="65" /></div>
+          <div class="calc-field"><label for="sr-acres">Acres to Seed</label><input id="sr-acres" type="number" inputmode="numeric" step="10" min="1" value="640" /></div>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <div><div class="ol">Seeding Rate (lb/ac)</div><div class="ov" id="sr-lbac">—</div></div>
+          <div><div class="ol">Seeding Rate (kg/ha)</div><div class="ov" id="sr-kgha">—</div></div>
+          <div><div class="ol">Total Seed (lb)</div><div class="ov" id="sr-total">—</div></div>
+          <div><div class="ol">50-lb Bags Needed</div><div class="ov" id="sr-bags">—</div></div>
+        </div>
+        <p class="disclaimer">Formula: lb/ac = (Target plants/ft² × TKW × 0.096) ÷ ((Germ% ÷ 100) × (Survival% ÷ 100)).</p>
+      </section>
+      <script>
+      (function(){
+        const $ = id => document.getElementById(id);
+        function calc(){
+          const plants = Math.max(0.1, parseFloat($("sr-plants").value) || 0);
+          const tkw = Math.max(0.1, parseFloat($("sr-tkw").value) || 0);
+          const germ = Math.max(0.05, (parseFloat($("sr-germ").value) || 0) / 100);
+          const surv = Math.max(0.05, (parseFloat($("sr-surv").value) || 0) / 100);
+          const acres = Math.max(1, parseFloat($("sr-acres").value) || 0);
+          const lbAc = (plants * tkw * 0.096) / (germ * surv);
+          const kgHa = lbAc * 1.12085;
+          const totalLb = lbAc * acres;
+          const bags = totalLb / 50;
+          $("sr-lbac").textContent = lbAc.toFixed(2) + " lb/ac";
+          $("sr-kgha").textContent = kgHa.toFixed(2) + " kg/ha";
+          $("sr-total").textContent = Math.round(totalLb).toLocaleString() + " lb";
+          $("sr-bags").textContent = Math.ceil(bags).toLocaleString() + " bags";
+        }
+        ["sr-plants","sr-tkw","sr-germ","sr-surv","sr-acres"].forEach(id => $(id).addEventListener("input", calc));
+        calc();
+      })();
+      </script>"""
+
+
+def _livestock_feed_calc_html() -> str:
+    return """      <section class="card" id="mini-calc">
+        <h2>Interactive Winter Hay &amp; Cold-Stress Feed Calculator</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:.9rem;">Estimate total winter hay tonnes, round bales, and feed bill including Saskatchewan cold-stress extra energy allowances.</p>
+        <div class="calc-grid">
+          <div class="calc-field"><label for="lf-head">Head Count</label><input id="lf-head" type="number" inputmode="numeric" step="1" min="1" value="100" /></div>
+          <div class="calc-field"><label for="lf-days">Feeding Days</label><input id="lf-days" type="number" inputmode="numeric" step="1" min="1" value="180" /></div>
+          <div class="calc-field"><label for="lf-bw">Avg Animal Wt (lb)</label><input id="lf-bw" type="number" inputmode="numeric" step="25" min="50" value="1350" /></div>
+          <div class="calc-field"><label for="lf-pct">Daily Hay Intake (% BW)</label><input id="lf-pct" type="number" inputmode="decimal" step="0.1" min="0.5" max="5" value="2.5" /></div>
+          <div class="calc-field"><label for="lf-cold">Cold-Stress Extra (%)</label><input id="lf-cold" type="number" inputmode="numeric" step="5" min="0" max="60" value="10" /></div>
+          <div class="calc-field"><label for="lf-bale">Round Bale Wt (lb)</label><input id="lf-bale" type="number" inputmode="numeric" step="25" min="200" value="1300" /></div>
+          <div class="calc-field"><label for="lf-price">Hay Price ($/tonne)</label><input id="lf-price" type="number" inputmode="decimal" step="5" min="0" value="140" /></div>
+          <div class="calc-field"><label for="lf-supp">Supp. ($/head/day)</label><input id="lf-supp" type="number" inputmode="decimal" step="0.05" min="0" value="0.35" /></div>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <div><div class="ol">Total Hay Needed</div><div class="ov" id="lf-tonnes">—</div></div>
+          <div><div class="ol">Round Bales Needed</div><div class="ov" id="lf-bales">—</div></div>
+          <div><div class="ol">Cost / Head / Day</div><div class="ov" id="lf-perday">—</div></div>
+          <div><div class="ol">Total Winter Feed Bill</div><div class="ov" id="lf-total">—</div></div>
+        </div>
+        <p class="disclaimer">Includes feed-out allowance based on entered intake %. Adjust cold-stress % higher during prolonged -20°C or colder windchill snaps.</p>
+      </section>
+      <script>
+      (function(){
+        const $ = id => document.getElementById(id);
+        function calc(){
+          const head = Math.max(1, parseFloat($("lf-head").value) || 0);
+          const days = Math.max(1, parseFloat($("lf-days").value) || 0);
+          const bw = Math.max(50, parseFloat($("lf-bw").value) || 0);
+          const pct = Math.max(0.5, parseFloat($("lf-pct").value) || 0) / 100;
+          const cold = 1 + (Math.max(0, parseFloat($("lf-cold").value) || 0) / 100);
+          const baleLb = Math.max(100, parseFloat($("lf-bale").value) || 1300);
+          const priceT = Math.max(0, parseFloat($("lf-price").value) || 0);
+          const supp = Math.max(0, parseFloat($("lf-supp").value) || 0);
+          const lbPerHeadDay = bw * pct * cold;
+          const totalLb = lbPerHeadDay * head * days;
+          const totalTonnes = totalLb / 2204.62;
+          const bales = totalLb / baleLb;
+          const hayCost = totalTonnes * priceT;
+          const suppCost = supp * head * days;
+          const totalCost = hayCost + suppCost;
+          const perDay = totalCost / (head * days);
+          $("lf-tonnes").textContent = totalTonnes.toFixed(1) + " t";
+          $("lf-bales").textContent = Math.ceil(bales).toLocaleString() + " bales";
+          $("lf-perday").textContent = "$" + perDay.toFixed(2);
+          $("lf-total").textContent = "$" + Math.round(totalCost).toLocaleString();
+        }
+        ["lf-head","lf-days","lf-bw","lf-pct","lf-cold","lf-bale","lf-price","lf-supp"].forEach(id => $(id).addEventListener("input", calc));
+        calc();
+      })();
+      </script>"""
+
+
+def _herbicide_filter_calc_html(herb_rows: list[dict], crops: list[str]) -> str:
+    compact = [
+        {
+            "p": h["product"],
+            "s": h["slug"],
+            "pg": h.get("page", ""),
+            "i": h.get("intervals", {}),
+        }
+        for h in herb_rows
+    ]
+    data_js = json.dumps(compact, ensure_ascii=False)
+    crop_opts = '<option value="">Any next crop</option>' + "".join(
+        f'<option value="{_esc(c)}">{_esc(c)}</option>' for c in crops
+    )
+    return f"""      <section class="card" id="mini-calc">
+        <h2>Instant 64-Product Herbicide Carryover Filter</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:.9rem;">Search by product name or filter by next year's planned crop. Click any product for its full recropping table.</p>
+        <div class="search-row">
+          <input id="hc-q" type="search" placeholder="Search 64 SK herbicides (e.g., Odyssey, Everest, Authority, Lontrel)..." aria-label="Search herbicides" />
+          <select id="hc-crop" aria-label="Filter by next crop">{crop_opts}</select>
+        </div>
+        <div style="font-size:.82rem;color:var(--muted);margin-bottom:8px;" id="hc-count">Showing {len(herb_rows)} of {len(herb_rows)} products</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Herbicide Product</th><th>Guide p.</th><th>Next-Crop Restriction</th><th>Details</th></tr></thead>
+            <tbody id="hc-tbody"></tbody>
+          </table>
+        </div>
+        <p class="disclaimer">Source: Saskatchewan Guide to Crop Protection recropping summary. Always verify final recropping intervals on the official Health Canada PMRA label.</p>
+      </section>
+      <script>
+      (function(){{
+        const DATA = {data_js};
+        const qEl = document.getElementById("hc-q");
+        const cEl = document.getElementById("hc-crop");
+        const tb = document.getElementById("hc-tbody");
+        const cnt = document.getElementById("hc-count");
+        function esc(s){{ return String(s||"").replace(/[&<>"']/g, m => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}})[m]); }}
+        function badge(v){{
+          const s = String(v||"").toLowerCase();
+          if (!s) return '<span class="pill pill-muted">Not listed</span>';
+          if (s === "1" || s.includes("mth") || s.includes("0")) return '<span class="pill pill-ok">' + esc(v) + '</span>';
+          if (s.includes("2")) return '<span class="pill pill-warn">' + esc(v) + '</span>';
+          return '<span class="pill pill-bad">' + esc(v) + '</span>';
+        }}
+        function render(){{
+          const q = (qEl.value || "").trim().toLowerCase();
+          const c = cEl.value || "";
+          const rows = DATA.filter(r => (!q || r.p.toLowerCase().includes(q)) && (!c || (r.i && r.i[c] !== undefined)));
+          cnt.textContent = "Showing " + rows.length + " of " + DATA.length + " products";
+          tb.innerHTML = rows.slice(0, 64).map(r => {{
+            const note = c ? badge(r.i[c]) : ('<span class="pill pill-muted">' + Object.keys(r.i||{{}}).length + ' crops listed</span>');
+            return '<tr><td><strong>' + esc(r.p) + '</strong></td><td>' + esc(r.pg ? "p." + r.pg : "—") + '</td><td>' + note + '</td><td><a href="/carryover/' + esc(r.s) + '/">View table →</a></td></tr>';
+          }}).join("") || '<tr><td colspan="4">No matching products found.</td></tr>';
+        }}
+        qEl.addEventListener("input", render);
+        cEl.addEventListener("change", render);
+        render();
+      }})();
+      </script>"""
 
 
 def _page_specs(m: dict) -> list[dict]:
@@ -133,6 +778,7 @@ def _page_specs(m: dict) -> list[dict]:
             "lead": "Model true cost per acre and break-even price per bushel for canola, wheat, durum, peas, lentils, and barley across Saskatchewan's Brown, Dark Brown, and Black soil zones — with operating LOC interest and 12-month cash flow built in.",
             "cta_href": "/#economics",
             "cta_label": "Open Live Break-Even Calculator →",
+            "calc_type": "breakeven",
             "stats": [
                 ("ICE Canola (" + str(m["canola_contract"]) + ")", f"${m['canola_t']:,.2f}/t (${m['canola_bu']:.2f}/bu)"),
                 ("SK Spot Range", f"${m['canola_spot_low']:.2f}–${m['canola_spot_high']:.2f}/bu"),
@@ -142,7 +788,7 @@ def _page_specs(m: dict) -> list[dict]:
             "points": [
                 "Compares <strong>revenue, variable expenses, fixed costs, machinery ownership, and cash rent</strong> side by side.",
                 "Supports switching seamlessly between <strong>bu, tonnes, and lb</strong> using official Saskatchewan / StatCan elevator weights.",
-                "Includes <strong>12-month operating cash flow</strong>, <strong>equipment NPV/IRR (CRA CCA)</strong>, <strong>fertilizer ROI</strong>, and <strong>5/10-year crop rotation</strong> tabs.",
+                "Soil-zone presets: <a href=\"/tools/canola-breakeven-brown/\">Brown Zone (SW SK)</a> · <a href=\"/tools/canola-breakeven-dark-brown/\">Dark Brown Zone (Central)</a> · <a href=\"/tools/canola-breakeven-black/\">Black Zone (East/NE)</a>.",
                 "Synced with Bank of Canada FX, weekly SK retail/farm diesel, and your saved Farm Portfolio.",
             ],
             "faqs": [
@@ -162,6 +808,7 @@ def _page_specs(m: dict) -> list[dict]:
             "lead": "Screen 64 common Saskatchewan herbicide recropping restrictions before finalizing your seeding plan. Always verify exact label wording with Health Canada PMRA and the Saskatchewan Guide to Crop Protection.",
             "cta_href": "/#crop-intelligence",
             "cta_label": "Open Herbicide Carryover Desk →",
+            "calc_type": "carryover",
             "stats": [
                 ("Carryover Checks", "64 SK Product/Crop Rules"),
                 ("Herbicide Groups", "Groups 2, 4, 14, 27 &amp; more"),
@@ -170,7 +817,7 @@ def _page_specs(m: dict) -> list[dict]:
             ],
             "points": [
                 "Flag <strong>dry-soil, high-pH, and low-organic-matter</strong> carryover risks that commonly hit Brown and Dark Brown Saskatchewan fields.",
-                "Cross-check <strong>next year's crop</strong> (canola, peas, lentils, flax, oats, barley, durum) against last season's applied active ingredient.",
+                "Browse the full <a href=\"/carryover/\">64-product herbicide carryover directory</a> with individual recropping tables.",
                 "Pairs directly with the <strong>Rotation Health Audit</strong> and <strong>Ask Baler AI</strong> for quick planning checks.",
                 "<strong>Safety note:</strong> Baler Twine never fabricates tank-mix or application rates — always confirm final restrictions on the official PMRA label.",
             ],
@@ -188,20 +835,21 @@ def _page_specs(m: dict) -> list[dict]:
             "desc": "Search 748 audited Saskatchewan seed varieties (404 official 2026 SaskSeed + 344 commercial) — canola hybrids, CWRS wheat, durum, peas, lentils, barley, oats, seed potatoes, corn, and forages — plus an interactive seeding rate calculator.",
             "h1": "Saskatchewan Seed Varieties &amp; Seeding Rate Calculator",
             "eyebrow": "Inputs &amp; Crop Intelligence",
-            "lead": "Compare 748 audited Saskatchewan seed varieties (404 official 2026 SaskSeed Guide + 344 commercial hybrids/forages/potatoes/corn/hemp) with sortable yield/maturity columns, disease ratings, stewardship notices, and an instant seeding rate &amp; total farm seed bill calculator.",
+            "lead": "Compare 748 audited Saskatchewan seed varieties (404 official 2026 SaskSeed Guide + 344 commercial hybrids/forages/potatoes/corn/hemp) with sortable yield/maturity columns, disease ratings, stewardship notices, and an instant seeding rate &amp; bag calculator.",
             "cta_href": "/#inputs",
             "cta_label": "Open Seed Varieties &amp; Calc →",
+            "calc_type": "seeding",
             "stats": [
                 ("Variety Database", "748 Audited SK Varieties"),
                 ("Canola Hybrids", "120+ Commercial Hybrids"),
                 ("Extended Crops", "Potatoes, Corn &amp; Forages"),
-                ("Seeding Math", "Live lb/ac &amp; Seed Bill"),
+                ("Seeding Math", "Live lb/ac &amp; 50-lb Bags"),
             ],
             "points": [
+                "Browse all 748 audited varieties by crop inside the <a href=\"/varieties/\">Saskatchewan Seed Variety Directory</a>.",
                 "Search and sort <strong>CWRS wheat, CWAD durum, yellow/green peas, red/green lentils, barley, oats, canola, flax, seed potatoes, corn, sunflowers, hemp, and perennial forages</strong>.",
-                "Enter <strong>Your Acres</strong> to estimate total farm seed cost and added revenue per variety in plain English.",
-                "Use the <strong>Seeding Rate Calculator</strong> with your thousand-kernel weight (TKW), germination %, target plant stand, and expected seedling mortality.",
-                "Includes <strong>sortable table headers</strong> so you can rank varieties A–Z or high-to-low with a single click.",
+                "Use the <strong>Seeding Rate Calculator</strong> above with your TKW, germination %, target plant stand, and expected seedling mortality.",
+                "Includes stewardship flags for F1 hybrids and PBR '91 / TUA restrictions where applicable.",
             ],
             "faqs": [
                 ("How do I calculate seeding rate in lb/ac for Saskatchewan crops?", "Seeding rate (lb/ac) = (Target plants/ft² × TKW in grams × 0.096) ÷ (Germination % × Survival %). Our interactive calculator handles all of those inputs automatically."),
@@ -220,6 +868,7 @@ def _page_specs(m: dict) -> list[dict]:
             "lead": "Estimate total winter hay tonnes, round bales needed, daily cost per head, and total feed bill with Saskatchewan cold-stress allowances — alongside auction benchmarks, herd health watch, and pasture carrying capacity.",
             "cta_href": "/#livestock-intelligence",
             "cta_label": "Open Livestock Intelligence →",
+            "calc_type": "livestock",
             "stats": [
                 ("Classes Covered", "Cattle, Sheep, Goats &amp; Bison"),
                 ("Cold Stress Math", "Windchill + Energy %"),
@@ -227,7 +876,7 @@ def _page_specs(m: dict) -> list[dict]:
                 ("Auction Links", "Johnstone · SLS · Sask Pork"),
             ],
             "points": [
-                "<strong>Winter Feed &amp; Hay Calculator:</strong> Adjust head count, feeding days, round bale weight (lb), hay price ($/tonne), grain/supplement, and cold-stress extra energy %.",
+                "<strong>Winter Feed &amp; Hay Calculator:</strong> Adjust head count, feeding days, round bale weight (lb), hay price ($/tonne), supplement, and cold-stress extra energy %.",
                 "<strong>7-Day Herd Weather Advisor:</strong> Live windchill, snow/precipitation, bedding, and shelter alerts for any Saskatchewan ranch location.",
                 "<strong>SK Auction Benchmarks:</strong> Estimate lot values for steers, heifers, bred cows, slaughter cows, lambs, meat goats, bison, and hogs with verified auction links.",
                 "<strong>Pasture &amp; Dugout Water Quality:</strong> Calculate safe stocking capacity, grazing days, daily water demand (L &amp; Imp gal), and sulphate/TDS risk thresholds.",
@@ -256,9 +905,9 @@ def _page_specs(m: dict) -> list[dict]:
                 ("BoC Policy / Prime", f"{m['boc_rate']:.2f}% / ~{m['prime_rate']:.2f}%"),
             ],
             "points": [
+                "Regional market hubs: <a href=\"/markets/saskatoon/\">Saskatoon</a> · <a href=\"/markets/regina/\">Regina</a> · <a href=\"/markets/swift-current/\">Swift Current</a> · <a href=\"/markets/yorkton/\">Yorkton</a> · <a href=\"/markets/rosetown/\">Rosetown</a>.",
                 "Monitor <strong>ICE Canola, CWRS spring wheat, CWAD durum, yellow peas, lentils, barley, and oats</strong> across Saskatchewan quadrants.",
                 "Follow <strong>Canfax cattle, Saskatoon Livestock Sales, and Johnstone Auction</strong> sheep/goat benchmarks plus SCIC LPI windows.",
-                "Toggle instantly between <strong>$/bu, $/tonne, and $/lb</strong> across the entire site.",
                 "Includes direct links to official PDQinfo, Canfax, StatCan, CGC, and Bank of Canada primary sources.",
             ],
             "faqs": [
@@ -352,7 +1001,12 @@ def _page_specs(m: dict) -> list[dict]:
     ]
 
 
-def _render_page(spec: dict, all_specs: list[dict], lastmod: str) -> str:
+def _render_core_page(
+    spec: dict,
+    all_specs: list[dict],
+    lastmod: str,
+    calc_html: str = "",
+) -> str:
     canonical = f"{SITE_URL}{spec['path']}"
     sibling_links = "\n".join(
         f'          <a class="sib-link{" is-current" if s["path"] == spec["path"] else ""}" href="{_esc(s["path"])}">{_esc(s["nav_label"])}</a>'
@@ -367,104 +1021,32 @@ def _render_page(spec: dict, all_specs: list[dict], lastmod: str) -> str:
         f'        <details class="faq"><summary>{_esc(q)}</summary><p>{_esc(a)}</p></details>'
         for q, a in spec["faqs"]
     )
-    ld_json = json.dumps(
+
+    ld_graph: list[dict] = [
         {
-            "@context": "https://schema.org",
-            "@graph": [
-                {
-                    "@type": "WebPage",
-                    "name": html.unescape(spec["title"]),
-                    "description": html.unescape(spec["desc"]),
-                    "url": canonical,
-                    "dateModified": lastmod,
-                    "inLanguage": "en-CA",
-                    "isPartOf": {"@type": "WebSite", "name": "Baler Twine", "url": f"{SITE_URL}/"},
-                },
-                {
-                    "@type": "BreadcrumbList",
-                    "itemListElement": [
-                        {"@type": "ListItem", "position": 1, "name": "Baler Twine", "item": f"{SITE_URL}/"},
-                        {"@type": "ListItem", "position": 2, "name": spec["nav_label"], "item": canonical},
-                    ],
-                },
-                {
-                    "@type": "FAQPage",
-                    "mainEntity": [
-                        {
-                            "@type": "Question",
-                            "name": q,
-                            "acceptedAnswer": {"@type": "Answer", "text": a},
-                        }
-                        for q, a in spec["faqs"]
-                    ],
-                },
+            "@type": "WebPage",
+            "name": html.unescape(spec["title"]),
+            "description": html.unescape(spec["desc"]),
+            "url": canonical,
+            "dateModified": lastmod,
+            "inLanguage": "en-CA",
+            "isPartOf": {"@type": "WebSite", "name": "Baler Twine", "url": f"{SITE_URL}/"},
+        },
+        _breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), (spec["nav_label"], canonical)]),
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in spec["faqs"]
             ],
         },
-        ensure_ascii=False,
-    )
+    ]
+    if spec["path"].startswith("/tools/"):
+        ld_graph.append(_software_app_ld(html.unescape(spec["h1"]), html.unescape(spec["desc"]), canonical))
+    if spec["path"] in _DATASET_PATHS:
+        ld_graph.append(_dataset_ld(html.unescape(spec["h1"]), html.unescape(spec["desc"]), canonical, lastmod))
 
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{spec["title"]}</title>
-  <meta name="description" content="{spec["desc"]}" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="{canonical}" />
-  <link rel="alternate" type="application/rss+xml" title="Baler Twine — Saskatchewan Farm Weekly" href="{SITE_URL}/rss.xml" />
-  <meta property="og:site_name" content="Baler Twine — SK Farm Intelligence" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="{spec["title"]}" />
-  <meta property="og:description" content="{spec["desc"]}" />
-  <meta property="og:url" content="{canonical}" />
-  <meta property="og:image" content="{OG_IMAGE}" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="{spec["title"]}" />
-  <meta name="twitter:description" content="{spec["desc"]}" />
-  <meta name="twitter:image" content="{OG_IMAGE}" />
-  <script type="application/ld+json">{ld_json}</script>
-  <style>
-    :root {{ --bg:#EAE6DC; --surface:#F6F4EC; --subtle:#EFECE3; --ink:#1A241E; --muted:#4E5E54; --pine:#143D28; --green:#15803D; --border:rgba(30,48,38,.14); }}
-    * {{ box-sizing:border-box; }}
-    body {{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }}
-    .wrap {{ max-width:960px; margin:0 auto; padding:22px 18px 48px; }}
-    header {{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:24px; }}
-    .brand {{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); font-weight:800; font-size:1.05rem; }}
-    .brand-mark {{ width:32px; height:32px; border-radius:8px; background:var(--pine); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:.82rem; font-weight:800; }}
-    .btn {{ display:inline-flex; align-items:center; gap:6px; padding:10px 18px; border-radius:10px; text-decoration:none; font-weight:700; font-size:.95rem; border:1px solid var(--border); background:var(--surface); color:var(--ink); }}
-    .btn-primary {{ background:var(--pine); border-color:var(--pine); color:#fff; }}
-    .btn-primary:hover {{ background:var(--green); border-color:var(--green); }}
-    .eyebrow {{ display:inline-block; font-size:.76rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--green); background:rgba(21,128,61,.1); padding:4px 10px; border-radius:999px; margin-bottom:10px; }}
-    h1 {{ font-family:Georgia,serif; font-size:clamp(1.7rem,3.4vw,2.35rem); line-height:1.18; margin:0 0 12px; color:var(--pine); }}
-    .lead {{ font-size:1.05rem; color:var(--muted); margin:0 0 20px; max-width:740px; }}
-    .card {{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 1px 3px rgba(28,36,30,.05); }}
-    .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:18px 0 22px; }}
-    .kpi {{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }}
-    .kpi-l {{ font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:4px; }}
-    .kpi-v {{ font-size:1.15rem; font-weight:800; color:var(--pine); }}
-    h2 {{ font-family:Georgia,serif; font-size:1.3rem; margin:0 0 12px; color:var(--pine); }}
-    ul {{ margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px; }}
-    .faq {{ border-top:1px solid var(--border); padding:10px 0; }}
-    .faq:first-of-type {{ border-top:0; }}
-    .faq summary {{ font-weight:700; cursor:pointer; color:var(--ink); }}
-    .faq p {{ margin:6px 0 0; color:var(--muted); font-size:.95rem; }}
-    .sib-grid {{ display:flex; flex-wrap:wrap; gap:8px; }}
-    .sib-link {{ padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--subtle); color:var(--ink); text-decoration:none; font-size:.86rem; font-weight:600; }}
-    .sib-link.is-current {{ background:var(--pine); border-color:var(--pine); color:#fff; }}
-    footer {{ margin-top:26px; padding-top:14px; border-top:1px solid var(--border); font-size:.82rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
-    footer a {{ color:var(--pine); }}
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="/"><span class="brand-mark">BT</span><span>Baler Twine · SK Farm Intelligence</span></a>
-      <a class="btn btn-primary" href="{_esc(spec['cta_href'])}">{spec['cta_label']}</a>
-    </header>
-
-    <main>
-      <span class="eyebrow">{spec['eyebrow']}</span>
+    body_html = f"""      <span class="eyebrow">{spec['eyebrow']}</span>
       <h1>{spec['h1']}</h1>
       <p class="lead">{spec['lead']}</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
@@ -476,6 +1058,8 @@ def _render_page(spec: dict, all_specs: list[dict], lastmod: str) -> str:
       <section class="kpis" aria-label="Current Saskatchewan benchmark snapshot">
 {stats_html}
       </section>
+
+{calc_html}
 
       <section class="card">
         <h2>What You Can Do Inside This Desk</h2>
@@ -493,18 +1077,784 @@ def _render_page(spec: dict, all_specs: list[dict], lastmod: str) -> str:
         <h2>More Free Saskatchewan Farm Tools &amp; Guides</h2>
         <nav class="sib-grid" aria-label="Saskatchewan farm tool guides">
 {sibling_links}
+          <a class="sib-link" href="/carryover/">64 Herbicide Pages</a>
+          <a class="sib-link" href="/varieties/">748 Seed Varieties</a>
+          <a class="sib-link" href="/issues/">Weekly Issue Archive</a>
         </nav>
-      </section>
-    </main>
+      </section>"""
 
-    <footer>
-      <span>&copy; 2026 Baler Twine · Saskatoon, Saskatchewan, Canada · Updated {_esc(lastmod)}</span>
-      <span><a href="/">Home</a> · <a href="/rss.xml">RSS Feed</a> · <a href="/sitemap.xml">Sitemap</a></span>
-    </footer>
-  </div>
-</body>
-</html>
-"""
+    return _html_shell(
+        title=spec["title"],
+        desc=spec["desc"],
+        canonical=canonical,
+        body_html=body_html,
+        ld_graph=ld_graph,
+        lastmod=lastmod,
+        cta_href=spec["cta_href"],
+        cta_label=spec["cta_label"],
+    )
+
+
+def _build_issue_archive(root: Path, editions: list[dict], latest_metrics: dict) -> list[str]:
+    """Generate /issues/index.html and /issues/{date}/index.html for all editions."""
+    written: list[str] = []
+    valid_editions = [
+        e for e in editions
+        if isinstance(e, dict) and re.match(r"^\d{4}-\d{2}-\d{2}$", str(e.get("issue_date") or (e.get("meta") or {}).get("id") or ""))
+    ]
+
+    # Archive index
+    cards_html = []
+    for e in valid_editions:
+        em = _extract_metrics(e)
+        d = em["lastmod"]
+        inum = em["issue_num"]
+        wl = em["week_label"]
+        hl = _sanitize_archive_text(em["headline"]) or wl
+        cards_html.append(
+            f'<a class="mini-card" href="/issues/{_esc(d)}/">'
+            f'<span class="pill pill-muted" style="margin-bottom:6px;">Issue #{_esc(inum or "—")} · {_esc(d)}</span>'
+            f'<strong>{_esc(wl)}</strong>'
+            f'<span>{_esc(hl)}</span>'
+            f'<span style="display:block;margin-top:8px;color:var(--pine);font-weight:700;">'
+            f'Canola ${float(em["canola_t"]):,.2f}/t · Diesel ${float(em["diesel_l"]):.2f}/L</span>'
+            f'</a>'
+        )
+
+    idx_url = f"{SITE_URL}/issues/"
+    idx_body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / Issues Archive</nav>
+      <span class="eyebrow">Historical Snapshots</span>
+      <h1>Saskatchewan Farm Weekly — Issue Archive</h1>
+      <p class="lead">Browse every published Baler Twine weekly Saskatchewan briefing with historical grain, diesel, FX, rate, and weather snapshots.</p>
+      <section class="card-grid">
+        {"".join(cards_html)}
+      </section>"""
+    idx_target = root / "issues" / "index.html"
+    idx_target.parent.mkdir(parents=True, exist_ok=True)
+    idx_target.write_text(
+        _html_shell(
+            title="Saskatchewan Farm Weekly Issue Archive | Baler Twine",
+            desc="Browse archived Baler Twine weekly Saskatchewan farm briefings covering ICE canola, fertilizer, diesel, BoC rates, and weather alerts.",
+            canonical=idx_url,
+            body_html=idx_body,
+            ld_graph=[
+                {
+                    "@type": "CollectionPage",
+                    "name": "Baler Twine Issue Archive",
+                    "url": idx_url,
+                    "dateModified": latest_metrics["lastmod"],
+                    "inLanguage": "en-CA",
+                },
+                _breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), ("Issue Archive", idx_url)]),
+            ],
+            lastmod=latest_metrics["lastmod"],
+            cta_href="/#summary",
+            cta_label="Read Latest Brief →",
+        ),
+        encoding="utf-8",
+    )
+    written.append("/issues/")
+
+    # Individual issue pages (editions[0] is newest)
+    for i, e in enumerate(valid_editions):
+        em = _extract_metrics(e)
+        d = em["lastmod"]
+        inum = em["issue_num"]
+        wl = em["week_label"]
+        hl = _sanitize_archive_text(em["headline"]) or f"Baler Twine Weekly — {wl}"
+        deck = _sanitize_archive_text(em["deck"]) or f"Weekly Saskatchewan grain, livestock, input, FX, and weather snapshot for {wl}."
+        season = _sanitize_archive_text(em["season_label"])
+        wx_hl = _sanitize_archive_text(em["wx_headline"])
+        wx_badge = _sanitize_archive_text(em["wx_badge"])
+
+        # Prev = older (i+1), Next = newer (i-1)
+        prev_link = ""
+        if i + 1 < len(valid_editions):
+            pm = _extract_metrics(valid_editions[i + 1])
+            prev_link = f'<a class="btn" href="/issues/{_esc(pm["lastmod"])}/">← Older: Issue #{_esc(pm["issue_num"] or pm["lastmod"])}</a>'
+        next_link = ""
+        if i - 1 >= 0:
+            nm = _extract_metrics(valid_editions[i - 1])
+            next_link = f'<a class="btn" href="/issues/{_esc(nm["lastmod"])}/">Newer: Issue #{_esc(nm["issue_num"] or nm["lastmod"])} →</a>'
+
+        title_plain = f"Baler Twine Issue #{inum} — {wl}" if inum else f"Baler Twine — {wl}"
+        issue_url = f"{SITE_URL}/issues/{d}/"
+        cta_issue = f"/?issue={d}#summary"
+
+        body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / <a href="/issues/">Issues</a> / Issue #{_esc(inum or d)}</nav>
+      <span class="eyebrow">Issue #{_esc(inum or "—")} · Archived Weekly Snapshot</span>
+      <h1>{_esc(hl)}</h1>
+      <p class="lead">{_esc(deck)}</p>
+      <p style="font-size:.86rem;color:var(--muted);margin:-8px 0 18px;">{_esc(wl)}{(" · " + _esc(season)) if season else ""}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <a class="btn btn-primary" href="{_esc(cta_issue)}">Open Interactive Issue #{_esc(inum or "")} →</a>
+        <a class="btn" href="/issues/">All Issues</a>
+      </div>
+
+      <section class="kpis" aria-label="Historical edition benchmark snapshot">
+        <div class="kpi"><div class="kpi-l">ICE Canola ({_esc(em['canola_contract'])})</div><div class="kpi-v">${float(em['canola_t']):,.2f}/t</div><div class="kpi-s">${float(em['canola_bu']):.2f}/bu · Spot ${float(em['canola_spot_low']):.2f}–${float(em['canola_spot_high']):.2f}</div></div>
+        <div class="kpi"><div class="kpi-l">Urea (46-0-0) Est.</div><div class="kpi-v">${int(round(float(em['urea_cad']))):,} CAD/t</div><div class="kpi-s">MAP ~${int(round(float(em['map_cad']))):,}/t</div></div>
+        <div class="kpi"><div class="kpi-l">SK Diesel</div><div class="kpi-v">${float(em['diesel_l']):.2f}/L retail</div><div class="kpi-s">Guide farm ${float(em['diesel_farm_l']):.3f}/L</div></div>
+        <div class="kpi"><div class="kpi-l">BoC FX &amp; Prime</div><div class="kpi-v">{float(em['usd_cad']):.4f} USD</div><div class="kpi-s">Policy {float(em['boc_rate']):.2f}% · Prime {float(em['prime_rate']):.2f}%</div></div>
+      </section>
+
+      <section class="card">
+        <h2>Weather Outlook Snapshot</h2>
+        <p style="margin:0 0 6px;"><span class="pill pill-warn">{_esc(wx_badge)}</span></p>
+        <p style="margin:0;color:var(--ink);font-weight:600;">{_esc(wx_hl)}</p>
+        <p class="disclaimer">This page preserves the historical snapshot published for {_esc(wl)}. Visit the <a href="/">live homepage</a> for current Saskatchewan prices and Environment Canada alerts.</p>
+      </section>
+
+      <div class="nav-prevnext">{prev_link or "<span></span>"}{next_link or "<span></span>"}</div>"""
+
+        ld_graph = [
+            {
+                "@type": "NewsArticle",
+                "headline": hl,
+                "description": deck,
+                "datePublished": f"{d}T21:00:00Z",
+                "dateModified": d,
+                "inLanguage": "en-CA",
+                "mainEntityOfPage": issue_url,
+                "image": [OG_IMAGE],
+                "author": {"@type": "Organization", "name": "Baler Twine — Saskatchewan Farm Intelligence"},
+                "publisher": {"@type": "Organization", "name": "Baler Twine", "url": f"{SITE_URL}/"},
+            },
+            _breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), ("Issues", f"{SITE_URL}/issues/"), (f"Issue #{inum or d}", issue_url)]),
+        ]
+
+        target = root / "issues" / d / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            _html_shell(
+                title=f"{_esc(title_plain)} | Baler Twine",
+                desc=_esc(deck[:160]),
+                canonical=issue_url,
+                body_html=body,
+                ld_graph=ld_graph,
+                lastmod=d,
+                cta_href=cta_issue,
+                cta_label="Open Full Issue →",
+            ),
+            encoding="utf-8",
+        )
+        written.append(f"/issues/{d}/")
+
+    return written
+
+
+def _interval_pill(val: str) -> str:
+    low = str(val or "").lower()
+    if low == "1" or "mth" in low or low == "0":
+        return f'<span class="pill pill-ok">{_esc(val)}</span>'
+    if "2" in low:
+        return f'<span class="pill pill-warn">{_esc(val)}</span>'
+    return f'<span class="pill pill-bad">{_esc(val)}</span>'
+
+
+def _build_carryover_pages(root: Path, recrop: dict, lastmod: str) -> tuple[list[str], list[dict], list[str]]:
+    """Generate /carryover/index.html and /carryover/{slug}/index.html for all 64 herbicides."""
+    herbs = recrop.get("herbicides") if isinstance(recrop.get("herbicides"), list) else []
+    crops = recrop.get("crops") if isinstance(recrop.get("crops"), list) else []
+    dry_summary = str(recrop.get("soilBreakdownSummary") or "").strip()
+    source_label = str(recrop.get("source") or "Saskatchewan Guide to Crop Protection")
+    unit_note = str(recrop.get("unitNote") or "1 = next cropping season; 2 = second cropping season; 3 = third cropping season.")
+
+    used_slugs: set[str] = set()
+    herb_rows: list[dict] = []
+    for h in herbs:
+        if not isinstance(h, dict) or not h.get("product"):
+            continue
+        base_slug = _slugify(str(h["product"]))
+        slug = base_slug
+        n = 2
+        while slug in used_slugs:
+            slug = f"{base_slug}-{n}"
+            n += 1
+        used_slugs.add(slug)
+        herb_rows.append({
+            "product": str(h["product"]),
+            "slug": slug,
+            "page": h.get("page", ""),
+            "group": h.get("group") or h.get("herbicideGroup") or "",
+            "active": h.get("active") or h.get("activeIngredient") or "",
+            "intervals": h.get("intervals") if isinstance(h.get("intervals"), dict) else {},
+        })
+
+    written: list[str] = []
+
+    # Directory index
+    idx_url = f"{SITE_URL}/carryover/"
+    cards = "".join(
+        f'<a class="mini-card" href="/carryover/{_esc(r["slug"])}/">'
+        f'<strong>{_esc(r["product"])}</strong>'
+        f'<span>{len(r["intervals"])} crops listed{" · Guide p." + _esc(r["page"]) if r["page"] else ""}</span>'
+        f'</a>'
+        for r in herb_rows
+    )
+    idx_body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / Herbicide Carryover Directory</nav>
+      <span class="eyebrow">Crop Intelligence · {len(herb_rows)} SK Products</span>
+      <h1>Saskatchewan Herbicide Carryover &amp; Recropping Directory</h1>
+      <p class="lead">Select any of the {len(herb_rows)} herbicides below to inspect crop-by-crop recropping intervals, dry-year risk warnings, and PMRA label reminders.</p>
+      <div class="search-row">
+        <input id="dir-q" type="search" placeholder="Filter {len(herb_rows)} herbicide products..." aria-label="Filter herbicides" />
+      </div>
+      <section class="card-grid" id="dir-grid">{cards}</section>
+      <section class="card card-warn" style="margin-top:18px;">
+        <h2>Dry-Year &amp; Soil Risk Summary</h2>
+        <p style="margin:0;font-size:.92rem;color:var(--ink);">{_esc(dry_summary[:650])}</p>
+        <p class="disclaimer">{_esc(unit_note)} Source: {_esc(source_label)}. Always confirm on the official Health Canada PMRA label.</p>
+      </section>
+      <script>
+      (function(){{
+        const q = document.getElementById("dir-q");
+        const cards = Array.from(document.querySelectorAll("#dir-grid .mini-card"));
+        q.addEventListener("input", function(){{
+          const t = q.value.trim().toLowerCase();
+          cards.forEach(c => {{ c.style.display = (!t || c.textContent.toLowerCase().includes(t)) ? "" : "none"; }});
+        }});
+      }})();
+      </script>"""
+    idx_target = root / "carryover" / "index.html"
+    idx_target.parent.mkdir(parents=True, exist_ok=True)
+    idx_target.write_text(
+        _html_shell(
+            title=f"Saskatchewan Herbicide Carryover Directory ({len(herb_rows)} Products) | Baler Twine",
+            desc=f"Recropping restriction tables for {len(herb_rows)} Saskatchewan herbicides with dry-year soil carryover warnings and PMRA label reminders.",
+            canonical=idx_url,
+            body_html=idx_body,
+            ld_graph=[
+                _dataset_ld("Saskatchewan Herbicide Recropping Restrictions", f"Recropping interval tables for {len(herb_rows)} SK herbicides.", idx_url, lastmod),
+                _breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), ("Herbicide Carryover", idx_url)]),
+            ],
+            lastmod=lastmod,
+            cta_href="/#crop-intelligence",
+            cta_label="Open Crop Intelligence →",
+        ),
+        encoding="utf-8",
+    )
+    written.append("/carryover/")
+
+    # Individual herbicide pages
+    for r in herb_rows:
+        p_name = r["product"]
+        p_url = f"{SITE_URL}/carryover/{r['slug']}/"
+        rows_html = "\n".join(
+            f'          <tr><td><strong>{_esc(crop)}</strong></td><td>{_interval_pill(str(iv))}</td></tr>'
+            for crop, iv in sorted(r["intervals"].items(), key=lambda kv: kv[0].lower())
+        ) or '          <tr><td colspan="2">No crop intervals listed. Verify directly on the PMRA label.</td></tr>'
+
+        meta_bits = []
+        if r["group"]:
+            meta_bits.append(f"Group: {_esc(r['group'])}")
+        if r["active"]:
+            meta_bits.append(f"Active: {_esc(r['active'])}")
+        if r["page"]:
+            meta_bits.append(f"SK Guide p.{_esc(r['page'])}")
+        meta_line = " · ".join(meta_bits) if meta_bits else "Refer to registered PMRA label for herbicide group &amp; active ingredient details."
+
+        faqs = [
+            (
+                f"What crops can follow {p_name} in Saskatchewan?",
+                f"See the recropping table above listing {len(r['intervals'])} crops from the {source_label}. Intervals vary with rainfall, soil zone, pH, and organic matter.",
+            ),
+            (
+                f"Does dry weather increase {p_name} carryover risk?",
+                "Yes. Below-normal rainfall, cool soil temperatures, high soil pH, and low organic matter slow microbial herbicide breakdown and can extend recropping restrictions beyond standard table intervals.",
+            ),
+        ]
+        faqs_html = "\n".join(
+            f'        <details class="faq"><summary>{_esc(q)}</summary><p>{_esc(a)}</p></details>'
+            for q, a in faqs
+        )
+
+        body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / <a href="/carryover/">Carryover</a> / {_esc(p_name)}</nav>
+      <span class="eyebrow">SK Herbicide Recropping Guide</span>
+      <h1>{_esc(p_name)} Recropping Restrictions (Saskatchewan)</h1>
+      <p class="lead">Crop-by-crop recropping intervals for <strong>{_esc(p_name)}</strong> across Saskatchewan rotations. {meta_line}.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        <a class="btn btn-primary" href="/#crop-intelligence">Open Crop Intelligence →</a>
+        <a class="btn" href="/carryover/">← All {len(herb_rows)} Herbicides</a>
+      </div>
+
+      <section class="card">
+        <h2>Recropping Intervals by Next Crop</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Next-Year Crop</th><th>Interval / Restriction</th></tr></thead>
+            <tbody>
+{rows_html}
+            </tbody>
+          </table>
+        </div>
+        <p class="disclaimer">{_esc(unit_note)}</p>
+      </section>
+
+      <section class="card card-warn">
+        <h2>Dry-Year &amp; High-pH Carryover Risk Warning</h2>
+        <p style="margin:0;font-size:.92rem;">Residual herbicide breakdown depends on soil moisture, microbial activity, pH, and organic matter. Following dry Saskatchewan growing seasons or on eroded/high-pH knolls, re-cropping restrictions may extend longer than listed above.</p>
+        <p class="disclaimer"><strong>PMRA Label Disclaimer:</strong> Always verify final recropping intervals, soil-zone exclusions, and tank-mix directions on the official Health Canada PMRA registered label and the Saskatchewan Guide to Crop Protection. Never rely solely on summary tables.</p>
+      </section>
+
+      <section class="card">
+        <h2>Frequently Asked Questions</h2>
+{faqs_html}
+      </section>"""
+
+        ld_graph = [
+            _dataset_ld(f"{p_name} SK Recropping Restrictions", f"Saskatchewan recropping intervals for {p_name}.", p_url, lastmod),
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                    for q, a in faqs
+                ],
+            },
+            _breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), ("Carryover", f"{SITE_URL}/carryover/"), (p_name, p_url)]),
+        ]
+
+        target = root / "carryover" / r["slug"] / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            _html_shell(
+                title=f"{_esc(p_name)} Carryover &amp; Recropping (SK) | Baler Twine",
+                desc=_esc(f"Saskatchewan recropping restrictions for {p_name} across {len(r['intervals'])} crops, dry-year risk notes, and PMRA label reminder."),
+                canonical=p_url,
+                body_html=body,
+                ld_graph=ld_graph,
+                lastmod=lastmod,
+                cta_href="/#crop-intelligence",
+                cta_label="Open Crop Intelligence →",
+            ),
+            encoding="utf-8",
+        )
+        written.append(f"/carryover/{r['slug']}/")
+
+    return written, herb_rows, crops
+
+
+def _build_variety_pages(root: Path, saskseed: dict, extended: dict, lastmod: str) -> list[str]:
+    """Generate /varieties/index.html and /varieties/{crop-slug}/index.html for all 748 varieties."""
+    v1 = saskseed.get("varieties") if isinstance(saskseed.get("varieties"), list) else []
+    v2 = extended.get("varieties") if isinstance(extended.get("varieties"), list) else []
+
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for src_tag, items in (("SaskSeed 2026", v1), ("Commercial / Extended", v2)):
+        for v in items:
+            if not isinstance(v, dict) or not v.get("variety"):
+                continue
+            crop_name = str(v.get("crop") or "Other Crops").strip()
+            groups[crop_name].append({
+                "variety": str(v.get("variety") or ""),
+                "sub": str(v.get("subCategory") or ""),
+                "summary": str(v.get("summary") or ""),
+                "page": str(v.get("page") or ""),
+                "sourceNote": str(v.get("sourceNote") or src_tag),
+                "stewardship": str(v.get("stewardshipNote") or ""),
+                "binRunBlocked": bool(v.get("binRunBlocked")),
+            })
+
+    total_count = sum(len(vs) for vs in groups.values())
+    used_slugs: set[str] = set()
+    crop_entries: list[dict] = []
+    for crop_name in sorted(groups.keys(), key=str.lower):
+        base_slug = _slugify(crop_name)
+        slug = base_slug
+        n = 2
+        while slug in used_slugs:
+            slug = f"{base_slug}-{n}"
+            n += 1
+        used_slugs.add(slug)
+        crop_entries.append({
+            "crop": crop_name,
+            "slug": slug,
+            "items": groups[crop_name],
+        })
+
+    written: list[str] = []
+
+    # Directory index
+    idx_url = f"{SITE_URL}/varieties/"
+    cards = "".join(
+        f'<a class="mini-card" href="/varieties/{_esc(c["slug"])}/">'
+        f'<strong>{_esc(c["crop"])}</strong>'
+        f'<span>{len(c["items"])} audited varieties</span>'
+        f'</a>'
+        for c in crop_entries
+    )
+    idx_body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / Seed Variety Directory</nav>
+      <span class="eyebrow">{total_count} Audited SK Varieties · {len(crop_entries)} Crop Categories</span>
+      <h1>Saskatchewan Seed Variety Directory (2026)</h1>
+      <p class="lead">Browse {total_count} audited Saskatchewan seed varieties ({len(v1)} official 2026 SaskSeed Guide + {len(v2)} commercial/extended hybrids, potatoes, corn, hemp, and forages) grouped by crop category.</p>
+      <section class="card-grid">{cards}</section>"""
+    idx_target = root / "varieties" / "index.html"
+    idx_target.parent.mkdir(parents=True, exist_ok=True)
+    idx_target.write_text(
+        _html_shell(
+            title=f"Saskatchewan Seed Varieties Directory ({total_count} Varieties) | Baler Twine",
+            desc=f"Search {total_count} audited Saskatchewan seed varieties across {len(crop_entries)} crop categories with traits, ratings, and stewardship notes.",
+            canonical=idx_url,
+            body_html=idx_body,
+            ld_graph=[
+                _dataset_ld("Saskatchewan Audited Seed Variety Database", f"{total_count} SK seed varieties across {len(crop_entries)} crop categories.", idx_url, lastmod),
+                _breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), ("Seed Varieties", idx_url)]),
+            ],
+            lastmod=lastmod,
+            cta_href="/#inputs",
+            cta_label="Open Inputs & Seed Desk →",
+        ),
+        encoding="utf-8",
+    )
+    written.append("/varieties/")
+
+    # Per-crop variety pages with client-side search/filter table
+    for entry in crop_entries:
+        crop_name = entry["crop"]
+        slug = entry["slug"]
+        items = sorted(entry["items"], key=lambda x: x["variety"].lower())
+        sub_cats = sorted(set(x["sub"] for x in items if x["sub"]))
+        sub_opts = '<option value="">All sub-categories</option>' + "".join(
+            f'<option value="{_esc(sc)}">{_esc(sc)}</option>' for sc in sub_cats
+        )
+        base_yield_map = {
+            "Canola (Hybrid)": (45, "bu/ac"),
+            "Spring Wheat (CWRS)": (50, "bu/ac"),
+            "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)": (55, "bu/ac"),
+            "Durum Wheat (CWAD)": (46, "bu/ac"),
+            "Winter Wheat (CWRW)": (56, "bu/ac"),
+            "Feed / Food / Forage Barley": (68, "bu/ac"),
+            "Malting Barley": (65, "bu/ac"),
+            "Oats": (95, "bu/ac"),
+            "Field Peas": (44, "bu/ac"),
+            "Lentils": (26, "bu/ac"),
+            "Lentils (Specialty)": (24, "bu/ac"),
+            "Chickpeas": (24, "bu/ac"),
+            "Flax": (24, "bu/ac"),
+            "Mustard": (20, "bu/ac"),
+            "Canary Seed": (24, "bu/ac"),
+            "Soybeans": (36, "bu/ac"),
+            "Fababeans": (42, "bu/ac"),
+            "Fall Rye": (60, "bu/ac"),
+            "Triticale": (62, "bu/ac"),
+            "Annual Forages / Silage": (6.5, "t/ac"),
+            "Potatoes (Seed)": (340, "cwt/ac"),
+            "Corn (Grain & Silage)": (105, "bu/ac"),
+            "Sunflowers": (1650, "lb/ac"),
+            "Perennial Forages & Pasture": (2.2, "t/ac"),
+            "Industrial Hemp": (950, "lb/ac"),
+            "Dry Beans & Specialty": (1600, "lb/ac"),
+        }
+        base_y, base_u = base_yield_map.get(crop_name, (45, "bu/ac"))
+        rows_html = []
+        for x in items:
+            stew = x["stewardship"]
+            if x["binRunBlocked"] and not stew:
+                stew = "Hybrid / certified seed required each year (PBR '91 / TUA may apply)."
+            stew_html = f'<div style="font-size:.78rem;color:var(--amber);margin-top:4px;">{_esc(stew)}</div>' if stew else ""
+            sub_html = f'<span class="pill pill-muted">{_esc(x["sub"])}</span>' if x["sub"] else "—"
+            kv_s = {}
+            for tok in x["summary"].split(";"):
+                if "=" in tok:
+                    k_t, v_t = tok.split("=", 1)
+                    kv_s[k_t.strip()] = v_t.strip()
+            dm_val = kv_s.get("Forage DM (kg/ha)")
+            y_pct_raw = (
+                kv_s.get("Yield Area 1&2 (%)") or kv_s.get("Yield Area 1&2&S3 (%)")
+                or kv_s.get("Yield Area 1 (%)") or kv_s.get("Yield Area 2 (%)")
+                or kv_s.get("Yield South (%)") or kv_s.get("Yield Area 3&4 (%)")
+                or kv_s.get("Yield N3&4 (%)") or kv_s.get("Yield Area 3N&4 (%)")
+                or kv_s.get("Yield Area 3 (%)") or kv_s.get("Yield North (%)")
+                or kv_s.get("Yield (%)")
+            )
+            if dm_val and dm_val.replace(".", "", 1).isdigit():
+                dm_f = float(dm_val)
+                est_disp = f"~{dm_f * 0.000404686:.1f} t DM/ac"
+                est_sub = f"{int(round(dm_f)):,} kg/ha DM"
+            elif y_pct_raw and y_pct_raw.replace(".", "", 1).isdigit():
+                yp = float(y_pct_raw)
+                ev = base_y * (yp / 100.0)
+                est_disp = f"~{ev:,.0f} {base_u}" if ev >= 10 else f"~{ev:.1f} {base_u}"
+                est_sub = f"{int(round(yp))}% of check"
+            else:
+                est_disp = f"~{base_y:,.0f} {base_u}" if base_y >= 10 else f"~{base_y:.1f} {base_u}"
+                est_sub = "SK baseline"
+            rows_html.append(
+                f'<tr data-sub="{_esc(x["sub"])}" data-q="{_esc((x["variety"] + " " + x["sub"] + " " + x["summary"] + " " + stew).lower())}">'
+                f'<td><strong>{_esc(x["variety"])}</strong><div style="font-size:.76rem;color:var(--muted);">{_esc(x["sourceNote"])}{(" · " + _esc(x["page"])) if x["page"] else ""}</div></td>'
+                f'<td>{sub_html}</td>'
+                f'<td style="white-space:nowrap;"><strong>{_esc(est_disp)}</strong><div style="font-size:.74rem;color:var(--muted);">{_esc(est_sub)}</div></td>'
+                f'<td><div style="font-size:.84rem;">{_esc(x["summary"])}</div>{stew_html}</td>'
+                f'</tr>'
+            )
+
+        page_url = f"{SITE_URL}/varieties/{slug}/"
+        body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / <a href="/varieties/">Varieties</a> / {_esc(crop_name)}</nav>
+      <span class="eyebrow">{len(items)} Audited Varieties</span>
+      <h1>{_esc(crop_name)} Seed Varieties — Saskatchewan</h1>
+      <p class="lead">Search and compare all {len(items)} audited {_esc(crop_name)} varieties for Saskatchewan with expected baseline yields, trait ratings, maturity, disease resistance, and stewardship notices.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <a class="btn btn-primary" href="/#inputs">Open Interactive Seed &amp; Cost Desk →</a>
+        <a class="btn" href="/tools/saskatchewan-seed-varieties/">Seeding Rate Calculator</a>
+        <a class="btn" href="/varieties/">← All Crops</a>
+      </div>
+
+      <section class="card">
+        <div class="search-row">
+          <input id="var-q" type="search" placeholder="Search {_esc(crop_name)} varieties, traits, disease ratings..." aria-label="Search varieties" />
+          {"<select id='var-sub' aria-label='Filter sub-category'>" + sub_opts + "</select>" if sub_cats else ""}
+        </div>
+        <div style="font-size:.82rem;color:var(--muted);margin-bottom:8px;" id="var-count">Showing {len(items)} of {len(items)} varieties</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Variety &amp; Source</th><th>Type / Class</th><th>Est. Yield</th><th>Traits, Ratings &amp; Stewardship</th></tr></thead>
+            <tbody id="var-tbody">
+              {"".join(rows_html)}
+            </tbody>
+          </table>
+        </div>
+        <p class="disclaimer">Always verify seed availability, disease ratings, and Technology Use Agreements (TUA) / PBR '91 stewardship terms with your licensed Saskatchewan seed retailer.</p>
+      </section>
+      <script>
+      (function(){{
+        const q = document.getElementById("var-q");
+        const s = document.getElementById("var-sub");
+        const cnt = document.getElementById("var-count");
+        const rows = Array.from(document.querySelectorAll("#var-tbody tr"));
+        function filter(){{
+          const t = (q.value || "").trim().toLowerCase();
+          const sc = s ? s.value : "";
+          let shown = 0;
+          rows.forEach(r => {{
+            const ok = (!t || r.dataset.q.includes(t)) && (!sc || r.dataset.sub === sc);
+            r.style.display = ok ? "" : "none";
+            if (ok) shown++;
+          }});
+          cnt.textContent = "Showing " + shown + " of " + rows.length + " varieties";
+        }}
+        q.addEventListener("input", filter);
+        if (s) s.addEventListener("change", filter);
+      }})();
+      </script>"""
+
+        target = root / "varieties" / slug / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            _html_shell(
+                title=f"{_esc(crop_name)} Seed Varieties ({len(items)}) — SK | Baler Twine",
+                desc=_esc(f"Compare {len(items)} audited {crop_name} seed varieties for Saskatchewan with trait ratings, disease resistance, and stewardship notes."),
+                canonical=page_url,
+                body_html=body,
+                ld_graph=[
+                    _dataset_ld(f"Saskatchewan {crop_name} Seed Varieties", f"{len(items)} audited {crop_name} varieties for Saskatchewan.", page_url, lastmod),
+                    _breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), ("Varieties", f"{SITE_URL}/varieties/"), (crop_name, page_url)]),
+                ],
+                lastmod=lastmod,
+                cta_href="/#inputs",
+                cta_label="Open Seed Desk →",
+            ),
+            encoding="utf-8",
+        )
+        written.append(f"/varieties/{slug}/")
+
+    return written
+
+
+def _build_soil_zone_pages(root: Path, canola_budget: dict, metrics: dict) -> list[str]:
+    written: list[str] = []
+    zones = canola_budget.get("zones") if isinstance(canola_budget.get("zones"), dict) else {}
+    bid = float(canola_budget.get("currentBid") or metrics.get("canola_spot_low") or 16.36)
+    scic_base = float(canola_budget.get("scicBase") or 14.06)
+
+    for zp in _SOIL_ZONE_PAGES:
+        zdata = zones.get(zp["zone_key"]) if isinstance(zones.get(zp["zone_key"]), dict) else {}
+        y = float(zdata.get("yield", 40))
+        seed = float(zdata.get("seed", 85))
+        fert = float(zdata.get("fert", 130))
+        chem = float(zdata.get("chem", 75))
+        other = float(zdata.get("otherVar", 95))
+        fixed = float(zdata.get("fixed", 165))
+        total_cost = seed + fert + chem + other + fixed
+        be_price = total_cost / y if y > 0 else 0.0
+
+        path = f"/tools/{zp['slug']}/"
+        url = f"{SITE_URL}{path}"
+        calc_html = _breakeven_calc_html(zone_label=zp["zone_name"], defaults=zdata, bid=bid)
+        sibling_zones = " ".join(
+            f'<a class="sib-link{" is-current" if s["slug"] == zp["slug"] else ""}" href="/tools/{s["slug"]}/">{_esc(s["zone_name"])}</a>'
+            for s in _SOIL_ZONE_PAGES
+        )
+
+        body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / <a href="/tools/saskatchewan-canola-breakeven-calculator/">Canola Break-Even</a> / {_esc(zp['zone_name'])}</nav>
+      <span class="eyebrow">{_esc(zp['area_label'])}</span>
+      <h1>Saskatchewan Canola Break-Even — {_esc(zp['zone_name'])}</h1>
+      <p class="lead">{_esc(zp['summary'])}</p>
+
+      <section class="kpis">
+        <div class="kpi"><div class="kpi-l">Benchmark Yield</div><div class="kpi-v">{y:g} bu/ac</div></div>
+        <div class="kpi"><div class="kpi-l">Total Cost / Acre</div><div class="kpi-v">${total_cost:,.2f}/ac</div></div>
+        <div class="kpi"><div class="kpi-l">Est. Break-Even</div><div class="kpi-v">${be_price:.2f}/bu</div></div>
+        <div class="kpi"><div class="kpi-l">Current SK Bid / SCIC</div><div class="kpi-v">${bid:.2f} / ${scic_base:.2f}</div></div>
+      </section>
+
+{calc_html}
+
+      <section class="card">
+        <h2>Compare Other Saskatchewan Soil Zones</h2>
+        <nav class="sib-grid">
+          {sibling_zones}
+          <a class="sib-link" href="/tools/saskatchewan-canola-breakeven-calculator/">All-Zone Calculator</a>
+        </nav>
+      </section>"""
+
+        ld_graph = [
+            _software_app_ld(
+                f"Saskatchewan Canola Break-Even Calculator — {zp['zone_name']}",
+                zp["summary"],
+                url,
+            ),
+            _breadcrumb_ld([
+                ("Baler Twine", f"{SITE_URL}/"),
+                ("Canola Break-Even", f"{SITE_URL}/tools/saskatchewan-canola-breakeven-calculator/"),
+                (zp["zone_name"], url),
+            ]),
+        ]
+        target = root / "tools" / zp["slug"] / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            _html_shell(
+                title=f"Canola Break-Even Calculator — {_esc(zp['zone_name'])} (SK) | Baler Twine",
+                desc=_esc(f"Free Saskatchewan {zp['zone_name']} canola break-even calculator: {y:g} bu/ac benchmark, ${total_cost:,.2f}/ac total cost, ${be_price:.2f}/bu break-even."),
+                canonical=url,
+                body_html=body,
+                ld_graph=ld_graph,
+                lastmod=metrics["lastmod"],
+                cta_href="/#economics",
+                cta_label="Open Full Economics Desk →",
+            ),
+            encoding="utf-8",
+        )
+        written.append(path)
+
+    return written
+
+
+def _build_regional_hubs(root: Path, issue: dict, metrics: dict) -> list[str]:
+    """Generate 5 SK regional market hub pages from weekly-issue.json pdqRegional."""
+    pdq = (issue.get("crops") or {}).get("pdqRegional") or {}
+    quadrants = pdq.get("quadrants") if isinstance(pdq.get("quadrants"), dict) else {}
+    pdq_asof = str(pdq.get("asOf") or metrics["lastmod"])
+    written: list[str] = []
+
+    for hub in _REGIONAL_HUBS:
+        q = quadrants.get(hub["quadrant"]) if isinstance(quadrants.get(hub["quadrant"]), dict) else {}
+        q_label = str(q.get("label") or hub["region"])
+        q_areas = str(q.get("areas") or hub["city"])
+        canola_bu = q.get("canolaBu")
+        canola_t = q.get("canolaTonne")
+        curve = q.get("canolaCurve") if isinstance(q.get("canolaCurve"), dict) else {}
+
+        crop_rows = []
+        for cname, bu_k, t_k in (
+            ("Canola (#1 Canada)", "canolaBu", "canolaTonne"),
+            ("CWRS Spring Wheat", "cwrsBu", "cwrsTonne"),
+            ("CWAD Durum", "cwadBu", "cwadTonne"),
+            ("CPSR Wheat", "cpsrBu", "cpsrTonne"),
+            ("Yellow Peas", "peasBu", "peasTonne"),
+        ):
+            bu_v = q.get(bu_k)
+            t_v = q.get(t_k)
+            if bu_v is None and t_v is None:
+                continue
+            bu_s = f"${float(bu_v):.2f}/bu" if isinstance(bu_v, (int, float)) else "—"
+            t_s = f"${float(t_v):,.2f}/t" if isinstance(t_v, (int, float)) else "—"
+            crop_rows.append(f"<tr><td><strong>{_esc(cname)}</strong></td><td>{_esc(bu_s)}</td><td>{_esc(t_s)}</td></tr>")
+
+        curve_html = ""
+        if curve:
+            c_cells = " · ".join(
+                f"<strong>{_esc(k.upper())}</strong> ${float(v):.2f}"
+                for k, v in curve.items()
+                if isinstance(v, (int, float))
+            )
+            if c_cells:
+                curve_html = f'<p style="margin:12px 0 0;font-size:.88rem;color:var(--muted);">Canola delivery curve ($/bu): {c_cells}</p>'
+
+        sibling_hubs = " ".join(
+            f'<a class="sib-link{" is-current" if h["slug"] == hub["slug"] else ""}" href="/markets/{h["slug"]}/">{_esc(h["city"])}</a>'
+            for h in _REGIONAL_HUBS
+        )
+
+        path = f"/markets/{hub['slug']}/"
+        url = f"{SITE_URL}{path}"
+        body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / <a href="/markets/">Markets</a> / {_esc(hub['city'])}</nav>
+      <span class="eyebrow">{_esc(hub['region'])} · {_esc(hub['soil_zone'])}</span>
+      <h1>{_esc(hub['city'])} Grain Bids, Basis &amp; Farm Diesel</h1>
+      <p class="lead">{_esc(hub['intro'])}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <a class="btn btn-primary" href="/#markets">Open Live Markets Desk →</a>
+        <a class="btn" href="/#weather">Check {_esc(hub['city'])} Weather &amp; Radar</a>
+        <a class="btn" href="/tools/canola-breakeven-{hub['zone_key'].replace('_', '-')}/">{_esc(hub['soil_zone'])} Break-Even</a>
+      </div>
+
+      <section class="kpis">
+        <div class="kpi"><div class="kpi-l">PDQ Quadrant</div><div class="kpi-v">{_esc(q_label)}</div><div class="kpi-s">{_esc(q_areas)}</div></div>
+        <div class="kpi"><div class="kpi-l">Spot Canola</div><div class="kpi-v">{f"${float(canola_bu):.2f}/bu" if isinstance(canola_bu, (int, float)) else "—"}</div><div class="kpi-s">{f"${float(canola_t):,.2f}/t" if isinstance(canola_t, (int, float)) else ""}</div></div>
+        <div class="kpi"><div class="kpi-l">Soil Zone</div><div class="kpi-v">{_esc(hub['soil_zone'].replace(' Soil Zone',''))}</div><div class="kpi-s">Benchmark preset linked</div></div>
+        <div class="kpi"><div class="kpi-l">PDQ As Of</div><div class="kpi-v">{_esc(pdq_asof)}</div><div class="kpi-s">FX {float(metrics['usd_cad']):.4f} USD/CAD</div></div>
+      </section>
+
+      <section class="card">
+        <h2>Regional Cash Bids — {_esc(q_label)}</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Crop</th><th>Cash Bid ($/bu)</th><th>Cash Bid ($/t)</th></tr></thead>
+            <tbody>{"".join(crop_rows) or '<tr><td colspan="3">Check live PDQ bids inside the Markets desk.</td></tr>'}</tbody>
+          </table>
+        </div>
+        {curve_html}
+        <p class="disclaimer">Source: PDQ ({_esc(q_label)}). Benchmarks updated weekly; verify firm elevator bids directly before pricing.</p>
+      </section>
+
+      <section class="card">
+        <h2>Diesel &amp; Regional Soil-Zone Context</h2>
+        <p style="margin:0;font-size:.94rem;">{_esc(hub['diesel_note'])}</p>
+      </section>
+
+      <section class="card">
+        <h2>Other Saskatchewan Regional Hubs</h2>
+        <nav class="sib-grid">
+          {sibling_hubs}
+          <a class="sib-link" href="/markets/">All SK Markets</a>
+        </nav>
+      </section>"""
+
+        ld_graph = [
+            _dataset_ld(
+                f"{hub['city']} Saskatchewan Cash Grain Bids ({q_label})",
+                hub["intro"],
+                url,
+                metrics["lastmod"],
+            ),
+            _breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), ("Markets", f"{SITE_URL}/markets/"), (hub["city"], url)]),
+        ]
+        target = root / "markets" / hub["slug"] / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            _html_shell(
+                title=f"{_esc(hub['city'])} SK Grain Bids, Canola Cash Price &amp; Diesel | Baler Twine",
+                desc=_esc(f"{hub['city']} regional cash bids ({q_label}), canola delivery curve, {hub['soil_zone']} economics, and SK farm diesel context."),
+                canonical=url,
+                body_html=body,
+                ld_graph=ld_graph,
+                lastmod=metrics["lastmod"],
+                cta_href="/#markets",
+                cta_label="Open Live Markets →",
+            ),
+            encoding="utf-8",
+        )
+        written.append(path)
+
+    return written
 
 
 def _build_rss(editions: list[dict]) -> str:
@@ -527,10 +1877,10 @@ def _build_rss(editions: list[dict]) -> str:
         if ice.get("futuresCadTonne"):
             desc_parts.append(f"ICE Canola {ice.get('contract', '')}: ${ice['futuresCadTonne']:,.2f}/t (${ice.get('futuresCadBu', '')}/bu).")
         if wa.get("headline"):
-            desc_parts.append(str(wa["headline"]))
-        desc = " ".join(desc_parts) or "Weekly Saskatchewan grain, cattle, weather, input, and farm grant briefing."
-        link = f"{SITE_URL}/?issue={raw_date}#summary" if raw_date else f"{SITE_URL}/"
-        guid = f"{SITE_URL}/issues/{raw_date or idx}"
+            desc_parts.append(_sanitize_archive_text(wa["headline"]))
+        desc = " ".join(p for p in desc_parts if p) or "Weekly Saskatchewan grain, cattle, weather, input, and farm grant briefing."
+        link = f"{SITE_URL}/issues/{raw_date}/" if re.match(r"^\d{4}-\d{2}-\d{2}$", raw_date) else f"{SITE_URL}/issues/"
+        guid = f"{SITE_URL}/issues/{raw_date or idx}/"
         items_xml.append(
             "    <item>\n"
             f"      <title>{_esc(title)}</title>\n"
@@ -569,22 +1919,87 @@ def build_all(site_dir: Path | None = None) -> list[str]:
     if not issue and editions and isinstance(editions[0], dict):
         issue = editions[0]
 
+    recrop = _load_json(root / "data" / "sk_recropping_restrictions.json", {})
+    if not isinstance(recrop, dict):
+        recrop = {}
+    saskseed = _load_json(root / "data" / "saskseed_2026_varieties.json", {})
+    if not isinstance(saskseed, dict):
+        saskseed = {}
+    extended = _load_json(root / "data" / "sk_extended_seed_varieties.json", {})
+    if not isinstance(extended, dict):
+        extended = {}
+
     metrics = _extract_metrics(issue)
-    specs = _page_specs(metrics)
+
+    # 1. Dynamic weekly OG image (1200x630)
+    _build_weekly_og_image(root, metrics)
+
     written: list[str] = []
+
+    # 2. Programmatic herbicide carryover pages (so tools page can embed the 64-product filter)
+    carryover_paths, herb_rows, crops_list = _build_carryover_pages(root, recrop, metrics["lastmod"])
+
+    # Crop budget canola defaults for hydrated mini-calculators
+    canola_budget = {}
+    for cb in ((issue.get("cropBudgets") or {}).get("crops") or []):
+        if isinstance(cb, dict) and cb.get("id") == "canola":
+            canola_budget = cb
+            break
+    canola_zones = canola_budget.get("zones") if isinstance(canola_budget.get("zones"), dict) else {}
+    dark_brown_defaults = canola_zones.get("dark_brown") or {"yield": 42, "seed": 85, "fert": 132, "chem": 75, "otherVar": 98, "fixed": 165}
+    canola_bid = float(canola_budget.get("currentBid") or metrics["canola_spot_low"])
+
+    # 3. Core 8 SEO landing pages (with hydrated mini-calculators on /tools/.../)
+    specs = _page_specs(metrics)
     for spec in specs:
+        ctype = spec.get("calc_type")
+        calc_html = ""
+        if ctype == "breakeven":
+            calc_html = _breakeven_calc_html(
+                zone_label="SK Soil Zones",
+                defaults=dark_brown_defaults,
+                bid=canola_bid,
+                show_zone_picker=True,
+                zones_map=canola_zones,
+            )
+        elif ctype == "carryover":
+            calc_html = _herbicide_filter_calc_html(herb_rows, crops_list)
+        elif ctype == "seeding":
+            calc_html = _seeding_rate_calc_html()
+        elif ctype == "livestock":
+            calc_html = _livestock_feed_calc_html()
+
         target = root / spec["rel"]
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(_render_page(spec, specs, metrics["lastmod"]), encoding="utf-8")
+        target.write_text(_render_core_page(spec, specs, metrics["lastmod"], calc_html=calc_html), encoding="utf-8")
         written.append(spec["path"])
 
+    # 4. Weekly issue archive (/issues/ + /issues/{date}/)
+    written.extend(_build_issue_archive(root, editions, metrics))
+
+    # 5. Append carryover paths
+    written.extend(carryover_paths)
+
+    # 6. Seed variety directory & per-crop pages (748 audited varieties)
+    written.extend(_build_variety_pages(root, saskseed, extended, metrics["lastmod"]))
+
+    # 7. 3 Soil-Zone canola break-even pages
+    written.extend(_build_soil_zone_pages(root, canola_budget, metrics))
+
+    # 8. 5 SK regional market hub pages
+    written.extend(_build_regional_hubs(root, issue, metrics))
+
+    # 9. RSS feed
     rss_path = root / "rss.xml"
     rss_path.write_text(_build_rss(editions), encoding="utf-8")
+
     return written
 
 
 if __name__ == "__main__":
     paths = build_all()
-    print(f"Built {len(paths)} SEO landing pages + rss.xml:")
-    for p in paths:
+    print(f"Built {len(paths)} SEO pages + assets/baler-twine-og-weekly.jpg + rss.xml")
+    for p in paths[:20]:
         print(f"  {SITE_URL}{p}")
+    if len(paths) > 20:
+        print(f"  ... ({len(paths) - 20} more paths)")

@@ -8,6 +8,9 @@ document.addEventListener("DOMContentLoaded", () => {
   observeDynamicTables();
   initSingleTabView();
   initStickyProfileBadge();
+  initReferralCapture();
+  initMobileTabBar();
+  initSeasonalPhaseStrip();
   if (new URLSearchParams(window.location.search).get("audit") === "1") {
     setTimeout(runFullRuntimeAudit, 300);
   }
@@ -293,3 +296,430 @@ function runFullRuntimeAudit() {
   }
   console.groupEnd();
 }
+
+/**
+ * Shared 1-Click "Share My Numbers" / SMS / WhatsApp Helper (Quick Win #3)
+ */
+window.balerShareSummary = async function balerShareSummary({ title, text, queryParams, hash } = {}) {
+  const qs = queryParams ? new URLSearchParams(queryParams).toString() : "";
+  const targetHash = hash || window.location.hash || "#summary";
+  const shareUrl = `${window.location.origin}/${qs ? "?" + qs : ""}${targetHash}`;
+  const fullText = `${text || title || "Baler Twine Farm Numbers"}\n${shareUrl}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: title || "Baler Twine", text: text || "", url: shareUrl });
+      return true;
+    } catch (e) {
+      if (e && e.name === "AbortError") return false;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(fullText);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = fullText;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch { /* ignore */ }
+    ta.remove();
+  }
+  const existing = document.getElementById("bt-share-toast");
+  if (existing) existing.remove();
+  const toast = document.createElement("div");
+  toast.id = "bt-share-toast";
+  toast.textContent = "Copied farm numbers for SMS / WhatsApp!";
+  toast.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;background:#166534;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);";
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2600);
+  return true;
+};
+
+/**
+ * Optional "Keep Screen Awake" Wake Lock Manager (Quick Win #5)
+ */
+window.BalerWakeLock = (() => {
+  let active = false;
+  let sentinel = null;
+  const syncBtn = () => {
+    const btn = document.getElementById("radar-wakelock-btn");
+    if (!btn) return;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+    btn.textContent = active ? "Awake ON" : "Keep Awake";
+  };
+  async function acquire() {
+    if (!("wakeLock" in navigator)) return false;
+    try {
+      sentinel = await navigator.wakeLock.request("screen");
+      sentinel.addEventListener("release", () => {
+        if (!active) syncBtn();
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  async function toggle() {
+    if (!("wakeLock" in navigator)) {
+      const btn = document.getElementById("radar-wakelock-btn");
+      if (btn) btn.title = "Keep Awake is not supported on this browser";
+      return false;
+    }
+    if (active) {
+      active = false;
+      try { if (sentinel) await sentinel.release(); } catch { /* ignore */ }
+      sentinel = null;
+      syncBtn();
+      return false;
+    }
+    active = true;
+    const ok = await acquire();
+    if (!ok) active = false;
+    syncBtn();
+    return active;
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && active && !sentinel) acquire();
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("radar-wakelock-btn");
+    if (btn) {
+      if (!("wakeLock" in navigator)) {
+        btn.style.display = "none";
+      } else {
+        btn.addEventListener("click", () => toggle());
+      }
+    }
+  });
+  return { toggle, isActive: () => active };
+})();
+
+/**
+ * Med #29 — Client Referral (?ref=) Capture
+ */
+function initReferralCapture() {
+  try {
+    const rawRef = new URLSearchParams(window.location.search).get("ref");
+    if (!rawRef) return;
+    const cleanRef = String(rawRef).trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+    if (!cleanRef) return;
+    try {
+      localStorage.setItem("bt_referred_by", cleanRef);
+    } catch { /* ignore storage errors */ }
+
+    const payload = JSON.stringify({
+      event: "referral_visit",
+      ref: cleanRef,
+      path: window.location.pathname + window.location.hash,
+      ts: new Date().toISOString(),
+    });
+    if (navigator.sendBeacon) {
+      try {
+        const blob = new Blob([payload], { type: "application/json" });
+        navigator.sendBeacon("/api/track", blob);
+        return;
+      } catch { /* fall through to fetch */ }
+    }
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => { /* silent fail offline */ });
+  } catch { /* ignore */ }
+}
+
+/**
+ * Med #16 — Mobile Bottom Thumb-Zone Nav Bar (<=768px) + All-19-Views Menu Sheet
+ */
+function initMobileTabBar() {
+  if (document.getElementById("bt-mobile-tabbar")) return;
+
+  const ALL_VIEWS = [
+    { id: "summary", label: "Home Summary", icon: "\uD83C\uDFE0" },
+    { id: "ask-ai", label: "Ask Baler AI", icon: "\uD83E\uDD16" },
+    { id: "markets", label: "Markets & Bids", icon: "\uD83D\uDCC8" },
+    { id: "weather", label: "Weather & Radar", icon: "\uD83C\uDF26\uFE0F" },
+    { id: "economics", label: "Farm Economics", icon: "\uD83E\uDDEE" },
+    { id: "inputs", label: "Crop Inputs", icon: "\uD83C\uDF3E" },
+    { id: "crop-intelligence", label: "Crop Intelligence", icon: "\uD83C\uDF31" },
+    { id: "livestock-intelligence", label: "Livestock Intel", icon: "\uD83D\uDC04" },
+    { id: "checklist", label: "Action Checklist", icon: "\u2705" },
+    { id: "this-week", label: "This Week", icon: "\uD83D\uDCF0" },
+    { id: "weekly-intelligence", label: "Weekly Report", icon: "\uD83D\uDCCA" },
+    { id: "equipment", label: "Equipment", icon: "\uD83D\uDE9C" },
+    { id: "grants", label: "Grants & SCIC", icon: "\uD83C\uDFDB\uFE0F" },
+    { id: "events", label: "Events & Shows", icon: "\uD83D\uDCC5" },
+    { id: "websites", label: "Official Links", icon: "\uD83D\uDD17" },
+    { id: "farm-profiles", label: "Farm Portfolios", icon: "\uD83D\uDCC2" },
+    { id: "subscribe", label: "Account & Alerts", icon: "\uD83D\uDD14" },
+    { id: "plans", label: "Plans", icon: "\u2B50" },
+    { id: "admin", label: "Admin", icon: "\u2699\uFE0F" },
+  ];
+
+  const PRIMARY_TABS = [
+    { id: "summary", label: "Home", icon: "\uD83C\uDFE0", href: "#summary" },
+    { id: "weather", label: "Radar", icon: "\uD83C\uDF26\uFE0F", href: "#weather" },
+    { id: "markets", label: "Markets", icon: "\uD83D\uDCC8", href: "#markets" },
+    { id: "ask-ai", label: "Ask AI", icon: "\uD83E\uDD16", href: "#ask-ai" },
+  ];
+
+  const getActiveViewId = () => {
+    const activeSec = document.querySelector("section.page-view.is-active-page");
+    if (activeSec && activeSec.id) return activeSec.id;
+    const hashId = window.location.hash.replace(/^#/, "").trim();
+    if (hashId && document.getElementById(hashId)) return hashId;
+    return document.body.getAttribute("data-active-page") || "summary";
+  };
+
+  const nav = document.createElement("nav");
+  nav.id = "bt-mobile-tabbar";
+  nav.className = "bt-mobile-tabbar";
+  nav.setAttribute("aria-label", "Mobile primary navigation");
+
+  PRIMARY_TABS.forEach((tab) => {
+    const a = document.createElement("a");
+    a.className = "bt-mobile-tab";
+    a.href = tab.href;
+    a.dataset.tabView = tab.id;
+    a.innerHTML = `<span class="bt-mobile-tab-icon" aria-hidden="true">${tab.icon}</span><span class="bt-mobile-tab-label">${tab.label}</span>`;
+    a.addEventListener("click", () => {
+      closeMenu();
+      setTimeout(syncActive, 0);
+    });
+    nav.appendChild(a);
+  });
+
+  const menuBtn = document.createElement("button");
+  menuBtn.type = "button";
+  menuBtn.id = "bt-mobile-menu-btn";
+  menuBtn.className = "bt-mobile-tab";
+  menuBtn.setAttribute("aria-controls", "bt-mobile-menu-sheet");
+  menuBtn.setAttribute("aria-expanded", "false");
+  menuBtn.innerHTML = `<span class="bt-mobile-tab-icon" aria-hidden="true">\u2630</span><span class="bt-mobile-tab-label">Menu</span>`;
+  nav.appendChild(menuBtn);
+
+  const backdrop = document.createElement("div");
+  backdrop.id = "bt-mobile-menu-backdrop";
+  backdrop.className = "bt-mobile-menu-backdrop";
+  backdrop.setAttribute("aria-hidden", "true");
+
+  const sheet = document.createElement("div");
+  sheet.id = "bt-mobile-menu-sheet";
+  sheet.className = "bt-mobile-menu-sheet";
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-modal", "true");
+  sheet.setAttribute("aria-label", "All 19 Baler Twine views");
+
+  const head = document.createElement("div");
+  head.className = "bt-mobile-menu-head";
+  const title = document.createElement("h2");
+  title.className = "bt-mobile-menu-title";
+  title.textContent = "All Views (19)";
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.id = "bt-mobile-menu-close";
+  closeBtn.className = "bt-mobile-menu-close";
+  closeBtn.textContent = "Close \u2715";
+  head.appendChild(title);
+  head.appendChild(closeBtn);
+  sheet.appendChild(head);
+
+  const grid = document.createElement("div");
+  grid.className = "bt-mobile-menu-grid";
+  ALL_VIEWS.forEach((v) => {
+    const item = document.createElement("a");
+    item.className = "bt-mobile-menu-item";
+    item.href = `#${v.id}`;
+    item.dataset.menuView = v.id;
+    item.innerHTML = `<span aria-hidden="true">${v.icon}</span><span>${v.label}</span>`;
+    item.addEventListener("click", () => {
+      closeMenu();
+      setTimeout(syncActive, 0);
+    });
+    grid.appendChild(item);
+  });
+  sheet.appendChild(grid);
+
+  function openMenu() {
+    backdrop.classList.add("is-open");
+    sheet.classList.add("is-open");
+    menuBtn.setAttribute("aria-expanded", "true");
+    syncActive();
+  }
+
+  function closeMenu() {
+    backdrop.classList.remove("is-open");
+    sheet.classList.remove("is-open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function syncActive() {
+    const activeId = getActiveViewId();
+    let matchedPrimary = false;
+    nav.querySelectorAll("a.bt-mobile-tab[data-tab-view]").forEach((el) => {
+      const isMatch = el.dataset.tabView === activeId;
+      if (isMatch) matchedPrimary = true;
+      el.classList.toggle("is-active", isMatch);
+      if (isMatch) el.setAttribute("aria-current", "page");
+      else el.removeAttribute("aria-current");
+    });
+    menuBtn.classList.toggle("is-active", !matchedPrimary && sheet.classList.contains("is-open"));
+    grid.querySelectorAll("a.bt-mobile-menu-item[data-menu-view]").forEach((el) => {
+      const isMatch = el.dataset.menuView === activeId;
+      el.classList.toggle("is-active", isMatch);
+      if (isMatch) el.setAttribute("aria-current", "page");
+      else el.removeAttribute("aria-current");
+    });
+  }
+
+  menuBtn.addEventListener("click", () => {
+    if (sheet.classList.contains("is-open")) closeMenu();
+    else openMenu();
+  });
+  backdrop.addEventListener("click", closeMenu);
+  closeBtn.addEventListener("click", closeMenu);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sheet.classList.contains("is-open")) closeMenu();
+  });
+
+  document.body.appendChild(backdrop);
+  document.body.appendChild(sheet);
+  document.body.appendChild(nav);
+
+  window.addEventListener("hashchange", () => setTimeout(syncActive, 0));
+  window.addEventListener("popstate", () => setTimeout(syncActive, 0));
+  if (typeof MutationObserver !== "undefined" && document.body) {
+    const obs = new MutationObserver(() => syncActive());
+    obs.observe(document.body, { attributes: true, attributeFilter: ["data-active-page"] });
+  }
+  syncActive();
+}
+
+/**
+ * Med #17 — Seasonal Phase Switcher / Action Strip on #summary & #checklist
+ */
+function initSeasonalPhaseStrip() {
+  const PHASES = [
+    {
+      id: "winter",
+      label: "Winter Shop",
+      months: [11, 0, 1, 2],
+      actions: [
+        { label: "Break-Even Calc", href: "#economics" },
+        { label: "APP Cash Advance", href: "#grants" },
+        { label: "Seed Varieties", href: "#crop-intelligence" },
+        { label: "SCIC Coverage", href: "#grants" },
+      ],
+    },
+    {
+      id: "seeding",
+      label: "Seeding",
+      months: [3, 4],
+      actions: [
+        { label: "Seeding Rate Calc", href: "#economics" },
+        { label: "Herbicide Carryover", href: "#crop-intelligence" },
+        { label: "Soil-Test Scan", href: "#inputs" },
+        { label: "Weather Ops", href: "#weather" },
+      ],
+    },
+    {
+      id: "spraying",
+      label: "Spraying",
+      months: [5, 6],
+      actions: [
+        { label: "Spray Window & WALES", href: "#weather" },
+        { label: "Pest Scouting", href: "#crop-intelligence" },
+        { label: "4-Hr Radar", href: "#weather" },
+        { label: "Crop Protection", href: "#inputs" },
+      ],
+    },
+    {
+      id: "harvest",
+      label: "Harvest",
+      months: [7, 8],
+      actions: [
+        { label: "Moisture Shrink & Bins", href: "#markets" },
+        { label: "Elevator Netback", href: "#markets" },
+        { label: "Grade / Drying Calc", href: "#markets" },
+        { label: "Grain Ticket Scan", href: "#ask-ai" },
+      ],
+    },
+    {
+      id: "marketing",
+      label: "Marketing",
+      months: [9, 10],
+      actions: [
+        { label: "Grain Contract Book", href: "#markets" },
+        { label: "Price Alerts", href: "#markets" },
+        { label: "SK Spot Bids", href: "#markets" },
+        { label: "AgriStability", href: "#grants" },
+      ],
+    },
+  ];
+
+  const nowMonth = new Date().getMonth();
+  let activePhaseId = (PHASES.find((p) => p.months.includes(nowMonth)) || PHASES[0]).id;
+
+  const strips = [];
+
+  function renderStrip(container) {
+    const phase = PHASES.find((p) => p.id === activePhaseId) || PHASES[0];
+    container.innerHTML = "";
+
+    const head = document.createElement("div");
+    head.className = "bt-seasonal-head";
+    head.innerHTML = `<span class="bt-seasonal-eyebrow">SK Farm Season Mode</span><span class="muted" style="font-size:12px;">Active: <strong>${phase.label}</strong></span>`;
+    container.appendChild(head);
+
+    const pillsWrap = document.createElement("div");
+    pillsWrap.className = "bt-seasonal-phases";
+    pillsWrap.setAttribute("role", "group");
+    pillsWrap.setAttribute("aria-label", "Saskatchewan seasonal farm phase");
+    PHASES.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isAct = p.id === activePhaseId;
+      btn.className = `bt-phase-pill${isAct ? " is-active" : ""}`;
+      btn.dataset.phase = p.id;
+      btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+      btn.textContent = p.label;
+      btn.addEventListener("click", () => {
+        activePhaseId = p.id;
+        strips.forEach(renderStrip);
+      });
+      pillsWrap.appendChild(btn);
+    });
+    container.appendChild(pillsWrap);
+
+    const actionsWrap = document.createElement("div");
+    actionsWrap.className = "bt-seasonal-actions";
+    phase.actions.forEach((act) => {
+      const a = document.createElement("a");
+      a.className = "bt-seasonal-action-link";
+      a.href = act.href;
+      a.innerHTML = `<span>${act.label}</span><span class="bt-seasonal-action-arrow" aria-hidden="true">\u2192</span>`;
+      actionsWrap.appendChild(a);
+    });
+    container.appendChild(actionsWrap);
+  }
+
+  ["summary", "checklist"].forEach((sectionId) => {
+    const sec = document.getElementById(sectionId);
+    if (!sec) return;
+    const stripId = `bt-seasonal-strip-${sectionId}`;
+    if (document.getElementById(stripId)) return;
+    const strip = document.createElement("div");
+    strip.id = stripId;
+    strip.className = "bt-seasonal-strip";
+    strip.setAttribute("data-seasonal-host", sectionId);
+    const firstChild = sec.firstElementChild;
+    if (firstChild) sec.insertBefore(strip, firstChild);
+    else sec.appendChild(strip);
+    strips.push(strip);
+    renderStrip(strip);
+  });
+}
+

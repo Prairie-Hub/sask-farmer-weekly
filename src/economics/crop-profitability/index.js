@@ -248,7 +248,160 @@
     };
   }
 
+  /**
+   * Basis-Adjusted Elevator Netback & Freight Optimizer (Item #11).
+   * Ranks delivery bids after farm/custom freight, wait time, and elevation fees.
+   */
+  function calculateElevatorNetback(raw = {}) {
+    const bushels = Math.max(0, nonNeg(raw.bushels, 10000));
+    const defaultFreightPer100Km = nonNeg(raw.freightPerBuPer100Km, 0.22);
+    const quotes = Array.isArray(raw.quotes) && raw.quotes.length ? raw.quotes : [];
+    const ranked = quotes
+      .map((q, idx) => {
+        const label = String(q.label || `Elevator ${idx + 1}`).trim();
+        const bidPerBu = round2(nonNeg(q.bidPerBu, 0));
+        const distanceKm = Math.max(0, nonNeg(q.distanceKm, 0));
+        const ratePer100 = q.freightRatePerBu100Km != null ? nonNeg(q.freightRatePerBu100Km, defaultFreightPer100Km) : defaultFreightPer100Km;
+        const freightPerBu = round2((distanceKm / 100) * ratePer100);
+        const waitCostPerBu = round2(nonNeg(q.waitCostPerBu, 0));
+        const elevationFeePerBu = round2(nonNeg(q.elevationFeePerBu, 0));
+        const netFarmGatePerBu = round2(bidPerBu - freightPerBu - waitCostPerBu - elevationFeePerBu);
+        return {
+          label,
+          grossBidPerBu: bidPerBu,
+          distanceKm: round2(distanceKm),
+          freightPerBu,
+          waitCostPerBu,
+          elevationFeePerBu,
+          netFarmGatePerBu,
+          netTotalValue: round2(netFarmGatePerBu * bushels),
+        };
+      })
+      .sort((a, b) => b.netFarmGatePerBu - a.netFarmGatePerBu);
+    const bestOption = ranked[0] || null;
+    const worstOption = ranked[ranked.length - 1] || null;
+    const spreadVsWorstPerBu = bestOption && worstOption ? round2(bestOption.netFarmGatePerBu - worstOption.netFarmGatePerBu) : 0;
+    return {
+      bushels: round2(bushels),
+      freightPerBuPer100Km: round2(defaultFreightPer100Km),
+      ranked,
+      bestOption,
+      spreadVsWorstPerBu,
+      totalHaulGainVsWorst: round2(spreadVsWorstPerBu * bushels),
+    };
+  }
+
+  /**
+   * Grade, Dockage, Moisture Shrink & Bin-Drying Netback Calculator (Item #12).
+   * Compares drying on-farm to target moisture vs. selling tough straight off the combine.
+   */
+  function calculateGradeDryingNetback(raw = {}) {
+    const bushels = Math.max(0, nonNeg(raw.bushels, 5000));
+    const baseBidPerBu = nonNeg(raw.baseBidPerBu, 16.36);
+    const gradeDiscountPerBu = nonNeg(raw.gradeDiscountPerBu, 0);
+    const dockagePct = Math.min(50, Math.max(0, nonNeg(raw.dockagePct, 0)));
+    const wetMoisturePct = Math.min(40, Math.max(5, nonNeg(raw.wetMoisturePct, 12.0)));
+    const targetMoisturePct = Math.min(25, Math.max(5, nonNeg(raw.targetMoisturePct, 10.0)));
+    const dryingCostPerBuPerPt = nonNeg(raw.dryingCostPerBuPerPt, 0.08);
+    const toughDiscountPerBu = nonNeg(raw.toughDiscountPerBu, 0.45);
+
+    const pointsOver = Math.max(0, wetMoisturePct - targetMoisturePct);
+    const shrinkPct = pointsOver > 0
+      ? round2(((wetMoisturePct - targetMoisturePct) / (100 - targetMoisturePct)) * 100)
+      : 0;
+    const cleanBu = bushels * (1 - dockagePct / 100);
+    const dryBu = round2(cleanBu * (1 - shrinkPct / 100));
+    const dryingCostPerBu = round2(pointsOver * dryingCostPerBuPerPt);
+    const totalDryingCost = round2(cleanBu * dryingCostPerBu);
+    const gradeAdjBid = Math.max(0, baseBidPerBu - gradeDiscountPerBu);
+
+    const dryRevenue = round2(dryBu * gradeAdjBid - totalDryingCost);
+    const dryNetPerBu = bushels > 0 ? round2(dryRevenue / bushels) : 0;
+
+    const toughAdjBid = Math.max(0, gradeAdjBid - toughDiscountPerBu);
+    const toughRevenue = round2(cleanBu * toughAdjBid);
+    const toughNetPerBu = bushels > 0 ? round2(toughRevenue / bushels) : 0;
+
+    const netAdvantagePerBu = round2(dryNetPerBu - toughNetPerBu);
+    return {
+      bushels: round2(bushels),
+      baseBidPerBu: round2(baseBidPerBu),
+      gradeDiscountPerBu: round2(gradeDiscountPerBu),
+      dockagePct: round2(dockagePct),
+      wetMoisturePct: round2(wetMoisturePct),
+      targetMoisturePct: round2(targetMoisturePct),
+      pointsOver: round2(pointsOver),
+      shrinkPct,
+      cleanBushels: round2(cleanBu),
+      dryBushels: dryBu,
+      dryingCostPerBu,
+      totalDryingCost,
+      dryNetRevenue: dryRevenue,
+      dryNetPerBu,
+      toughDiscountPerBu: round2(toughDiscountPerBu),
+      toughNetRevenue: toughRevenue,
+      toughNetPerBu,
+      netAdvantagePerBu,
+      totalAdvantage: round2(dryRevenue - toughRevenue),
+      betterOption: pointsOver === 0 ? 'already_dry' : (dryNetPerBu >= toughNetPerBu ? 'dry_on_farm' : 'sell_tough'),
+    };
+  }
+
+  /**
+   * Calculate SCIC Multi-Peril Crop Insurance Coverage Tiers (50/60/70/80%) with Contract Price & Hail overlays (Item #20).
+   */
+  function calculateScicCoverageOptions(raw = {}) {
+    const crop = String(raw.crop || 'Canola').trim() || 'Canola';
+    const acres = Math.max(0.01, nonNeg(raw.acres, 640));
+    const longTermAvgYield = Math.max(0, nonNeg(raw.longTermAvgYield, 42));
+    const basePrice = Math.max(0, nonNeg(raw.basePrice, 16.5));
+    const contractPrice = Math.max(0, raw.contractPrice !== undefined ? nonNeg(raw.contractPrice, 17.2) : 17.2);
+    const variableCostPerAc = Math.max(0, nonNeg(raw.variableCostPerAc, 310));
+    const totalCostPerAc = Math.max(0, nonNeg(raw.totalCostPerAc, 465));
+    const hailCoveragePerAc = Math.max(0, nonNeg(raw.hailCoveragePerAc, 0));
+    const hailRatePct = Math.max(0, nonNeg(raw.hailRatePct, 3.5));
+
+    // Illustrative SK SCIC producer-share (40% share after federal/provincial subsidy) rates
+    const tierPremiumRates = { 50: 0.013, 60: 0.020, 70: 0.032, 80: 0.050 };
+    const hailPremiumPerAc = round2(hailCoveragePerAc * (hailRatePct / 100));
+
+    const tiers = [50, 60, 70, 80].map((coveragePct) => {
+      const insuredYield = round2(longTermAvgYield * (coveragePct / 100));
+      const revenueFloorPerAc = round2(insuredYield * basePrice);
+      const contractPriceFloorPerAc = round2(insuredYield * contractPrice);
+      const estProducerPremiumPerAc = round2(revenueFloorPerAc * tierPremiumRates[coveragePct]);
+      const netDownsideProtectedPerAc = round2(revenueFloorPerAc - estProducerPremiumPerAc - hailPremiumPerAc);
+      const gapToTotalCostPerAc = round2(totalCostPerAc - netDownsideProtectedPerAc);
+      return {
+        coveragePct,
+        insuredYield,
+        estProducerPremiumPerAc,
+        revenueFloorPerAc,
+        contractPriceFloorPerAc,
+        hailPremiumPerAc,
+        netDownsideProtectedPerAc,
+        gapToTotalCostPerAc,
+      };
+    });
+
+    return {
+      crop,
+      acres: round2(acres),
+      longTermAvgYield: round2(longTermAvgYield),
+      basePrice: round2(basePrice),
+      contractPrice: round2(contractPrice),
+      variableCostPerAc: round2(variableCostPerAc),
+      totalCostPerAc: round2(totalCostPerAc),
+      hailCoveragePerAc: round2(hailCoveragePerAc),
+      hailRatePct: round2(hailRatePct),
+      tiers,
+    };
+  }
+
   return {
     calculateCropBreakEven,
+    calculateElevatorNetback,
+    calculateGradeDryingNetback,
+    calculateScicCoverageOptions,
   };
 });

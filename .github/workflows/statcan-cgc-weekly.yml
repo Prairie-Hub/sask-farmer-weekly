@@ -1,0 +1,47 @@
+name: StatCan & CGC Weekly Sync
+
+on:
+  schedule:
+    # Fridays at 14:00 UTC (8:00 AM Saskatchewan CST, UTC-6 year-round)
+    - cron: '0 14 * * 5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run without writing data/history/cgc_weekly_flow.json'
+        required: false
+        type: boolean
+        default: false
+      with_history:
+        description: 'Also refresh full StatCan 32-10-0077-01 5-yr price history'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  statcan-cgc-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run StatCan WDS & CGC weekly grain flow sync
+        env:
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_WITH_HISTORY: ${{ inputs.with_history }}
+        run: |
+          ARGS="--cgc-sync"
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ "$INPUT_WITH_HISTORY" = "true" ]; then
+            ARGS="$ARGS --with-history"
+          fi
+          python3 scripts/fetch_statcan_history.py $ARGS

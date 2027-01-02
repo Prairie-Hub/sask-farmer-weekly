@@ -506,13 +506,16 @@ def sync_seo_files(archive: list[dict]) -> None:
     sync_weekly_issue_and_inline(archive)
 
     seo_entries: list[dict] = []
+    extra_paths: list[str] = []
     try:
         import sys as _sys
         if str(SITE_DIR / "scripts") not in _sys.path:
             _sys.path.insert(0, str(SITE_DIR / "scripts"))
         import build_seo_pages  # type: ignore
-        build_seo_pages.build_all(SITE_DIR)
+        built_paths = build_seo_pages.build_all(SITE_DIR) or []
         seo_entries = list(build_seo_pages.SEO_PAGE_PATHS)
+        known = {e["path"] for e in seo_entries}
+        extra_paths = [p for p in built_paths if p not in known]
     except Exception as exc:
         print(f"WARN: build_seo_pages failed: {exc}")
 
@@ -532,6 +535,15 @@ def sync_seo_files(archive: list[dict]) -> None:
             f"    <lastmod>{lastmod}</lastmod>\n"
             f"    <changefreq>{entry['changefreq']}</changefreq>\n"
             f"    <priority>{entry['priority']}</priority>\n"
+            "  </url>"
+        )
+    for ep in extra_paths:
+        url_blocks.append(
+            "  <url>\n"
+            f"    <loc>{base_url}{ep}</loc>\n"
+            f"    <lastmod>{lastmod}</lastmod>\n"
+            "    <changefreq>monthly</changefreq>\n"
+            "    <priority>0.7</priority>\n"
             "  </url>"
         )
     sitemap_xml = (

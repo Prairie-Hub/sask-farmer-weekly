@@ -369,6 +369,45 @@ def evaluate_farm_alerts(
                                     f"Unsubscribe: balertwine.ca"
                                 ),
                             })
+
+    # Also evaluate standalone subscriber priceTargets (e.g., set directly at signup / alerts widget)
+    for target in subscriber.get("priceTargets") or []:
+        if not isinstance(target, dict):
+            continue
+        comm = str(target.get("commodity") or "").strip()
+        if not comm:
+            continue
+        ck = match_crop_key(comm)
+        mkt = crop_markets.get(ck)
+        if not mkt:
+            continue
+        try:
+            tgt = float(target.get("targetPrice") or 0)
+        except (TypeError, ValueError):
+            continue
+        mkt_price = float(mkt["price"])
+        if tgt > 0 and mkt_price >= tgt:
+            item_key = f"{email}|direct_target:{ck}:{tgt}|{day_key}"
+            if item_key not in sent:
+                unit_lbl = f"$/{mkt['unit']}"
+                lbl = str(mkt.get("label") or comm)
+                hits.append({
+                    "itemKey": item_key,
+                    "alertType": "target_hit",
+                    "kind": "crop_direct_target",
+                    "farmName": str(subscriber.get("name") or "Subscriber Alert"),
+                    "label": lbl,
+                    "unit": unit_lbl,
+                    "expectedPrice": tgt,
+                    "marketPrice": mkt_price,
+                    "source": mkt["source"],
+                    "message": (
+                        f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_price, unit_lbl)} "
+                        f"({mkt['source']}), reaching your target {_fmt_price(tgt, unit_lbl)}. "
+                        f"Reply STOP or update prefs at balertwine.ca."
+                    ),
+                })
+
     return hits
 
 

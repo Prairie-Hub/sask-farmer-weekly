@@ -712,6 +712,32 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
       sprayWindow7d,
       growingSeasonSeries,
       customWindow,
+      ecccAlerts: await (async () => {
+        if (env && String(env.OFFLINE_MODE || '').toLowerCase() === 'true') return [];
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 2000) : null;
+          const bbox = `${(loc.lon - 0.6).toFixed(2)},${(loc.lat - 0.4).toFixed(2)},${(loc.lon + 0.6).toFixed(2)},${(loc.lat + 0.4).toFixed(2)}`;
+          const aRes = await fetch(`https://api.weather.gc.ca/collections/weather-alerts/items?f=json&bbox=${bbox}&limit=5`, {
+            signal: ctrl ? ctrl.signal : undefined,
+            headers: { 'User-Agent': 'BalerTwine-AgroClimate/1.0' },
+          });
+          if (timer) clearTimeout(timer);
+          if (!aRes.ok) return [];
+          const aJson = await aRes.json();
+          return Array.isArray(aJson && aJson.features)
+            ? aJson.features.slice(0, 5).map((ft) => ({
+                headline: String((ft.properties && (ft.properties.alert_name_en || ft.properties.headline)) || 'Weather Alert').slice(0, 120),
+                severity: String((ft.properties && ft.properties.severity) || 'moderate').toLowerCase(),
+                effective: String((ft.properties && ft.properties.effective) || ''),
+                expires: String((ft.properties && ft.properties.expires) || ''),
+                source: 'ECCC MSC GeoMet',
+              }))
+            : [];
+        } catch (_) {
+          return [];
+        }
+      })(),
     };
 
     if (kv && payload.ok) {

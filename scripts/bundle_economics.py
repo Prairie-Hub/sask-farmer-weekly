@@ -17,6 +17,11 @@ MODULE_ORDER = [
     "src/economics/livestock/index.js",
     "src/economics/cashflow/index.js",
     "src/economics/sensitivity/index.js",
+    "src/economics/grain-marketing/index.js",
+    "src/economics/harvest/index.js",
+    "src/economics/brrm/index.js",
+    "src/economics/land/index.js",
+    "src/economics/tax/index.js",
     "src/economics/index.js",
 ]
 

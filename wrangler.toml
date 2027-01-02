@@ -8,3 +8,14 @@ id = "6206e6054a8148fb9d2813e8cde91182"
 
 [ai]
 binding = "AI"
+
+# Optional Cloudflare D1 & R2 bindings (uncomment after provisioning with wrangler d1/r2 create)
+# [[d1_databases]]
+# binding = "BALER_DB"
+# database_name = "baler-twine-db"
+# database_id = "REPLACE_WITH_D1_DATABASE_UUID"
+#
+# [[r2_buckets]]
+# binding = "BALER_DOCS"
+# bucket_name = "baler-twine-docs"
+

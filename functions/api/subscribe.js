@@ -28,6 +28,12 @@ function makeToken(len = 18) {
   return toHex(bytes);
 }
 
+async function makeReferralCode(email) {
+  const enc = new TextEncoder();
+  const digest = await crypto.subtle.digest('SHA-256', enc.encode(String(email || '').trim().toLowerCase()));
+  return `bt_${toHex(new Uint8Array(digest)).slice(0, 6)}`;
+}
+
 async function hashPassword(password, saltHex) {
   const enc = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
@@ -170,7 +176,24 @@ export async function onRequestPost(context) {
   const smsCarrier = VALID_CARRIERS.has(rawCarrier) ? rawCarrier : 'none';
   const priceAlertsOptIn = body.priceAlertsOptIn != null
     ? Boolean(body.priceAlertsOptIn)
-    : Boolean(existing && existing.priceAlertsOptIn);
+    : (Boolean(body.priceAlert) || Boolean(existing && existing.priceAlertsOptIn));
+  const prevTargets = (existing && Array.isArray(existing.priceTargets)) ? existing.priceTargets : [];
+  let priceTargets = prevTargets.slice(-9);
+  if (body.priceAlert && typeof body.priceAlert === 'object') {
+    const comm = String(body.priceAlert.commodity || '').trim().slice(0, 48);
+    const tgt = Number(body.priceAlert.targetPrice);
+    const unit = String(body.priceAlert.unit || 'CAD/bu').trim().slice(0, 16);
+    if (comm && Number.isFinite(tgt) && tgt > 0 && tgt < 10000) {
+      priceTargets = priceTargets.filter((p) => String(p.commodity || '').toLowerCase() !== comm.toLowerCase());
+      priceTargets.push({ commodity: comm, targetPrice: Math.round(tgt * 100) / 100, unit, createdAt: new Date().toISOString() });
+    }
+  } else {
+    priceTargets = prevTargets.slice(-10);
+  }
+
+  const rawReferredBy = String(body.referredBy || '').replace(/[^a-zA-Z0-9_-]/g, '').trim().slice(0, 24);
+  const referredBy = rawReferredBy || (existing && existing.referredBy) || '';
+  const referralCode = (existing && existing.referralCode) || await makeReferralCode(email);
 
   const now = new Date().toISOString();
   const record = {
@@ -180,6 +203,7 @@ export async function onRequestPost(context) {
     phone,
     smsCarrier,
     priceAlertsOptIn,
+    priceTargets,
     farmScale,
     signupSource,
     soilZone,
@@ -190,6 +214,8 @@ export async function onRequestPost(context) {
     passwordSalt,
     passwordHash,
     status: 'active',
+    referralCode,
+    referredBy,
     subscribedAt: (existing && existing.subscribedAt) || now,
     lastLoginAt: now,
     updatedAt: now,
@@ -214,6 +240,7 @@ export async function onRequestPost(context) {
     ok: true,
     isReturning: Boolean(existing && existing.status === 'active'),
     sessionToken: sessionToken || undefined,
+    referralCode: record.referralCode,
     subscriber: {
       email: record.email,
       name: record.name,
@@ -228,6 +255,8 @@ export async function onRequestPost(context) {
       provider: record.provider,
       authMethod: record.authMethod,
       status: record.status,
+      referralCode: record.referralCode,
+      referredBy: record.referredBy,
       subscribedAt: record.subscribedAt,
       updatedAt: record.updatedAt,
     },
