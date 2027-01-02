@@ -254,7 +254,7 @@ export async function onRequestPost(context) {
     const email = await stripe.resolveEmailForStripeCustomer(env, customerId, obj.email || '');
     if (email) {
       await stripe.syncSubscriptionRecordToKv(env, email, {
-        status: 'cancelled',
+        status: 'canceled',
         planId: 'free',
         stripeCustomerId: null,
         stripeSubscriptionId: null,

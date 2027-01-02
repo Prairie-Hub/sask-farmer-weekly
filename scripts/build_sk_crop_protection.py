@@ -1619,7 +1619,6 @@ def main() -> int:
     base_out_obj = {
         "version": "2027-01-01-sk-g2cp-2026-audited-v3",
         "sources": existing_base.get("sources", []),
-        "driveLibraryUrl": existing_base.get("driveLibraryUrl", ""),
         "productCount": len(base_products),
         "products": base_products,
         "fertilizerReference": existing_base.get("fertilizerReference", {}),

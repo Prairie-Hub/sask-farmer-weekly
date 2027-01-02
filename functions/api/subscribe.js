@@ -131,9 +131,11 @@ export async function onRequestPost(context) {
   }
 
   if (!isPrefsUpdate && authMethod === 'account') {
-    if (!existing && password.length < 8) {
+    if ((!existing && password.length < 8) || (password.length > 0 && password.length < 8)) {
       return jsonResponse({ ok: false, error: 'Password must be at least 8 characters.' }, 400);
     }
+  } else if (password.length > 0 && password.length < 8) {
+    return jsonResponse({ ok: false, error: 'Password must be at least 8 characters.' }, 400);
   }
 
   if (!existing && body.consent === false) {
@@ -162,7 +164,7 @@ export async function onRequestPost(context) {
   let passwordSalt = (existing && existing.passwordSalt) || null;
   let passwordHash = (existing && existing.passwordHash) || null;
   // Only set password hash for a brand-new account or an already-verified session owner
-  if (password.length >= 6 && (!existing || verifiedSessionEmail === email)) {
+  if (password.length >= 8 && (!existing || verifiedSessionEmail === email)) {
     passwordSalt = makeToken(16);
     passwordHash = await hashPassword(password, passwordSalt);
   }
@@ -177,6 +179,9 @@ export async function onRequestPost(context) {
   const priceAlertsOptIn = body.priceAlertsOptIn != null
     ? Boolean(body.priceAlertsOptIn)
     : (Boolean(body.priceAlert) || Boolean(existing && existing.priceAlertsOptIn));
+  const agroAlertsOptIn = body.agroAlertsOptIn != null
+    ? Boolean(body.agroAlertsOptIn)
+    : Boolean(existing && existing.agroAlertsOptIn);
   const prevTargets = (existing && Array.isArray(existing.priceTargets)) ? existing.priceTargets : [];
   let priceTargets = prevTargets.slice(-9);
   if (body.priceAlert && typeof body.priceAlert === 'object') {
@@ -203,6 +208,7 @@ export async function onRequestPost(context) {
     phone,
     smsCarrier,
     priceAlertsOptIn,
+    agroAlertsOptIn,
     priceTargets,
     farmScale,
     signupSource,
@@ -248,6 +254,7 @@ export async function onRequestPost(context) {
       phone: record.phone,
       smsCarrier: record.smsCarrier,
       priceAlertsOptIn: record.priceAlertsOptIn,
+      agroAlertsOptIn: record.agroAlertsOptIn,
       farmScale: record.farmScale,
       soilZone: record.soilZone,
       operation: record.operation,

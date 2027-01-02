@@ -3,6 +3,8 @@
   "tableId": "18-10-0258-01",
   "sourceName": "Statistics Canada — Farm Input Price Index (Saskatchewan)",
   "sourceUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801",
+  "license": "Statistics Canada Open Licence",
+  "licenseUrl": "https://www.statcan.gc.ca/en/reference/licence",
   "basePeriod": "2012=100",
   "geography": "Saskatchewan",
   "updatedAt": "2027-01-01",

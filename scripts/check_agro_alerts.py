@@ -166,7 +166,7 @@ def evaluate_agro_alerts(
     sent_keys: set[str] | None = None,
     today_str: str | None = None,
 ) -> list[dict[str, Any]]:
-    if not (subscriber.get("agroAlertsOptIn") or subscriber.get("priceAlertsOptIn")):
+    if not subscriber.get("agroAlertsOptIn"):
         return []
     if str(subscriber.get("status") or "").lower() == "unsubscribed":
         return []
@@ -244,7 +244,7 @@ def main() -> int:
         for k in keys:
             try:
                 sub = json.loads(cf_kv_request("GET", f"/values/{urllib.parse.quote(k, safe='')}"))
-                if (sub.get("agroAlertsOptIn") or sub.get("priceAlertsOptIn")) and sub.get("status") != "unsubscribed":
+                if sub.get("agroAlertsOptIn") and sub.get("status") != "unsubscribed":
                     subscribers.append(sub)
             except Exception:
                 continue

@@ -141,9 +141,17 @@ function buildSoilTestProposal(extracted) {
     patch.residualNLbAc = Math.max(0, Math.min(250, Math.round(extracted.nLbAc)));
     parts.push(`Residual N: ${patch.residualNLbAc} lb/ac`);
   }
+  let phosphorusMethodWarning = null;
   if (extracted.pPpm != null) {
-    patch.phosphorusLevel = extracted.pPpm < 10 ? 'low' : (extracted.pPpm < 20 ? 'medium' : 'high');
-    parts.push(`P: ${extracted.pPpm} ppm (${patch.phosphorusLevel})`);
+    const pMethStr = String(extracted.pMethod || '').trim();
+    if (/bray|mehlich|kelowna/i.test(pMethStr)) {
+      patch.phosphorusLevel = 'verify_non_olsen';
+      phosphorusMethodWarning = `Non-Olsen P extraction method detected (${pMethStr}) — confirm low/medium/high rating directly on your lab sheet with a licensed SK P.Ag.`;
+      parts.push(`P: ${extracted.pPpm} ppm (${pMethStr} — verify rating on lab sheet)`);
+    } else {
+      patch.phosphorusLevel = extracted.pPpm < 10 ? 'low' : (extracted.pPpm < 20 ? 'medium' : 'high');
+      parts.push(`P: ${extracted.pPpm} ppm (${patch.phosphorusLevel})`);
+    }
   }
   if (extracted.sLbAc != null) {
     patch.sulphurLevel = extracted.sLbAc < 15 ? 'low' : (extracted.sLbAc < 30 ? 'medium' : 'high');
@@ -153,11 +161,14 @@ function buildSoilTestProposal(extracted) {
   if (extracted.omPct != null) parts.push(`OM: ${extracted.omPct}%`);
   if (extracted.pMethod) parts.push(`P method: ${extracted.pMethod}`);
   if (extracted.sampleDepth) parts.push(`Depth: ${extracted.sampleDepth}`);
-  const methodNote = 'Note: low/medium/high P and S classifications assume 0–6" Olsen-P and 0–24" SO4-S. Verify extraction method and sampling depth on the lab report with a licensed SK P.Ag.';
+  const methodNote = phosphorusMethodWarning
+    ? `${phosphorusMethodWarning} Standard low/medium/high ratings assume 0–6" Olsen-P and 0–24" SO4-S.`
+    : 'Note: low/medium/high P and S classifications assume 0–6" Olsen-P and 0–24" SO4-S. Verify extraction method and sampling depth on the lab report with a licensed SK P.Ag.';
   return {
     target: 'soilTest',
     consentRequired: true,
     methodNote,
+    ...(phosphorusMethodWarning ? { phosphorusMethodWarning } : {}),
     summary: parts.length
       ? `Update Soil Test Profile (Review & Confirm) — ${parts.join(' · ')}`
       : 'No numeric soil test fields detected to propose for profile update.',
@@ -217,11 +228,14 @@ function computeDealerFairPriceGauge(extracted, liveFx) {
     : (deltaPct >= 5 ? 'above_benchmark' : 'near_benchmark');
   const absPct = Math.abs(deltaPct).toFixed(1);
   const absDelta = Math.abs(deltaCad).toFixed(benchmarkCad < 20 ? 2 : 0);
+  const refPhrase = bm.isFert
+    ? `estimated FX-converted U.S. DTN retail reference of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${bm.name}; excludes local SK freight, rebates & terms — not a verified SK dealer price index)`
+    : `estimated SK reference of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${bm.name}; indicative only — excludes local freight, rebates & terms)`;
   const summaryText = verdict === 'below_benchmark'
-    ? `Dealer quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${bm.unit}) is ${absPct}% ($${absDelta}) below the SK benchmark of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${bm.name}).`
+    ? `Dealer quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${bm.unit}) is ${absPct}% ($${absDelta}) below the ${refPhrase}.`
     : (verdict === 'above_benchmark'
-        ? `Dealer quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${bm.unit}) is ${absPct}% ($${absDelta}) above the SK benchmark of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${bm.name}).`
-        : `Dealer quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${bm.unit}) is within ±5% of the SK benchmark of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${bm.name}).`);
+        ? `Dealer quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${bm.unit}) is ${absPct}% ($${absDelta}) above the ${refPhrase}.`
+        : `Dealer quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${bm.unit}) is within ±5% of the ${refPhrase}.`);
 
   return {
     benchmarkCad,
@@ -246,7 +260,7 @@ function parseSoilTestText(text) {
   const omM = src.match(/\b(?:organic\s*matter|o\.?m\.?)\s*[:=\-]?\s*(\d+(?:\.\d+)?)\s*%?/i);
   const ecM = src.match(/\b(?:salinity|e\.?c\.?|soluble\s*salts?)\s*[:=\-]?\s*(\d+(?:\.\d+)?)\s*(?:ms\/cm|ds\/m)?/i);
   const pMethodM = src.match(/\b(Olsen|Bray(?:-1|-2)?|Mehlich-?3|Kelowna)\b/i);
-  const depthM = src.match(/\b((?:0|6)\s*[-–]\s*(?:6|12|24)\s*(?:"|in(?:ch(?:es)?)?|cm))\b/i);
+  const depthM = src.match(/\b((?:0|6|15)\s*[-–]\s*(?:6|12|15|24|30|60)\s*(?:\\?"|in(?:ch(?:es)?)?|cm))\b/i);
 
   return {
     lab: labM ? cleanStr(labM[0], 80) : null,

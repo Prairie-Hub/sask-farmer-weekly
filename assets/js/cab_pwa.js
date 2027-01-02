@@ -178,10 +178,9 @@
   }
 
   async function clear() {
+    writeLocalStorage([]);
     const db = await openDb();
-    if (!db) {
-      writeLocalStorage([]);
-    } else {
+    if (db) {
       await new Promise((resolve) => {
         try {
           const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -190,11 +189,9 @@
             resolve();
           };
           tx.onerror = function () {
-            writeLocalStorage([]);
             resolve();
           };
         } catch (_) {
-          writeLocalStorage([]);
           resolve();
         }
       });

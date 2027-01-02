@@ -232,8 +232,8 @@ def _fetch_text(url: str, timeout: int = 12) -> str:
                 raise PermissionError(f"Disallowed by robots.txt: {url}")
     except PermissionError:
         raise
-    except Exception:
-        pass
+    except Exception as exc:
+        raise PermissionError(f"Unable to verify robots.txt for {url}: {exc}") from exc
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")
@@ -255,7 +255,7 @@ def fetch_johnstone_latest_date() -> str:
         )
         if m:
             return re.sub(r",,+", ",", m.group(1)).strip()
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except (PermissionError, urllib.error.URLError, TimeoutError, OSError):
         pass
     return "Oct 17, 2026"
 
@@ -296,7 +296,7 @@ def fetch_beaver_hill_latest() -> dict:
                 if 80 <= lo <= 650 and 80 <= hi <= 700:
                     info["rows"][key] = round((lo + hi) / 2, 2)
         info["live"] = True
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+    except (PermissionError, urllib.error.URLError, TimeoutError, OSError, ValueError):
         pass
     return info
 

@@ -86,15 +86,18 @@
       .card { padding:15px; }
       .kpis { grid-template-columns:1fr 1fr; }
     }
+.skip-link{position:absolute;left:-9999px;top:0;z-index:9999;background:#14532d;color:#fff;padding:10px 16px;font-weight:700;text-decoration:none;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;outline:2px solid #fbbf24}
 </style>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <div class="wrap">
     <header>
       <a class="brand" href="/"><span class="brand-mark">BT</span><span>Baler Twine · SK Farm Intelligence</span></a>
       <a class="btn btn-primary" href="/#crop-intelligence">Open Herbicide Carryover Desk →</a>
     </header>
-    <main>
+    <main id="main-content">
       <span class="eyebrow">Crop Intelligence · Tab C</span>
       <h1>Saskatchewan Herbicide Carryover &amp; Recropping Checker</h1>
       <p class="lead">Screen 64 common Saskatchewan herbicide recropping restrictions before finalizing your seeding plan. Always verify exact label wording with Health Canada PMRA and the Saskatchewan Guide to Crop Protection.</p>
@@ -197,7 +200,7 @@
         <strong>Informational Only:</strong> AI &amp; calculators can make mistakes. Not professional agronomic (SK P.Ag.), veterinary (SVMA), financial, tax (CPA), or legal advice. Confirm pesticide directions on official Health Canada PMRA labels and verify program rules directly with government agencies. Public federal datasets used under <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">OGL-Canada</a> / <a href="https://www.statcan.gc.ca/en/reference/licence" target="_blank" rel="noopener noreferrer">StatCan Open Licence</a>.
       </div>
       <span>&copy; 2026 Baler Twine · Saskatoon, Saskatchewan, Canada · Updated 2026-12-28</span>
-      <span><a href="/">Home</a> · <a href="/issues/">Issues</a> · <a href="/carryover/">Carryover</a> · <a href="/varieties/">Varieties</a> · <a href="/accessibility/">Accessibility</a> · <a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></span>
+      <span><a href="/">Home</a> · <a href="/issues/">Issues</a> · <a href="/carryover/">Carryover</a> · <a href="/varieties/">Varieties</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refunds/">Refunds</a> · <a href="/copyright/">Copyright</a> · <a href="/accessibility/">Accessibility</a> · <a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></span>
     </footer>
   </div>
 </body>

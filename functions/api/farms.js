@@ -557,18 +557,35 @@ export async function onRequestGet(context) {
   try { scenarios = scenRaw ? JSON.parse(scenRaw) : []; } catch { scenarios = []; }
 
   if (url.searchParams.get('export') === '1') {
-    const [convRaw, archRaw] = await Promise.all([
+    const [convRaw, legacyConvRaw, archRaw, subRaw] = await Promise.all([
+      env.SUBSCRIBERS_KV.get(`conv:${auth.email}`),
       env.SUBSCRIBERS_KV.get(`ai_convs:${auth.email}`),
       env.SUBSCRIBERS_KV.get(`farm_archive:${auth.email}`),
+      env.SUBSCRIBERS_KV.get(`sub:${auth.email}`),
     ]);
     let conversations = [];
     let farmArchive = [];
-    try { conversations = convRaw ? JSON.parse(convRaw) : []; } catch { conversations = []; }
+    let subscriber = null;
+    try {
+      const primary = convRaw ? JSON.parse(convRaw) : [];
+      const legacy = legacyConvRaw ? JSON.parse(legacyConvRaw) : [];
+      conversations = Array.isArray(primary) && primary.length ? primary : (Array.isArray(legacy) ? legacy : []);
+    } catch { conversations = []; }
     try { farmArchive = archRaw ? JSON.parse(archRaw) : []; } catch { farmArchive = []; }
+    try {
+      if (subRaw) {
+        const parsedSub = JSON.parse(subRaw);
+        if (parsedSub && typeof parsedSub === 'object') {
+          const { passwordHash, passwordSalt, ...safeSub } = parsedSub;
+          subscriber = safeSub;
+        }
+      }
+    } catch { subscriber = null; }
     return jsonResponse({
       ok: true,
       exportedAt: new Date().toISOString(),
       owner: auth.email,
+      subscriber,
       farms,
       scenarios,
       conversations,
@@ -598,12 +615,59 @@ export async function onRequestPost(context) {
   const action = cleanStr(body.action || 'save_farm', 40);
 
   if (action === 'delete_all_user_data') {
-    await Promise.all([
-      env.SUBSCRIBERS_KV.put(`farms:${auth.email}`, '[]'),
-      env.SUBSCRIBERS_KV.put(`scenarios:${auth.email}`, '[]'),
-      env.SUBSCRIBERS_KV.put(`ai_convs:${auth.email}`, '[]'),
-      env.SUBSCRIBERS_KV.put(`farm_archive:${auth.email}`, '[]'),
-    ]);
+    const delKey = async (k) => {
+      if (typeof env.SUBSCRIBERS_KV.delete === 'function') {
+        await env.SUBSCRIBERS_KV.delete(k);
+      } else {
+        await env.SUBSCRIBERS_KV.put(k, '[]');
+      }
+    };
+    const keysToDelete = [
+      `farms:${auth.email}`,
+      `scenarios:${auth.email}`,
+      `conv:${auth.email}`,
+      `ai_convs:${auth.email}`,
+      `farm_archive:${auth.email}`,
+      `sub:${auth.email}`,
+      `plan:${auth.email}`,
+      `docs_meta:${auth.email}`,
+    ];
+    await Promise.all(keysToDelete.map((k) => delKey(k)));
+
+    // Best-effort cleanup of alert_sent: / agro_sent: tracking keys if KV.list is available
+    if (typeof env.SUBSCRIBERS_KV.list === 'function') {
+      try {
+        for (const prefix of ['alert_sent:', 'agro_sent:']) {
+          const listed = await env.SUBSCRIBERS_KV.list({ prefix });
+          const matches = (listed && Array.isArray(listed.keys) ? listed.keys : [])
+            .map((k) => k && k.name)
+            .filter((n) => n && n.toLowerCase().includes(auth.email));
+          await Promise.all(matches.map((n) => delKey(n)));
+        }
+      } catch { /* non-fatal */ }
+    }
+
+    // Best-effort anonymization of any submitted feedback items matching email
+    try {
+      const fbRaw = await env.SUBSCRIBERS_KV.get('feedback:items');
+      if (fbRaw) {
+        const fbList = JSON.parse(fbRaw);
+        if (Array.isArray(fbList)) {
+          let changed = false;
+          const nextFb = fbList.map((item) => {
+            if (item && String(item.email || '').trim().toLowerCase() === auth.email) {
+              changed = true;
+              return { ...item, email: '', name: 'Deleted User' };
+            }
+            return item;
+          });
+          if (changed) {
+            await env.SUBSCRIBERS_KV.put('feedback:items', JSON.stringify(nextFb));
+          }
+        }
+      }
+    } catch { /* non-fatal */ }
+
     return jsonResponse({ ok: true, deletedAll: true, owner: auth.email });
   }
 

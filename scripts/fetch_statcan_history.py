@@ -584,8 +584,16 @@ def sync_cgc_weekly_flow(*, dry_run: bool = False, fetched_at: str | None = None
         except Exception as exc:
             wds_status = f"fallback:{type(exc).__name__}"
 
-        # 2. Best-effort CGC Grain Statistics Weekly landing check
+        # 2. Best-effort CGC Grain Statistics Weekly landing check (robots.txt fail-closed)
         try:
+            from urllib.parse import urlparse as _urlparse
+            from urllib.robotparser import RobotFileParser as _RobotFileParser
+            _pu = _urlparse(CGC_GRAIN_STATS_URL)
+            _rp = _RobotFileParser()
+            _rp.set_url(f"{_pu.scheme}://{_pu.netloc}/robots.txt")
+            _rp.read()
+            if not _rp.can_fetch("BalerAI-StatCanCGC/1.0", CGC_GRAIN_STATS_URL):
+                raise PermissionError(f"Disallowed by robots.txt: {CGC_GRAIN_STATS_URL}")
             req_cgc = urllib.request.Request(
                 CGC_GRAIN_STATS_URL,
                 headers={"User-Agent": "BalerAI-StatCanCGC/1.0"},

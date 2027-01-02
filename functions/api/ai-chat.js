@@ -1934,12 +1934,15 @@ function buildGeminiContents(history, userPrompt, attachments = []) {
   return contents;
 }
 
-const LIVE_WEB_TRIGGER_RE = /\b(today|latest|current|recent|breaking|news|update|updates|2026|2027|tariff|tariffs|rail\s*strike|bank\s+of\s+canada|interest\s+rate|prime\s+rate|ice\s+canola|futures|basis|cash\s+bid|price|prices|market|markets|outlook|forecast|scic|aafc|grant|grants|rebate|program|bayer|basf|corteva|syngenta|fmc|nufarm|adama|upl|gowan|sharda|nutrien|mosaic|koch|yara|alpine|tiger[\s-]?sul|compass|herbicide|fungicide|insecticide|pesticide|seed\s*treatment|chemical|spray|tank\s*mix|label|pmra|re[\s-]?crop|phi|liberty|roundup|glyphosate|glufosinate|heat\s*lq|authority|axial|cottreo|prosaro|delaro|miravis|coragen|matador|decis|voliam|vayego|esn|microessentials|agrotain|superu|centuro|anvol|amidas)\b/i;
+const PESTICIDE_CHEM_QUERY_RE = /\b(herbicide|fungicide|insecticide|pesticide|seed\s*treatment|desicc\w*|chemical|spray(?:ing|er)?|tank\s*mix|burn[\s-]?off|pre[\s-]?seed|re[\s-]?crop\w*|carry[\s-]?over|phi|rei|pcp#?|pmra|adjuvant|surfactant|nis|mso|roundup|glyphosate|glufosinate|liberty|interline|saflufenacil|heat(?:\s*lq)?|authority|pyroxasulfone|fluroxypyr|bromoxynil|mcpa|2,4-d|2,4-db|dicamba|express|tribenuron|thifensulfuron|imazamox|imazethapyr|ares|odyssey|solo|viper|axial|pinoxaden|clethodim|select|centurion|quizalofop|assure|infinity|tundra|velocity|prosaro|delaro|miravis|caramba|cotegra|cottreo|proline|priaxor|elatus|nexicor|trivapro|revysol|headline|lance|acanto|coragen|matador|decis|pyrinex|lagon|cygon|sivanto|vayego|voliam|helix|lumiderm|prosper|cruiser|insure|rancona|raxil|vibrance|reglone|diquat|simplicity|everest|flucarbazone|metsulfuron|clopyralid|picloram|flumioxazin|fomesafen|assert|sulfentrazone)\b/i;
+const LIVE_WEB_TRIGGER_RE = /\b(today|latest|current|recent|breaking|news|update|updates|2026|2027|tariff|tariffs|rail\s*strike|bank\s+of\s+canada|interest\s+rate|prime\s+rate|ice\s+canola|futures|basis|cash\s+bid|price|prices|market|markets|outlook|forecast|scic|aafc|grant|grants|rebate|program|nutrien|mosaic|koch|yara|alpine|tiger[\s-]?sul|compass|esn|microessentials|agrotain|superu|centuro|anvol|amidas)\b/i;
 const SIMPLE_GREETING_RE = /^(hi|hello|hey|good\s+(morning|afternoon|evening|day)|thanks|thank\s+you|ok|okay|yes|no|test)\b[\s!?.]*$/i;
 
 function shouldUseLiveWeb(message, hasAttachments = false) {
   const m = cleanText(message, 400);
   if (!m || SIMPLE_GREETING_RE.test(m)) return false;
+  // Never run unfiltered live web grounding on pesticide/chemical/tank-mix queries (PMRA compliance)
+  if (PESTICIDE_CHEM_QUERY_RE.test(m)) return false;
   // Pure farm portfolio update/read commands don't need paid Google Search
   if (/^(add|update|set|remove|delete|show|what\s+is)\s+(my\s+)?(plot|field|farm|portfolio|cattle|herd|off[\s-]?farm)/i.test(m) && !LIVE_WEB_TRIGGER_RE.test(m)) {
     return false;
@@ -2009,7 +2012,9 @@ const CHEM_FERT_TRIGGER_RE = /\b(herbicide|fungicide|insecticide|pesticide|seed\
 
 function redactPmraRates(str) {
   return String(str || '')
-    .replace(/\b\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*(?:mL|ml|L|g|kg|grams?|oz)\s*(?:per\s+(?:acre|ac|ha|hectare|100\s*L|100\s*kg)|\/(?:ac|acre|ha|100\s*L|100\s*kg))\b/gi, '[see PMRA label]');
+    .replace(/\b\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*(?:mL|ml|L|g|kg|grams?|fl\.?\s*oz|oz|lbs?|pounds?|pt|pints?|qt|quarts?|gal(?:lons?)?|acres?\/(?:case|jug|drum)|ac\/(?:case|jug|drum))\s*(?:(?:a\.?[ei]\.?|active|product|formulated)\s+)?(?:per\s+(?:acre|ac|ha|hectare|100\s*L|1000\s*L|100\s*kg|bushel|bu|tonne|t|seed)|\/(?:ac|acre|ha|100\s*L|1000\s*L|100\s*kg|bu|t))\b/gi, '[see PMRA label]')
+    .replace(/\b\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*%\s*(?:v\/v|w\/v|w\/w)\b/gi, '[see PMRA label]')
+    .replace(/(?:Maximum\s+Safe\s+Rate|Application\s+Rate|Use\s+Rate|Rate)\s*\([^)]*(?:per\s+acre|\/ac|\/ha|g\s*a\.?[ei]\.?)[^)]*\)/gi, 'Rate [see PMRA label]');
 }
 
 function searchChemFertCatalog(message, catalog, extCatalog = null) {
@@ -2094,17 +2099,17 @@ function searchChemFertCatalog(message, catalog, extCatalog = null) {
             p.cropTraitNote ? `CROP TRAIT: ${p.cropTraitNote}` : '',
             cropsStr ? `Registered Crops: ${cropsStr}` : '',
             targetsStr ? `Targets: ${targetsStr}` : '',
-            p.formulation ? `Formulation: ${cleanText(p.formulation, 220)}` : '',
+            p.formulation ? `Formulation: ${redactPmraRates(cleanText(p.formulation, 220))}` : '',
             p.staging ? `Staging: ${redactPmraRates(cleanText(p.staging, 260))}` : '',
             p.targetsNotes ? `Target Notes: ${redactPmraRates(cleanText(p.targetsNotes, 260))}` : '',
             p.tankMixes ? `Tank-Mixes: ${redactPmraRates(cleanText(p.tankMixes, 260))}` : '',
             (p.keyRestrictions && typeof p.keyRestrictions === 'object' && Object.keys(p.keyRestrictions).length)
-              ? `Key Restrictions: ${JSON.stringify(p.keyRestrictions)}` : '',
+              ? `Key Restrictions: ${redactPmraRates(JSON.stringify(p.keyRestrictions))}` : '',
             p.restrictions ? `Restrictions: ${redactPmraRates(cleanText(p.restrictions, 260))}` : '',
-            p.weatherNotes ? `Weather Notes: ${cleanText(p.weatherNotes, 200)}` : '',
-            p.sprayerCleaning ? `Sprayer Cleaning: ${cleanText(p.sprayerCleaning, 160)}` : '',
-            p.hazardRating ? `Hazard: ${cleanText(p.hazardRating, 140)}` : '',
-            p.environmentalHazards ? `Environmental: ${cleanText(p.environmentalHazards, 160)}` : '',
+            p.weatherNotes ? `Weather Notes: ${redactPmraRates(cleanText(p.weatherNotes, 200))}` : '',
+            p.sprayerCleaning ? `Sprayer Cleaning: ${redactPmraRates(cleanText(p.sprayerCleaning, 160))}` : '',
+            p.hazardRating ? `Hazard: ${redactPmraRates(cleanText(p.hazardRating, 140))}` : '',
+            p.environmentalHazards ? `Environmental: ${redactPmraRates(cleanText(p.environmentalHazards, 160))}` : '',
           ].filter(Boolean);
           if (!p.staging && !p.restrictions && p.excerpt) {
             parts.push(`Details: ${redactPmraRates(cleanText(p.excerpt, 650))}`);
@@ -3738,7 +3743,8 @@ export async function onRequestPost(context) {
 
   // Detect application-rate / crop-protection queries (do NOT block — pass to Gemini with professional verification reminder & official citations)
   const isApplicationRateQuery = CHEMICAL_RATE_RE.test(message);
-  const LIVESTOCK_VET_RE = /\b(scours|brd|bovine respiratory|blackleg|anthrax|bvd|johne|footrot|ergot|polio|pem|sulphate|sulfate|vaccine|antibiotic|dosing|dosage|sick calf|sick cow|scouring|bloat|calving|lambing|vet|veterinar|parasite|wormer|ivermectin|barber pole)\b/i;
+  const isPesticideChemQuery = PESTICIDE_CHEM_QUERY_RE.test(message);
+  const LIVESTOCK_VET_RE = /\b(scours|brd|bovine respiratory|blackleg|anthrax|bvd|johne|footrot|ergot|polio|pem|sulphate|sulfate|vaccine|antibiotic|dosing|dosage|sick calf|sick cow|scouring|bloat|calving|lambing|vet|veterinar\w*|parasite|wormer|deworm\w*|ivermectin|barber pole|mastitis|pneumonia|pinkeye|fever|abscess|abortion|stillborn|ketosis|milk\s*fever|grass\s*tetany|mycotoxin|nitrate\w*|dehydrat\w*|oxytetracycline|penicillin|meloxicam|flunixin|draxxin)\b/i;
   const isLivestockVetQuery = LIVESTOCK_VET_RE.test(message);
 
   const farmCtx = sanitizeFarmContext(body.farmProfile, body.sharingPermissions);
@@ -4000,7 +4006,7 @@ export async function onRequestPost(context) {
         '- **Equipment Own vs. Custom / NPV:** `CRF = (Purchase − Salvage) × [r(1+r)^n ÷ ((1+r)^n − 1)] + Salvage × r`; `BE Units = Annual Fixed Cost ÷ (Custom Rate − Variable Cost/Unit)`; CRA CCA Classes 10/8/16.',
         '- **12-Month Cash Flow & Balance Sheet:** `Peak LOC = max(0, −min(Cumulative Cash))`; `Net Equity = Total Assets − Term Debt`; `Debt-to-Asset % = (Term Debt ÷ Total Assets) × 100`.',
         '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices (including full 5-year monthly StatCan farm-gate series for all 11 major SK crop & cattle commodities), weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, LIVE historical daily snow/rain/Growing Degree Days (GDD Base 5°C & 0°C) + 14-day future trends for ANY Saskatchewan or Prairie town via ERA5-Land & ECCC GEM, the full audited Saskatchewan Crop Protection catalog (1,076 unique / 1,085 entries: 390 primary 2026 SK Guide to Crop Protection + 695 extended commercial/adjuvant/stored-grain products, 64-herbicide Re-cropping Restrictions table & Rainfastness intervals pp. 70–74, plus Safe Seed-Placed Fertilizer Guidelines), the full audited **748-variety Saskatchewan seed catalog** (404 official **2026 SaskSeed Guide** + 344 commercial Prairie hybrids/forages/potatoes/corn/hemp/sunflowers), AND the verified Saskatchewan Pest & Crop Protection database.',
-        '- When asked about application rates (fertilizer blends, seeding rates, or crop protection), FIRST check the farmer\'s shared Farm Portfolio plots and report their exact saved rates if applicable. For crop-protection / chemical / spraying questions, provide helpful, structured Saskatchewan guidance (scouting thresholds, registered Canadian mode-of-action groups, typical published Canadian reference ranges where known, water-volume/timing/re-cropping/resistance watchouts, and genetic/cultural options from SaskSeed 2026), AND ALWAYS include a friendly, clear **Verify with a Professional** reminder noting that they should confirm exact rates, tank-mix directions, and field-specific decisions against the registered Health Canada PMRA product label and with a licensed Saskatchewan Professional Agrologist (P.Ag.) or qualified professional before applying.',
+        '- When asked about application rates (fertilizer blends, seeding rates, or crop protection), FIRST check the farmer\'s shared Farm Portfolio plots and report their exact saved rates if applicable. For crop-protection / chemical / spraying questions, provide helpful, structured Saskatchewan guidance (scouting thresholds, registered Canadian mode-of-action groups, timing/re-cropping/resistance watchouts, and genetic/cultural options from SaskSeed 2026). NEVER state, quote, or estimate numeric pesticide, herbicide, fungicide, insecticide, desiccant, or adjuvant application rates (mL/ac, L/ac, g/ac, g ae/ac, oz/ac, % v/v, or spray water volumes); always direct the farmer to the official registered Health Canada PMRA product label. ALWAYS include a friendly, clear **Verify with a Professional** reminder noting that they should confirm exact rates, tank-mix directions, and field-specific decisions against the registered Health Canada PMRA product label and with a licensed Saskatchewan Professional Agrologist (P.Ag.) or qualified professional before applying.',
         '- You operate on multi-enterprise **Saskatchewan Farm Portfolios** combining multiple crop plots, livestock & cattle enterprises (cow-calf, backgrounding, feedlot), and off-farm income streams (salary, custom work, oil/gas surface lease, land rent received, pension/investment). Reference every active enterprise specifically in cash-flow, risk, and break-even analysis.',
         '- When the farmer shares per-plot field data (crop, acres, fertilizer blend % or N-P-K-S rates), reference each field by its plain name in your reasoning and fertilizer/break-even advice.',
         '- Use clean Markdown: natural section flow (short ### headings only when genuinely helpful — never a robotic "Bottom Line" header), crisp bullet points, Markdown tables, `baler-chart` graphs when visual comparison helps, bold numbers, and clear arithmetic.',
@@ -4179,11 +4185,13 @@ export async function onRequestPost(context) {
           let webCitations = [];
           let sentThinkingStatus = false;
 
-          const gemStream = await openGeminiStream(env, systemPrompt, history, userPrompt, {
-            thorough,
-            webSearch,
-            attachments,
-          });
+          const gemStream = isPesticideChemQuery
+            ? null
+            : await openGeminiStream(env, systemPrompt, history, userPrompt, {
+                thorough,
+                webSearch,
+                attachments,
+              });
 
           if (gemStream && gemStream.response && gemStream.response.body) {
             providerUsed = gemStream.provider;
@@ -4257,6 +4265,9 @@ export async function onRequestPost(context) {
                 fullText = `I queued your Farm Portfolio update (**${proposedProfileUpdate.summary}**). Please review the change below and click **Confirm & Save** to apply it (or **Cancel** to keep your current values).\n\n${fullText}`;
               }
             }
+            if (isPesticideChemQuery) {
+              fullText = redactPmraRates(fullText);
+            }
             controller.enqueue(sseFrame('meta', {
               conversationId,
               retrievedAt,
@@ -4274,7 +4285,7 @@ export async function onRequestPost(context) {
             modelLabel = gemStream.labelFor(webUsed);
           }
           const finalPayload = await persistAndBuildFinalPayload(
-            fullText.trim(),
+            isPesticideChemQuery ? redactPmraRates(fullText.trim()) : fullText.trim(),
             providerUsed,
             modelLabel,
             webCitations,
@@ -4283,8 +4294,9 @@ export async function onRequestPost(context) {
           controller.enqueue(sseFrame('done', finalPayload));
         } catch (err) {
           const fallbackAnswer = buildDeterministicResponse(message, farmCtx, chunks, toolRun, retrievedAt, userName);
-          const finalPayload = await persistAndBuildFinalPayload(fallbackAnswer, 'deterministic_grounded_rag', 'Baler AI', [], false);
-          controller.enqueue(sseFrame('chunk', { text: fallbackAnswer }));
+          const safeFallback = isPesticideChemQuery ? redactPmraRates(fallbackAnswer) : fallbackAnswer;
+          const finalPayload = await persistAndBuildFinalPayload(safeFallback, 'deterministic_grounded_rag', 'Baler AI', [], false);
+          controller.enqueue(sseFrame('chunk', { text: safeFallback }));
           controller.enqueue(sseFrame('done', finalPayload));
         } finally {
           controller.close();
@@ -4326,6 +4338,10 @@ export async function onRequestPost(context) {
     if (proposedProfileUpdate) {
       answerText = `I queued your Farm Portfolio update (**${proposedProfileUpdate.summary}**). Please review the change below and click **Confirm & Save** to apply it (or **Cancel** to keep your current values).\n\n${answerText}`;
     }
+  }
+
+  if (isPesticideChemQuery) {
+    answerText = redactPmraRates(answerText);
   }
 
   const finalPayload = await persistAndBuildFinalPayload(answerText, providerUsed, modelLabel, webCitations, webSearchUsed);

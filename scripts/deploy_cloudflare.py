@@ -53,6 +53,10 @@ ALLOW_DIRS = {
     "carryover",
     "varieties",
     "accessibility",
+    "terms",
+    "privacy",
+    "refunds",
+    "copyright",
 }
 
 SKIP_FILENAMES = {

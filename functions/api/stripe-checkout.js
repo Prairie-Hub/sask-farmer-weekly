@@ -88,6 +88,12 @@ export async function onRequestPost(context) {
     customer_update: { address: 'auto', name: 'auto' },
     tax_id_collection: { enabled: true },
     allow_promotion_codes: true,
+    consent_collection: { terms_of_service: 'required' },
+    custom_text: {
+      terms_of_service_acceptance: {
+        message: 'I agree to the [Terms of Use](https://balertwine.ca/terms/), [Privacy Policy](https://balertwine.ca/privacy/), and [Refund Policy](https://balertwine.ca/refunds/).',
+      },
+    },
     success_url: successUrl,
     cancel_url: cancelUrl,
     metadata: {

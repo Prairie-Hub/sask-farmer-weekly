@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baler-twine-cab-v1';
+const CACHE_NAME = 'baler-twine-cab-v2';
 
 const PRECACHE_URLS = [
   '/',
@@ -24,6 +24,13 @@ const NETWORK_FIRST_PATHS = new Set([
 
 const STATIC_EXT_RE = /\.(?:css|js|mjs|png|jpe?g|gif|svg|webp|ico|woff2?)$/i;
 const CATALOG_JSON_RE = /^\/data\/(?:sk_|saskseed_)[^/]+\.json$/i;
+
+function isCacheableResponse(response) {
+  if (!response || !response.ok || response.type !== 'basic') return false;
+  const cc = String(response.headers.get('Cache-Control') || '').toLowerCase();
+  if (cc.includes('no-store') || cc.includes('private')) return false;
+  return true;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -52,11 +59,29 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event && event.data && event.data.type === 'CLEAR_USER_CACHES') {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.keys().then((requests) =>
+          Promise.all(
+            requests
+              .filter((req) => {
+                try { return new URL(req.url).pathname.startsWith('/api/'); } catch (_) { return false; }
+              })
+              .map((req) => cache.delete(req))
+          )
+        )
+      ).catch(() => {})
+    );
+  }
+});
+
 async function networkFirst(request, offlineResponseFactory) {
   const cache = await caches.open(CACHE_NAME);
   try {
     const response = await fetch(request);
-    if (response && response.ok && response.type === 'basic') {
+    if (isCacheableResponse(response)) {
       cache.put(request, response.clone()).catch(() => {});
     }
     return response;
@@ -76,7 +101,7 @@ async function staleWhileRevalidate(request) {
 
   const networkPromise = fetch(request)
     .then((response) => {
-      if (response && response.ok && response.type === 'basic') {
+      if (isCacheableResponse(response)) {
         cache.put(request, response.clone()).catch(() => {});
       }
       return response;
@@ -112,19 +137,19 @@ self.addEventListener('fetch', (event) => {
 
   const pathname = url.pathname;
 
-  // GET /api/*: network-first with cache fallback or offline 503 JSON
+  // NEVER cache authenticated or dynamic /api/* responses in Cache Storage (PIPEDA Safeguards)
   if (pathname.startsWith('/api/')) {
     event.respondWith(
-      networkFirst(request, () =>
+      fetch(request).catch(() =>
         new Response(
           JSON.stringify({
             ok: false,
             offline: true,
-            error: 'Offline — showing cached view.'
+            error: 'Offline — live account data requires a connection.'
           }),
           {
             status: 503,
-            headers: { 'Content-Type': 'application/json' }
+            headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
           }
         )
       )

@@ -147,6 +147,8 @@ def fetch_fipi_sk() -> dict:
         "tableId": "18-10-0258-01",
         "sourceName": "Statistics Canada — Farm Input Price Index (Saskatchewan)",
         "sourceUrl": STATCAN_FIPI_SOURCE_URL,
+        "license": "Statistics Canada Open Licence",
+        "licenseUrl": "https://www.statcan.gc.ca/en/reference/licence",
         "basePeriod": "2012=100",
         "geography": "Saskatchewan",
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d"),

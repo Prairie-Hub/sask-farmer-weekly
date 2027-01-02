@@ -241,10 +241,10 @@
       "topic": "Canola Marketing",
       "focus": "Record Crush & PDQ Carry",
       "badge": "Scale Targets",
-      "action": "Layer $16.90–$17.15 Jul Targets",
+      "action": "Historical/Forward Bid Range: $16.90–$17.15 Jul",
       "tone": "success",
       "trigger": "Nov Crush 1.188 MMT · ICE Mar $787.50/t (Dec 31) · Jul PDQ $16.89–$17.25",
-      "why": "ICE Mar '27 ended 2026 up +$5.10/t with Jul '27 at $802.40/t while China extended the canola meal tariff suspension to Dec 31, 2028. Holiday CGC exports slowed to 19.5 kt (wk ended Dec 27). Keep GTC targets layered on spring/summer carry beating ~5.45% LOC carry.",
+      "why": "ICE Mar '27 ended 2026 up +$5.10/t with Jul '27 at $802.40/t while China extended the canola meal tariff suspension to Dec 31, 2028. Holiday CGC exports slowed to 19.5 kt (wk ended Dec 27). Compare reported spring/summer forward bids against ~5.45% LOC carry cost.",
       "sourceLabel": "StatCan Daily Dec 24",
       "sourceUrl": "https://www150.statcan.gc.ca/n1/daily-quotidien/261224/dq261224c-eng.htm"
     },
@@ -1208,7 +1208,7 @@
       "id": "th1",
       "day": "Thu",
       "category": "Year-End",
-      "title": "Dec 31 Deadline: File Tax Prepays, CCA Invoices & APP Check",
+      "title": "Dec 31 Deadline: File Tax Prepays, CCA Available-for-Use & APP Check",
       "detail": "Ensure all calendar-year farm expenses, input prepays, and 2026 equipment available-for-use status (ITA s. 13(26)–(27)) with your CPA.",
       "actionLabel": "SCIC Calendar",
       "actionUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
@@ -1243,7 +1243,7 @@
         "sourceTierTone": "success",
         "basisNote": "ICE Mar '27 settled $787.50/t (+$5.10/t Dec 31; May $796.70 +$6.10, Jul $802.40 +$7.60); China retains 14.9% seed / 100% oil tariffs while extending meal tariff suspension to Dec 31, 2028. Sep/Oct new-crop SK bids $15.43–$15.99/bu.",
         "officialRef": "StatCan Nov record 1.188 MMT crush (4.79 MMT YTD); AAFC Dec 18 ending stocks 1.707 MMT (-10% YoY); CGC holiday wk ended Dec 27 exports 19.5 kt & domestic use 141.8 kt.",
-        "advice": "Mar '27 finished 2026 firm at $787.50/t; scale sales into $16.95–$17.25/bu Jul targets.",
+        "advice": "Mar '27 finished 2026 firm at $787.50/t; reported Jul forward bid range $16.95–$17.25/bu.",
         "signal": "Scale Targets / Carry",
         "tone": "success",
         "sourceLabel": "PDQ / WP Dec 31",
@@ -1367,7 +1367,7 @@
       }
     ],
     "playbook": [
-      "Keep GTC target orders set as markets reopen post-New Year's (closed Fri Jan 1); ICE Mar '27 closed Dec 31 at $787.50/t (+$5.10/t; Jul $802.40 +$7.60/t) with Jul PDQ SK up to $17.25/bu.",
+      "Track elevator forward-bid sheets as markets reopen post-New Year's (closed Fri Jan 1); ICE Mar '27 closed Dec 31 at $787.50/t (+$5.10/t; Jul $802.40 +$7.60/t) with Jul PDQ SK up to $17.25/bu.",
       "At ~4.95% big-bank prime (5.45% Operating LOC), holding $16.36/bu canola costs ~$0.074/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Defer when PDQ carry exceeds carry cost or use 0% APP.",
       "Track official BoC CAD/USD (0.6947 / 1.4394 Dec 29 official; Dec 31 afternoon ~69.21¢) alongside record domestic crush pace (1.188 MMT Nov; 4.79 MMT YTD) when judging SK basis."
     ],

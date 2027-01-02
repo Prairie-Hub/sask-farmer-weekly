@@ -203,6 +203,8 @@ _BASE_CSS = """
       .card { padding:15px; }
       .kpis { grid-template-columns:1fr 1fr; }
     }
+.skip-link{position:absolute;left:-9999px;top:0;z-index:9999;background:#14532d;color:#fff;padding:10px 16px;font-weight:700;text-decoration:none;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;outline:2px solid #fbbf24}
 """
 
 
@@ -449,12 +451,13 @@ def _html_shell(
   <style>{_BASE_CSS}</style>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <div class="wrap">
     <header>
       <a class="brand" href="/"><span class="brand-mark">BT</span><span>Baler Twine · SK Farm Intelligence</span></a>
       <a class="btn btn-primary" href="{_esc(cta_href)}">{cta_label}</a>
     </header>
-    <main>
+    <main id="main-content">
 {body_html}
     </main>
     <footer>
@@ -462,7 +465,7 @@ def _html_shell(
         <strong>Informational Only:</strong> AI &amp; calculators can make mistakes. Not professional agronomic (SK P.Ag.), veterinary (SVMA), financial, tax (CPA), or legal advice. Confirm pesticide directions on official Health Canada PMRA labels and verify program rules directly with government agencies. Public federal datasets used under <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">OGL-Canada</a> / <a href="https://www.statcan.gc.ca/en/reference/licence" target="_blank" rel="noopener noreferrer">StatCan Open Licence</a>.
       </div>
       <span>&copy; 2026 Baler Twine · Saskatoon, Saskatchewan, Canada · Updated {_esc(lastmod)}</span>
-      <span><a href="/">Home</a> · <a href="/issues/">Issues</a> · <a href="/carryover/">Carryover</a> · <a href="/varieties/">Varieties</a> · <a href="/accessibility/">Accessibility</a> · <a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></span>
+      <span><a href="/">Home</a> · <a href="/issues/">Issues</a> · <a href="/carryover/">Carryover</a> · <a href="/varieties/">Varieties</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refunds/">Refunds</a> · <a href="/copyright/">Copyright</a> · <a href="/accessibility/">Accessibility</a> · <a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></span>
     </footer>
   </div>
 </body>
@@ -479,7 +482,7 @@ def _dataset_ld(name: str, desc: str, url: str, lastmod: str) -> dict:
         "dateModified": lastmod,
         "inLanguage": "en-CA",
         "isAccessibleForFree": True,
-        "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "license": "https://balertwine.ca/LICENSE",
         "creator": {"@type": "Organization", "name": "Baler Twine — Saskatchewan Farm Intelligence", "url": f"{SITE_URL}/"},
         "spatialCoverage": {"@type": "Place", "name": "Saskatchewan, Canada"},
     }
@@ -2029,6 +2032,138 @@ def build_all(site_dir: Path | None = None) -> list[str]:
         encoding="utf-8",
     )
     written.append("/accessibility/")
+
+    # 9b. Standalone Legal Pages (/terms/, /privacy/, /refunds/, /copyright/) — P1 #4
+    legal_pages = [
+        (
+            "terms",
+            "Terms of Use | Baler Twine",
+            "Terms of Use for Baler Twine (balertwine.ca) — Saskatchewan farm intelligence, calculators, and Baler AI.",
+            "Saskatchewan &amp; Canadian Law",
+            "Terms of Use",
+            "These Terms of Use govern your access to and use of Baler Twine (https://balertwine.ca/) and Baler AI. By using this site, you agree to these terms.",
+            """      <section class="card">
+        <h2>1. Operator &amp; Governing Law</h2>
+        <p style="margin:0;color:var(--muted);">Baler Twine is operated independently from Saskatoon, Saskatchewan, Canada (<strong>[Insert Registered Business Name &amp; Physical / PO Box Mailing Address]</strong>). Contact: <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>. These Terms are governed by the laws of the Province of Saskatchewan and the federal laws of Canada applicable therein.</p>
+      </section>
+      <section class="card">
+        <h2>2. Informational Only — No Professional Advice</h2>
+        <p style="margin:0;color:var(--muted);">All briefings, calculators, market observations, weather summaries, crop/livestock catalogs, and Baler AI responses are provided <strong>&ldquo;as is&rdquo; for general informational purposes only</strong>. Nothing on this site constitutes agronomic (SK <em>Agrologists Act, 1994</em> / P.Ag.), veterinary (SVMA / CFIA), commodity trading or futures advice (SK <em>Securities Act</em> / FCAA), tax/accounting (CPA), or legal advice. Always confirm pesticide directions on official Health Canada PMRA product labels and verify financial, tax, and program decisions with qualified licensed professionals.</p>
+      </section>
+      <section class="card">
+        <h2>3. Limitation of Liability &amp; Warranties</h2>
+        <p style="margin:0;color:var(--muted);">To the fullest extent permitted by Saskatchewan and Canadian law, Baler Twine and its operators disclaim all express or implied warranties (including merchantability, fitness for a particular purpose, and accuracy/completeness) and shall not be liable for any crop loss, yield shortfall, trading loss, penalty, or direct, indirect, incidental, or consequential damages arising from reliance on the site or its AI tools.</p>
+      </section>
+      <section class="card">
+        <h2>4. Acceptable Use &amp; Anti-Scraping</h2>
+        <p style="margin:0;color:var(--muted);">You agree not to scrape, mirror, automate bulk harvesting of, probe security controls on, or submit unlawful or defamatory content to Baler Twine. User-submitted price quotes require accuracy attestation and may be moderated or removed at any time.</p>
+      </section>""",
+        ),
+        (
+            "privacy",
+            "Privacy Policy | Baler Twine",
+            "PIPEDA Privacy Policy for Baler Twine (balertwine.ca): data collected, cross-border cloud processors, retention, erasure, and Privacy Officer contact.",
+            "PIPEDA Compliance &middot; Canada",
+            "Privacy Policy",
+            "This Privacy Policy explains how Baler Twine collects, uses, stores, protects, and deletes personal and farm-portfolio information under Canada&rsquo;s Personal Information Protection and Electronic Documents Act (PIPEDA).",
+            """      <section class="card">
+        <h2>1. Privacy Officer &amp; Contact</h2>
+        <p style="margin:0;color:var(--muted);">Privacy requests (access, JSON export, correction, withdrawal of consent, or permanent deletion) may be directed to our Privacy Officer at <a href="mailto:balertwineweekly@gmail.com"><strong>balertwineweekly@gmail.com</strong></a> (Saskatoon, Saskatchewan, Canada).</p>
+      </section>
+      <section class="card">
+        <h2>2. Data Collected &amp; Purpose</h2>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted);">
+          <li><strong>Account &amp; Communications:</strong> Email, optional name/town/soil zone/operation, optional phone/carrier for opt-in alerts, and separate consent flags for weekly briefings, price alerts, and agronomic alerts.</li>
+          <li><strong>Saved Farm Portfolios (Opt-In Cloud Sync):</strong> Plots, crops, grain bins, livestock herds, and optional financial sleeves stored privately per account. Sensitive financial AI sharing sleeves (<code>expenses</code>, <code>offFarm</code>, <code>balanceSheet</code>) default to <strong>off (opt-in)</strong>.</li>
+          <li><strong>Anonymous Telemetry:</strong> Aggregate topic counts and page/calculator usage (no PII stored in <code>logs:ai_learning</code>).</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>3. Cross-Border Cloud Processors (United States &amp; Global)</h2>
+        <p style="margin:0;color:var(--muted);">By using cloud-synced features, Ask Baler AI, OCR extraction, email delivery, or future billing, data may be processed on servers outside Canada (including the United States) by <strong>Cloudflare</strong> (hosting/KV), <strong>Google Gemini &amp; Google OAuth</strong> (AI responses, optional OCR, sign-in), <strong>Cloudflare Workers AI</strong>, <strong>Gmail/SMTP</strong> (opt-in email briefings), and <strong>Stripe</strong> (when paid plans are enabled). While outside Canada, data may be subject to lawful access under local laws.</p>
+      </section>
+      <section class="card">
+        <h2>4. Retention, Access, Erasure &amp; Breach Notification</h2>
+        <p style="margin:0;color:var(--muted);">Signed-in users can export their account/farm data as JSON or permanently delete all cloud records directly from Account &amp; Farm Portfolios (<code>DELETE</code> removes KV records including <code>farms:</code>, <code>scenarios:</code>, <code>conv:</code>, <code>farm_archive:</code>, <code>sub:</code>, <code>plan:</code>, and <code>docs_meta:</code>). Authenticated <code>/api/*</code> responses are never cached by the Service Worker, and signing out wipes local cached queues. In the event of a breach creating a real risk of significant harm (RROSH), we will notify affected individuals and the Office of the Privacy Commissioner of Canada (OPC) as required by PIPEDA Div. 1.1.</p>
+      </section>
+      <section class="card">
+        <h2>5. CASL Email &amp; Alert Controls</h2>
+        <p style="margin:0;color:var(--muted);">Weekly briefings, price target alerts, and agronomic weather/pest alerts use separate consent toggles. You may withdraw consent or unsubscribe at any time via your account settings or by emailing <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.</p>
+      </section>""",
+        ),
+        (
+            "refunds",
+            "Refund & Cancellation Policy | Baler Twine",
+            "Refund, cancellation, and GST/PST billing policy for Baler Twine (balertwine.ca).",
+            "Saskatchewan Consumer Protection",
+            "Refund, Cancellation &amp; Billing Policy",
+            "Baler Twine is currently <strong>free and open access</strong> with live paid billing disabled (<code>LIVE_PAYMENTS_ENABLED=false</code>). This policy applies when optional paid tiers are activated.",
+            """      <section class="card">
+        <h2>1. Current Status — Free Open Access</h2>
+        <p style="margin:0;color:var(--muted);">No credit card is required and no recurring charges are currently processed on balertwine.ca. Optional Pro/Business subscription tiers remain disabled until formally launched.</p>
+      </section>
+      <section class="card">
+        <h2>2. Future Subscriptions, Taxes &amp; Cancellation</h2>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted);">
+          <li><strong>Taxes:</strong> Applicable Canadian taxes (<strong>5% GST + 6% Saskatchewan PST</strong>, or provincial rate based on billing address) are calculated automatically at Stripe Checkout and added to displayed base prices.</li>
+          <li><strong>Self-Serve Cancellation:</strong> Cancel anytime via the Stripe Customer Portal; access continues through the end of the current paid billing period with no cancellation fee.</li>
+          <li><strong>Refunds &amp; Disputes:</strong> Refund requests within 14 days of initial charge or billing errors can be emailed to <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>. Nothing in this policy limits statutory rights under <em>The Consumer Protection and Business Practices Act</em> (Saskatchewan).</li>
+        </ul>
+      </section>""",
+        ),
+        (
+            "copyright",
+            "Copyright, Open Data & Notice-and-Notice Policy | Baler Twine",
+            "Copyright ownership, Notice-and-Notice takedown contact, OGL-Canada & StatCan Open Licence attribution, and nominative trademark notice.",
+            "Canadian Copyright Act &middot; Open Data",
+            "Copyright, Open Data &amp; Notice-and-Notice Policy",
+            "Intellectual property, third-party open-data licensing, nominative trademark notice, and copyright takedown contact for Baler Twine (balertwine.ca).",
+            """      <section class="card">
+        <h2>1. Proprietary Rights &amp; Site License</h2>
+        <p style="margin:0;color:var(--muted);">Original software, economics engines, layouts, editorial commentary, and compilations on Baler Twine are protected by copyright (&copy; 2026 Baler Twine — All Rights Reserved; see <a href="/LICENSE">/LICENSE</a>). Unauthorized copying, mirroring, scraping, or commercial redistribution is prohibited. Third-party and Crown factual datasets remain governed by their respective source licences.</p>
+      </section>
+      <section class="card">
+        <h2>2. Open Government &amp; Third-Party Attribution</h2>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted);">
+          <li><strong>Open Government Licence &mdash; Canada v2.0:</strong> Used for ECCC MSC GeoMet weather, Natural Resources Canada CBMT basemaps, and federal agricultural datasets (<a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">licence text</a>). Derived forecasts and calculators are independent adaptations and are <strong>not endorsed by the Government of Canada</strong>.</li>
+          <li><strong>Statistics Canada Open Licence:</strong> Used for Table 32-10-0077-01 (farm product prices), Table 18-10-0258-01 (FIPI), and Table 18-10-0004-01 (CPI) (<a href="https://www.statcan.gc.ca/en/reference/licence" target="_blank" rel="noopener noreferrer">licence text</a>).</li>
+          <li><strong>Map &amp; Fallback Weather Credits:</strong> OpenStreetMap fallback tiles &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>; RainViewer radar fallback &copy; <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>; Open-Meteo fallback weather data under CC BY 4.0.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>3. Nominative Trademark Notice</h2>
+        <p style="margin:0;color:var(--muted);">All third-party brand names, product names, and trademarks referenced for identification (including John Deere, Case IH, New Holland, CLAAS, InVigor, LibertyLink, TruFlex, Roundup Ready, Clearfield, Optimum GLY) belong to their respective owners and imply no affiliation, sponsorship, or endorsement.</p>
+      </section>
+      <section class="card">
+        <h2>4. Notice-and-Notice / Takedown Contact</h2>
+        <p style="margin:0;color:var(--muted);">If you believe any material hosted on balertwine.ca infringes your copyright or contains an inaccurate third-party listing, send a notice under Canada&rsquo;s <em>Copyright Act</em> (ss. 41.25&ndash;41.26) identifying the work and exact URL to <a href="mailto:balertwineweekly@gmail.com"><strong>balertwineweekly@gmail.com</strong></a> for prompt review and removal or correction.</p>
+      </section>""",
+        ),
+    ]
+    for slug, l_title, l_desc, l_eyebrow, l_h1, l_lead, l_sections in legal_pages:
+        l_url = f"{SITE_URL}/{slug}/"
+        l_body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / {_esc(l_h1)}</nav>
+      <span class="eyebrow">{l_eyebrow}</span>
+      <h1>{l_h1} &mdash; Baler Twine</h1>
+      <p class="lead">{l_lead}</p>
+{l_sections}
+      <p style="font-size:.8rem;color:var(--muted);margin-top:8px;">Last updated: {_esc(metrics["lastmod"])} &middot; Independent technical compliance pages (not formal legal advice).</p>"""
+        l_target = root / slug / "index.html"
+        l_target.parent.mkdir(parents=True, exist_ok=True)
+        l_target.write_text(
+            _html_shell(
+                title=l_title,
+                desc=l_desc,
+                canonical=l_url,
+                body_html=l_body,
+                ld_graph=[_breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), (l_h1, l_url)])],
+                lastmod=metrics["lastmod"],
+                cta_href="/#summary",
+                cta_label="Open Live Dashboard →",
+            ),
+            encoding="utf-8",
+        )
+        written.append(f"/{slug}/")
 
     # 10. RSS feed
     rss_path = root / "rss.xml"

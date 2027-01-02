@@ -334,7 +334,7 @@ function computeFairPriceGauge({ category, productName, priceCad, unit }, fxAdju
   const basePrice = Number(seededMatch.priceCad);
   let benchmarkCad = basePrice;
   const communitySampleSize = communityMatches.length;
-  if (communitySampleSize > 0) {
+  if (communitySampleSize >= 5) {
     const commAvg = communityMatches.reduce((s, q) => s + Number(q.priceCad), 0) / communitySampleSize;
     // Lightly blend approved community quotes while keeping seeded FX benchmark as anchor
     const commWeight = Math.min(0.4, communitySampleSize * 0.1);
@@ -351,11 +351,14 @@ function computeFairPriceGauge({ category, productName, priceCad, unit }, fxAdju
   const absPct = Math.abs(deltaPct).toFixed(1);
   const absDelta = Math.abs(deltaCad).toFixed(benchmarkCad < 20 ? 2 : 0);
   const unitLabel = cleanStr(unit || seededMatch.unit || 'CAD', 32);
+  const refPhrase = seededMatch.verificationTier === 'estimated_index'
+    ? `estimated FX-converted U.S. DTN retail reference of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}; excludes local SK freight, rebates & terms — not a verified SK dealer price index)`
+    : `estimated SK reference of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}; indicative only — excludes local freight, rebates & terms)`;
   const summaryText = verdict === 'below_benchmark'
-    ? `Your quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${unitLabel}) is ${absPct}% ($${absDelta}) below the SK benchmark of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}).`
+    ? `Your quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${unitLabel}) is ${absPct}% ($${absDelta}) below the ${refPhrase}.`
     : (verdict === 'above_benchmark'
-        ? `Your quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${unitLabel}) is ${absPct}% ($${absDelta}) above the SK benchmark of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}).`
-        : `Your quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${unitLabel}) is within ±5% of the SK benchmark of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}).`);
+        ? `Your quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${unitLabel}) is ${absPct}% ($${absDelta}) above the ${refPhrase}.`
+        : `Your quote ($${priceCad.toFixed(benchmarkCad < 20 ? 2 : 0)} ${unitLabel}) is within ±5% of the ${refPhrase}.`);
 
   return {
     benchmarkCad,
@@ -384,9 +387,14 @@ export async function onRequestGet(context) {
   const fxAdjustedSeeded = getFxAdjustedSeeded(liveFx);
 
   // Strictly preserve verificationTier — user quotes are NEVER upgraded to verified_supplier automatically
+  // Mask supplierName unless invoice-verified to reduce trade-libel/defamation exposure
   const publicUserQuotes = userQuotes
     .filter((q) => q && q.moderationStatus === 'approved')
-    .map(({ submittedBy, ...pub }) => pub);
+    .map(({ submittedBy, ...pub }) => (
+      pub.verificationTier === 'verified_supplier'
+        ? pub
+        : { ...pub, supplierName: 'Local SK Retailer (Unverified)', sourceName: 'Farmer-Shared Quote (Unverified)' }
+    ));
   const combined = [
     ...fxAdjustedSeeded,
     ...publicUserQuotes,

@@ -254,10 +254,10 @@
         "topic": "Canola Marketing",
         "focus": "Record Crush & PDQ Carry",
         "badge": "Scale Targets",
-        "action": "Layer $16.90–$17.15 Jul Targets",
+        "action": "Historical/Forward Bid Range: $16.90–$17.15 Jul",
         "tone": "success",
         "trigger": "Nov Crush 1.188 MMT · ICE Mar $787.50/t (Dec 31) · Jul PDQ $16.89–$17.25",
-        "why": "ICE Mar '27 ended 2026 up +$5.10/t with Jul '27 at $802.40/t while China extended the canola meal tariff suspension to Dec 31, 2028. Holiday CGC exports slowed to 19.5 kt (wk ended Dec 27). Keep GTC targets layered on spring/summer carry beating ~5.45% LOC carry.",
+        "why": "ICE Mar '27 ended 2026 up +$5.10/t with Jul '27 at $802.40/t while China extended the canola meal tariff suspension to Dec 31, 2028. Holiday CGC exports slowed to 19.5 kt (wk ended Dec 27). Compare reported spring/summer forward bids against ~5.45% LOC carry cost.",
         "sourceLabel": "StatCan Daily Dec 24",
         "sourceUrl": "https://www150.statcan.gc.ca/n1/daily-quotidien/261224/dq261224c-eng.htm"
       },
@@ -1221,7 +1221,7 @@
         "id": "th1",
         "day": "Thu",
         "category": "Year-End",
-        "title": "Dec 31 Deadline: File Tax Prepays, CCA Invoices & APP Check",
+        "title": "Dec 31 Deadline: File Tax Prepays, CCA Available-for-Use & APP Check",
         "detail": "Ensure all calendar-year farm expenses, input prepays, and 2026 equipment available-for-use status (ITA s. 13(26)–(27)) with your CPA.",
         "actionLabel": "SCIC Calendar",
         "actionUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
@@ -1256,7 +1256,7 @@
           "sourceTierTone": "success",
           "basisNote": "ICE Mar '27 settled $787.50/t (+$5.10/t Dec 31; May $796.70 +$6.10, Jul $802.40 +$7.60); China retains 14.9% seed / 100% oil tariffs while extending meal tariff suspension to Dec 31, 2028. Sep/Oct new-crop SK bids $15.43–$15.99/bu.",
           "officialRef": "StatCan Nov record 1.188 MMT crush (4.79 MMT YTD); AAFC Dec 18 ending stocks 1.707 MMT (-10% YoY); CGC holiday wk ended Dec 27 exports 19.5 kt & domestic use 141.8 kt.",
-          "advice": "Mar '27 finished 2026 firm at $787.50/t; scale sales into $16.95–$17.25/bu Jul targets.",
+          "advice": "Mar '27 finished 2026 firm at $787.50/t; reported Jul forward bid range $16.95–$17.25/bu.",
           "signal": "Scale Targets / Carry",
           "tone": "success",
           "sourceLabel": "PDQ / WP Dec 31",
@@ -1380,7 +1380,7 @@
         }
       ],
       "playbook": [
-        "Keep GTC target orders set as markets reopen post-New Year's (closed Fri Jan 1); ICE Mar '27 closed Dec 31 at $787.50/t (+$5.10/t; Jul $802.40 +$7.60/t) with Jul PDQ SK up to $17.25/bu.",
+        "Track elevator forward-bid sheets as markets reopen post-New Year's (closed Fri Jan 1); ICE Mar '27 closed Dec 31 at $787.50/t (+$5.10/t; Jul $802.40 +$7.60/t) with Jul PDQ SK up to $17.25/bu.",
         "At ~4.95% big-bank prime (5.45% Operating LOC), holding $16.36/bu canola costs ~$0.074/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Defer when PDQ carry exceeds carry cost or use 0% APP.",
         "Track official BoC CAD/USD (0.6947 / 1.4394 Dec 29 official; Dec 31 afternoon ~69.21¢) alongside record domestic crush pace (1.188 MMT Nov; 4.79 MMT YTD) when judging SK basis."
       ],
@@ -3445,23 +3445,23 @@
     pinPane.style.zIndex = 470;
     pinPane.style.pointerEvents = 'none';
 
-    const esriSatTiles = window.L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    const nrcanBaseTiles = window.L.tileLayer(
+      'https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}',
       {
-        maxZoom: 18,
-        attribution: 'Imagery &copy; Esri'
+        maxZoom: 15,
+        attribution: 'Map &copy; <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Natural Resources Canada (OGL-Canada)</a>'
       }
     ).addTo(skMap);
 
-    let streetFallbackAdded = false;
-    esriSatTiles.on('tileerror', () => {
-      if (streetFallbackAdded || !skMap) return;
-      streetFallbackAdded = true;
+    let osmFallbackAdded = false;
+    nrcanBaseTiles.on('tileerror', () => {
+      if (osmFallbackAdded || !skMap) return;
+      osmFallbackAdded = true;
       window.L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         {
           maxZoom: 18,
-          attribution: 'Tiles &copy; Esri'
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
         }
       ).addTo(skMap);
     });
@@ -6199,7 +6199,7 @@
             <div class="aw-hero-icon">${weatherIconSvg(model.icon, 48)}</div>
             <div class="aw-hero-temp">${fmtShortT(model.currentTemp)}</div>
             <div class="aw-hero-realfeel">
-              <span class="aw-realfeel-badge">RealFeel&reg; ${fmtT(model.realFeel)}</span>
+              <span class="aw-realfeel-badge">Feels Like ${fmtT(model.realFeel)}</span>
               <span class="aw-hero-cond">${escHtml(model.condition)}</span>
             </div>
           </div>
@@ -6508,6 +6508,55 @@
     if (liveWeatherPending[hub.key]) return liveWeatherPending[hub.key];
     const req = (async () => {
     try {
+      const fallback = buildWeeklyForecastModel(hub.key, ed);
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const monNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      // 1. Primary commercial-safe source: ECCC MSC GeoMet OGC API (OGL-Canada v2.0)
+      try {
+        const bbox = `${(hub.lon - 0.8).toFixed(2)},${(hub.lat - 0.8).toFixed(2)},${(hub.lon + 0.8).toFixed(2)},${(hub.lat + 0.8).toFixed(2)}`;
+        const ecccUrl = `https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&lang=en&limit=1&bbox=${bbox}`;
+        const ecccRes = await fetch(ecccUrl, { cache: 'no-store' });
+        if (ecccRes.ok) {
+          const ecccData = await ecccRes.json();
+          const feat = ecccData && Array.isArray(ecccData.features) ? ecccData.features[0] : null;
+          const props = feat && feat.properties;
+          const cc = props && props.currentConditions;
+          if (cc && cc.temperature && cc.temperature.value && cc.temperature.value.en != null) {
+            const curT = Math.round(Number(cc.temperature.value.en));
+            const wcRaw = cc.windChill && cc.windChill.value ? cc.windChill.value.en : null;
+            const feelsLike = wcRaw != null ? Math.round(Number(wcRaw)) : curT;
+            const windSpd = cc.wind && cc.wind.speed && cc.wind.speed.value ? Math.round(Number(cc.wind.speed.value.en)) : 18;
+            const gustRaw = cc.wind && cc.wind.gust && cc.wind.gust.value ? cc.wind.gust.value.en : null;
+            const windGst = gustRaw != null ? Math.round(Number(gustRaw)) : windSpd + 8;
+            const rh = cc.relativeHumidity && cc.relativeHumidity.value ? Math.round(Number(cc.relativeHumidity.value.en)) : 72;
+            const condTxt = (cc.condition && cc.condition.en) || (props.forecastGroup?.forecasts?.[0]?.abbreviatedForecast?.textSummary?.en) || fallback.condition;
+            const stnName = (props.name && props.name.en) || hub.town;
+            const ecccModel = {
+              ...fallback,
+              isLive: true,
+              sourceTag: `ECCC ${stnName} · OGL-Canada`,
+              updatedLabel: `Live ECCC Station (${stnName}) · Humidity ${rh}% · OGL-Canada v2.0`,
+              currentTemp: curT,
+              realFeel: feelsLike,
+              condition: String(condTxt),
+              windText: `${windSpd} km/h`,
+              windSub: `Gusts up to ${windGst} km/h`,
+              precipSub: `Humidity ${rh}% · ECCC MSC GeoMet`,
+            };
+            liveWeatherCache[hub.key] = { fetchedAt: Date.now(), model: ecccModel };
+            if (resolveWeatherStationKey(activeWeatherHub) === hub.key) {
+              renderWeatherForecastHub(ecccModel);
+              renderWeatherRegionsGrid(ed);
+            }
+            return;
+          }
+        }
+      } catch (_) {
+        // Fall through to Open-Meteo fallback
+      }
+
+      // 2. Fallback: Open-Meteo (CC BY 4.0)
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${hub.lat}&longitude=${hub.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=America%2FRegina&forecast_days=7`;
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) return;
@@ -6515,10 +6564,6 @@
       if (!data || !data.current || !data.daily || !Array.isArray(data.daily.time)) return;
 
       const curWmo = mapWmoCode(data.current.weather_code);
-      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      const monNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const fallback = buildWeeklyForecastModel(hub.key, ed);
-
       const liveDays = data.daily.time.slice(0, 7).map((iso, i) => {
         const [y, m, d] = iso.split('-').map((n) => parseInt(n, 10));
         const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
@@ -6548,8 +6593,8 @@
       const liveModel = {
         ...fallback,
         isLive: true,
-        sourceTag: `Live ${hub.town} · ${nowTime} CST`,
-        updatedLabel: `Live Station (${nowTime} SK CST) · Humidity ${rh}%`,
+        sourceTag: `Open-Meteo ${hub.town} · ${nowTime} CST`,
+        updatedLabel: `Weather data by Open-Meteo.com (CC BY 4.0) · ${nowTime} SK CST · RH ${rh}%`,
         currentTemp: Math.round(data.current.temperature_2m),
         realFeel: Math.round(data.current.apparent_temperature),
         condition: curWmo.label,
@@ -6557,7 +6602,7 @@
         windText: `${windSpd} km/h`,
         windSub: `Gusts up to ${windGst} km/h`,
         precipPct: liveDays[0]?.precipPct ?? curWmo.precipHint,
-        precipSub: `Humidity ${rh}% · 7-day live`,
+        precipSub: `Humidity ${rh}% · Open-Meteo (CC BY 4.0)`,
         highToday: liveDays[0]?.high ?? fallback.highToday,
         lowToday: liveDays[0]?.low ?? fallback.lowToday,
         days: liveDays
@@ -7650,8 +7695,8 @@
 
     if (titleEl) {
       titleEl.textContent = (!isCattle && marketsAdviceShowAll)
-        ? 'All Saskatchewan Crops — Price Advice & Marketing Playbook'
-        : `${meta.name} — Price Advice & Marketing Playbook`;
+        ? 'All Saskatchewan Crops — Market Context & Considerations'
+        : `${meta.name} — Market Context & Considerations`;
     }
     if (subEl) {
       subEl.textContent = isCattle
@@ -8736,6 +8781,7 @@
     const phoneInput = document.getElementById('sub-phone');
     const carrierSelect = document.getElementById('sub-carrier');
     const priceAlertsInput = document.getElementById('sub-price-alerts');
+    const agroAlertsInput = document.getElementById('sub-agro-alerts');
     const consentInput = document.getElementById('sub-consent');
     const joinFields = document.getElementById('sub-join-fields');
     const submitBtn = document.getElementById('sub-submit-btn');
@@ -8752,6 +8798,7 @@
     const memberPhoneInput = document.getElementById('sub-member-phone');
     const memberCarrierSelect = document.getElementById('sub-member-carrier');
     const memberPriceAlertsInput = document.getElementById('sub-member-price-alerts');
+    const memberAgroAlertsInput = document.getElementById('sub-member-agro-alerts');
     const prefsForm = document.getElementById('sub-prefs-form');
     const memberFeedback = document.getElementById('sub-member-feedback');
     const signOutBtn = document.getElementById('sub-signout-btn');
@@ -8983,6 +9030,7 @@
         if (memberPhoneInput) memberPhoneInput.value = currentMember.phone || '';
         if (memberCarrierSelect) memberCarrierSelect.value = currentMember.smsCarrier || 'none';
         if (memberPriceAlertsInput) memberPriceAlertsInput.checked = Boolean(currentMember.priceAlertsOptIn);
+        if (memberAgroAlertsInput) memberAgroAlertsInput.checked = Boolean(currentMember.agroAlertsOptIn);
         if (memberBadge) {
           const isActive = currentMember.status !== 'unsubscribed';
           memberBadge.textContent = isActive ? 'Subscribed · Weekly Email Active' : 'Paused · Unsubscribed';
@@ -9094,6 +9142,7 @@
         phone,
         smsCarrier,
         priceAlertsOptIn,
+        agroAlertsOptIn,
         consent,
         signupSource,
         feedbackEl,
@@ -9145,6 +9194,7 @@
               phone: phone || '',
               smsCarrier: smsCarrier || 'none',
               priceAlertsOptIn: Boolean(priceAlertsOptIn),
+              agroAlertsOptIn: Boolean(agroAlertsOptIn),
               signupSource,
               referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
               consent: true,
@@ -9245,6 +9295,7 @@
         phone: phoneInput ? phoneInput.value.trim() : '',
         smsCarrier: carrierSelect ? carrierSelect.value : 'none',
         priceAlertsOptIn: priceAlertsInput ? priceAlertsInput.checked : false,
+        agroAlertsOptIn: agroAlertsInput ? agroAlertsInput.checked : false,
         consent: consentInput ? consentInput.checked : true,
         signupSource: 'tab',
         feedbackEl: feedback,
@@ -9346,6 +9397,7 @@
               phone: memberPhoneInput ? memberPhoneInput.value.trim() : '',
               smsCarrier: memberCarrierSelect ? memberCarrierSelect.value : 'none',
               priceAlertsOptIn: memberPriceAlertsInput ? memberPriceAlertsInput.checked : false,
+              agroAlertsOptIn: memberAgroAlertsInput ? memberAgroAlertsInput.checked : false,
               authMethod: currentMember.authMethod || 'gmail',
               updateOnly: true,
               referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
@@ -9392,6 +9444,9 @@
           fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
           if (window.BalerCabOffline && typeof window.BalerCabOffline.clear === 'function') {
             window.BalerCabOffline.clear();
+          }
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_USER_CACHES' });
           }
           localStorage.removeItem('bt_grain_contracts_v1');
           localStorage.removeItem('bt_bin_probe_log_v1');
@@ -9533,7 +9588,7 @@
     const queue = [];
     let flushTimer = null;
 
-    const ADMIN_TRACK_IGNORE = new Set(['ruwindafdo@gmail.com', 'ruwindfdo@gmail.com', 'balertwineweekly@gmail.com']);
+    const ADMIN_TRACK_IGNORE = new Set(['ruwindafdo@gmail.com', 'balertwineweekly@gmail.com']);
     const ADMIN_DEV_KEY = 'bt_admin_device_v1';
 
     function getSignedInEmail() {
@@ -10056,19 +10111,22 @@
     function applyBasemap(dark) {
       isDarkBasemap = dark;
       if (stageEl) stageEl.classList.toggle('is-light-basemap', !dark);
-      if (themeBtn) themeBtn.textContent = dark ? 'Streets' : 'Satellite';
+      if (themeBtn) themeBtn.textContent = dark ? 'OSM Streets' : 'NRCan Map';
       if (!radarMap) return;
       if (baseLayer) radarMap.removeLayer(baseLayer);
       if (labelLayer) radarMap.removeLayer(labelLayer);
 
-      // Zero-API-key full-geography basemaps: Crystal-clear Esri World_Imagery Satellite (default) & Esri World_Street_Map
+      // Commercial-safe OGL-Canada & OpenStreetMap basemaps (no Esri ArcGIS endpoints)
       const primaryUrl = dark
-        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+        ? 'https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}'
+        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+      const primaryAttr = dark
+        ? 'Map &copy; <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Natural Resources Canada (OGL-Canada v2.0)</a>'
+        : '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
 
       let switchedToFallback = false;
       baseLayer = window.L.tileLayer(primaryUrl, {
-        attribution: 'Imagery &copy; Esri',
+        attribution: primaryAttr,
         maxZoom: 12,
         opacity: 1,
         zIndex: 1,
@@ -10086,16 +10144,12 @@
         }).addTo(radarMap);
       });
 
-      // Draw crisp boundaries, highways & town names ABOVE the radar layer in Satellite mode
+      // Draw NRCan OGL-Canada labels ABOVE the radar layer in NRCan mode
       if (dark) {
         labelLayer = window.L.layerGroup([
           window.L.tileLayer(
-            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
-            { maxZoom: 12, opacity: 0.72, zIndex: 11 }
-          ),
-          window.L.tileLayer(
-            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-            { maxZoom: 12, opacity: 0.95, zIndex: 12 }
+            'https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_TXT_3857/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 12, opacity: 0.92, zIndex: 12 }
           ),
         ]).addTo(radarMap);
       } else {
