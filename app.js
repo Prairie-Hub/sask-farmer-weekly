@@ -4138,7 +4138,7 @@
               <div>
                 <h3>CME Futures &amp; SCIC LPI Options &mdash; ${escHtml(meta.shortName)}</h3>
                 <div class="cred-meta">
-                  <span class="cred-tier tier-official">Government &amp; Exchange</span>
+                  <span class="cred-tier tier-commission">Industry &amp; Exchange Summary</span>
                   <span class="cred-date">As of ${escHtml(issueDate)}</span>
                   ${renderSourceLink(lpiUrl, 'SCIC LPI Connect')}
                   ${renderSourceLink(abpUrl, 'ABP / CME Feed')}
@@ -9684,6 +9684,11 @@
               smsCarrier: memberCarrierSelect ? memberCarrierSelect.value : 'none',
               priceAlertsOptIn: memberPriceAlertsInput ? memberPriceAlertsInput.checked : false,
               agroAlertsOptIn: memberAgroAlertsInput ? memberAgroAlertsInput.checked : false,
+              smsConsent: Boolean(
+                memberPhoneInput && memberPhoneInput.value.trim() &&
+                memberCarrierSelect && memberCarrierSelect.value !== 'none' &&
+                ((memberPriceAlertsInput && memberPriceAlertsInput.checked) || (memberAgroAlertsInput && memberAgroAlertsInput.checked))
+              ),
               authMethod: currentMember.authMethod || 'gmail',
               updateOnly: true,
               referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),

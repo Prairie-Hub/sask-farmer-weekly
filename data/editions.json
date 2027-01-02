@@ -1639,7 +1639,7 @@
           "label": "SCIC / Western LPI Coverage Index",
           "value": "Mar 22: Fed $288 / Feeder $436 SKMan · May 17: Fed $302 / Feeder $438 SKMan · Jun 14: Fed $306 · Sep 6: Feeder $444 SKMan",
           "asOf": "Dec 23, 2026",
-          "sourceTier": "Government / Crown",
+          "sourceTier": "Industry Benchmark",
           "sourceTierTone": "success",
           "sourceLabel": "LPI Index (ABP / SCIC)",
           "sourceUrl": "https://abpdaily.com/cattle-report/"
