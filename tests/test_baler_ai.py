@@ -1646,7 +1646,7 @@ class TestEquipmentNpvAndUnitsHarmonization(unittest.TestCase):
         globalThis.BalerEquipmentNPV = require('./assets/js/equipment_npv.js');
         let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
         // Strip ES module exports for a local sandbox check of pure helper functions
-        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        src = src.replace(/^\s*import\s+['"][^'"]+['"]\s*;?\s*$/gm, '').replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
         const fn = new Function(src + '\nreturn { extractProfileUpdateProposal, runDeterministicTools };');
         const mod = fn();
         const ed0 = require('./data/editions.json')[0];
@@ -1782,7 +1782,7 @@ class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
         globalThis.BalerEquipmentNPV = require('./assets/js/equipment_npv.js');
         globalThis.BalerEconomics = require('./lib/economics.js');
         let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
-        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        src = src.replace(/^\s*import\s+['"][^'"]+['"]\s*;?\s*$/gm, '').replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
         const fn = new Function(src + '\nreturn { extractProfileUpdateProposal, runDeterministicTools };');
         const mod = fn();
         const ed0 = require('./data/editions.json')[0];
@@ -1896,7 +1896,7 @@ class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
         globalThis.BalerEquipmentNPV = require('./assets/js/equipment_npv.js');
         globalThis.BalerEconomics = require('./lib/economics.js');
         let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
-        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        src = src.replace(/^\s*import\s+['"][^'"]+['"]\s*;?\s*$/gm, '').replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
         const fn = new Function(src + '\nreturn { extractProfileUpdateProposal };');
         const mod = fn();
         const prop = mod.extractProfileUpdateProposal(
@@ -1946,7 +1946,7 @@ class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
           aiSharing: { inventory: true, crops: true, livestock: true },
         });
         let aSrc = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
-        aSrc = aSrc.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        aSrc = aSrc.replace(/^\s*import\s+['"][^'"]+['"]\s*;?\s*$/gm, '').replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
         const aiMod = new Function(aSrc + '\nreturn { sanitizeFarmContext };')();
         const ctx = aiMod.sanitizeFarmContext(sanitized, sanitized.aiSharing);
         const hiddenCtx = aiMod.sanitizeFarmContext(sanitized, { ...sanitized.aiSharing, inventory: false });
@@ -2398,7 +2398,7 @@ class TestFarmArchiveVault(unittest.TestCase):
         probe = r"""
         const fs = require('fs');
         let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
-        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        src = src.replace(/^\s*import\s+['"][^'"]+['"]\s*;?\s*$/gm, '').replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
         const mod = new Function(src + '\nreturn { extractArchiveUpdateProposal, sanitizeArchiveContext };')();
         const archiveCtx = mod.sanitizeArchiveContext({
           yearsCount: 1,
@@ -2431,7 +2431,7 @@ class TestFarmArchiveVault(unittest.TestCase):
         probe = r"""
         const fs = require('fs');
         let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
-        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        src = src.replace(/^\s*import\s+['"][^'"]+['"]\s*;?\s*$/gm, '').replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
         const mod = new Function(src + '\nreturn { sanitizeAiLatexReply, sanitizeHistory, extractProfileUpdateProposal, resolveProposalsWithHistory };')();
         const rawWithCard = [
           'Here is your **200-goat** breakdown ready for Prairie View Acres (soil pH < 6.5 is fine for forage):',
@@ -2553,7 +2553,7 @@ class TestFarmArchiveVault(unittest.TestCase):
         probe = r"""
         const fs = require('fs');
         let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
-        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        src = src.replace(/^\s*import\s+['"][^'"]+['"]\s*;?\s*$/gm, '').replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
         const mod = new Function(src + '\nreturn { extractProfileUpdateBlockFromReply, resolveProposalsWithHistory, sanitizeHistory };')();
 
         // 1. Stale deflection scrubbing
@@ -2709,7 +2709,7 @@ class TestFarmArchiveVault(unittest.TestCase):
         probe = r"""
         const fs = require('fs');
         let src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8');
-        src = src.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        src = src.replace(/^\s*import\s+['"][^'"]+['"]\s*;?\s*$/gm, '').replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
         const mod = new Function(src + '\nreturn { sanitizeAiLatexReply, extractChoicePromptFromReply };')();
         const raw = [
           '- Subtotal: $2 + 58 + 21 + 9 + 10 =$ 100 head',
@@ -3004,6 +3004,177 @@ console.log(JSON.stringify({
         self.assertTrue(data["authSess"]["authenticated"])
         self.assertEqual(data["authLoginRedir"]["status"], 302)
         self.assertTrue(data["authLoginRedir"]["loc"].endswith("/"))
+
+    def test_cookie_only_session_sync_across_all_accounts(self) -> None:
+        baler_js = (SITE_DIR / "lib" / "baler-ai.js").read_text(encoding="utf-8")
+        sync_start = baler_js.index("async function syncUserRemoteState()")
+        sync_end = baler_js.index("async function refreshLiveFarmProfile(")
+        sync_body = baler_js[sync_start:sync_end]
+        self.assertNotIn("if (!user.sessionToken", sync_body)
+        self.assertNotIn("isSessionTokenExpired(user.sessionToken)", sync_body)
+        for ep in ("/api/farms?email=", "/api/farm-archive?email=", "/api/ai-chat?email="):
+            self.assertIn(ep, sync_body)
+        self.assertGreaterEqual(sync_body.count("credentials: 'same-origin'"), 3)
+
+        worker_code = deploy_cloudflare._build_worker_js()
+        js_script = r"""
+import { pathToFileURL } from 'node:url';
+
+const [workerPath] = process.argv.slice(2);
+const mod = await import(pathToFileURL(workerPath).href);
+const worker = mod.default || mod;
+const kv = new Map();
+
+// Seed a legacy Google OAuth active account (profileCompleted unset, mirroring pre-CASL records)
+kv.set('sub:legacy.google@gmail.com', JSON.stringify({
+  email: 'legacy.google@gmail.com',
+  name: 'Legacy Producer',
+  googleSub: 'gsub_legacy_123',
+  verified: true,
+  town: '',
+  farmScale: '',
+  signupSource: 'google_popup',
+  soilZone: 'dark_brown',
+  operation: 'mixed',
+  region: 'central',
+  provider: 'google',
+  authMethod: 'google_oauth',
+  passwordSalt: null,
+  passwordHash: null,
+  status: 'active',
+  subscribedAt: '2026-12-26T09:32:40.060Z',
+  lastLoginAt: '2026-12-26T09:32:40.060Z',
+  updatedAt: '2026-12-26T09:32:40.060Z',
+  unsubscribeToken: 'tok_legacy_123',
+}));
+
+const env = {
+  SESSION_SECRET: 'cookie-only-regression-secret-2027-balertwine',
+  SUBSCRIBERS_KV: {
+    async get(k) { return kv.has(k) ? kv.get(k) : null; },
+    async put(k, v) { kv.set(k, String(v)); },
+    async delete(k) { kv.delete(k); },
+  },
+  ASSETS: {
+    async fetch() { return new Response('ok', { status: 200 }); },
+  },
+};
+
+async function hit(p, opts = {}) {
+  const res = await worker.fetch(new Request('https://balertwine.ca' + p, opts), env, { waitUntil() {} });
+  const text = await res.text();
+  return { status: res.status, headers: Object.fromEntries(res.headers.entries()), text };
+}
+
+function cookiePair(res) {
+  return (res.headers['set-cookie'] || '').split(';')[0];
+}
+
+// 1. Email + password account (cookie-only, NO X-Baler-Session header)
+const subRes = await hit('/api/subscribe', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    email: 'acct.cookie@saskfarm.ca',
+    password: 'StrongPassword99!',
+    authMethod: 'account',
+    newsletterOptIn: false,
+    consent: false,
+    soilZone: 'brown',
+    operation: 'grain',
+    profileCompleted: true,
+    signupSource: 'gate',
+  }),
+});
+const loginRes = await hit('/api/login', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'acct.cookie@saskfarm.ca', password: 'StrongPassword99!' }),
+});
+const acctCookie = cookiePair(loginRes);
+const acctSess = await hit('/api/session', { headers: { Cookie: acctCookie } });
+const acctFarmsGet = await hit('/api/farms?email=acct.cookie%40saskfarm.ca', { headers: { Cookie: acctCookie } });
+const acctFarmsPost = await hit('/api/farms', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Cookie: acctCookie },
+  body: JSON.stringify({
+    action: 'save_farm',
+    email: 'acct.cookie@saskfarm.ca',
+    farm: { id: 'farm_c1', farmName: 'Cookie Farm', location: 'Rosetown', soilZone: 'dark_brown', isCustom: true, plots: [] },
+  }),
+});
+const acctFarmsAfter = await hit('/api/farms?email=acct.cookie%40saskfarm.ca', { headers: { Cookie: acctCookie } });
+const acctArch = await hit('/api/farm-archive?email=acct.cookie%40saskfarm.ca', { headers: { Cookie: acctCookie } });
+const acctChat = await hit('/api/ai-chat?email=acct.cookie%40saskfarm.ca', { headers: { Cookie: acctCookie } });
+
+// 2. Legacy Google OAuth active account (cookie-only + Skip setup preserves active status & newsletterOptIn)
+const legacyTok = await globalThis.BalerSession.issueSessionToken('legacy.google@gmail.com', env, 'producer');
+const legacyCookie = 'baler_session=' + encodeURIComponent(legacyTok);
+const legSess = await hit('/api/session', { headers: { Cookie: legacyCookie } });
+const legFarms = await hit('/api/farms?email=legacy.google%40gmail.com', { headers: { Cookie: legacyCookie } });
+const legArch = await hit('/api/farm-archive?email=legacy.google%40gmail.com', { headers: { Cookie: legacyCookie } });
+const legChat = await hit('/api/ai-chat?email=legacy.google%40gmail.com', { headers: { Cookie: legacyCookie } });
+// Simulate clicking "Skip for now" in login.html Step 2 (omits newsletterOptIn and consent)
+const legSkip = await hit('/api/subscribe', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Cookie: legacyCookie },
+  body: JSON.stringify({
+    email: 'legacy.google@gmail.com',
+    soilZone: 'dark_brown',
+    operation: 'mixed',
+    region: 'central',
+    farmScale: '',
+    town: '',
+    consentTextVersion: 'casl-v2-2027-01',
+    profileCompleted: true,
+    updateOnly: true,
+    signupSource: 'google_setup',
+  }),
+});
+
+// 3. Invalid / expired cookie rejected
+const badTok = await globalThis.BalerSession.issueSessionToken('legacy.google@gmail.com', env, 'producer', -10);
+const badCookie = 'baler_session=' + encodeURIComponent(badTok);
+const badFarms = await hit('/api/farms?email=legacy.google%40gmail.com', { headers: { Cookie: badCookie } });
+const badSess = await hit('/api/session', { headers: { Cookie: badCookie } });
+
+console.log(JSON.stringify({
+  subStatus: subRes.status,
+  loginStatus: loginRes.status,
+  hasAcctCookie: acctCookie.startsWith('baler_session='),
+  acctStatuses: [acctSess.status, acctFarmsGet.status, acctFarmsPost.status, acctFarmsAfter.status, acctArch.status, acctChat.status],
+  acctAuth: JSON.parse(acctSess.text).authenticated,
+  acctSavedFarmCount: (JSON.parse(acctFarmsAfter.text).farms || []).length,
+  legStatuses: [legSess.status, legFarms.status, legArch.status, legChat.status, legSkip.status],
+  legSkipSub: JSON.parse(legSkip.text).subscriber,
+  badFarmsStatus: badFarms.status,
+  badSessAuth: JSON.parse(badSess.text).authenticated,
+}));
+"""
+        with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as wf, \
+             tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as sf:
+            wf.write(worker_code)
+            sf.write(js_script)
+            w_path, s_path = wf.name, sf.name
+        try:
+            proc = subprocess.run(["node", s_path, w_path], capture_output=True, text=True, check=True)
+            out = json.loads(proc.stdout.strip())
+        finally:
+            Path(w_path).unlink(missing_ok=True)
+            Path(s_path).unlink(missing_ok=True)
+
+        self.assertEqual(out["subStatus"], 200)
+        self.assertEqual(out["loginStatus"], 200)
+        self.assertTrue(out["hasAcctCookie"])
+        self.assertEqual(out["acctStatuses"], [200, 200, 200, 200, 200, 200])
+        self.assertTrue(out["acctAuth"])
+        self.assertEqual(out["acctSavedFarmCount"], 1)
+        self.assertEqual(out["legStatuses"], [200, 200, 200, 200, 200])
+        self.assertEqual(out["legSkipSub"]["status"], "active")
+        self.assertTrue(out["legSkipSub"]["newsletterOptIn"])
+        self.assertTrue(out["legSkipSub"]["profileCompleted"])
+        self.assertEqual(out["badFarmsStatus"], 401)
+        self.assertFalse(out["badSessAuth"])
 
 
 class TestP0CaslCompliance(unittest.TestCase):

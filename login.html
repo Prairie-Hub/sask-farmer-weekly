@@ -1002,10 +1002,12 @@
         var o = document.getElementById('setup-op');
         var s = document.getElementById('setup-scale');
         var t = document.getElementById('setup-town');
+        var nl = document.getElementById('setup-newsletter-optin');
         if (z && member.soilZone) z.value = member.soilZone;
         if (o && member.operation) o.value = member.operation;
         if (s && member.farmScale) s.value = member.farmScale;
         if (t && member.town) t.value = member.town;
+        if (nl) nl.checked = Boolean(member && member.newsletterOptIn === true);
       }
 
       async function handleGoogleCredential(response) {
@@ -1181,24 +1183,27 @@
           var optIn = skip ? false : Boolean((document.getElementById('setup-newsletter-optin') || {}).checked);
           var headers = { 'Content-Type': 'application/json' };
           if (pendingMember.sessionToken) headers['X-Baler-Session'] = pendingMember.sessionToken;
-          var res = await fetch('/api/subscribe', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: headers,
-            body: JSON.stringify({
+          var setupBody = {
               email: pendingMember.email,
               soilZone: zone,
               operation: (document.getElementById('setup-op') || {}).value || 'mixed',
               region: zone === 'brown' ? 'sw' : zone === 'black' ? 'ne_east' : 'central',
               farmScale: skip ? '' : ((document.getElementById('setup-scale') || {}).value || ''),
               town: skip ? '' : (((document.getElementById('setup-town') || {}).value || '').trim()),
-              newsletterOptIn: optIn,
-              consent: optIn,
               consentTextVersion: 'casl-v2-2027-01',
               profileCompleted: true,
               updateOnly: true,
               signupSource: 'google_setup',
-            }),
+            };
+          if (!skip) {
+            setupBody.newsletterOptIn = optIn;
+            setupBody.consent = optIn;
+          }
+          var res = await fetch('/api/subscribe', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: headers,
+            body: JSON.stringify(setupBody),
           });
           var data = await res.json().catch(function () { return null; });
           if (res.ok && data && data.ok) {

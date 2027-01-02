@@ -4,6 +4,8 @@
 // prompt-injection defense, PMRA safety guard, rate limiting, usage tracking & conversation history.
 // GET /api/ai-chat?email=... — Fetch user-isolated conversation history & usage quota.
 
+import './_session.js';
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 
 const INJECTION_PATTERNS = [

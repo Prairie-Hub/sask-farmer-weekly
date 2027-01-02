@@ -9069,6 +9069,7 @@
     let googleInitialized = false;
 
     let googleGsiReady = false;
+    let sessionCheckPending = false;
 
     function highlightGoogleButton(slotId) {
       const slot = document.getElementById(slotId);
@@ -9178,7 +9179,7 @@
             cancel_on_tap_outside: true,
           });
           renderGoogleButtons();
-          if (!currentMember && !navigator.webdriver) {
+          if (!currentMember && !sessionCheckPending && !navigator.webdriver) {
             window.google.accounts.id.prompt();
           }
         } catch { /* ignore offline GSI errors */ }
@@ -9191,7 +9192,13 @@
 
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) currentMember = JSON.parse(raw);
+      if (raw) {
+        currentMember = JSON.parse(raw);
+        if (currentMember && Object.prototype.hasOwnProperty.call(currentMember, 'sessionToken')) {
+          delete currentMember.sessionToken;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember)); } catch { /* ignore */ }
+        }
+      }
     } catch {
       currentMember = null;
     }
@@ -9915,21 +9922,32 @@
 
     const _host = window.location.hostname;
     if (!navigator.webdriver && _host !== '127.0.0.1' && _host !== 'localhost') {
+      sessionCheckPending = true;
       fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then(async (sess) => {
+          sessionCheckPending = false;
           if (sess && sess.authenticated && sess.subscriber) {
+            const prevEmail = (currentMember && currentMember.email) ? String(currentMember.email).toLowerCase() : '';
             currentMember = Object.assign({}, sess.subscriber);
             delete currentMember.sessionToken;
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember)); } catch { /* ignore */ }
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
+              localStorage.setItem(DISMISS_KEY, '1');
+            } catch { /* ignore */ }
+            closeModal(true);
             renderState();
-            window.dispatchEvent(new CustomEvent('baler:authchange'));
+            if (!prevEmail || prevEmail !== String(currentMember.email || '').toLowerCase()) {
+              window.dispatchEvent(new CustomEvent('baler:authchange'));
+            }
           } else if (sess && sess.authenticated === false) {
             await purgeLocalUserStorage();
             window.location.replace('/login');
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          sessionCheckPending = false;
+        });
     }
 
     setProvider('account');
@@ -9945,9 +9963,9 @@
       dismissed = localStorage.getItem(DISMISS_KEY) === '1';
     } catch { /* ignore */ }
     const skipByQuery = new URLSearchParams(window.location.search).get('no_modal') === '1';
-    if (!currentMember && !dismissed && !skipByQuery && activePageId !== 'subscribe' && !navigator.webdriver) {
+    if (!currentMember && !sessionCheckPending && !dismissed && !skipByQuery && activePageId !== 'subscribe' && !navigator.webdriver) {
       setTimeout(() => {
-        if (!currentMember) {
+        if (!currentMember && !sessionCheckPending) {
           openModal();
           initGoogleIdentity();
         }
@@ -10022,6 +10040,7 @@
       } catch { /* fallback below */ }
       fetch('/api/track', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: payload,
         keepalive: true,
