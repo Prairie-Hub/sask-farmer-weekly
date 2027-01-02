@@ -4655,5 +4655,77 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   border-color: rgba(30, 48, 38, 0.14);
 }
 
+/* =========================================================================
+   MODERN .input CONTROLS (Livestock Intelligence & shared calculators)
+   Replaces raw browser inset-border boxes with clean rounded inputs
+   ========================================================================= */
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 38px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(30, 48, 38, 0.22);
+  background: #FCFBF7;
+  color: #1A241E;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(28, 36, 30, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input:focus {
+  border-color: #15803D;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+  outline: none;
+}
+
+:root[data-theme="dark"] .input {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.18);
+  color: #E7E5E4;
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .input:focus {
+  border-color: #34D399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+}
+
+/* GDD Chart Maturity Date Milestone Strip */
+.bai-gdd-milestones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.bai-gdd-ms-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: #EFECE3;
+  border: 1px solid rgba(30, 48, 38, 0.14);
+  color: #1A241E;
+}
+
+:root[data-theme="dark"] .bai-gdd-ms-pill {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.16);
+  color: #E7E5E4;
+}
+
+.bai-gdd-ms-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
 
 
