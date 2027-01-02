@@ -1,6 +1,8 @@
 // © 2026 Baler AI (Baler Twine — Saskatchewan Farm Weekly). All Rights Reserved.
 // GET/POST/DELETE /api/farms — User-isolated multi-farm profiles & saved economic calculation scenarios.
 
+import './_session.js';
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 
 function jsonResponse(data, status = 200) {

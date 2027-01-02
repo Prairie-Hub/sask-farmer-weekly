@@ -1,6 +1,8 @@
 // © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
 // POST /api/google-auth — Cryptographically verify Google Identity Services ID token & save subscriber to KV.
 
+import './_session.js';
+
 const GOOGLE_CLIENT_ID = '635729868191-91j47k3rt4cqsqfggf9b9o79hj1r7n0e.apps.googleusercontent.com';
 const VALID_ZONES = new Set(['brown', 'dark_brown', 'black']);
 const VALID_OPS = new Set(['mixed', 'grain', 'cattle']);
@@ -125,13 +127,14 @@ export async function onRequestPost(context) {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
   };
-  if (globalThis.BalerSession && typeof globalThis.BalerSession.issueSessionToken === 'function') {
-    sessionToken = await globalThis.BalerSession.issueSessionToken(record.email, env, 'producer');
-    if (!sessionToken) {
-      return jsonResponse({ ok: false, error: 'Sign-in session service is temporarily unavailable. Please try again.' }, 503);
-    }
-    headers['Set-Cookie'] = globalThis.BalerSession.buildSessionCookie(sessionToken);
+  if (!globalThis.BalerSession || typeof globalThis.BalerSession.issueSessionToken !== 'function') {
+    return jsonResponse({ ok: false, error: 'Sign-in session service is temporarily unavailable. Please try again.' }, 503);
   }
+  sessionToken = await globalThis.BalerSession.issueSessionToken(record.email, env, 'producer');
+  if (!sessionToken) {
+    return jsonResponse({ ok: false, error: 'Sign-in session service is temporarily unavailable. Please try again.' }, 503);
+  }
+  headers['Set-Cookie'] = globalThis.BalerSession.buildSessionCookie(sessionToken);
 
   return new Response(JSON.stringify({
     ok: true,

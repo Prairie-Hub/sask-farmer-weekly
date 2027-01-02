@@ -1920,7 +1920,7 @@ class TestMultiPortfolioLivestockOffFarm(unittest.TestCase):
         probe = r"""
         const fs = require('fs');
         let fSrc = fs.readFileSync('./functions/api/farms.js', 'utf8');
-        fSrc = fSrc.replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
+        fSrc = fSrc.replace(/^\s*import\s+['"][^'"]+['"]\s*;?\s*$/gm, '').replace(/^export\s+(async\s+)?function\s+/gm, '$1function ').replace(/^export\s+/gm, '');
         const farmsMod = new Function(fSrc + '\nreturn { sanitizeFarm };')();
         const sanitized = farmsMod.sanitizeFarm({
           farmName: 'Test Bin Farm',
@@ -2786,6 +2786,100 @@ class TestFarmArchiveVault(unittest.TestCase):
         farms_txt = (SITE_DIR / "functions/api/farms.js").read_text(encoding="utf-8")
         for fld in ("expectedPrice", "realizedPrice", "soldPct", "headSold"):
             self.assertIn(fld, farms_txt, f"functions/api/farms.js missing {fld}")
+
+    def test_pages_functions_import_session_and_stripe_helpers(self) -> None:
+        # 1. Middleware imports both underscore-prefixed shared helpers
+        mw_txt = (SITE_DIR / "functions/_middleware.js").read_text(encoding="utf-8")
+        self.assertIn("import './api/_session.js';", mw_txt)
+        self.assertIn("import './api/_stripe.js';", mw_txt)
+
+        # 2. Importing login.js, google-auth.js, farms.js, subscribe.js in a fresh Node process
+        #    (without pre-importing _session.js) populates globalThis.BalerSession,
+        #    issues a signed sessionToken + Set-Cookie on login, and verifies it on /api/farms.
+        node_script = """
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const root = process.cwd();
+const loginMod = await import(pathToFileURL(path.join(root, 'functions/api/login.js')).href);
+await import(pathToFileURL(path.join(root, 'functions/api/google-auth.js')).href);
+const farmsMod = await import(pathToFileURL(path.join(root, 'functions/api/farms.js')).href);
+await import(pathToFileURL(path.join(root, 'functions/api/subscribe.js')).href);
+
+if (!globalThis.BalerSession || typeof globalThis.BalerSession.issueSessionToken !== 'function') {
+  throw new Error('globalThis.BalerSession was not initialized by side-effect imports');
+}
+
+const enc = new TextEncoder();
+const salt = '0123456789abcdef';
+const pw = 'TestPassword123!';
+const km = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, km, 256);
+const hash = Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, '0')).join('');
+
+const kv = new Map();
+const email = 'farmer@example.com';
+kv.set(`sub:${email}`, JSON.stringify({
+  email,
+  passwordSalt: salt,
+  passwordHash: hash,
+  status: 'active',
+  authMethod: 'account',
+}));
+const env = {
+  SESSION_SECRET: 'super-secret-signing-key-for-unit-test-1234',
+  SUBSCRIBERS_KV: {
+    get: async (k) => kv.get(k) ?? null,
+    put: async (k, v) => { kv.set(k, v); },
+    delete: async (k) => { kv.delete(k); },
+  },
+};
+
+const loginReq = new Request('https://balertwine.ca/api/login', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'Origin': 'https://balertwine.ca' },
+  body: JSON.stringify({ email, password: pw }),
+});
+const loginRes = await loginMod.onRequestPost({ request: loginReq, env });
+if (loginRes.status !== 200) throw new Error(`Expected login 200, got ${loginRes.status}`);
+const setCookie = loginRes.headers.get('set-cookie') || '';
+if (!setCookie.includes('baler_session=')) throw new Error('Missing Set-Cookie: baler_session=');
+const loginJson = await loginRes.json();
+if (!loginJson.ok || !loginJson.sessionToken) throw new Error('Missing sessionToken in login response');
+
+const farmsReq = new Request(`https://balertwine.ca/api/farms?email=${encodeURIComponent(email)}`, {
+  method: 'GET',
+  headers: { 'X-Baler-Session': loginJson.sessionToken },
+});
+const farmsRes = await farmsMod.onRequestGet({ request: farmsReq, env });
+if (farmsRes.status !== 200) throw new Error(`Expected farms 200, got ${farmsRes.status}`);
+console.log('OK_STANDALONE_SESSION');
+"""
+        proc = subprocess.run(
+            ["node", "--input-type=module", "-e", node_script],
+            cwd=SITE_DIR,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"Node stderr: {proc.stderr}\nstdout: {proc.stdout}")
+        self.assertIn("OK_STANDALONE_SESSION", proc.stdout)
+
+        # 3. Verify scripts/deploy_cloudflare.py._build_worker_js() produces syntactically valid JS
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("deploy_cf", SITE_DIR / "scripts/deploy_cloudflare.py")
+        deploy_cf = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(deploy_cf)
+        worker_code = deploy_cf._build_worker_js()
+        with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as tf:
+            tf.write(worker_code)
+            tmp_path = tf.name
+        try:
+            chk = subprocess.run(["node", "--check", tmp_path], capture_output=True, text=True, check=False)
+            self.assertEqual(chk.returncode, 0, msg=f"_worker.js syntax error: {chk.stderr}")
+        finally:
+            Path(tmp_path).unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

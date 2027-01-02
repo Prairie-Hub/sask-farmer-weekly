@@ -1,6 +1,8 @@
 // © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
 // POST /api/subscribe — Create or update a Baler Twine account (Gmail or Email + Password) in Cloudflare KV.
 
+import './_session.js';
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 const VALID_ZONES = new Set(['brown', 'dark_brown', 'black']);
 const VALID_OPS = new Set(['mixed', 'grain', 'cattle']);

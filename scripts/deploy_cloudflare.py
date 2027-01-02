@@ -113,7 +113,8 @@ def _wrap_function_module(src: str, var_name: str) -> str:
         exports.append(fn_name)
         return f"{match.group(1)}function {fn_name}"
 
-    body = re.sub(r"\bexport\s+(async\s+)?function\s+(onRequest\w*)", _repl, src)
+    body = re.sub(r"^\s*import\s+['\"][^'\"]+['\"]\s*;?\s*$", "", src, flags=re.MULTILINE)
+    body = re.sub(r"\bexport\s+(async\s+)?function\s+(onRequest\w*)", _repl, body)
     ret_obj = ", ".join(dict.fromkeys(exports))
     return f"const {var_name} = (() => {{\n{body}\nreturn {{ {ret_obj} }};\n}})();\n"
 

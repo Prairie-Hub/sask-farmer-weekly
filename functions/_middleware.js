@@ -1,6 +1,9 @@
 // © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
 // Permanently redirect legacy pages.dev and www hostnames to https://balertwine.ca/
 
+import './api/_session.js';
+import './api/_stripe.js';
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
 
