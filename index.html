@@ -79,8 +79,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2027-01-02-638b25fc" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2027-01-02-71860cc6" />
+  <link rel="stylesheet" href="./styles.css?v=2027-01-02-70b92197" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2027-01-02-81956124" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -5207,8 +5207,8 @@
               <div id="bai-ai-feed" class="bai-ai-feed" aria-live="polite"></div>
 
               <div class="bai-ai-composer-wrap">
-                <div id="bai-ai-seasonal-chips" class="bai-quick-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;" aria-label="Seasonal farm quick prompts"></div>
-                <div id="bt-ocr-scan-bar" class="bai-quick-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center;" aria-label="Structured Document Extraction">
+                <div id="bai-ai-seasonal-chips" class="bai-quick-chips bai-ai-seasonal-chips" aria-label="Seasonal farm quick prompts"></div>
+                <div id="bt-ocr-scan-bar" class="bai-quick-chips bt-ocr-scan-bar" aria-label="Structured Document Extraction">
                   <button type="button" class="btn btn-sm" data-ocr-doc="soil_test">&#128196; Scan Soil Test PDF</button>
                   <button type="button" class="btn btn-sm" data-ocr-doc="grain_ticket">&#128247; Snap Grain Ticket</button>
                   <button type="button" class="btn btn-sm" data-ocr-doc="dealer_quote">&#128176; Check Dealer Quote</button>
@@ -5223,7 +5223,7 @@
                 <form id="bai-ai-form" class="bai-ai-composer bai-ai-pill-composer">
                   <div id="bai-ai-attach-tray" class="bai-ai-attach-tray hidden"></div>
                   <div class="bai-ai-input-row">
-                    <textarea id="bai-ai-input" rows="1" placeholder="Ask Baler AI — chemicals, fertilizer, pest photos, margins, or attach a PDF..." aria-label="Ask Baler AI"></textarea>
+                    <textarea id="bai-ai-input" rows="1" placeholder="Ask Baler AI anything about your farm..." aria-label="Ask Baler AI"></textarea>
                   </div>
                   <div class="bai-ai-composer-bar">
                     <div class="bai-ai-bar-left">
@@ -5236,6 +5236,10 @@
                       <button type="button" id="bai-ai-camera-btn" class="bai-ai-tool-btn" title="Snap a photo of a weed, pest, chemical jug, or grain ticket" aria-label="Snap field photo">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                         <span class="bai-ai-attach-lbl">Snap</span>
+                      </button>
+                      <button type="button" id="bai-ai-scan-toggle" class="bai-ai-tool-btn bai-ai-scan-toggle" aria-expanded="false" aria-controls="bt-ocr-scan-bar" title="Scan soil test PDF, grain ticket, or dealer quote">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+                        <span>Scan</span>
                       </button>
                       <span class="bai-ai-auto-chip" title="Live internet grounding triggers automatically for chemical, fertilizer, market, and news queries — paired with the 2026 Saskatchewan Guide to Crop Protection">
                         <span aria-hidden="true">✦</span>
@@ -6680,7 +6684,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
   <script src="./app.js?v=2027-01-02-193cf78a"></script>
-  <script src="./lib/baler-ai.js?v=2027-01-02-8055c056"></script>
+  <script src="./lib/baler-ai.js?v=2027-01-02-c582fca4"></script>
   <script src="./modern-prairie.js?v=2026-12-28-62cc28ee" defer></script>
 </body>
 </html>

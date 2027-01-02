@@ -3587,6 +3587,26 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   border-color: rgba(245, 245, 244, 0.16) !important;
   color: #E7F0EA !important;
 }
+:root[data-theme="dark"] .bai-ai-mob-profile-btn.is-open,
+:root[data-theme="dark"] .bai-ai-scan-toggle.is-active {
+  background: rgba(34, 197, 94, 0.22) !important;
+  border-color: rgba(74, 222, 128, 0.55) !important;
+  color: #86EFAC !important;
+}
+:root[data-theme="dark"] .bai-copy-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(245, 245, 244, 0.22) !important;
+  color: #E2EFE6 !important;
+}
+:root[data-theme="dark"] .bai-copy-btn:hover {
+  background: rgba(74, 222, 128, 0.16) !important;
+  border-color: rgba(74, 222, 128, 0.48) !important;
+  color: #FFFFFF !important;
+}
+:root[data-theme="dark"] .bai-msg-meta,
+:root[data-theme="dark"] .bai-msg-meta-left {
+  color: #A2B7A9 !important;
+}
 @media (max-width: 960px) {
   :root[data-theme="dark"] .bai-ai-rail {
     background: #121714 !important;
@@ -3599,7 +3619,7 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
     color: #F4F7F5 !important;
   }
   :root[data-theme="dark"] .bai-ai-composer-wrap {
-    background: rgba(16, 21, 18, 0.94) !important;
+    background: rgba(16, 21, 18, 0.96) !important;
     border-top-color: rgba(245, 245, 244, 0.12) !important;
   }
 }
@@ -5885,6 +5905,10 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
 @media (max-width: 768px) {
   body.bai-app {
     padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body.bai-app[data-active-page="ask-ai"] {
+    padding-bottom: 0 !important;
   }
 
   #bt-share-toast {
