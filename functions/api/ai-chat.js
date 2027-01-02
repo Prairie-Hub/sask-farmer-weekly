@@ -1992,22 +1992,44 @@ function searchChemFertCatalog(message, catalog) {
       const nameL = (p.name || '').toLowerCase();
       const compL = (p.company || '').toLowerCase();
       const grpL = (p.group || '').toLowerCase();
+      const cropsStr = Array.isArray(p.registeredCrops) ? p.registeredCrops.join(', ') : '';
+      const tObj = p.targets && typeof p.targets === 'object' ? p.targets : {};
+      const targetsStr = [
+        ...(Array.isArray(tObj.weeds) ? tObj.weeds : []),
+        ...(Array.isArray(tObj.insects) ? tObj.insects : []),
+        ...(Array.isArray(tObj.diseases) ? tObj.diseases : []),
+        ...(Array.isArray(tObj.pgr) ? tObj.pgr : []),
+      ].join(', ');
+      const cropsL = cropsStr.toLowerCase();
+      const targetsL = targetsStr.toLowerCase();
       const excL = (p.excerpt || '').toLowerCase();
       let score = 0;
       for (const t of terms) {
         if (nameL.includes(t)) score += 10;
         if (compL.includes(t)) score += 5;
         if (grpL.includes(t)) score += 4;
+        if (targetsL.includes(t)) score += 4;
+        if (cropsL.includes(t)) score += 3;
         if (excL.includes(t)) score += 2;
       }
-      if (score >= 4) scored.push({ p, score });
+      if (score >= 4) scored.push({ p, score, cropsStr, targetsStr });
     }
     scored.sort((a, b) => b.score - a.score);
-    const top = scored.slice(0, 4);
+    const top = scored.slice(0, 5);
     if (top.length) {
       blocks.push(
         'OFFICIAL 2026 SASKATCHEWAN GUIDE TO CROP PROTECTION (MATCHED REGISTERED PRODUCTS — SK MINISTRY OF AGRICULTURE):\n' +
-        top.map(({ p }) => `[${p.section.toUpperCase()} | ${p.name} | p.${p.page}] ${p.group}. Company/PCP: ${p.company}. ${p.formulation ? `Formulation: ${p.formulation}. ` : ''}Details: ${String(p.excerpt || '').slice(0, 760)}`).join('\n')
+        top.map(({ p, cropsStr, targetsStr }) => {
+          const warn = p.provinceWarning ? ` REGIONAL WARNING: ${p.provinceWarning}.` : '';
+          const disc = p.discontinuedNote ? ` MANUFACTURING STATUS: ${p.discontinuedNote}.` : '';
+          const trait = p.cropTraitNote ? ` CROP TRAIT: ${p.cropTraitNote}.` : '';
+          const cropBit = cropsStr ? ` Registered Crops: ${cropsStr}.` : '';
+          const tgtBit = targetsStr ? ` Targets: ${targetsStr}.` : '';
+          const safeExc = String(p.excerpt || '')
+            .replace(/\b\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*(?:mL|ml|L|g|kg|grams?|oz)\s*(?:per\s+(?:acre|ac|ha|hectare|100\s*L|100\s*kg)|\/(?:ac|acre|ha|100\s*L|100\s*kg))\b/gi, '[see PMRA label]')
+            .slice(0, 950);
+          return `[${p.section.toUpperCase()} | ${p.name} | p.${p.page}] ${p.group}. Company/PCP: ${p.company}.${warn}${disc}${trait}${cropBit}${tgtBit} ${p.formulation ? `Formulation: ${p.formulation}. ` : ''}Details: ${safeExc}`;
+        }).join('\n')
       );
     }
   }

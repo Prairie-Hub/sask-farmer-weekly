@@ -4834,3 +4834,447 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   box-shadow: inset 0 -1px 0 rgba(245, 245, 244, 0.18);
 }
 
+/* =========================================================================
+   Multi-Pest, Weed, Insect & Disease Type Bar + Audited Chemical Detail Modal
+   ========================================================================= */
+.bai-multipest-panel {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(26, 77, 46, 0.28);
+  background: linear-gradient(180deg, #F6F4EC 0%, #EFECE3 100%);
+}
+
+:root[data-theme="dark"] .bai-multipest-panel {
+  border-color: rgba(74, 222, 128, 0.28);
+  background: linear-gradient(180deg, #25221E 0%, #1C1917 100%);
+}
+
+.bai-multipest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.bai-multipest-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink, #1c2420);
+  letter-spacing: -0.01em;
+}
+
+:root[data-theme="dark"] .bai-multipest-title {
+  color: #F5F5F4;
+}
+
+.bai-multipest-mode {
+  display: inline-flex;
+  border: 1px solid rgba(28, 36, 32, 0.18);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #FAF9F5;
+}
+
+:root[data-theme="dark"] .bai-multipest-mode {
+  border-color: rgba(245, 245, 244, 0.2);
+  background: #171513;
+}
+
+.bai-mode-btn {
+  border: 0;
+  background: transparent;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink, #1c2420);
+}
+
+:root[data-theme="dark"] .bai-mode-btn {
+  color: #E7E5E4;
+}
+
+.bai-mode-btn.is-active {
+  background: #1A4D2E;
+  color: #FFFFFF;
+}
+
+:root[data-theme="dark"] .bai-mode-btn.is-active {
+  background: #166534;
+  color: #FFFFFF;
+}
+
+.bai-multipest-wrap {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.bai-multipest-box {
+  flex: 1 1 280px;
+  min-height: 38px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(28, 36, 32, 0.24);
+  background: #FAF9F5;
+  cursor: text;
+}
+
+.bai-multipest-box:focus-within {
+  border-color: #1A4D2E;
+  box-shadow: 0 0 0 3px rgba(26, 77, 46, 0.14);
+}
+
+:root[data-theme="dark"] .bai-multipest-box {
+  border-color: rgba(245, 245, 244, 0.22);
+  background: #141210;
+}
+
+:root[data-theme="dark"] .bai-multipest-box:focus-within {
+  border-color: #4ADE80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+}
+
+.bai-multipest-input {
+  flex: 1 1 180px;
+  min-width: 140px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #1C2420;
+  padding: 3px 2px;
+}
+
+:root[data-theme="dark"] .bai-multipest-input {
+  color: #F5F5F4;
+}
+
+.bai-multipest-input::placeholder {
+  color: #6B726E;
+}
+
+:root[data-theme="dark"] .bai-multipest-input::placeholder {
+  color: #A8A29E;
+}
+
+.bai-pest-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.bai-pest-chip.is-weed { background: #DCFCE7; color: #14532D; border: 1px solid #86EFAC; }
+.bai-pest-chip.is-insect { background: #FEF3C7; color: #78350F; border: 1px solid #FCD34D; }
+.bai-pest-chip.is-disease { background: #FEE2E2; color: #7F1D1D; border: 1px solid #FCA5A5; }
+.bai-pest-chip.is-pgr { background: #E0F2FE; color: #0C4A6E; border: 1px solid #7DD3FC; }
+.bai-pest-chip.is-custom { background: #EDE9FE; color: #4C1D95; border: 1px solid #C4B5FD; }
+
+:root[data-theme="dark"] .bai-pest-chip.is-weed { background: rgba(34, 197, 94, 0.2); color: #BBF7D0; border-color: rgba(74, 222, 128, 0.45); }
+:root[data-theme="dark"] .bai-pest-chip.is-insect { background: rgba(245, 158, 11, 0.2); color: #FDE68A; border-color: rgba(251, 191, 36, 0.45); }
+:root[data-theme="dark"] .bai-pest-chip.is-disease { background: rgba(239, 68, 68, 0.22); color: #FECACA; border-color: rgba(248, 113, 113, 0.45); }
+:root[data-theme="dark"] .bai-pest-chip.is-pgr { background: rgba(14, 165, 233, 0.22); color: #BAE6FD; border-color: rgba(56, 189, 248, 0.45); }
+:root[data-theme="dark"] .bai-pest-chip.is-custom { background: rgba(139, 92, 246, 0.22); color: #DDD6FE; border-color: rgba(167, 139, 250, 0.45); }
+
+.bai-pest-chip-rm {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+  opacity: 0.78;
+}
+
+.bai-pest-chip-rm:hover { opacity: 1; }
+
+.bai-multipest-suggest {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-width: 680px;
+  max-height: 290px;
+  overflow-y: auto;
+  z-index: 30;
+  border-radius: 10px;
+  border: 1px solid rgba(28, 36, 32, 0.2);
+  background: #FAF9F5;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+  padding: 4px;
+}
+
+:root[data-theme="dark"] .bai-multipest-suggest {
+  border-color: rgba(245, 245, 244, 0.2);
+  background: #221F1C;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.bai-multipest-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  font-size: 12.5px;
+  color: #1C2420;
+  cursor: pointer;
+}
+
+.bai-multipest-opt:hover {
+  background: #EFECE3;
+}
+
+:root[data-theme="dark"] .bai-multipest-opt {
+  color: #F5F5F4;
+}
+
+:root[data-theme="dark"] .bai-multipest-opt:hover {
+  background: #302C27;
+}
+
+.bai-pest-kind-dot {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.bai-pest-kind-dot.is-weed { background: #DCFCE7; color: #14532D; }
+.bai-pest-kind-dot.is-insect { background: #FEF3C7; color: #78350F; }
+.bai-pest-kind-dot.is-disease { background: #FEE2E2; color: #7F1D1D; }
+.bai-pest-kind-dot.is-pgr { background: #E0F2FE; color: #0C4A6E; }
+.bai-pest-kind-dot.is-custom { background: #EDE9FE; color: #4C1D95; }
+
+:root[data-theme="dark"] .bai-pest-kind-dot.is-weed { background: rgba(34, 197, 94, 0.22); color: #86EFAC; }
+:root[data-theme="dark"] .bai-pest-kind-dot.is-insect { background: rgba(245, 158, 11, 0.22); color: #FCD34D; }
+:root[data-theme="dark"] .bai-pest-kind-dot.is-disease { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; }
+:root[data-theme="dark"] .bai-pest-kind-dot.is-pgr { background: rgba(14, 165, 233, 0.22); color: #7DD3FC; }
+:root[data-theme="dark"] .bai-pest-kind-dot.is-custom { background: rgba(139, 92, 246, 0.22); color: #C4B5FD; }
+
+.bai-multipest-combos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin-top: 9px;
+}
+
+.bai-combo-pill {
+  border: 1px solid rgba(26, 77, 46, 0.25);
+  background: #FAF9F5;
+  color: #1A4D2E;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.bai-combo-pill:hover {
+  background: #E2F0E7;
+}
+
+:root[data-theme="dark"] .bai-combo-pill {
+  border-color: rgba(74, 222, 128, 0.3);
+  background: #171513;
+  color: #BBF7D0;
+}
+
+:root[data-theme="dark"] .bai-combo-pill:hover {
+  background: rgba(34, 197, 94, 0.18);
+}
+
+.bai-match-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: #FEF3C7;
+  color: #78350F;
+}
+
+.bai-match-badge.is-full {
+  background: #DCFCE7;
+  color: #14532D;
+}
+
+:root[data-theme="dark"] .bai-match-badge {
+  background: rgba(245, 158, 11, 0.22);
+  color: #FDE68A;
+}
+
+:root[data-theme="dark"] .bai-match-badge.is-full {
+  background: rgba(34, 197, 94, 0.22);
+  color: #BBF7D0;
+}
+
+/* Warning pills & Modal Audited Sections */
+.bai-pill-danger {
+  background: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
+}
+
+.bai-pill-warn {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+}
+
+:root[data-theme="dark"] .bai-pill-danger {
+  background: rgba(220, 38, 38, 0.22);
+  color: #FECACA;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+:root[data-theme="dark"] .bai-pill-warn {
+  background: rgba(217, 119, 6, 0.22);
+  color: #FDE68A;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.bai-modal-alert {
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin: 8px 0;
+}
+
+.bai-modal-alert.is-danger { background: #FEE2E2; color: #7F1D1D; border: 1px solid #FCA5A5; }
+.bai-modal-alert.is-warn { background: #FEF3C7; color: #78350F; border: 1px solid #FCD34D; }
+.bai-modal-alert.is-info { background: #E0F2FE; color: #0C4A6E; border: 1px solid #7DD3FC; }
+
+:root[data-theme="dark"] .bai-modal-alert.is-danger { background: rgba(220, 38, 38, 0.2); color: #FECACA; border-color: rgba(248, 113, 113, 0.45); }
+:root[data-theme="dark"] .bai-modal-alert.is-warn { background: rgba(217, 119, 6, 0.2); color: #FDE68A; border-color: rgba(251, 191, 36, 0.45); }
+:root[data-theme="dark"] .bai-modal-alert.is-info { background: rgba(14, 165, 233, 0.2); color: #BAE6FD; border-color: rgba(56, 189, 248, 0.45); }
+
+.bai-modal-section {
+  margin: 12px 0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #d8d3c8);
+  background: var(--surface-alt, #EFECE3);
+}
+
+:root[data-theme="dark"] .bai-modal-section {
+  border-color: rgba(245, 245, 244, 0.14);
+  background: #221F1C;
+}
+
+.bai-modal-section-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 7px;
+  color: #1A4D2E;
+}
+
+:root[data-theme="dark"] .bai-modal-section-title {
+  color: #86EFAC;
+}
+
+.bai-modal-prose {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink, #1c2420);
+}
+
+:root[data-theme="dark"] .bai-modal-prose {
+  color: #E7E5E4;
+}
+
+.bai-modal-safety {
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+:root[data-theme="dark"] .bai-modal-safety {
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+.bai-restrict-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.bai-restrict-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #FAF9F5;
+  border: 1px solid rgba(28, 36, 32, 0.12);
+}
+
+:root[data-theme="dark"] .bai-restrict-item {
+  background: #171513;
+  border-color: rgba(245, 245, 244, 0.12);
+}
+
+.bai-restrict-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5B635E;
+  margin-bottom: 2px;
+}
+
+:root[data-theme="dark"] .bai-restrict-lbl {
+  color: #A8A29E;
+}
+
+.bai-restrict-val {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #1C2420;
+}
+
+:root[data-theme="dark"] .bai-restrict-val {
+  color: #F5F5F4;
+}
+
+.bai-target-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bai-target-pill.is-weed { background: #DCFCE7; color: #14532D; }
+.bai-target-pill.is-insect { background: #FEF3C7; color: #78350F; }
+.bai-target-pill.is-disease { background: #FEE2E2; color: #7F1D1D; }
+.bai-target-pill.is-pgr { background: #E0F2FE; color: #0C4A6E; }
+
+:root[data-theme="dark"] .bai-target-pill.is-weed { background: rgba(34, 197, 94, 0.2); color: #BBF7D0; }
+:root[data-theme="dark"] .bai-target-pill.is-insect { background: rgba(245, 158, 11, 0.2); color: #FDE68A; }
+:root[data-theme="dark"] .bai-target-pill.is-disease { background: rgba(239, 68, 68, 0.22); color: #FECACA; }
+:root[data-theme="dark"] .bai-target-pill.is-pgr { background: rgba(14, 165, 233, 0.22); color: #BAE6FD; }
+
+

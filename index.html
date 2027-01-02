@@ -78,7 +78,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
   <link rel="stylesheet" href="./styles.css?v=2026-12-28-dd7f7dad" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-fdd98019" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-b93e5050" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -2800,9 +2800,9 @@
             <section id="bai-pesticide-guide-panel" class="panel" aria-label="Saskatchewan Crop Protection and Pesticide Guide">
               <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:10px;">
                 <div>
-                  <span id="bai-pest-catalog-badge" class="bai-tier-pill" style="display:inline-block;margin-bottom:4px;">2026 SK Guide + Brand Variants &middot; 672 Products</span>
+                  <span id="bai-pest-catalog-badge" class="bai-tier-pill" style="display:inline-block;margin-bottom:4px;">2026 SK Guide Audited &middot; 1,076 Products</span>
                   <h3 style="margin:0;">Saskatchewan Pesticide &amp; Crop Protection Desk</h3>
-                  <p class="section-sub" style="margin:2px 0 0;">Search herbicides, fungicides, seed treatments, insecticides, adjuvants, PGRs &amp; inoculants by brand, active ingredient, PCP#, or resistance group &mdash; enter dealer quotes and compare up to 4 products side-by-side.</p>
+                  <p class="section-sub" style="margin:2px 0 0;">Search multiple weeds, insects &amp; diseases at once, filter verified registered crops, open audited Details popups, enter dealer quotes, and compare up to 4 products side-by-side.</p>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                   <a class="source-pill" href="https://pubsaskdev.blob.core.windows.net/pubsask-prod/153662/SK-G2CP-2026.pdf" target="_blank" rel="noopener noreferrer">2026 SK Guide PDF &#8599;</a>
@@ -2813,7 +2813,7 @@
                 <strong>PMRA Safety Notice:</strong> Estimated $/ac figures are Saskatchewan Crop Planning Guide reference ranges for budgeting only (not dealer retail quotes). Always verify exact application rates, tank-mix partners, water volumes, buffer zones, and pre-harvest intervals on the registered <strong>Health Canada PMRA product label</strong> and with a licensed Saskatchewan agronomist (P.Ag.).
               </div>
               <div id="bai-pesticide-desk-host" aria-live="polite">
-                <div class="muted" style="font-size:12.5px;padding:12px 0;">Loading 670+ Saskatchewan crop protection brands, adjuvants, PGRs &amp; inoculants&hellip;</div>
+                <div class="muted" style="font-size:12.5px;padding:12px 0;">Loading 1,080+ verified Saskatchewan crop protection products, adjuvants, PGRs &amp; inoculants&hellip;</div>
               </div>
             </section>
           </div>
@@ -6085,7 +6085,7 @@
   <!-- Chemical / Crop Protection Detail Popup Modal -->
   <div id="bai-pest-detail-modal" class="auth-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bai-pest-modal-title">
     <div class="auth-modal-backdrop" data-close-pest-modal></div>
-    <div class="auth-modal-dialog" style="max-width:680px;max-height:88vh;overflow-y:auto;">
+    <div class="auth-modal-dialog" style="max-width:780px;max-height:88vh;overflow-y:auto;">
       <button type="button" id="bai-pest-modal-close" class="auth-modal-close" data-close-pest-modal aria-label="Close chemical details popup">&times;</button>
       <div id="bai-pest-modal-body"></div>
     </div>
@@ -6507,7 +6507,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
   <script src="./app.js?v=2026-12-28-560cd0bd"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-30bc1c6a"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-30c26c37"></script>
   <script src="./modern-prairie.js?v=2026-12-28-30568d10" defer></script>
 </body>
 </html>
