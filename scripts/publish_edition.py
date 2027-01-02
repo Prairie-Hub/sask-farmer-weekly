@@ -505,16 +505,40 @@ def sync_seo_files(archive: list[dict]) -> None:
 
     sync_weekly_issue_and_inline(archive)
 
-    sitemap_xml = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    seo_entries: list[dict] = []
+    try:
+        import sys as _sys
+        if str(SITE_DIR / "scripts") not in _sys.path:
+            _sys.path.insert(0, str(SITE_DIR / "scripts"))
+        import build_seo_pages  # type: ignore
+        build_seo_pages.build_all(SITE_DIR)
+        seo_entries = list(build_seo_pages.SEO_PAGE_PATHS)
+    except Exception as exc:
+        print(f"WARN: build_seo_pages failed: {exc}")
+
+    base_url = SITE_URL.rstrip("/")
+    url_blocks = [
         "  <url>\n"
-        f"    <loc>{SITE_URL}</loc>\n"
+        f"    <loc>{base_url}/</loc>\n"
         f"    <lastmod>{lastmod}</lastmod>\n"
         "    <changefreq>daily</changefreq>\n"
         "    <priority>1.0</priority>\n"
-        "  </url>\n"
-        "</urlset>\n"
+        "  </url>"
+    ]
+    for entry in seo_entries:
+        url_blocks.append(
+            "  <url>\n"
+            f"    <loc>{base_url}{entry['path']}</loc>\n"
+            f"    <lastmod>{lastmod}</lastmod>\n"
+            f"    <changefreq>{entry['changefreq']}</changefreq>\n"
+            f"    <priority>{entry['priority']}</priority>\n"
+            "  </url>"
+        )
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(url_blocks)
+        + "\n</urlset>\n"
     )
     atomic_write_text(SITE_DIR / "sitemap.xml", sitemap_xml)
 
