@@ -43,3 +43,15 @@
 ## 3. Data Consistency & End-to-End Desktop/Mobile Playwright QA (`audit_consistency.py` & `qa_layout.py`)
 - `audit_consistency.py`: **AUDIT PASSED**
 - `qa_layout.py` (Local + Live `https://balertwine.ca/`): Desktop `1280×900` + Mobile `390×844` + No-JS — **18/18 pages**, **11/11 banners**, **6/6 Economics tools (incl. Risk Simulator Tornado Chart)**, **4-Step Farm Studio (Step 2 & Step 3 Per-Plot Fert & Soil)**, **Single-Location Legal Disclaimer**, **Subscription Tiers OFF**, **0 overlaps**, **0 horizontal overflows**, **0 console/page errors**.
+
+## 2027-01-02 — P0–P3 Compliance Remediation & Satellite Map Verification (`1ed9c84` / `ad5a341`)
+- `python3 check_alignment.py`: **PASS**
+- `python3 audit_consistency.py`: **AUDIT PASSED**
+- `node --test tests/test_economics.mjs`: **27/27 PASS**
+- `python3 tests/test_baler_ai.py`: **52/52 PASS** (including new `TestP0CaslCompliance` & `TestP1P3RemediationRegression`)
+- `python3 scripts/send_weekly_emails.py --render-only --skip-charts`: **PASS**
+- `python3 scripts/check_price_alerts.py --dry-run` & `check_agro_alerts.py --dry-run`: **PASS** (zero `"Reply STOP"`, intact compact opt-out URLs)
+- `python3 scripts/qa_layout.py`: **19/19 pages PASS** (0 overlaps, 0 overflows, 0 console/page errors)
+- Visual Playwright verification: `dash_check.png` (NASA GIBS Blue Marble + RM cursor pin) & `radar_check_v2.png` (non-overlapping legend/attribution + crisp city pills) **PASS**
+- Live smoke tests on `https://balertwine.ca/`: **12/12 PASS**
+- Google Drive rolling backup (`Live_Rolling`): **6.18 MB (300 files, 61 KV keys)** verified

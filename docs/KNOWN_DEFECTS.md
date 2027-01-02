@@ -100,3 +100,10 @@ Every defect below was reproduced directly from repository files, formulas, and 
 ### `BUNDLER-01` — `scripts/deploy_cloudflare.py` Asset & Worker Bundling Scope
 - **Evidence:** `scripts/deploy_cloudflare.py:37-48` does not include `"src"` in `ALLOW_DIRS` and `_build_worker_js()` does not embed shared deterministic `src/economics/` utilities.
 - **Recommended Correction:** Include `"src"` in `ALLOW_DIRS` and inject the deterministic economics engine into `_worker.js` cleanly with `node --check` validation.
+
+## 2027-01-02 — Resolved & Open Compliance Items (`1ed9c84` / `ad5a341`)
+- **Resolved:** All P0 #1–#2, P1 #4–#17, P2 #1–#14, P3 #1–#7 technical defects resolved (0 FAIL in 4-agent re-audit). Includes `/api/subscribe` auth bypass fix, CASL regressions, `Copper.company` 2,828-char Crown rate dump, Carryover `Canola` → `Non-Clearfield canola` bug, `equipment_npv.js` `half_year` default, Stripe partial-refund/dispute/customer-deleted bugs, OCR `0-6"` depth regex + `proposedProfileUpdate` warning key, quote modal attestation enforcement, vet regex parity, CSP `connect-src` parity, ABP-linked LPI provenance downgrade, NASA GIBS satellite maps + RM cursor hover, Weather Radar readability, and decluttered `(i)` OCR privacy notice.
+- **Open (Owner Decision / Config):**
+  1. **P0 #3 (`data/guide_images.json`, `assets/guide-images/*`):** Intentionally untouched pending owner decision (Option A: written permission; Option B: text citations + outbound links; Option C: open-licensed AAFC/USDA-ARS photos).
+  2. **`BALERTWINE_MAILING_ADDRESS` & `/terms/` legal mailing address:** Physical/PO Box address required before live non-draft commercial email blasts.
+  3. **Minor non-blocking notes:** `#mkt-sms-alert-form` combines email+SMS in one checkbox; immutable archive `data/editions.json` index `2` retains historical sourceTier wording; configure SMTP credentials for RFC 8058 headers on `send_weekly_emails.py`.

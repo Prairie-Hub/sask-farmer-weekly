@@ -57,3 +57,10 @@
 | **Information Disclosure** | Cross-user KV read (`farms:other@email`) or prompt injection leaking system prompt | Strict identity match (`403`) + signed sessions + AI prompt injection blocker + no secrets in client |
 | **Denial of Service** | AI token exhaustion spam | KV per-user/IP daily rate limits (`429`) + payload size caps |
 | **Elevation of Privilege** | Non-admin hitting `/api/admin` | Role allowlist (`ADMIN_EMAILS`) + signed session + optional `ADMIN_API_KEY` 2FA header |
+
+## 2027-01-02 — P0–P3 Legal Compliance, Auth-Gate Hardening & Independent 4-Agent Re-Audit
+- **Deployed Commits:** `1ed9c84` (deploy `96b63df1-0d05-4c54-b7b4-2e64c1243d6b`) and `ad5a341` (deploy `c7d3793e-8070-4143-ac45-0e4767cf76d7`) → `https://balertwine.ca/`.
+- **Critical Security Fixes:** Blocked passwordless `POST /api/subscribe` bypass (`400 needsGoogleAuth`) and unauthenticated overwrites (`409`); added Origin checks to `google-auth.js` & `logout.js`; removed hardcoded `ruwindafdo@gmail.com` from runtime code and made `ADMIN_EMAILS`/`ADMIN_API_KEY` fail-closed; aligned CSP `connect-src` across `_middleware.js` and `_headers`; stopped persisting `sessionToken` in `localStorage`; added route-level `401` on `/api/ocr-extract`; implemented paginated `DELETE /api/farms?all=1` full erasure + `session.js` invalidation + SW/IndexedDB wipe.
+- **CASL (P0 #1 & #2):** Strict `=== true` opt-in, `consentAudit` + bounded `consentLog`, returning Google consent preservation, explicit `#mkt-alert-consent` & `smsConsent`, RFC 8058 One-Click `POST /api/unsubscribe`, `scripts/casl_config.py` mailing-address guard, per-recipient tokenized links, zero `"Reply STOP"`, intact compact SMS opt-out URLs.
+- **Re-Audit Outcome:** **0 FAIL** remaining across P0–P3 (P0 #3 canola disease guide images intentionally held untouched pending owner copyright decision; `BALERTWINE_MAILING_ADDRESS` required before live email blasts).
+- **Report Emailed:** Sent HTML Post-Remediation Legal & Compliance Audit Report to `ruwindafdo@gmail.com` (`ID=1a2d5c4ef494d89e`).
