@@ -526,10 +526,11 @@ function sanitizeFarm(input) {
       inventory: perms.inventory !== undefined ? Boolean(perms.inventory) : inventory.length > 0,
       soilTest: perms.soilTest !== false,
       livestock: perms.livestock !== undefined ? Boolean(perms.livestock) : livestockProfile.enabled,
-      offFarm: perms.offFarm !== undefined ? Boolean(perms.offFarm) : offFarmIncomes.length > 0,
+      offFarm: Boolean(perms.offFarm),
       machinery: Boolean(perms.machinery),
       fertilizerProgram: perms.fertilizerProgram !== false,
-      expenses: perms.expenses !== false,
+      expenses: Boolean(perms.expenses),
+      balanceSheet: Boolean(perms.balanceSheet),
     },
     updatedAt: new Date().toISOString(),
   };

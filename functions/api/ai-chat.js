@@ -191,7 +191,7 @@ function sanitizeFarmContext(farmProfile, permissions) {
       };
     }
   }
-  if (share('offFarm', Array.isArray(farmProfile.offFarmIncomes) && farmProfile.offFarmIncomes.length > 0)) {
+  if (share('offFarm', false)) {
     if (Array.isArray(farmProfile.offFarmIncomes)) {
       out.offFarmIncomes = farmProfile.offFarmIncomes.slice(0, 12).map((s) => ({
         id: cleanText(s.id || '', 64),
@@ -226,8 +226,8 @@ function sanitizeFarmContext(farmProfile, permissions) {
   }
   if (share('machinery', false) && farmProfile.machinery) out.machinery = cleanText(farmProfile.machinery, 240);
   if (share('fertilizerProgram', true) && farmProfile.fertilizerProgram) out.fertilizerProgram = cleanText(farmProfile.fertilizerProgram, 240);
-  if (share('expenses', true) && farmProfile.landRentPerAcre != null) out.landRentPerAcre = Number(farmProfile.landRentPerAcre) || 0;
-  if (share('expenses', true) && farmProfile.balanceSheet && typeof farmProfile.balanceSheet === 'object') {
+  if (share('expenses', false) && farmProfile.landRentPerAcre != null) out.landRentPerAcre = Number(farmProfile.landRentPerAcre) || 0;
+  if (share('balanceSheet', false) && farmProfile.balanceSheet && typeof farmProfile.balanceSheet === 'object') {
     const bs = farmProfile.balanceSheet;
     out.balanceSheet = {
       ownedLandValuePerAc: Math.max(0, Number(bs.ownedLandValuePerAc) || 0),

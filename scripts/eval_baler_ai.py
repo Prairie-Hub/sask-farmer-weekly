@@ -108,7 +108,7 @@ const fullFarm = {
   aiSharing: {
     location: true, soilZone: true, acres: true, crops: true, soilTest: true,
     machinery: false, fertilizerProgram: true, expenses: true,
-    livestock: true, offFarm: true, inventory: true,
+    livestock: true, offFarm: true, inventory: true, balanceSheet: true,
   },
 };
 
@@ -181,6 +181,7 @@ const cowOverride = await run('livestock_cost_overrides', 'Livestock operating &
 await run('balance_sheet_equity', 'Step 4 Balance Sheet equity & debt-to-asset', {
   message: 'What is my balance sheet net worth, equity, and debt-to-asset ratio?',
   farmProfile: fullFarm,
+  sharingPermissions: fullFarm.aiSharing,
 }, (r) => r.status === 200 && (r.data.toolResults || []).some((t) => t.tool === 'balance_sheet_equity') && String(r.data.answer || '').includes('Debt-to-Asset') || (r.data.tables || []).some((tb) => String(tb.title || '').includes('Balance Sheet')));
 
 await run('bins_delay_cashflow', 'Grain bins + 2-month delivery delay cash flow', {
