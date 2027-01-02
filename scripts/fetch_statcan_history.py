@@ -764,6 +764,7 @@ def main() -> int:
         "region": "Saskatchewan, Canada",
         "license": "Statistics Canada Open Licence",
         "licenseUrl": "https://www.statcan.gc.ca/en/reference/licence",
+        "nonEndorsement": "Reproduced under the Statistics Canada Open Licence. Statistics Canada does not endorse Baler Twine or derived forecasts.",
         "retrievedAt": fetched_at,
         "asOfMonth": target_as_of,
         "statcanLagMonths": max_lag,

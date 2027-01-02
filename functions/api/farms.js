@@ -447,7 +447,7 @@ function sanitizeFarm(input) {
       }));
   const st = input.soilTest && typeof input.soilTest === 'object' ? input.soilTest : {};
   const validMoisture = new Set(['dry', 'adequate', 'wet']);
-  const validLevel = new Set(['low', 'medium', 'high']);
+  const validLevel = new Set(['low', 'medium', 'high', 'verify_non_olsen', 'verify_method', 'verify_depth']);
   const validNSource = new Set(['urea', 'nh3', 'uan', 'split_esn']);
   const perms = input.aiSharing && typeof input.aiSharing === 'object' ? input.aiSharing : {};
   const livestockProfile = sanitizeLivestockProfile(input.livestockProfile);
@@ -623,64 +623,7 @@ export async function onRequestPost(context) {
   const action = cleanStr(body.action || 'save_farm', 40);
 
   if (action === 'delete_all_user_data') {
-    const delKey = async (k) => {
-      if (typeof env.SUBSCRIBERS_KV.delete === 'function') {
-        await env.SUBSCRIBERS_KV.delete(k);
-      } else {
-        await env.SUBSCRIBERS_KV.put(k, '[]');
-      }
-    };
-    const keysToDelete = [
-      `farms:${auth.email}`,
-      `scenarios:${auth.email}`,
-      `conv:${auth.email}`,
-      `ai_convs:${auth.email}`,
-      `farm_archive:${auth.email}`,
-      `sub:${auth.email}`,
-      `plan:${auth.email}`,
-      `docs_meta:${auth.email}`,
-    ];
-    await Promise.all(keysToDelete.map((k) => delKey(k)));
-
-    // Best-effort exact-segment cleanup of alert_sent: / agro_sent: tracking keys if KV.list is available
-    if (typeof env.SUBSCRIBERS_KV.list === 'function') {
-      try {
-        for (const prefix of ['alert_sent:', 'agro_sent:']) {
-          const listed = await env.SUBSCRIBERS_KV.list({ prefix });
-          const matches = (listed && Array.isArray(listed.keys) ? listed.keys : [])
-            .map((k) => k && k.name)
-            .filter((n) => {
-              if (!n) return false;
-              const nl = n.toLowerCase();
-              return nl === `${prefix}${auth.email}` || nl.startsWith(`${prefix}${auth.email}|`) || nl.startsWith(`${prefix}${auth.email}:`);
-            });
-          await Promise.all(matches.map((n) => delKey(n)));
-        }
-      } catch { /* non-fatal */ }
-    }
-
-    // Best-effort anonymization of any submitted feedback items matching email
-    try {
-      const fbRaw = await env.SUBSCRIBERS_KV.get('feedback:items');
-      if (fbRaw) {
-        const fbList = JSON.parse(fbRaw);
-        if (Array.isArray(fbList)) {
-          let changed = false;
-          const nextFb = fbList.map((item) => {
-            if (item && String(item.email || '').trim().toLowerCase() === auth.email) {
-              changed = true;
-              return { ...item, email: '', name: 'Deleted User' };
-            }
-            return item;
-          });
-          if (changed) {
-            await env.SUBSCRIBERS_KV.put('feedback:items', JSON.stringify(nextFb));
-          }
-        }
-      }
-    } catch { /* non-fatal */ }
-
-    return jsonResponse({ ok: true, deletedAll: true, owner: auth.email });
+    return eraseAllUserData(env, auth.email);
   }
 
   if (action === 'delete_farm') {
@@ -722,11 +665,201 @@ export async function onRequestPost(context) {
   return jsonResponse({ ok: true, farm, farms: farms.slice(0, 12) });
 }
 
+async function listAllKeys(kv, prefix) {
+  const keys = [];
+  if (!kv || typeof kv.list !== 'function') return keys;
+  let cursor = undefined;
+  for (let page = 0; page < 50; page += 1) {
+    const listed = await kv.list(cursor ? { prefix, cursor } : { prefix });
+    if (listed && Array.isArray(listed.keys)) {
+      for (const k of listed.keys) {
+        if (k && k.name) keys.push(k.name);
+      }
+    }
+    if (!listed || listed.list_complete !== false || !listed.cursor) break;
+    cursor = listed.cursor;
+  }
+  return keys;
+}
+
+async function eraseAllUserData(env, email) {
+  const kv = env && env.SUBSCRIBERS_KV;
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const clearCookie = (globalThis.BalerSession && typeof globalThis.BalerSession.buildClearSessionCookie === 'function')
+    ? globalThis.BalerSession.buildClearSessionCookie()
+    : 'baler_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+
+  if (kv) {
+    const delKey = async (k) => {
+      if (typeof kv.delete === 'function') {
+        await kv.delete(k);
+      } else {
+        await kv.put(k, '[]');
+      }
+    };
+
+    // Look up any associated Stripe customer IDs before deleting records
+    const stripeCustomerIds = new Set();
+    try {
+      const [planRaw, subRaw, stripeEmailRaw, stripeCustDirect] = await Promise.all([
+        kv.get(`plan:${normalizedEmail}`).catch(() => null),
+        kv.get(`sub:${normalizedEmail}`).catch(() => null),
+        kv.get(`stripe_email:${normalizedEmail}`).catch(() => null),
+        kv.get(`stripe_cust:${normalizedEmail}`).catch(() => null),
+      ]);
+      for (const raw of [planRaw, subRaw, stripeEmailRaw]) {
+        if (!raw) continue;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.stripeCustomerId) stripeCustomerIds.add(String(parsed.stripeCustomerId).trim());
+        } catch {
+          if (String(raw).startsWith('cus_')) stripeCustomerIds.add(String(raw).trim());
+        }
+      }
+      if (stripeCustDirect && String(stripeCustDirect).trim()) {
+        stripeCustomerIds.add(String(stripeCustDirect).trim());
+      }
+    } catch { /* non-fatal */ }
+
+    const keysToDelete = [
+      `farms:${normalizedEmail}`,
+      `scenarios:${normalizedEmail}`,
+      `conv:${normalizedEmail}`,
+      `ai_convs:${normalizedEmail}`,
+      `farm_archive:${normalizedEmail}`,
+      `sub:${normalizedEmail}`,
+      `plan:${normalizedEmail}`,
+      `docs_meta:${normalizedEmail}`,
+      `stripe_email:${normalizedEmail}`,
+      `stripe_cust:${normalizedEmail}`,
+    ];
+    for (const cid of stripeCustomerIds) {
+      keysToDelete.push(`stripe_cust:${cid}`, `stripe_email:${cid}`);
+    }
+    await Promise.all(keysToDelete.map((k) => delKey(k)));
+
+    // Paginated exact-segment cleanup of alert_sent: / agro_sent: tracking keys
+    try {
+      for (const prefix of ['alert_sent:', 'agro_sent:']) {
+        const allNames = await listAllKeys(kv, prefix);
+        const matches = allNames.filter((n) => {
+          const nl = n.toLowerCase();
+          return nl === `${prefix}${normalizedEmail}` || nl.startsWith(`${prefix}${normalizedEmail}|`) || nl.startsWith(`${prefix}${normalizedEmail}:`);
+        });
+        await Promise.all(matches.map((n) => delKey(n)));
+      }
+    } catch { /* non-fatal */ }
+
+    // Anonymize feedback items matching email
+    try {
+      const fbRaw = await kv.get('feedback:items');
+      if (fbRaw) {
+        const fbList = JSON.parse(fbRaw);
+        if (Array.isArray(fbList)) {
+          let changed = false;
+          const nextFb = fbList.map((item) => {
+            if (item && String(item.email || '').trim().toLowerCase() === normalizedEmail) {
+              changed = true;
+              return { ...item, email: '', name: 'Deleted User' };
+            }
+            return item;
+          });
+          if (changed) await kv.put('feedback:items', JSON.stringify(nextFb));
+        }
+      }
+    } catch { /* non-fatal */ }
+
+    // Scrub user's entries from logs:ai_events
+    try {
+      const aiRaw = await kv.get('logs:ai_events');
+      if (aiRaw) {
+        const aiList = JSON.parse(aiRaw);
+        if (Array.isArray(aiList)) {
+          const nextAi = aiList.filter((entry) => !entry || String(entry.user || '').trim().toLowerCase() !== normalizedEmail);
+          if (nextAi.length !== aiList.length) await kv.put('logs:ai_events', JSON.stringify(nextAi));
+        }
+      }
+    } catch { /* non-fatal */ }
+
+    // Scrub user's entries from inputs:user_quotes
+    try {
+      const qRaw = await kv.get('inputs:user_quotes');
+      if (qRaw) {
+        const qList = JSON.parse(qRaw);
+        if (Array.isArray(qList)) {
+          const nextQ = qList.filter((q) => !q || String(q.submittedBy || '').trim().toLowerCase() !== normalizedEmail);
+          if (nextQ.length !== qList.length) await kv.put('inputs:user_quotes', JSON.stringify(nextQ));
+        }
+      }
+    } catch { /* non-fatal */ }
+
+    // Scrub user's entries/emails from directory:businesses, directory:listings, directory:reports
+    const matchesUserEmail = (obj) => {
+      if (!obj || typeof obj !== 'object') return false;
+      for (const field of ['submittedBy', 'ownerEmail', 'email', 'reporterEmail', 'contactEmail']) {
+        if (String(obj[field] || '').trim().toLowerCase() === normalizedEmail) return true;
+      }
+      return false;
+    };
+    for (const dirKey of ['directory:businesses', 'directory:listings', 'directory:reports']) {
+      try {
+        const dRaw = await kv.get(dirKey);
+        if (dRaw) {
+          const dList = JSON.parse(dRaw);
+          if (Array.isArray(dList)) {
+            const nextD = dList.filter((item) => !matchesUserEmail(item));
+            if (nextD.length !== dList.length) await kv.put(dirKey, JSON.stringify(nextD));
+          }
+        }
+      } catch { /* non-fatal */ }
+    }
+  }
+
+  // Optional D1 cleanup
+  if (env && env.DB && typeof env.DB.prepare === 'function') {
+    try {
+      await env.DB.prepare('DELETE FROM documents WHERE lower(user_email) = ?').bind(normalizedEmail).run();
+    } catch { /* non-fatal */ }
+    try {
+      await env.DB.prepare('DELETE FROM documents WHERE lower(owner_email) = ?').bind(normalizedEmail).run();
+    } catch { /* non-fatal */ }
+  }
+
+  // Optional R2 cleanup
+  if (env && env.DOCS_BUCKET && typeof env.DOCS_BUCKET.list === 'function' && typeof env.DOCS_BUCKET.delete === 'function') {
+    for (const pfx of [`${normalizedEmail}/`, `docs/${normalizedEmail}/`]) {
+      try {
+        let cursor = undefined;
+        for (let page = 0; page < 20; page += 1) {
+          const listed = await env.DOCS_BUCKET.list(cursor ? { prefix: pfx, cursor } : { prefix: pfx });
+          const keys = (listed && Array.isArray(listed.objects) ? listed.objects : []).map((o) => o && o.key).filter(Boolean);
+          if (keys.length) await env.DOCS_BUCKET.delete(keys);
+          if (!listed || !listed.truncated || !listed.cursor) break;
+          cursor = listed.cursor;
+        }
+      } catch { /* non-fatal */ }
+    }
+  }
+
+  return new Response(JSON.stringify({ ok: true, deletedAll: true, owner: normalizedEmail }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Set-Cookie': clearCookie,
+    },
+  });
+}
+
 export async function onRequestDelete(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const auth = await resolveAuthorizedEmail(request, url.searchParams.get('email'), env);
   if (auth.error) return jsonResponse({ ok: false, error: auth.error }, auth.status);
+
+  if (url.searchParams.get('all') === '1') {
+    return eraseAllUserData(env, auth.email);
+  }
 
   const farmId = cleanStr(url.searchParams.get('farmId') || '', 64);
   const scenarioId = cleanStr(url.searchParams.get('scenarioId') || '', 64);

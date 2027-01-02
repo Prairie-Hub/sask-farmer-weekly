@@ -170,7 +170,14 @@ export async function onRequestPost(context) {
       phone: record.phone || '',
       smsCarrier: record.smsCarrier || 'none',
       priceAlertsOptIn: Boolean(record.priceAlertsOptIn),
+      agroAlertsOptIn: Boolean(record.agroAlertsOptIn),
+      smsOptIn: Boolean(record.smsOptIn),
+      newsletterOptIn: record.status === 'unsubscribed'
+        ? false
+        : (record.newsletterOptIn !== undefined ? Boolean(record.newsletterOptIn) : record.status === 'active'),
+      weeklyEmailConsentAt: record.weeklyEmailConsentAt || record.newsletterConsentedAt || null,
       farmScale: record.farmScale || '',
+      profileCompleted: Boolean(record.profileCompleted || record.farmScale || record.town),
       soilZone: record.soilZone || 'dark_brown',
       operation: record.operation || 'mixed',
       region: record.region || 'central',

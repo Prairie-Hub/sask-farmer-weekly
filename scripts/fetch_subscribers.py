@@ -99,7 +99,10 @@ def fetch_prefix(prefix: str) -> list[dict]:
 
 
 def fetch_subscribers(include_unsubscribed: bool = False) -> list[dict]:
-    subs = [r for r in fetch_prefix("sub:") if include_unsubscribed or r.get("status") == "active"]
+    subs = [
+        r for r in fetch_prefix("sub:")
+        if include_unsubscribed or (r.get("status") == "active" and r.get("newsletterOptIn") is not False)
+    ]
     subs.sort(key=lambda r: r.get("subscribedAt") or "")
     return subs
 

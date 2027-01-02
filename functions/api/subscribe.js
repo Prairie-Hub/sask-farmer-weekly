@@ -7,6 +7,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 const VALID_ZONES = new Set(['brown', 'dark_brown', 'black']);
 const VALID_OPS = new Set(['mixed', 'grain', 'cattle']);
 const VALID_REGIONS = new Set(['sw', 'central', 'south_central', 'ne_east']);
+const CONSENT_TEXT_VERSION = 'casl-v2-2027-01';
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -100,19 +101,25 @@ export async function onRequestPost(context) {
     }
   } else if (existing) {
     // Never allow unauthenticated overwrite of an existing account or its password
-    if (existing.passwordHash || existing.authMethod === 'google_oauth' || existing.status === 'active') {
-      if (!verifiedSessionEmail || verifiedSessionEmail !== email) {
-        return jsonResponse({
-          ok: false,
-          accountExists: true,
-          needsGoogleAuth: existing.authMethod === 'google_oauth',
-          error: existing.authMethod === 'google_oauth'
-            ? 'An account already exists for that email via Google Sign-In. Please switch to Sign In and use "Continue with Google".'
-            : 'An account already exists for that email. Please switch to Sign In.',
-        }, 409);
-      }
+    if (!verifiedSessionEmail || verifiedSessionEmail !== email) {
+      return jsonResponse({
+        ok: false,
+        accountExists: true,
+        needsGoogleAuth: existing.authMethod === 'google_oauth',
+        error: existing.authMethod === 'google_oauth'
+          ? 'An account already exists for that email via Google Sign-In. Please switch to Sign In and use "Continue with Google".'
+          : 'An account already exists for that email. Please switch to Sign In.',
+      }, 409);
     }
   } else {
+    // Never allow passwordless gmail signups to create an account or mint a session cookie
+    if (authMethod !== 'account') {
+      return jsonResponse({
+        ok: false,
+        needsGoogleAuth: true,
+        error: 'To sign up with Google/Gmail, please click "Continue with Google". Or choose Email & Password (8+ characters).',
+      }, 400);
+    }
     // Per-IP daily cap for brand-new account signups (skipped on local unit tests)
     const clientIp = (globalThis.BalerSession && typeof globalThis.BalerSession.getClientIp === 'function')
       ? globalThis.BalerSession.getClientIp(request)
@@ -139,11 +146,13 @@ export async function onRequestPost(context) {
   }
 
   const hasNewsletterInput = body.newsletterOptIn !== undefined || body.consent !== undefined;
-  const newsletterOptIn = body.newsletterOptIn !== undefined
-    ? Boolean(body.newsletterOptIn)
-    : (body.consent !== undefined
-      ? Boolean(body.consent)
-      : Boolean(existing && (existing.newsletterOptIn || existing.status === 'active')));
+  const newsletterOptIn = hasNewsletterInput
+    ? (body.newsletterOptIn === true || body.consent === true)
+    : (existing
+      ? (existing.status === 'unsubscribed'
+        ? false
+        : (existing.newsletterOptIn !== undefined ? Boolean(existing.newsletterOptIn) : existing.status === 'active'))
+      : false);
 
   const name = String(body.name || '').trim().slice(0, 80);
   const town = String(body.town || '').trim().slice(0, 80);
@@ -186,6 +195,11 @@ export async function onRequestPost(context) {
   const agroAlertsOptIn = body.agroAlertsOptIn != null
     ? Boolean(body.agroAlertsOptIn)
     : Boolean(existing && existing.agroAlertsOptIn);
+  const smsOptIn = Boolean(
+    phone
+    && smsCarrier !== 'none'
+    && (body.smsConsent === true || (body.smsConsent === undefined && (priceAlertsOptIn || agroAlertsOptIn)))
+  );
   const prevTargets = (existing && Array.isArray(existing.priceTargets)) ? existing.priceTargets : [];
   let priceTargets = prevTargets.slice(-9);
   if (body.priceAlert && typeof body.priceAlert === 'object') {
@@ -204,11 +218,86 @@ export async function onRequestPost(context) {
   const referredBy = rawReferredBy || (existing && existing.referredBy) || '';
   const referralCode = (existing && existing.referralCode) || await makeReferralCode(email);
 
+  const clientIp = globalThis.BalerSession?.getClientIp?.(request)
+    || String(request.headers.get('CF-Connecting-IP') || 'local').trim().slice(0, 64);
+  const consentTextVersion = String(body.consentTextVersion || CONSENT_TEXT_VERSION).trim().slice(0, 48);
+  const consentSource = isPrefsUpdate
+    ? String(body.consentSource || 'prefs_update').trim().slice(0, 48)
+    : signupSource;
+
   const now = new Date().toISOString();
-  const nextStatus = (existing && existing.status === 'unsubscribed' && !hasNewsletterInput)
-    ? 'unsubscribed'
-    : (newsletterOptIn ? 'active' : 'account_only');
-  const newsletterConsentedAt = newsletterOptIn ? ((existing && existing.newsletterConsentedAt) || now) : null;
+  const nextStatus = hasNewsletterInput
+    ? (newsletterOptIn ? 'active' : (existing && existing.status === 'unsubscribed' ? 'unsubscribed' : 'account_only'))
+    : (existing ? (existing.status || 'account_only') : 'account_only');
+
+  const weeklyEmailConsentAt = newsletterOptIn
+    ? ((existing && (existing.weeklyEmailConsentAt || existing.newsletterConsentedAt)) || now)
+    : null;
+  const newsletterConsentedAt = weeklyEmailConsentAt;
+  const priceAlertsConsentAt = priceAlertsOptIn
+    ? ((existing && existing.priceAlertsConsentAt) || now)
+    : null;
+  const agroAlertsConsentAt = agroAlertsOptIn
+    ? ((existing && existing.agroAlertsConsentAt) || now)
+    : null;
+  const smsConsentAt = smsOptIn
+    ? ((existing && existing.smsConsentAt) || now)
+    : null;
+
+  const consentAudit = {
+    weeklyEmailConsentAt,
+    priceAlertsConsentAt,
+    smsConsentAt,
+    agroAlertsConsentAt,
+    consentTextVersion,
+    source: consentSource,
+    ip: clientIp,
+    updatedAt: now,
+  };
+
+  const prevWeekly = existing
+    ? (existing.status === 'unsubscribed'
+      ? false
+      : (existing.newsletterOptIn !== undefined ? Boolean(existing.newsletterOptIn) : existing.status === 'active'))
+    : false;
+  const prevPrice = Boolean(existing && existing.priceAlertsOptIn);
+  const prevAgro = Boolean(existing && existing.agroAlertsOptIn);
+  const prevSms = Boolean(existing && existing.smsOptIn);
+
+  const optInScopes = [];
+  const optOutScopes = [];
+  if (!prevWeekly && newsletterOptIn) optInScopes.push('weekly_email');
+  if (prevWeekly && !newsletterOptIn) optOutScopes.push('weekly_email');
+  if (!prevPrice && priceAlertsOptIn) optInScopes.push('price_alerts');
+  if (prevPrice && !priceAlertsOptIn) optOutScopes.push('price_alerts');
+  if (!prevAgro && agroAlertsOptIn) optInScopes.push('agro_alerts');
+  if (prevAgro && !agroAlertsOptIn) optOutScopes.push('agro_alerts');
+  if (!prevSms && smsOptIn) optInScopes.push('sms');
+  if (prevSms && !smsOptIn) optOutScopes.push('sms');
+
+  const consentLog = Array.isArray(existing?.consentLog) ? existing.consentLog.slice(-19) : [];
+  if (optInScopes.length) {
+    consentLog.push({
+      action: 'opt_in',
+      scopes: optInScopes,
+      at: now,
+      consentTextVersion,
+      source: consentSource,
+      ip: clientIp,
+    });
+  }
+  if (optOutScopes.length) {
+    consentLog.push({
+      action: 'opt_out',
+      scopes: optOutScopes,
+      at: now,
+      consentTextVersion,
+      source: consentSource,
+      ip: clientIp,
+    });
+  }
+  const boundedConsentLog = consentLog.slice(-20);
+
   const profileCompleted = body.profileCompleted !== undefined
     ? Boolean(body.profileCompleted)
     : (Boolean(existing && existing.profileCompleted) || Boolean(farmScale || town));
@@ -224,8 +313,16 @@ export async function onRequestPost(context) {
     smsCarrier,
     priceAlertsOptIn,
     agroAlertsOptIn,
+    smsOptIn,
     newsletterOptIn,
     newsletterConsentedAt,
+    weeklyEmailConsentAt,
+    priceAlertsConsentAt,
+    agroAlertsConsentAt,
+    smsConsentAt,
+    consentTextVersion,
+    consentAudit,
+    consentLog: boundedConsentLog,
     priceTargets,
     farmScale,
     profileCompleted,
@@ -275,7 +372,13 @@ export async function onRequestPost(context) {
       smsCarrier: record.smsCarrier,
       priceAlertsOptIn: record.priceAlertsOptIn,
       agroAlertsOptIn: record.agroAlertsOptIn,
+      smsOptIn: record.smsOptIn,
       newsletterOptIn: record.newsletterOptIn,
+      weeklyEmailConsentAt: record.weeklyEmailConsentAt,
+      priceAlertsConsentAt: record.priceAlertsConsentAt,
+      agroAlertsConsentAt: record.agroAlertsConsentAt,
+      smsConsentAt: record.smsConsentAt,
+      consentTextVersion: record.consentTextVersion,
       farmScale: record.farmScale,
       profileCompleted: record.profileCompleted,
       soilZone: record.soilZone,

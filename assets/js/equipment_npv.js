@@ -108,7 +108,7 @@
         costOfEquityPct: 9.5,
         taxRatePct: 11,
         ccaClass: 8,
-        ccaFirstYearRule: 'aiip_rii',
+        ccaFirstYearRule: 'half_year',
         terminalTreatment: 'standalone',
         accountingMethod: 'straight_line',
         unitBasis: 'acres',
@@ -140,7 +140,7 @@
         costOfEquityPct: 9.5,
         taxRatePct: 11,
         ccaClass: 10,
-        ccaFirstYearRule: 'aiip_rii',
+        ccaFirstYearRule: 'half_year',
         terminalTreatment: 'standalone',
         accountingMethod: 'straight_line',
         unitBasis: 'acres',
@@ -172,7 +172,7 @@
         costOfEquityPct: 9.5,
         taxRatePct: 11,
         ccaClass: 10,
-        ccaFirstYearRule: 'aiip_rii',
+        ccaFirstYearRule: 'half_year',
         terminalTreatment: 'standalone',
         accountingMethod: 'straight_line',
         unitBasis: 'acres',
@@ -204,7 +204,7 @@
         costOfEquityPct: 9.5,
         taxRatePct: 11,
         ccaClass: 8,
-        ccaFirstYearRule: 'aiip_rii',
+        ccaFirstYearRule: 'half_year',
         terminalTreatment: 'standalone',
         accountingMethod: 'straight_line',
         unitBasis: 'acres',
@@ -355,7 +355,7 @@
     const rate = clsInfo.rate;
     const taxRate = clampNum(opts.taxRate, 0, 0.60, 0.11);
     const wacc = clampNum(opts.wacc, 0.001, 0.40, 0.075);
-    const firstYearRule = opts.ccaFirstYearRule === 'half_year' ? 'half_year' : 'aiip_rii';
+    const firstYearRule = opts.ccaFirstYearRule === 'aiip_rii' ? 'aiip_rii' : 'half_year';
     const terminalTreatment = opts.terminalTreatment === 'continuing_pool' ? 'continuing_pool' : 'standalone';
 
     const rows = [];
@@ -509,7 +509,7 @@
     const costOfEquityPct = clampNum(r.costOfEquityPct, 0.5, 35, 9.5);
     const taxRatePct = clampNum(r.taxRatePct, 0, 55, 11);
     const ccaClass = [8, 10, 16].includes(Number(r.ccaClass)) ? Number(r.ccaClass) : guide.ccaClass;
-    const ccaFirstYearRule = r.ccaFirstYearRule === 'half_year' ? 'half_year' : 'aiip_rii';
+    const ccaFirstYearRule = r.ccaFirstYearRule === 'aiip_rii' ? 'aiip_rii' : 'half_year';
     const terminalTreatment = r.terminalTreatment === 'continuing_pool' ? 'continuing_pool' : 'standalone';
     const accountingMethod = ['straight_line', 'declining_balance', 'units_of_production', 'sk_economic'].includes(r.accountingMethod)
       ? r.accountingMethod

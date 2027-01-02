@@ -332,8 +332,8 @@
       const ph = toolArgs.ph != null ? num(toolArgs.ph, null) : (farmCtx && farmCtx.soilTest && farmCtx.soilTest.ph != null ? num(farmCtx.soilTest.ph, null) : null);
       const omPct = toolArgs.omPct != null ? num(toolArgs.omPct, null) : (farmCtx && farmCtx.soilTest && farmCtx.soilTest.omPct != null ? num(farmCtx.soilTest.omPct, null) : null);
       const flags = [];
-      if (ph != null && ph >= 7.5) flags.push(`High soil pH (${ph.toFixed(1)} >= 7.5) elevates Group 2 persistence risk.`);
-      if (omPct != null && omPct <= 2.0) flags.push(`Low OM (${omPct.toFixed(1)}% <= 2.0%) increases soil-residual sensitivity.`);
+      if (ph != null && ph >= 7.5) flags.push(`High soil pH (${ph.toFixed(1)} >= 7.5) elevates soil-residual persistence risk across Groups 2, 4, 14, 15, and 27.`);
+      if (omPct != null && omPct <= 2.0) flags.push(`Low OM (${omPct.toFixed(1)}% <= 2.0%) increases soil-residual sensitivity across Groups 2, 4, 14, 15, and 27.`);
       if (!flags.length) flags.push('No high-pH/low-OM numeric threshold triggered; still verify dry-summer rainfall & registered PMRA re-cropping intervals.');
       return {
         ok: true,

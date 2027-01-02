@@ -224,20 +224,36 @@ export async function onRequestPost(context) {
     const email = await stripe.resolveEmailForStripeCustomer(env, customerId, (obj.billing_details && obj.billing_details.email) || '');
     if (email) {
       const fullyRefunded = Boolean(obj.refunded) || (typeof obj.amount_refunded === 'number' && typeof obj.amount === 'number' && obj.amount > 0 && obj.amount_refunded >= obj.amount);
-      await stripe.syncSubscriptionRecordToKv(env, email, {
+      const patch = {
         status: fullyRefunded ? 'refunded' : 'active',
-        planId: fullyRefunded ? 'free' : undefined,
         lastRefundAt: new Date().toISOString(),
         lastRefundAmountCad: typeof obj.amount_refunded === 'number' ? Number((obj.amount_refunded / 100).toFixed(2)) : null,
         lastEventId: eventId,
         lastEventType: eventType,
-      });
+      };
+      if (fullyRefunded) {
+        patch.planId = 'free';
+      }
+      await stripe.syncSubscriptionRecordToKv(env, email, patch);
       handled = true;
       syncedEmail = email;
     }
   } else if (eventType === 'charge.dispute.created') {
-    const customerId = extractId(obj.customer);
-    const email = await stripe.resolveEmailForStripeCustomer(env, customerId, '');
+    let customerId = extractId(obj.customer) || extractId(obj.charge && obj.charge.customer);
+    let fallbackEmail =
+      (obj.evidence && obj.evidence.customer_email_address) ||
+      (obj.charge && obj.charge.billing_details && obj.charge.billing_details.email) ||
+      (obj.metadata && obj.metadata.email) ||
+      '';
+    let email = await stripe.resolveEmailForStripeCustomer(env, customerId, fallbackEmail);
+    if (!email && typeof obj.charge === 'string' && obj.charge.trim() && env && String(env.STRIPE_SECRET_KEY || '').trim()) {
+      const chargeRes = await stripe.stripeApiRequest(env, 'GET', `/charges/${encodeURIComponent(obj.charge.trim())}`);
+      if (chargeRes && chargeRes.ok && chargeRes.data) {
+        customerId = customerId || extractId(chargeRes.data.customer);
+        fallbackEmail = fallbackEmail || (chargeRes.data.billing_details && chargeRes.data.billing_details.email) || '';
+        email = await stripe.resolveEmailForStripeCustomer(env, customerId, fallbackEmail);
+      }
+    }
     if (email) {
       await stripe.syncSubscriptionRecordToKv(env, email, {
         status: 'disputed',
@@ -263,6 +279,16 @@ export async function onRequestPost(context) {
       });
       handled = true;
       syncedEmail = email;
+    }
+    if (env.SUBSCRIBERS_KV && typeof env.SUBSCRIBERS_KV.delete === 'function') {
+      const delTargets = [];
+      if (customerId) {
+        delTargets.push(`stripe_cust:${customerId}`, `stripe_email:${customerId}`);
+      }
+      if (email) {
+        delTargets.push(`stripe_email:${email}`, `stripe_cust:${email}`);
+      }
+      await Promise.all(delTargets.map((k) => env.SUBSCRIBERS_KV.delete(k).catch(() => {})));
     }
   }
 

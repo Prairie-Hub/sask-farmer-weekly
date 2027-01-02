@@ -21,10 +21,12 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 import smtplib
 import ssl
 import subprocess
+import sys
 import tempfile
 from typing import Any
 import urllib.error
@@ -32,8 +34,21 @@ import urllib.parse
 import urllib.request
 from email.message import EmailMessage
 
-ROOT = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = Path(__file__).resolve().parent
+ROOT = SCRIPT_DIR.parent
 WEEKLY_ISSUE_PATH = ROOT / "data" / "weekly-issue.json"
+
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from casl_config import (  # type: ignore
+    SENDER_EMAIL,
+    build_email_casl_footer_text,
+    build_rfc8058_headers,
+    build_sms_casl_message,
+    build_unsubscribe_url,
+    has_real_mailing_address,
+)
 
 DEFAULT_ACCOUNT_ID = "1531dcf1c195a26c83d17c9af3df847f"
 DEFAULT_SUBSCRIBERS_KV_ID = "6206e6054a8148fb9d2813e8cde91182"
@@ -215,6 +230,19 @@ def evaluate_farm_alerts(
     if not email:
         return []
 
+    token = str(subscriber.get("unsubscribeToken") or "").strip()
+    unsub_url = build_unsubscribe_url(email, token, scope="price_alerts")
+    sms_unsub_url = build_unsubscribe_url(email, token, scope="price_alerts", compact=True)
+    email_footer = build_email_casl_footer_text(unsub_url, scope_label="price alerts")
+
+    def _with_casl_payload(hit: dict[str, Any], core_text: str) -> dict[str, Any]:
+        hit["unsubscribeUrl"] = unsub_url
+        hit["smsUnsubscribeUrl"] = sms_unsub_url
+        hit["emailBody"] = f"{core_text}\n\n{email_footer}"
+        hit["smsMessage"] = build_sms_casl_message(core_text, sms_unsub_url, max_len=160)
+        hit["message"] = f"{core_text} Opt out: {unsub_url}"
+        return hit
+
     day_key = today_str or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     sent = sent_keys or set()
     prev = prev_snapshot or {}
@@ -244,7 +272,11 @@ def evaluate_farm_alerts(
             if exp_p > 0 and mkt_price >= exp_p:
                 item_key = f"{email}|target:crop:{ck}:{plot_name}|{day_key}"
                 if item_key not in sent:
-                    hits.append({
+                    core_text = (
+                        f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_price, unit_lbl)} "
+                        f"({mkt['source']}), reaching your target {_fmt_price(exp_p, unit_lbl)}."
+                    )
+                    hits.append(_with_casl_payload({
                         "itemKey": item_key,
                         "alertType": "target_hit",
                         "kind": "crop",
@@ -254,12 +286,7 @@ def evaluate_farm_alerts(
                         "expectedPrice": exp_p,
                         "marketPrice": mkt_price,
                         "source": mkt["source"],
-                        "message": (
-                            f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_price, unit_lbl)} "
-                            f"({mkt['source']}), reaching your target {_fmt_price(exp_p, unit_lbl)}. "
-                            f"Reply STOP or update prefs at balertwine.ca."
-                        ),
-                    })
+                    }, core_text))
 
             prev_p = float(prev.get(f"crop:{ck}") or 0)
             if swing_pct > 0 and prev_p > 0:
@@ -268,7 +295,11 @@ def evaluate_farm_alerts(
                     item_key = f"{email}|swing:crop:{ck}|{day_key}"
                     if item_key not in sent:
                         sign = "+" if pct_chg >= 0 else ""
-                        hits.append({
+                        core_text = (
+                            f"Baler Twine Price Swing: {lbl} moved {sign}{pct_chg:.1f}% "
+                            f"to {_fmt_price(mkt_price, unit_lbl)} (was {_fmt_price(prev_p, unit_lbl)})."
+                        )
+                        hits.append(_with_casl_payload({
                             "itemKey": item_key,
                             "alertType": "price_swing",
                             "kind": "crop",
@@ -279,12 +310,7 @@ def evaluate_farm_alerts(
                             "marketPrice": mkt_price,
                             "swingPct": round(pct_chg, 2),
                             "source": mkt["source"],
-                            "message": (
-                                f"Baler Twine Price Swing: {lbl} moved {sign}{pct_chg:.1f}% "
-                                f"to {_fmt_price(mkt_price, unit_lbl)} (was {_fmt_price(prev_p, unit_lbl)}). "
-                                f"Unsubscribe: balertwine.ca"
-                            ),
-                        })
+                        }, core_text))
 
         lp = farm.get("livestockProfile") or {}
         if lp.get("enabled"):
@@ -328,7 +354,11 @@ def evaluate_farm_alerts(
                 if exp_val > 0 and mkt_val >= exp_val:
                     item_key = f"{email}|target:live:{lbl}|{day_key}"
                     if item_key not in sent:
-                        hits.append({
+                        core_text = (
+                            f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_val, unit_lbl)} "
+                            f"({mkt_src}), reaching your target {_fmt_price(exp_val, unit_lbl)}."
+                        )
+                        hits.append(_with_casl_payload({
                             "itemKey": item_key,
                             "alertType": "target_hit",
                             "kind": "livestock",
@@ -338,12 +368,7 @@ def evaluate_farm_alerts(
                             "expectedPrice": exp_val,
                             "marketPrice": mkt_val,
                             "source": mkt_src,
-                            "message": (
-                                f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_val, unit_lbl)} "
-                                f"({mkt_src}), reaching your target {_fmt_price(exp_val, unit_lbl)}. "
-                                f"Unsubscribe: balertwine.ca"
-                            ),
-                        })
+                        }, core_text))
 
                 prev_val = float(prev.get(snap_key) or 0) if snap_key else 0.0
                 if swing_pct > 0 and prev_val > 0:
@@ -352,7 +377,11 @@ def evaluate_farm_alerts(
                         item_key = f"{email}|swing:live:{lbl}|{day_key}"
                         if item_key not in sent:
                             sign = "+" if pct_chg >= 0 else ""
-                            hits.append({
+                            core_text = (
+                                f"Baler Twine Price Swing: {lbl} moved {sign}{pct_chg:.1f}% "
+                                f"to {_fmt_price(mkt_val, unit_lbl)} (was {_fmt_price(prev_val, unit_lbl)})."
+                            )
+                            hits.append(_with_casl_payload({
                                 "itemKey": item_key,
                                 "alertType": "price_swing",
                                 "kind": "livestock",
@@ -363,12 +392,7 @@ def evaluate_farm_alerts(
                                 "marketPrice": mkt_val,
                                 "swingPct": round(pct_chg, 2),
                                 "source": mkt_src,
-                                "message": (
-                                    f"Baler Twine Price Swing: {lbl} moved {sign}{pct_chg:.1f}% "
-                                    f"to {_fmt_price(mkt_val, unit_lbl)} (was {_fmt_price(prev_val, unit_lbl)}). "
-                                    f"Unsubscribe: balertwine.ca"
-                                ),
-                            })
+                            }, core_text))
 
     # Also evaluate standalone subscriber priceTargets (e.g., set directly at signup / alerts widget)
     for target in subscriber.get("priceTargets") or []:
@@ -391,7 +415,11 @@ def evaluate_farm_alerts(
             if item_key not in sent:
                 unit_lbl = f"$/{mkt['unit']}"
                 lbl = str(mkt.get("label") or comm)
-                hits.append({
+                core_text = (
+                    f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_price, unit_lbl)} "
+                    f"({mkt['source']}), reaching your target {_fmt_price(tgt, unit_lbl)}."
+                )
+                hits.append(_with_casl_payload({
                     "itemKey": item_key,
                     "alertType": "target_hit",
                     "kind": "crop_direct_target",
@@ -401,12 +429,7 @@ def evaluate_farm_alerts(
                     "expectedPrice": tgt,
                     "marketPrice": mkt_price,
                     "source": mkt["source"],
-                    "message": (
-                        f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_price, unit_lbl)} "
-                        f"({mkt['source']}), reaching your target {_fmt_price(tgt, unit_lbl)}. "
-                        f"Reply STOP or update prefs at balertwine.ca."
-                    ),
-                })
+                }, core_text))
 
     return hits
 
@@ -438,12 +461,32 @@ def send_via_gmail_cli(to_addr: str, subject: str, body: str) -> tuple[bool, str
         body_path.unlink(missing_ok=True)
 
 
-def send_email_alert(to_addr: str, subject: str, body: str, smtp_user: str, smtp_pass: str) -> None:
+def build_email_alert_message(
+    to_addr: str,
+    subject: str,
+    body: str,
+    smtp_user: str,
+    unsubscribe_url: str = "",
+) -> EmailMessage:
     msg = EmailMessage()
-    msg["From"] = f"Baler Twine Price Alerts <{smtp_user}>"
+    msg["From"] = f"Baler Twine Price Alerts <{smtp_user or SENDER_EMAIL}>"
     msg["To"] = to_addr
     msg["Subject"] = subject
+    for hk, hv in build_rfc8058_headers(unsubscribe_url).items():
+        msg[hk] = hv
     msg.set_content(body)
+    return msg
+
+
+def send_email_alert(
+    to_addr: str,
+    subject: str,
+    body: str,
+    smtp_user: str,
+    smtp_pass: str,
+    unsubscribe_url: str = "",
+) -> None:
+    msg = build_email_alert_message(to_addr, subject, body, smtp_user, unsubscribe_url=unsubscribe_url)
     ctx = ssl.create_default_context()
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=20) as server:
         server.login(smtp_user, smtp_pass)
@@ -472,13 +515,21 @@ def cf_kv_request(method: str, path: str, body: bytes | None = None) -> Any:
     return json.loads(raw) if raw.startswith("{") else raw
 
 
-def _dispatch_email_or_sms(to_addr: str, subject: str, body: str, smtp_user: str, smtp_pass: str) -> tuple[bool, str]:
+def _dispatch_email_or_sms(
+    to_addr: str,
+    subject: str,
+    body: str,
+    smtp_user: str,
+    smtp_pass: str,
+    unsubscribe_url: str = "",
+) -> tuple[bool, str]:
+    # Prefer SMTP when configured so RFC 8058 List-Unsubscribe headers are attached.
+    if smtp_user and smtp_pass:
+        send_email_alert(to_addr, subject, body, smtp_user, smtp_pass, unsubscribe_url=unsubscribe_url)
+        return True, "smtp"
     ok, info = send_via_gmail_cli(to_addr, subject, body)
     if ok:
         return True, info
-    if smtp_user and smtp_pass:
-        send_email_alert(to_addr, subject, body, smtp_user, smtp_pass)
-        return True, "smtp"
     return False, info
 
 
@@ -487,7 +538,20 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="Evaluate alerts without sending emails/SMS or writing KV.")
     parser.add_argument("--test-fixture", type=str, default="", help="Optional JSON fixture with subscribers[], farms{}, and optional prevSnapshot{}.")
     parser.add_argument("--swing-pct", type=float, default=DEFAULT_SWING_PCT, help="Percentage move threshold for price swing alerts (default 4.0).")
+    parser.add_argument(
+        "--allow-placeholder-address",
+        action="store_true",
+        help="Allow live sends even when BALERTWINE_MAILING_ADDRESS is still a placeholder.",
+    )
     args = parser.parse_args()
+
+    if not args.dry_run and not args.test_fixture and not args.allow_placeholder_address and not has_real_mailing_address():
+        print(
+            "ERROR: Refusing live alert send without a real physical/PO Box mailing address. "
+            "Set BALERTWINE_MAILING_ADDRESS or pass --allow-placeholder-address for non-production testing.",
+            file=sys.stderr,
+        )
+        return 1
 
     edition = json.loads(WEEKLY_ISSUE_PATH.read_text(encoding="utf-8"))
     current_snapshot = build_price_snapshot(edition)
@@ -511,6 +575,7 @@ def main() -> int:
                     "smsCarrier": "sasktel",
                     "priceAlertsOptIn": True,
                     "status": "active",
+                    "unsubscribeToken": "demo_unsub_token_0001",
                 },
                 {
                     "farms": [
@@ -542,6 +607,9 @@ def main() -> int:
                 sub = json.loads(cf_kv_request("GET", f"/values/{urllib.parse.quote(k, safe='')}"))
                 if not sub.get("priceAlertsOptIn") or sub.get("status") == "unsubscribed":
                     continue
+                if not str(sub.get("unsubscribeToken") or "").strip():
+                    sub["unsubscribeToken"] = secrets.token_hex(18)
+                    cf_kv_request("PUT", f"/values/{urllib.parse.quote(k, safe='')}", json.dumps(sub).encode("utf-8"))
                 farm_raw = cf_kv_request("GET", f"/values/{urllib.parse.quote('farms:' + email, safe='')}")
                 farm_doc = json.loads(farm_raw) if isinstance(farm_raw, str) else {}
                 entries.append((sub, farm_doc))
@@ -590,15 +658,28 @@ def main() -> int:
                 if tw_sid and tw_tok and tw_from and p10:
                     channels.append(f"twilio:+1{p10}")
             else:
-                ok_em, info_em = _dispatch_email_or_sms(email, subj, h["message"], smtp_user, smtp_pass)
+                ok_em, info_em = _dispatch_email_or_sms(
+                    email,
+                    subj,
+                    h["emailBody"],
+                    smtp_user,
+                    smtp_pass,
+                    unsubscribe_url=h["unsubscribeUrl"],
+                )
                 channels.append("email")
                 delivery_status["email"] = info_em if ok_em else f"failed:{info_em}"
                 if sms_addr:
-                    ok_sms, info_sms = _dispatch_email_or_sms(sms_addr, "Price Alert", h["message"][:150], smtp_user, smtp_pass)
+                    ok_sms, info_sms = _dispatch_email_or_sms(
+                        sms_addr,
+                        "Price Alert",
+                        h["smsMessage"],
+                        smtp_user,
+                        smtp_pass,
+                    )
                     channels.append(f"carrier_sms:{sms_addr}")
                     delivery_status["carrier_sms"] = info_sms if ok_sms else f"failed:{info_sms}"
                 if tw_sid and tw_tok and tw_from and p10:
-                    send_twilio_sms(p10, h["message"], tw_sid, tw_tok, tw_from)
+                    send_twilio_sms(p10, h["smsMessage"], tw_sid, tw_tok, tw_from)
                     channels.append(f"twilio:+1{p10}")
                     delivery_status["twilio"] = "sent"
                 if ok_em:

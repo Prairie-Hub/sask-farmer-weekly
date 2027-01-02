@@ -50,7 +50,7 @@ export async function onRequestPost(context) {
   }
 
   const adminEmails = new Set(
-    String(env.ADMIN_EMAILS || 'ruwindafdo@gmail.com,balertwineweekly@gmail.com')
+    String((env && env.ADMIN_EMAILS) || '')
       .split(',')
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean)

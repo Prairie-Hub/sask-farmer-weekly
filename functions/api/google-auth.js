@@ -8,6 +8,7 @@ const VALID_ZONES = new Set(['brown', 'dark_brown', 'black']);
 const VALID_OPS = new Set(['mixed', 'grain', 'cattle']);
 const VALID_SCALES = new Set(['under_1000', '1000_3000', '3000_7500', 'over_7500', 'cattle_ranch', 'ag_advisor']);
 const VALID_ISSUERS = new Set(['https://accounts.google.com', 'accounts.google.com']);
+const CONSENT_TEXT_VERSION = 'casl-v2-2027-01';
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -27,6 +28,9 @@ function makeToken(len = 18) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin request not allowed.' }, 403);
+  }
   if (!env.SUBSCRIBERS_KV) {
     return jsonResponse({ ok: false, error: 'Subscriber storage is not configured.' }, 503);
   }
@@ -94,15 +98,71 @@ export async function onRequestPost(context) {
   const signupSource = body.signupSource || (existing && existing.signupSource) || 'google_onetap';
 
   const now = new Date().toISOString();
-  const newsletterOptIn = body.newsletterOptIn !== undefined
-    ? Boolean(body.newsletterOptIn)
-    : Boolean(existing && (existing.newsletterOptIn || existing.status === 'active'));
-  const status = existing && existing.status
-    ? existing.status
-    : (newsletterOptIn ? 'active' : 'account_only');
-  const newsletterConsentedAt = newsletterOptIn
-    ? ((existing && existing.newsletterConsentedAt) || now)
+  const clientIp = globalThis.BalerSession?.getClientIp?.(request)
+    || String(request.headers.get('CF-Connecting-IP') || 'local').trim().slice(0, 64);
+  const consentTextVersion = String(body.consentTextVersion || CONSENT_TEXT_VERSION).trim().slice(0, 48);
+
+  const hasNewsletterInput = body.newsletterOptIn !== undefined || body.consent !== undefined;
+  const newsletterOptIn = hasNewsletterInput
+    ? (body.newsletterOptIn === true || body.consent === true)
+    : (existing
+      ? (existing.status === 'unsubscribed'
+        ? false
+        : (existing.newsletterOptIn !== undefined ? Boolean(existing.newsletterOptIn) : existing.status === 'active'))
+      : false);
+  const status = hasNewsletterInput
+    ? (newsletterOptIn ? 'active' : (existing && existing.status === 'unsubscribed' ? 'unsubscribed' : 'account_only'))
+    : ((existing && existing.status) ? existing.status : (newsletterOptIn ? 'active' : 'account_only'));
+
+  const weeklyEmailConsentAt = newsletterOptIn
+    ? ((existing && (existing.weeklyEmailConsentAt || existing.newsletterConsentedAt)) || now)
     : null;
+  const newsletterConsentedAt = weeklyEmailConsentAt;
+  const priceAlertsOptIn = Boolean(existing && existing.priceAlertsOptIn);
+  const agroAlertsOptIn = Boolean(existing && existing.agroAlertsOptIn);
+  const smsOptIn = Boolean(existing && existing.smsOptIn);
+  const priceAlertsConsentAt = (existing && existing.priceAlertsConsentAt) || null;
+  const agroAlertsConsentAt = (existing && existing.agroAlertsConsentAt) || null;
+  const smsConsentAt = (existing && existing.smsConsentAt) || null;
+
+  const consentAudit = {
+    weeklyEmailConsentAt,
+    priceAlertsConsentAt,
+    smsConsentAt,
+    agroAlertsConsentAt,
+    consentTextVersion,
+    source: signupSource,
+    ip: clientIp,
+    updatedAt: now,
+  };
+
+  const prevWeekly = existing
+    ? (existing.status === 'unsubscribed'
+      ? false
+      : (existing.newsletterOptIn !== undefined ? Boolean(existing.newsletterOptIn) : existing.status === 'active'))
+    : false;
+  const consentLog = Array.isArray(existing?.consentLog) ? existing.consentLog.slice(-19) : [];
+  if (!prevWeekly && newsletterOptIn) {
+    consentLog.push({
+      action: 'opt_in',
+      scopes: ['weekly_email'],
+      at: now,
+      consentTextVersion,
+      source: signupSource,
+      ip: clientIp,
+    });
+  } else if (prevWeekly && !newsletterOptIn) {
+    consentLog.push({
+      action: 'opt_out',
+      scopes: ['weekly_email'],
+      at: now,
+      consentTextVersion,
+      source: signupSource,
+      ip: clientIp,
+    });
+  }
+  const boundedConsentLog = consentLog.slice(-20);
+
   const profileCompleted = body.profileCompleted !== undefined
     ? Boolean(body.profileCompleted)
     : Boolean(existing && (existing.profileCompleted || existing.farmScale || existing.town));
@@ -116,10 +176,18 @@ export async function onRequestPost(context) {
     town,
     phone: (existing && existing.phone) || '',
     smsCarrier: (existing && existing.smsCarrier) || 'none',
-    priceAlertsOptIn: Boolean(existing && existing.priceAlertsOptIn),
-    agroAlertsOptIn: Boolean(existing && existing.agroAlertsOptIn),
+    priceAlertsOptIn,
+    agroAlertsOptIn,
+    smsOptIn,
     newsletterOptIn,
     newsletterConsentedAt,
+    weeklyEmailConsentAt,
+    priceAlertsConsentAt,
+    agroAlertsConsentAt,
+    smsConsentAt,
+    consentTextVersion,
+    consentAudit,
+    consentLog: boundedConsentLog,
     farmScale,
     profileCompleted,
     signupSource,
@@ -168,7 +236,10 @@ export async function onRequestPost(context) {
       smsCarrier: record.smsCarrier,
       priceAlertsOptIn: record.priceAlertsOptIn,
       agroAlertsOptIn: record.agroAlertsOptIn,
+      smsOptIn: record.smsOptIn,
       newsletterOptIn: record.newsletterOptIn,
+      weeklyEmailConsentAt: record.weeklyEmailConsentAt,
+      consentTextVersion: record.consentTextVersion,
       farmScale: record.farmScale,
       profileCompleted: record.profileCompleted,
       soilZone: record.soilZone,

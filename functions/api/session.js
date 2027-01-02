@@ -43,6 +43,20 @@ export async function onRequestGet(context) {
   }
 
   if (!record) {
+    if (env && env.SUBSCRIBERS_KV) {
+      const clearCookie = (sess && typeof sess.buildClearSessionCookie === 'function')
+        ? sess.buildClearSessionCookie()
+        : 'baler_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+      return new Response(JSON.stringify({ ok: true, authenticated: false, subscriber: null }), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'private, no-store',
+          'Vary': 'Cookie',
+          'Set-Cookie': clearCookie,
+        },
+      });
+    }
     return jsonResponse({
       ok: true,
       authenticated: true,
@@ -69,7 +83,10 @@ export async function onRequestGet(context) {
       smsCarrier: record.smsCarrier || 'none',
       priceAlertsOptIn: Boolean(record.priceAlertsOptIn),
       agroAlertsOptIn: Boolean(record.agroAlertsOptIn),
-      newsletterOptIn: record.newsletterOptIn !== undefined ? Boolean(record.newsletterOptIn) : record.status === 'active',
+      smsOptIn: Boolean(record.smsOptIn),
+      newsletterOptIn: record.status === 'unsubscribed'
+        ? false
+        : (record.newsletterOptIn !== undefined ? Boolean(record.newsletterOptIn) : record.status === 'active'),
       farmScale: record.farmScale || '',
       soilZone: record.soilZone || 'dark_brown',
       operation: record.operation || 'mixed',

@@ -358,7 +358,13 @@
         <div id="profile-bar" class="profile-bar profile-map-bar sk-map-glass-stage" role="region" aria-label="Select your Saskatchewan farm location and profile">
           <div class="profile-map-col">
             <div class="sk-real-map-wrap">
-              <div class="sk-map-live-badge"><span class="sk-live-dot" aria-hidden="true"></span>INTERACTIVE SASKATCHEWAN MAP &middot; LIVE</div>
+              <div class="sk-map-top-controls">
+                <div class="sk-map-live-badge"><span class="sk-live-dot" aria-hidden="true"></span>INTERACTIVE SASKATCHEWAN MAP &middot; LIVE</div>
+                <div class="sk-map-layer-toggle" role="group" aria-label="Map basemap style">
+                  <button type="button" id="sk-map-layer-sat" class="sk-map-layer-btn is-active" aria-pressed="true">Satellite</button>
+                  <button type="button" id="sk-map-layer-nrcan" class="sk-map-layer-btn" aria-pressed="false">Map</button>
+                </div>
+              </div>
               <div id="sk-real-map" class="sk-real-map" role="region" aria-label="Real interactive Saskatchewan map showing Brown, Dark Brown, and Black agricultural soil zones"></div>
             </div>
           </div>
@@ -469,7 +475,7 @@
         </div>
 
         <figure class="section-banner">
-          <img loading="lazy" decoding="async" src="./assets/summary-prairie-sk.jpg?v=2026-12-28" alt="Aerial-horizon photograph of frost-rimmed Saskatchewan prairie farmland quarters at late-December winter dawn with wind-carved snowdrifts curving along a gravel grid road beside spruce shelterbelts and silver grain bins" />
+          <img loading="lazy" decoding="async" src="./assets/summary-prairie-sk.jpg?v=2026-12-28" alt="AI-generated Saskatchewan prairie horizon illustration of frost-rimmed farmland quarters at late-December winter dawn with wind-carved snowdrifts curving along a gravel grid road beside spruce shelterbelts and silver grain bins" />
           <figcaption>
             <span>Saskatchewan Soil-Zone Overview</span>
             <span>Brown &middot; Dark Brown &middot; Black Mixed-Farm Brief</span>
@@ -832,8 +838,8 @@
         <div id="weekly-calls-wrap" class="weekly-calls-wrap">
           <div class="section-header">
             <div>
-              <h2>60-Second Calls &mdash; What To Do This Week</h2>
-              <p class="section-sub">Plain-English market, cattle, input, and cashflow calls filtered for your operation focus.</p>
+              <h2>Weekly Market Observations &mdash; Key Themes This Week</h2>
+              <p class="section-sub">Plain-English market, cattle, input, and cashflow observations filtered for your operation focus.</p>
             </div>
             <span id="weekly-calls-badge" class="badge badge-primary">Weekly Market Observations</span>
           </div>
@@ -1297,7 +1303,7 @@
                       <span class="radar-hd-tag">HD</span>
                     </div>
                     <div class="radar-map-tools">
-                      <button type="button" id="radar-theme-btn" class="radar-tool-btn" aria-label="Toggle satellite or street radar basemap" title="Switch Satellite / Street map">Streets</button>
+                      <button type="button" id="radar-theme-btn" class="radar-tool-btn" aria-label="Toggle satellite or NRCan basemap" title="Switch NASA Satellite / NRCan Map">NRCan Map</button>
                       <button type="button" id="radar-reset-btn" class="radar-tool-btn" aria-label="Reset radar view to all of Saskatchewan" title="Reset view to Saskatchewan">All SK</button>
                       <button type="button" id="radar-expand-btn" class="radar-tool-btn" aria-label="Expand or shrink radar map" aria-pressed="false" title="Expand / compact map">&#x2922;</button>
                     </div>
@@ -1883,8 +1889,8 @@
                         <thead>
                           <tr>
                             <th>Weight Class</th>
-                            <th class="num-col">Steers ($/lb)</th>
-                            <th class="num-col">Heifers ($/lb)</th>
+                            <th class="num-col">Steers ($/cwt)</th>
+                            <th class="num-col">Heifers ($/cwt)</th>
                           </tr>
                         </thead>
                         <tbody id="sls-weights-tbody">
@@ -1949,13 +1955,13 @@
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">AB Direct Fed Cattle — Dressed &amp; Live Trend</div>
           <div class="livestock-bench-vals mono"><div class="livestock-bench-line">$485.00/cwt rail del (early Jan–early Feb pickup)</div><div class="livestock-bench-line">AB/NE basis -$10.50</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-official">Industry Benchmark</span><span class="cred-date">As of Dec 21, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
+          <div class="cred-meta"><span class="cred-tier tier-commission">Industry Benchmark</span><span class="cred-date">As of Dec 21, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
         </article>
       
         <article class="livestock-bench-card">
-          <div class="livestock-bench-title">AB Fed Steers &amp; Heifers (Official Canfax Avg)</div>
+          <div class="livestock-bench-title">AB Fed Steers &amp; Heifers (Canfax Avg)</div>
           <div class="livestock-bench-vals mono"><div class="livestock-bench-line">Mid-to-upper $280s/cwt avg</div><div class="livestock-bench-line">28,980 AB auction hd (4,258 bred, 5,588 forward)</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-official">Industry Benchmark</span><span class="cred-date">As of Wk of Dec 21, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
+          <div class="cred-meta"><span class="cred-tier tier-commission">Industry Benchmark</span><span class="cred-date">As of Wk of Dec 21, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/" target="_blank" rel="noopener noreferrer">Canfax / ABP Daily ↗</a></div>
         </article>
       
         <article class="livestock-bench-card">
@@ -1967,25 +1973,25 @@
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">D1 / D2 Cull Cows (SLS Ring &amp; Canfax)</div>
           <div class="livestock-bench-vals mono"><div class="livestock-bench-line">SLS D1/D2 $1.90–$2.20/lb (Dec 15)</div><div class="livestock-bench-line">Canfax AB D2 -$1/cwt, D3 +$1, Boner &gt;500 lb $234.36/cwt</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 21 / Dec 15, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/" target="_blank" rel="noopener noreferrer">ABP / SLS Report ↗</a></div>
+          <div class="cred-meta"><span class="cred-tier tier-commission">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 21 / Dec 15, 2026</span><a class="source-link" href="https://abpdaily.com/current-markets-forecasts/canfax-report-for-the-week-of-december-21-2026/" target="_blank" rel="noopener noreferrer">ABP / SLS Report ↗</a></div>
         </article>
       
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">Mature Bulls &amp; Bred Females (SLS &amp; Canfax)</div>
           <div class="livestock-bench-vals mono"><div class="livestock-bench-line">SLS Good Bred Cows $6,000–$7,200 (Dec 15)</div><div class="livestock-bench-line">Canfax AB Avg $5,450 (top $8,100) / Heifers $6,300 (top $8,600)</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-broker">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 15–17, 2026</span><a class="source-link" href="https://www.producer.com/markets/canfax-cattle-market-report-december-24-2026/" target="_blank" rel="noopener noreferrer">Canfax / WP ↗</a></div>
+          <div class="cred-meta"><span class="cred-tier tier-commission">Industry &amp; SK Ring</span><span class="cred-date">As of Dec 15–17, 2026</span><a class="source-link" href="https://www.producer.com/markets/canfax-cattle-market-report-december-24-2026/" target="_blank" rel="noopener noreferrer">Canfax / WP ↗</a></div>
         </article>
       
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">U.S. Trade &amp; Cutout Trend</div>
           <div class="livestock-bench-vals mono"><div class="livestock-bench-line">US Live $210–$212 North (+$2–3) / $216 South</div><div class="livestock-bench-line">Rail $330–$335 (+$5–7)</div><div class="livestock-bench-line">CME Feb 227.05 / Apr 230.15</div><div class="livestock-bench-line">Boner 232.93</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-official">Industry Benchmark</span><span class="cred-date">As of Dec 24, 2026</span><a class="source-link" href="https://abpdaily.com/cattle-report/" target="_blank" rel="noopener noreferrer">ABP Cattle Report ↗</a></div>
+          <div class="cred-meta"><span class="cred-tier tier-commission">Industry Benchmark</span><span class="cred-date">As of Dec 24, 2026</span><a class="source-link" href="https://abpdaily.com/cattle-report/" target="_blank" rel="noopener noreferrer">ABP Cattle Report ↗</a></div>
         </article>
       
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">Western Feeder Tone</div>
           <div class="livestock-bench-vals mono"><div class="livestock-bench-line">Holiday recess</div><div class="livestock-bench-line">Dec 14 PA NLS 545 lb $616 / 504 lb $684</div><div class="livestock-bench-line">Feedlot margins -$600 to -$800/hd (Jan 6th loss mo); awaiting Jan 1 USDA/StatCan inventory</div></div>
-          <div class="cred-meta"><span class="cred-tier tier-official">Industry Benchmark</span><span class="cred-date">As of Dec 29, 2026 (WP)</span><a class="source-link" href="https://www.producer.com/livestock/feeder-market-ends-the-year-on-a-mixed-tone/" target="_blank" rel="noopener noreferrer">WP / Jerry Klassen ↗</a></div>
+          <div class="cred-meta"><span class="cred-tier tier-commission">Industry Benchmark</span><span class="cred-date">As of Dec 29, 2026 (WP)</span><a class="source-link" href="https://www.producer.com/livestock/feeder-market-ends-the-year-on-a-mixed-tone/" target="_blank" rel="noopener noreferrer">WP / Jerry Klassen ↗</a></div>
         </article>
       </div>
                   </div>
@@ -2273,6 +2279,10 @@
               </select>
               <button type="submit" class="btn btn-sm btn-primary" id="mkt-alert-submit">Set Alert</button>
               <span id="mkt-alert-status" class="muted" style="font-size:12px;"></span>
+              <label for="mkt-alert-consent" style="flex-basis:100%;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px;">
+                <input id="mkt-alert-consent" type="checkbox" />
+                <span>I consent to receive price-target alerts from Baler Twine via email (and best-effort carrier SMS if selected). Unsubscribe in one click anytime.</span>
+              </label>
             </form>
           </div>
 
@@ -2329,7 +2339,7 @@
           <div class="source-guide-card">
             <div class="source-guide-top">
               <strong>Canfax &amp; SCIC <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Connect</strong>
-              <span class="cred-tier tier-official">Industry &amp; Crown Index</span>
+              <span class="cred-tier tier-commission">Industry &amp; Crown Index</span>
             </div>
             <div class="source-guide-cadence">Daily / Weekly cattle</div>
             <p class="source-guide-covers">Western Canadian fed steer/heifer settlements, cull cows, boxed beef cutouts &amp; <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> floor indices.</p>
@@ -3845,7 +3855,7 @@
       </tbody>
               </table>
             </div>
-            <p class="section-sub" style="margin-top:10px;font-size:12px;"><strong>Listing Snapshot Notice (as of Dec 31, 2026):</strong> Machinery price ranges are indicative summaries of public dealer listings and change without notice. Dealers or users may request immediate correction or removal at <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.</p>
+            <p class="section-sub" style="margin-top:10px;font-size:12px;"><strong>Listing Snapshot Notice (as of Dec 10, 2026):</strong> Machinery price ranges are indicative summaries of public dealer listings and change without notice. Dealers or users may request immediate correction or removal at <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.</p>
           </article>
 
           <div class="two-col">
@@ -5063,6 +5073,10 @@
                     <button id="sub-signout-btn" type="button" class="btn">Sign Out</button>
                     <button id="sub-unsub-btn" type="button" class="btn" style="color:#9A1B1B;border-color:rgba(180,35,24,0.3);">Unsubscribe</button>
                   </div>
+                  <div class="sub-member-actions" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border,rgba(128,128,128,0.2));">
+                    <button id="sub-export-data-btn" type="button" class="btn btn-sm">Export My Data (JSON)</button>
+                    <button id="sub-delete-account-btn" type="button" class="btn btn-sm" style="color:#9A1B1B;border-color:rgba(180,35,24,0.35);">Delete All Account Data</button>
+                  </div>
                 </form>
               </div>
             </div>
@@ -5198,10 +5212,12 @@
                   <button type="button" class="btn btn-sm" data-ocr-doc="soil_test">&#128196; Scan Soil Test PDF</button>
                   <button type="button" class="btn btn-sm" data-ocr-doc="grain_ticket">&#128247; Snap Grain Ticket</button>
                   <button type="button" class="btn btn-sm" data-ocr-doc="dealer_quote">&#128176; Check Dealer Quote</button>
+                  <button type="button" id="bt-ocr-privacy-info-btn" class="bt-ocr-info-btn" aria-label="Upload privacy info" aria-expanded="false" aria-controls="bt-ocr-privacy-notice" title="Upload privacy info">i</button>
                   <input id="bt-ocr-file-input" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" hidden />
                 </div>
-                <div style="font-size:11px;color:var(--muted);margin:-2px 0 6px;line-height:1.35;">
-                  OCR uploads are processed via <strong>Google Gemini (US servers)</strong> to extract numbers; do not upload unrelated personal IDs. Nothing saves to your profile without your click.
+                <div id="bt-ocr-privacy-notice" class="bt-ocr-privacy-notice hidden" role="note" aria-label="Upload privacy notice">
+                  <span>Uploads are processed via <strong>Google Gemini (US servers)</strong> to extract farm figures. Avoid unrelated personal IDs &mdash; nothing saves until you click Confirm.</span>
+                  <button type="button" id="bt-ocr-privacy-dismiss" class="bt-ocr-privacy-dismiss">Got it</button>
                 </div>
                 <div id="bt-ocr-result-host" class="hidden" style="margin-bottom:8px;" aria-live="polite"></div>
                 <form id="bai-ai-form" class="bai-ai-composer bai-ai-pill-composer">
@@ -6005,6 +6021,9 @@
       <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45;">
         All third-party product names, brands, and trademarks (e.g., John Deere, Case IH, New Holland, CLAAS, InVigor, LibertyLink, TruFlex, Roundup Ready, Clearfield, Optimum GLY) belong to their respective owners; reference implies no affiliation or endorsement.
       </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45;">
+        <strong>Open Data &amp; Imagery Attribution:</strong> Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Open Government Licence &ndash; Canada v2.0</a> and the <a href="https://www.statcan.gc.ca/en/reference/licence" target="_blank" rel="noopener noreferrer">Statistics Canada Open Licence</a>; independent adaptations and derived tools are <strong>not endorsed by Statistics Canada, the Government of Canada, or the Government of Saskatchewan</strong>. Satellite basemaps: NASA GIBS Blue Marble (Public Domain), USGS The National Map, NRCan labels, and &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors (fallback). Editorial prairie horizon banner illustrations are AI-generated.
+      </div>
       <div class="footer-bottom">
         <span class="footer-twine-mark">
           <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
@@ -6071,7 +6090,7 @@
           <strong>Live Feeds vs. Weekly Desk Cadence:</strong> Some figures update automatically from live APIs while weekly briefings and regional surveys update on a fixed schedule &mdash; every card displays its exact <code>asOf</code> observation date.
         </div>
         <ul class="bai-trust-list">
-          <li><strong>Live / Daily API Feeds:</strong> Bank of Canada Valet daily FX (<code>FXUSDCAD</code>) and policy rate; Environment Canada (ECCC) / Open-Meteo 7-day SK weather; RainViewer / GeoMet radar.</li>
+          <li><strong>Live / Daily API Feeds &amp; Basemaps:</strong> Bank of Canada Valet daily FX (<code>FXUSDCAD</code>) and policy rate; <a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/" target="_blank" rel="noopener noreferrer">ECCC MSC GeoMet</a> (OGL-Canada v2.0) / <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0) 7-day SK weather; <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a> / GeoMet radar; <a href="https://nasa-gibs.github.io/gibs-api-docs/" target="_blank" rel="noopener noreferrer">NASA GIBS Blue Marble</a> &amp; <a href="https://basemap.nationalmap.gov/" target="_blank" rel="noopener noreferrer">USGS The National Map</a> satellite imagery with NRCan labels and &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors fallback.</li>
           <li><strong>Weekly &amp; Mid-Week Desk Updates:</strong> Core Saskatchewan briefing publishes Sundays 9:00 PM SK CST with mid-week ICE Canola, PDQ 4-Quadrant SK cash bid, and Kalibrate/Petro-Canada diesel refreshes.</li>
           <li><strong>DTN FX-to-CAD Fertilizer Formula:</strong> U.S. DTN retail surveys are converted from one shared formula: <code>USD/short ton &times; active BoC FXUSDCAD &times; 1.10231 = Est. SK CAD/metric tonne</code>. Local Saskatchewan freight and dealer basis typically vary &plusmn;$50&ndash;$100/t.</li>
           <li><strong>Economics &amp; Units Engine:</strong> Crop break-evens, rotation margins, machinery NPV/IRR (CRA CCA classes), and cattle margins run deterministically in audited JavaScript modules anchored to the <strong>2026 SK Crop Planning Guide</strong> and official CGC/SCIC bushel weights (Canola 50 lb/bu, Wheat/Peas/Lentils 60 lb/bu, Barley 48 lb/bu, Oats 34 lb/bu).</li>

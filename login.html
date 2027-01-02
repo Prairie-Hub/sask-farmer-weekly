@@ -639,10 +639,30 @@
         grid-template-columns: 1fr;
       }
     }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 99999;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: #143D28;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .skip-link:focus {
+      left: 12px;
+      outline: 3px solid #F59E0B;
+      outline-offset: 2px;
+    }
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <header class="gate-topbar">
     <a class="gate-brand" href="/login">
       <span class="gate-brand-mark" aria-hidden="true">BT</span>
@@ -651,7 +671,7 @@
     <button type="button" id="gate-theme-btn" class="theme-btn" aria-label="Toggle color theme">Light Mode</button>
   </header>
 
-  <main class="gate-main">
+  <main id="main-content" class="gate-main">
     <div class="gate-grid">
       <section class="gate-pitch" aria-label="About Baler Twine">
         <span class="gate-eyebrow">Members-Only Saskatchewan Farm Desk</span>
@@ -665,7 +685,7 @@
         </ul>
         <div class="gate-trust">
           <span>&#128274; Verified Account Required</span>
-          <span>&#10003; 100% Free Producer Access</span>
+          <span>&#10003; Free Producer Access</span>
           <span>&#128737; No Credit Card Needed</span>
         </div>
       </section>
@@ -838,6 +858,9 @@
             <a href="/carryover/">Carryover</a> &middot;
             <a href="/issues/">Past Issues</a>
           </div>
+          <p class="gate-legal" style="margin-top:8px;opacity:0.78;">
+            All third-party product names and trademarks (e.g., PDQinfo, Canfax, SCIC, Google) belong to their respective owners; reference implies no affiliation or endorsement.
+          </p>
         </div>
       </section>
     </div>
@@ -900,9 +923,9 @@
         el.classList.remove('is-error', 'is-success');
       }
 
-      function saveAndEnter(subscriber, sessionToken) {
+      function saveAndEnter(subscriber) {
         var stored = Object.assign({}, subscriber);
-        if (sessionToken) stored.sessionToken = sessionToken;
+        delete stored.sessionToken;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
           localStorage.setItem('bt_auth_modal_dismissed_v1', '1');
@@ -999,7 +1022,7 @@
               operation: (document.getElementById('gate-op') || {}).value || 'mixed',
               farmScale: (document.getElementById('gate-scale') || {}).value || '',
               town: ((document.getElementById('gate-town') || {}).value || '').trim(),
-              newsletterOptIn: false,
+              consentTextVersion: 'casl-v2-2027-01',
               signupSource: 'gate',
             }),
           });
@@ -1107,6 +1130,7 @@
                 town: ((document.getElementById('gate-town') || {}).value || '').trim(),
                 newsletterOptIn: newsletterOptIn,
                 consent: newsletterOptIn,
+                consentTextVersion: 'casl-v2-2027-01',
                 profileCompleted: true,
                 signupSource: 'gate',
               };
@@ -1170,6 +1194,7 @@
               town: skip ? '' : (((document.getElementById('setup-town') || {}).value || '').trim()),
               newsletterOptIn: optIn,
               consent: optIn,
+              consentTextVersion: 'casl-v2-2027-01',
               profileCompleted: true,
               updateOnly: true,
               signupSource: 'google_setup',
@@ -1197,9 +1222,6 @@
           completeGoogleSetup(true);
         });
       }
-
-      // Expose test hook for QA visual check of Step 2 without live Google OAuth token
-      window.__btPreviewGoogleSetup = openGoogleSetup;
 
       syncThemeLabel();
       setMode('join');

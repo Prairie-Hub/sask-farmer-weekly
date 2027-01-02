@@ -14,7 +14,7 @@ function jsonResponse(data, status = 200) {
 }
 
 function getAllowedAdmins(env) {
-  const raw = String(env.ADMIN_EMAILS || 'ruwindafdo@gmail.com,balertwineweekly@gmail.com');
+  const raw = String((env && env.ADMIN_EMAILS) || '');
   return new Set(
     raw
       .split(',')
@@ -45,9 +45,13 @@ async function authenticateAdmin(request, env) {
   if (!actor || !admins.has(actor)) {
     return { ok: false, status: 403, error: 'Forbidden: administrator role required.' };
   }
-  // If ADMIN_API_KEY is configured in environment, require matching bearer/header token as second factor
-  const requiredKey = String(env.ADMIN_API_KEY || '').trim();
-  if (requiredKey) {
+  // If ADMIN_API_KEY is configured or REQUIRE_ADMIN_API_KEY === 'true', enforce constant-time X-Admin-Key check
+  const requiredKey = String((env && env.ADMIN_API_KEY) || '').trim();
+  const requireKeyFlag = String((env && env.REQUIRE_ADMIN_API_KEY) || '').toLowerCase() === 'true';
+  if (requiredKey || requireKeyFlag) {
+    if (!requiredKey) {
+      return { ok: false, status: 503, error: 'Forbidden: administrator API key is required but not configured.' };
+    }
     const provided = String(request.headers.get('X-Admin-Key') || '').trim();
     let diff = provided.length ^ requiredKey.length;
     const len = Math.max(provided.length, requiredKey.length);

@@ -2849,9 +2849,8 @@
   function credTierClass(tierText, tone) {
     const t = String(tierText || '').toLowerCase();
     if (t.includes('u.s.') || t.includes('est') || tone === 'warning') return 'tier-estimate';
-    if (t.includes('commission')) return 'tier-commission';
+    if (t.includes('commission') || t.includes('reported') || t.includes('industry') || t.includes('benchmark') || t.includes('summary')) return 'tier-commission';
     if (t.includes('broker') || t.includes('auction') || t.includes('ring')) return 'tier-broker';
-    if (t.includes('reported')) return 'tier-commission';
     return 'tier-official';
   }
 
@@ -3378,6 +3377,144 @@
     }, 50);
   }
 
+  // ~60 real Saskatchewan agricultural hubs/towns: [name, rmNum, rmName, lat, lng]
+  const SK_TOWNS_RMS = [
+    // Southwest
+    ['Swift Current', 137, 'Swift Current', 50.2851, -107.7972],
+    ['Maple Creek', 111, 'Maple Creek', 49.9137, -109.4793],
+    ['Shaunavon', 78, 'Grassy Creek', 49.6499, -108.4139],
+    ['Gull Lake', 139, 'Gull Lake', 50.1000, -108.4833],
+    ['Leader', 231, 'Happyland', 50.8886, -109.5469],
+    ['Cabri', 168, 'Riverside', 50.6167, -108.4667],
+    ['Herbert', 165, 'Morse', 50.4270, -107.2130],
+    ['Eastend', 49, 'White Valley', 49.5167, -108.8167],
+    ['Ponteix', 76, 'Auvergne', 49.7500, -107.5000],
+    ['Gravelbourg', 104, 'Gravelbourg', 49.8833, -106.5667],
+    // South-Central
+    ['Moose Jaw', 161, 'Moose Jaw', 50.3933, -105.5519],
+    ['Assiniboia', 72, 'Lake of the Rivers', 49.6333, -105.9833],
+    ['Bengough', 40, 'Bengough', 49.4000, -105.1333],
+    ['Coronach', 11, 'Hart Butte', 49.1167, -105.5167],
+    ['Mossbank', 103, 'Sutton', 49.9000, -105.9833],
+    ['Craik', 222, 'Craik', 51.0500, -105.8167],
+    ['Regina', 159, 'Sherwood', 50.4452, -104.6189],
+    ['Lumsden', 189, 'Lumsden', 50.6500, -104.8667],
+    ['Indian Head', 156, 'Indian Head', 50.5333, -103.6667],
+    ['Fort Qu\'Appelle', 187, 'North Qu\'Appelle', 50.7667, -103.8000],
+    // Southeast
+    ['Weyburn', 67, 'Weyburn', 49.6611, -103.8525],
+    ['Estevan', 5, 'Estevan', 49.1392, -102.9861],
+    ['Radville', 38, 'Laurier', 49.4667, -104.2833],
+    ['Carlyle', 63, 'Moose Mountain', 49.6333, -102.2667],
+    ['Redvers', 61, 'Antler', 49.5667, -101.7000],
+    ['Moosomin', 121, 'Moosomin', 50.1419, -101.6736],
+    ['Grenfell', 154, 'Elcapo', 50.4167, -102.9333],
+    ['Kipling', 124, 'Kingsley', 50.1000, -102.6333],
+    ['Oxbow', 3, 'Enniskillen', 49.2333, -102.1667],
+    // Central
+    ['Saskatoon', 344, 'Corman Park', 52.1332, -106.6700],
+    ['Humboldt', 370, 'Humboldt', 52.2019, -105.1231],
+    ['Watrous', 312, 'Morris', 51.6667, -105.4667],
+    ['Davidson', 252, 'Arm River', 51.2667, -105.9833],
+    ['Outlook', 284, 'Rudy', 51.4917, -107.0500],
+    ['Hanley', 283, 'Rosedale', 51.6333, -106.4333],
+    ['Rosthern', 403, 'Rosthern', 52.6667, -106.3333],
+    ['Wakaw', 401, 'Hoodoo', 52.6500, -105.7500],
+    ['Wadena', 337, 'Lakeview', 51.9500, -103.8000],
+    // West-Central
+    ['Kindersley', 290, 'Kindersley', 51.4667, -109.1567],
+    ['Rosetown', 287, 'St. Andrews', 51.5500, -107.9833],
+    ['Biggar', 347, 'Biggar', 52.0567, -107.9833],
+    ['Eston', 259, 'Snipe Lake', 51.1500, -108.7667],
+    ['Kerrobert', 351, 'Progress', 51.9167, -109.1333],
+    ['Unity', 410, 'Round Valley', 52.4444, -109.1667],
+    ['Macklin', 382, 'Eye Hill', 52.3333, -109.9333],
+    ['Elrose', 257, 'Monet', 51.2000, -108.0333],
+    // East-Central
+    ['Yorkton', 244, 'Orkney', 51.2139, -102.4628],
+    ['Melville', 214, 'Cana', 50.9333, -102.8000],
+    ['Wynyard', 308, 'Big Quill', 51.7667, -104.1833],
+    ['Canora', 273, 'Sliding Hills', 51.6333, -102.4333],
+    ['Kamsack', 271, 'Cote', 51.5667, -101.9000],
+    ['Esterhazy', 183, 'Fertile Belt', 50.6500, -102.0833],
+    ['Preeceville', 334, 'Preeceville', 51.9500, -102.6667],
+    ['Foam Lake', 276, 'Foam Lake', 51.6500, -103.5333],
+    // Northeast
+    ['Melfort', 428, 'Star City', 52.8564, -104.6100],
+    ['Prince Albert', 461, 'Prince Albert', 53.2033, -105.7531],
+    ['Tisdale', 427, 'Tisdale', 52.8500, -104.0500],
+    ['Nipawin', 487, 'Nipawin', 53.3667, -104.0167],
+    ['Carrot River', 486, 'Moose Range', 53.2833, -103.5833],
+    ['Hudson Bay', 394, 'Hudson Bay', 52.8556, -102.3894],
+    ['Shellbrook', 493, 'Shellbrook', 53.2167, -106.4000],
+    // Northwest
+    ['North Battleford', 437, 'North Battleford', 52.7775, -108.2975],
+    ['Lloydminster', 472, 'Wilton', 53.2783, -109.9986],
+    ['Meadow Lake', 588, 'Meadow Lake', 54.1292, -108.4369],
+    ['Spiritwood', 496, 'Spiritwood', 53.3667, -107.5167],
+    ['Maidstone', 471, 'Eldon', 53.0833, -109.2833],
+    ['Wilkie', 409, 'Buffalo', 52.4000, -108.7000]
+  ];
+
+  function findNearestSkTownRm(lat, lng) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    let best = SK_TOWNS_RMS[0];
+    let bestDist = Infinity;
+    for (let i = 0; i < SK_TOWNS_RMS.length; i++) {
+      const row = SK_TOWNS_RMS[i];
+      const dLat = toRad(row[3] - lat);
+      const dLng = toRad(row[4] - lng);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat)) * Math.cos(toRad(row[3])) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      const dist = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = row;
+      }
+    }
+    return {
+      town: best[0],
+      rmNum: best[1],
+      rmName: best[2],
+      distKm: Math.round(bestDist)
+    };
+  }
+
+  function formatSkLatLngText(lat, lng) {
+    const latStr = `${Math.abs(lat).toFixed(2)}\u00B0${lat >= 0 ? 'N' : 'S'}`;
+    const lngStr = `${Math.abs(lng).toFixed(2)}\u00B0${lng >= 0 ? 'E' : 'W'}`;
+    return `${latStr}, ${lngStr}`;
+  }
+
+  function buildSkCursorTooltipHtml(lat, lng, reg, includeHint) {
+    const nearest = findNearestSkTownRm(lat, lng);
+    const coords = formatSkLatLngText(lat, lng);
+    const distPart = nearest.distKm <= 2 ? 'At' : 'Near';
+    const kmSuffix = nearest.distKm <= 2 ? '' : ` (~${nearest.distKm} km)`;
+    return [
+      `<div class="sk-tooltip-coords">${escHtml(coords)}</div>`,
+      `<div class="sk-tooltip-town">${distPart} ${escHtml(nearest.town)}${escHtml(kmSuffix)}</div>`,
+      `<div class="sk-tooltip-rm">Approx. RM ${nearest.rmNum} (${escHtml(nearest.rmName)})</div>`,
+      `<div class="sk-tooltip-zone">${escHtml(reg.label)} &middot; ${escHtml(reg.zoneTitle)}</div>`,
+      includeHint ? `<div class="sk-tooltip-hint">Click to drop farm pin</div>` : ''
+    ].join('');
+  }
+
+  function buildSkPinTooltipHtml(lat, lng, reg) {
+    const nearest = findNearestSkTownRm(lat, lng);
+    const coords = formatSkLatLngText(lat, lng);
+    const kmSuffix = nearest.distKm <= 2 ? '' : ` (~${nearest.distKm} km)`;
+    return [
+      `<div style="font-size:9.5px;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;color:#C8E6D4;margin-bottom:2px;">Dropped Pin</div>`,
+      `<div class="sk-tooltip-coords">${escHtml(coords)}</div>`,
+      `<div class="sk-tooltip-town"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-right:5px;"></span>Near ${escHtml(nearest.town)}${escHtml(kmSuffix)}</div>`,
+      `<div class="sk-tooltip-rm">Approx. RM ${nearest.rmNum} (${escHtml(nearest.rmName)})</div>`,
+      `<div class="sk-tooltip-zone">${escHtml(reg.label)} &middot; ${escHtml(reg.zoneTitle)}</div>`
+    ].join('');
+  }
+
   function syncRealSkMap() {
     if (!skMap) return;
     const reg = SK_REGIONS[profile.region] || SK_REGIONS.central;
@@ -3397,7 +3534,7 @@
     const targetLatLng = Array.isArray(profile.pinLatLng) && profile.pinLatLng.length === 2 ? profile.pinLatLng : reg.center;
     if (skFarmPin && targetLatLng) {
       skFarmPin.setLatLng(targetLatLng);
-      const pinHtml = `<div style="font-size:9.5px;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;color:#C8E6D4;margin-bottom:2px;">Dropped Pin</div><div><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-right:5px;"></span>${escHtml(reg.label)} &middot; ${escHtml(reg.zoneTitle)}</div>`;
+      const pinHtml = buildSkPinTooltipHtml(targetLatLng[0], targetLatLng[1], reg);
       if (skFarmPin.getTooltip()) {
         skFarmPin.setTooltipContent(pinHtml);
       } else {
@@ -3428,14 +3565,14 @@
       keyboard: false,
       zoomSnap: 0.05,
       minZoom: 4,
-      maxZoom: 9,
+      maxZoom: 10,
       attributionControl: true
     });
     if (skMap.attributionControl && skMap.attributionControl.setPrefix) {
       skMap.attributionControl.setPrefix(false);
     }
 
-    // Layered panes: satellite (200) -> SK-only vignette mask (420) -> soil zones (450) -> pin (470)
+    // Layered panes: satellite (200) -> SK-only vignette mask (420) -> soil zones (450) -> labels (460) -> pin (470)
     const maskPane = skMap.createPane('skMaskPane');
     maskPane.style.zIndex = 420;
     maskPane.style.pointerEvents = 'none';
@@ -3443,30 +3580,112 @@
     const zonesPane = skMap.createPane('skZonesPane');
     zonesPane.style.zIndex = 450;
 
+    const labelsPane = skMap.createPane('skLabelsPane');
+    labelsPane.style.zIndex = 460;
+    labelsPane.style.pointerEvents = 'none';
+
     const pinPane = skMap.createPane('skPinPane');
     pinPane.style.zIndex = 470;
     pinPane.style.pointerEvents = 'none';
 
-    const nrcanBaseTiles = window.L.tileLayer(
-      'https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}',
-      {
-        maxZoom: 15,
-        attribution: 'Map &copy; <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Natural Resources Canada (OGL-Canada)</a>'
-      }
-    ).addTo(skMap);
+    let activeSkBaseLayer = null;
+    let activeSkLabelLayer = null;
 
-    let osmFallbackAdded = false;
-    nrcanBaseTiles.on('tileerror', () => {
-      if (osmFallbackAdded || !skMap) return;
-      osmFallbackAdded = true;
-      window.L.tileLayer(
-        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        {
-          maxZoom: 18,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
-        }
-      ).addTo(skMap);
-    });
+    function setSkBasemap(mode) {
+      if (!skMap) return;
+      if (activeSkBaseLayer) {
+        skMap.removeLayer(activeSkBaseLayer);
+        activeSkBaseLayer = null;
+      }
+      if (activeSkLabelLayer) {
+        skMap.removeLayer(activeSkLabelLayer);
+        activeSkLabelLayer = null;
+      }
+
+      const satBtn = document.getElementById('sk-map-layer-sat');
+      const mapBtn = document.getElementById('sk-map-layer-nrcan');
+      if (satBtn) {
+        satBtn.classList.toggle('is-active', mode === 'satellite');
+        satBtn.setAttribute('aria-pressed', mode === 'satellite' ? 'true' : 'false');
+      }
+      if (mapBtn) {
+        mapBtn.classList.toggle('is-active', mode === 'map');
+        mapBtn.setAttribute('aria-pressed', mode === 'map' ? 'true' : 'false');
+      }
+
+      if (mode === 'satellite') {
+        // Default: NASA GIBS Blue Marble (U.S. Gov Public Domain — free & commercial-safe)
+        activeSkBaseLayer = window.L.tileLayer(
+          'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',
+          {
+            maxNativeZoom: 8,
+            maxZoom: 10,
+            attribution: 'Imagery: <a href="https://nasa-gibs.github.io/gibs-api-docs/" target="_blank" rel="noopener noreferrer">NASA GIBS</a> (Public Domain)'
+          }
+        ).addTo(skMap);
+
+        let usgsFallbackAdded = false;
+        activeSkBaseLayer.on('tileerror', () => {
+          if (usgsFallbackAdded || !skMap) return;
+          usgsFallbackAdded = true;
+          if (activeSkBaseLayer) skMap.removeLayer(activeSkBaseLayer);
+          activeSkBaseLayer = window.L.tileLayer(
+            'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
+            {
+              maxNativeZoom: 8,
+              maxZoom: 10,
+              attribution: 'Imagery: <a href="https://basemap.nationalmap.gov/" target="_blank" rel="noopener noreferrer">USGS The National Map</a> (Public Domain)'
+            }
+          ).addTo(skMap);
+        });
+
+        // Transparent NRCan OGL-Canada v2.0 labels layered cleanly above imagery
+        activeSkLabelLayer = window.L.tileLayer(
+          'https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_TXT_3857/MapServer/tile/{z}/{y}/{x}',
+          {
+            pane: 'skLabelsPane',
+            maxZoom: 10,
+            opacity: 0.9,
+            attribution: 'Labels: <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">NRCan (OGL-Canada v2.0)</a>'
+          }
+        ).addTo(skMap);
+      } else {
+        activeSkBaseLayer = window.L.tileLayer(
+          'https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}',
+          {
+            maxZoom: 10,
+            attribution: 'Map &copy; <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Natural Resources Canada (OGL-Canada v2.0)</a>'
+          }
+        ).addTo(skMap);
+
+        let osmFallbackAdded = false;
+        activeSkBaseLayer.on('tileerror', () => {
+          if (osmFallbackAdded || !skMap) return;
+          osmFallbackAdded = true;
+          if (activeSkBaseLayer) skMap.removeLayer(activeSkBaseLayer);
+          activeSkBaseLayer = window.L.tileLayer(
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+              maxZoom: 10,
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+            }
+          ).addTo(skMap);
+        });
+      }
+    }
+
+    setSkBasemap('satellite');
+
+    const satToggleBtn = document.getElementById('sk-map-layer-sat');
+    if (satToggleBtn && !satToggleBtn.dataset.bound) {
+      satToggleBtn.dataset.bound = '1';
+      satToggleBtn.addEventListener('click', () => setSkBasemap('satellite'));
+    }
+    const nrcanToggleBtn = document.getElementById('sk-map-layer-nrcan');
+    if (nrcanToggleBtn && !nrcanToggleBtn.dataset.bound) {
+      nrcanToggleBtn.dataset.bound = '1';
+      nrcanToggleBtn.addEventListener('click', () => setSkBasemap('map'));
+    }
 
     // Subtle dark satellite vignette outside farmed Saskatchewan
     const worldOuter = [
@@ -3479,7 +3698,7 @@
       pane: 'skMaskPane',
       stroke: false,
       fillColor: '#0A120D',
-      fillOpacity: 0.38,
+      fillOpacity: 0.42,
       interactive: false
     }).addTo(skMap);
 
@@ -3528,12 +3747,17 @@
         fillOpacity: 0.08
       }).addTo(skMap);
 
-      poly.bindTooltip(`${reg.label} · ${reg.zoneTitle} (Click to select)`, {
+      poly.bindTooltip(buildSkCursorTooltipHtml(reg.center[0], reg.center[1], reg, true), {
         sticky: true,
         className: 'sk-map-tooltip',
         direction: 'top',
         offset: [0, -14],
         opacity: 1
+      });
+
+      poly.on('mousemove', (e) => {
+        if (!e || !e.latlng) return;
+        poly.setTooltipContent(buildSkCursorTooltipHtml(e.latlng.lat, e.latlng.lng, reg, true));
       });
 
       poly.on('click', (e) => {
@@ -3562,7 +3786,7 @@
     }).addTo(skMap);
 
     skFarmPin.bindTooltip(
-      `<div style="font-size:9.5px;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;color:#C8E6D4;margin-bottom:2px;">Dropped Pin</div><div><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-right:5px;"></span>${escHtml(initialReg.label)} &middot; ${escHtml(initialReg.zoneTitle)}</div>`,
+      buildSkPinTooltipHtml(startLatLng[0], startLatLng[1], initialReg),
       {
         className: 'sk-pin-popup-tooltip',
         direction: 'top',
@@ -3964,7 +4188,7 @@
                 <div>
                   <h3>Western Canadian Fed &amp; Cull Cash Prices (CAD/${liveU})</h3>
                   <div class="cred-meta">
-                    <span class="cred-tier tier-official">Industry Benchmark</span>
+                    <span class="cred-tier tier-commission">Reported Close / Industry Summary</span>
                     <span class="cred-date">${escHtml(liv.summaryDate || issueDate)}</span>
                     ${renderSourceLink(canfaxUrl, 'Canfax / ABP Daily')}
                     ${renderSourceLink(slsUrl, 'SLS Saskatoon')}
@@ -3977,7 +4201,7 @@
                   <thead>
                     <tr>
                       <th>Western Cash Benchmark</th>
-                      <th class="num-col">Verified Price</th>
+                      <th class="num-col">Reported Price</th>
                       <th>Delivery / Grade Context</th>
                     </tr>
                   </thead>
@@ -5097,7 +5321,7 @@
           ? 'Grain & Inputs Priority'
           : focus === 'cattle'
           ? 'Cattle & Forage Priority'
-          : 'All Farm Desk Calls';
+          : 'All Weekly Market Observations';
     }
 
     const matchesFocus = (c) => {
@@ -6249,7 +6473,13 @@
       dailyHeadEl.textContent = `${days.length}-Day Forecast — ${model.hub.city.split(',')[0]}`;
     }
     if (dailyBadgeEl) {
-      dailyBadgeEl.textContent = model.isLive ? 'Live Open-Meteo · SK CST' : 'Verified ECCC Weekly';
+      if (model.isLive) {
+        dailyBadgeEl.textContent = model.liveProvider === 'open-meteo'
+          ? 'Live Open-Meteo (CC BY 4.0) · SK CST'
+          : 'Live ECCC GeoMet · SK CST';
+      } else {
+        dailyBadgeEl.textContent = 'Verified ECCC Weekly';
+      }
       dailyBadgeEl.className = `badge ${model.isLive ? 'badge-success' : 'badge-neutral'}`;
     }
 
@@ -6539,6 +6769,7 @@
             const ecccModel = {
               ...fallback,
               isLive: true,
+              liveProvider: 'eccc',
               sourceTag: `ECCC ${stnName} · OGL-Canada`,
               updatedLabel: `Live ECCC Station (${stnName}) · Humidity ${rh}% · OGL-Canada v2.0`,
               currentTemp: curT,
@@ -6597,6 +6828,7 @@
       const liveModel = {
         ...fallback,
         isLive: true,
+        liveProvider: 'open-meteo',
         sourceTag: `Open-Meteo ${hub.town} · ${nowTime} CST`,
         updatedLabel: `Weather data by Open-Meteo.com (CC BY 4.0) · ${nowTime} SK CST · RH ${rh}%`,
         currentTemp: Math.round(data.current.temperature_2m),
@@ -7740,12 +7972,12 @@
           basisNote: '500–700 lb steers gained +$7–$10/cwt WoW as tight Western herd supply keeps backgrounding demand firm.',
           officialRef: 'SCIC LPI Calf seasonal purchase window opens Feb–mid-June 2027 (covers Sept–Feb marketings).',
           tone: 'success',
-          signal: 'Lock LPI Floor / Background',
-          advice: 'Compare winter feed cost per lb of gain against spring grass demand. Set an LPI Calf coverage watch list ahead of the February opening window.',
+          signal: 'Compare LPI Floor / Background',
+          advice: 'Compare winter feed cost per lb of gain against spring grass demand. Review LPI Calf coverage benchmarks ahead of the February opening window.',
           playbook: [
             'Verify CCIA RFID tags and Saskatchewan Premises ID (PID) before January presort ring drop-offs at SLS, Heartland, or Northern Livestock.',
             'Model calf backgrounding vs. direct sale in the Cattle Margin Calculator above — cheap SK feed barley ($5.00–$5.25/bu) supports economical winter gain.',
-            'Prepare your SCIC LPI Connect login ahead of the February–June LPI Calf window to lock CAD price floors without margin calls.',
+            'Review SCIC LPI Connect ahead of the February–June LPI Calf window to compare CAD price floor options without margin calls.',
           ],
         },
         feeder_steers: {
@@ -7759,8 +7991,8 @@
           basisNote: 'Feeder steers +$1/cwt WoW; SCIC/Western LPI Feeder coverage runs $436/cwt (Mar 22), $438/cwt (May 17), and $444/cwt (Sep 6).',
           officialRef: 'SCIC LPI Feeder policies are available year-round Tue–Thu 3:00 PM–12:00 AM SK CST (12–36 wk terms).',
           tone: 'success',
-          signal: 'Layer SCIC LPI Floor',
-          advice: 'Feeder prices sit near multi-year highs; layering a May 17 ($438/cwt) or Sep 6 ($444/cwt) SCIC LPI policy protects equity while keeping upside open.',
+          signal: 'Review SCIC LPI Floor',
+          advice: 'Feeder prices sit near multi-year highs; May 17 ($438/cwt) and Sep 6 ($444/cwt) SCIC LPI levels provide equity floor benchmarks while keeping upside open.',
           playbook: [
             'Check Tue–Thu SK CST LPI Feeder premium tables weekly — LPI settles automatically on Monday claim windows during the final 4 weeks of the policy.',
             'Benchmark your cost of gain against $5.00–$5.25/bu FOB SK feed barley before extending backgrounding past 850 lb.',
@@ -7771,19 +8003,19 @@
           product: 'Fed Slaughter Steers (SK / AB Direct)',
           pill: `Live ${fmtCwt(cBm.fedLiveCwt)} · Rail ${fmtCwt(cBm.fedRailCwt)} · LPI Fed ${fmtCwt(cBm.lpiFedCwt)}`,
           bid: `AB Direct $485.00/cwt rail del · Mid-to-upper $280s/cwt live avg`,
-          sourceTier: 'Industry & Exchange',
+          sourceTier: 'Reported Close / Industry Summary',
           asOf: liv.summaryDate || core.issueDate,
           sourceUrl: liv.canfaxUrl || 'https://abpdaily.com/cattle-report/',
           sourceLabel: 'Canfax / ABP Daily',
           basisNote: 'AB/NE basis sits at -$10.50/cwt with early Jan–early Feb packer lift; CME Live Cattle holds Dec 221.45 / Feb 227.05 / Apr 230.15 USD/cwt.',
           officialRef: 'SCIC LPI Fed Index: Mar 22 $288 · May 17 $302 · Jun 14 $306/cwt.',
           tone: 'success',
-          signal: 'Price Into Spring Carry',
-          advice: 'Spring LPI Fed floors ($302–$306/cwt May–Jun) carry a $14–$18/cwt premium over March; price current showlists steadily and protect spring placements with LPI.',
+          signal: 'Spring Carry Spread',
+          advice: 'Spring LPI Fed floors ($302–$306/cwt May–Jun) carry a $14–$18/cwt premium over March for comparison against current showlists and spring placement breakevens.',
           playbook: [
             'Watch Alberta vs. Nebraska basis (-$10.50/cwt) alongside BoC CAD/USD (0.6947) when choosing live vs. dressed rail packer grids.',
-            'Lock SCIC LPI Fed coverage on Tue–Thu SK CST windows for May–June finish pens where floors top $302–$306/cwt.',
-            'Market D1/D2 cull cows ($1.90–$2.20/lb SLS) cleanly ahead of late-winter seasonal volume surges to capture firm boner demand ($234.36/cwt).',
+            'Review SCIC LPI Fed coverage on Tue–Thu SK CST windows for May–June finish pens where floors top $302–$306/cwt.',
+            'Track D1/D2 cull cow bids ($1.90–$2.20/lb SLS) against historical late-winter seasonal volume trends and boner demand ($234.36/cwt).',
           ],
         },
       };
@@ -7881,44 +8113,44 @@
       const canolaCarryMo = fmtP(0.11, 'bu', 'canola');
       const cropPlaybooks = {
         canola: (u === 'bu' && crops.playbook && crops.playbook.length) ? crops.playbook : [
-          `Set GTC targets into May–Jul PDQ Canola carry (${fmtR(16.69, 17.16, 'bu', 'canola')}) while ICE Mar '27 trades near ${fmtP(core.canola.futuresCadTonne || 791.2, 't', 'canola')}.`,
+          `Monitor GTC range into May–Jul PDQ Canola carry (${fmtR(16.69, 17.16, 'bu', 'canola')}) while ICE Mar '27 trades near ${fmtP(core.canola.futuresCadTonne || 791.2, 't', 'canola')}.`,
           `At ~${primeTxt} prime, test bin carry vs. interest (~${canolaCarryMo}/mo) using the Grain Carry Calculator above or offset interest with 0% APP.`,
           `Track the BoC CAD/USD rate (${fxTxt}) alongside Vancouver export basis when evaluating local SK crusher specials.`,
         ],
         wheat: [
-          `Pull elevator protein spreads (13.5% vs. 14.5% CWRS) before pricing — blending high-protein bins can add ${fmtR(0.20, 0.40, 'bu', 'cwrs')}.`,
-          `Use the Grain Carry Calculator above at ~${primeTxt} prime to confirm Apr–May deferred CWRS bids beat winter storage and interest costs.`,
-          `Watch MGEX HRS futures alongside the BoC CAD/USD rate (${fxTxt}) for basis narrowing opportunities in late winter.`,
+          `Compare elevator protein spreads (13.5% vs. 14.5% CWRS) — blending high-protein bins can add ${fmtR(0.20, 0.40, 'bu', 'cwrs')}.`,
+          `Use the Grain Carry Calculator above at ~${primeTxt} prime to compare Apr–May deferred CWRS bids against winter storage and interest costs.`,
+          `Watch MGEX HRS futures alongside the BoC CAD/USD rate (${fxTxt}) for basis narrowing trends in late winter.`,
         ],
         durum: [
-          `Because Durum has no liquid futures exchange, layer staggered GTC FOB farm targets (${fmtR(8.50, 9.00, 'bu', 'durum')}+) for #1/#2 CWAD 13.0%+ lots.`,
-          `Confirm CGC grade, HVK %, and DON/vomitoxin lab specs on every bin before signing firm deferred delivery contracts.`,
+          `Because Durum has no liquid futures exchange, many growers monitor staggered FOB farm bids (${fmtR(8.50, 9.00, 'bu', 'durum')}+) for #1/#2 CWAD 13.0%+ lots.`,
+          `Confirm CGC grade, HVK %, and DON/vomitoxin lab specs on every bin before signing deferred delivery contracts.`,
           `Compare off-spec feed durum bids (${fmtR(6.00, 6.25, 'bu', 'durum')}) against local feed barley pricing before discounting borderline milling lots.`,
         ],
         peas: [
-          `Consider locking ${fmtY(10, 'bu', 'peas')}–${fmtY(15, 'bu', 'peas')} of 2027 new-crop yellow peas on Act-of-God (AOG) contracts (${fmtR(10.50, 11.00, 'bu', 'peas')}) to de-risk tariff swings.`,
-          `Keep green pea samples graded for bleach % and split tolerance — top #2 green lots carry a reliable spread over off-spec feed peas.`,
-          `Avoid bare short forward contracts on pulses; insist on AOG clauses given Saskatchewan drought and import duty volatility.`,
+          `Reference ${fmtY(10, 'bu', 'peas')}–${fmtY(15, 'bu', 'peas')} benchmark for 2027 new-crop yellow peas on Act-of-God (AOG) contracts (${fmtR(10.50, 11.00, 'bu', 'peas')}) relative to tariff risk.`,
+          `Review green pea samples for bleach % and split tolerance — top #2 green lots typically carry a spread over off-spec feed peas.`,
+          `Review Act-of-God (AOG) clauses carefully on pulse forward contracts given Saskatchewan drought and import duty volatility.`,
         ],
         barley: [
-          `Lab-test germination, chitting, and protein before selling as feed — selected malt barley (~${fmtP(6.25, 'bu', 'barley')}) pays a ~${fmtP(1.00, 'bu', 'barley')}+ premium over feed.`,
+          `Compare germination, chitting, and protein lab results against feed pricing — selected malt barley (~${fmtP(6.25, 'bu', 'barley')}) trades at a ~${fmtP(1.00, 'bu', 'barley')}+ premium over feed.`,
           `Compare FOB farm feed barley (${fmtR(5.00, 5.25, 'bu', 'barley')}) against Lethbridge delivered values minus your local Super-B freight rate.`,
-          `Verify test weight (48 lb/bu minimum) on 2026 bins early, as buyers discount light-bushel-weight barley sharply.`,
+          `Check test weight (48 lb/bu minimum) on 2026 bins early, as buyers discount light-bushel-weight barley sharply.`,
         ],
         oats: [
-          `Always verify quotes on the official Canadian Imperial 34 lb/bu standard (64.84 bu/t) — never confuse with the US 32 lb/bu standard.`,
-          `Confirm mill glyphosate-free declarations and heavy test weights early to capture East SK ${fmtR(4.50, 5.00, 'bu', 'oats')} milling premiums.`,
-          `Compare spot milling slots against 2027 new-crop bids (${fmtP(4.00, 'bu', 'oats')}) in the Carry Calculator before holding bins past spring road bans.`,
+          `Verify quotes on the official Canadian Imperial 34 lb/bu standard (64.84 bu/t) rather than the US 32 lb/bu standard.`,
+          `Note mill glyphosate-free declarations and heavy test weight specs tied to East SK ${fmtR(4.50, 5.00, 'bu', 'oats')} milling premiums.`,
+          `Compare spot milling slots against 2027 new-crop bids (${fmtP(4.00, 'bu', 'oats')}) in the Carry Calculator relative to spring road bans.`,
         ],
         lentils: [
-          `Price red lentils (${fmtR(0.22, 0.24, 'lb', 'lentils')}) and large greens (${fmtR(0.30, 0.32, 'lb', 'lentils')}) in staged FOB farm slices rather than single-day sales.`,
-          `Watch Australian lentil harvest competition and Indian pulse import policy headlines for sharp short-term FOB rallies.`,
-          `Test 2027 seed germination and Ascochyta disease levels early on bin-run pulse seed lots before committing inventory.`,
+          `Track red lentils (${fmtR(0.22, 0.24, 'lb', 'lentils')}) and large greens (${fmtR(0.30, 0.32, 'lb', 'lentils')}) across FOB farm bids over time.`,
+          `Watch Australian lentil harvest competition and Indian pulse import policy headlines for short-term FOB volatility.`,
+          `Review 2027 seed germination and Ascochyta disease levels on bin-run pulse seed lots with your lab or agronomist.`,
         ],
         flax: [
-          `Flax carries strong seasonal winter premiums — test Moose Jaw/SK Feb–Apr deferred bids (${fmtR(16.78, 17.25, 'bu', 'flax')}) in the Carry Calculator above.`,
-          `Clean and grade #1 brown flax samples cleanly; dockage and frost-damaged lots face steeper broker discounts than tight #1 milling specs.`,
-          `Place firm GTC FOB farm targets above ${fmtP(17.00, 'bu', 'flax')} rather than chasing thin daily spot bids.`,
+          `Flax often carries seasonal winter premiums — test Moose Jaw/SK Feb–Apr deferred bids (${fmtR(16.78, 17.25, 'bu', 'flax')}) in the Carry Calculator above.`,
+          `Compare #1 brown flax specs closely; dockage and frost-damaged lots face steeper broker discounts than tight #1 milling specs.`,
+          `Track FOB farm basis relative to the ${fmtP(17.00, 'bu', 'flax')} benchmark alongside thin daily spot bids.`,
         ],
       };
       const pbList = (!marketsAdviceShowAll && cropPlaybooks[selId]) ? cropPlaybooks[selId] : ((u === 'bu' && crops.playbook) ? crops.playbook : cropPlaybooks.canola);
@@ -8899,7 +9131,7 @@
             operation: (isModalOpen ? modalOp?.value : opSelect?.value) || profile.focus || 'mixed',
             farmScale: modalScale ? modalScale.value : '',
             town: modalTown ? modalTown.value.trim() : '',
-            newsletterOptIn: false,
+            consentTextVersion: 'casl-v2-2027-01',
             signupSource: isModalOpen ? 'google_popup' : 'google_onetap_or_tab',
           }),
         });
@@ -8907,8 +9139,8 @@
         if (!res.ok || !data || !data.ok) {
           throw new Error((data && data.error) || 'Google sign-in verification failed.');
         }
-        currentMember = data.subscriber;
-        if (data.sessionToken) currentMember.sessionToken = data.sessionToken;
+        currentMember = Object.assign({}, data.subscriber);
+        delete currentMember.sessionToken;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
           localStorage.setItem(DISMISS_KEY, '1');
@@ -8917,9 +9149,12 @@
         renderState();
         window.dispatchEvent(new CustomEvent('baler:authchange'));
         closeModal(true);
+        const hasWeeklyBrief = currentMember.status !== 'unsubscribed' && currentMember.newsletterOptIn && currentMember.status === 'active';
         showFeedback(
           memberFeedback,
-          `Verified with Google! Signed in as ${currentMember.email} — Sunday 9:00 PM SK CST briefs are active.`,
+          hasWeeklyBrief
+            ? `Verified with Google! Signed in as ${currentMember.email} — Sunday 9:00 PM SK CST briefs are active.`
+            : `Verified with Google! Signed in as ${currentMember.email}. Weekly email briefs are off — opt in anytime on the Account tab.`,
           false
         );
       } catch (err) {
@@ -9041,7 +9276,7 @@
         if (memberPriceAlertsInput) memberPriceAlertsInput.checked = Boolean(currentMember.priceAlertsOptIn);
         if (memberAgroAlertsInput) memberAgroAlertsInput.checked = Boolean(currentMember.agroAlertsOptIn);
         if (memberBadge) {
-          const isSub = currentMember.status === 'active' || Boolean(currentMember.newsletterOptIn);
+          const isSub = currentMember.status !== 'unsubscribed' && (currentMember.status === 'active' || Boolean(currentMember.newsletterOptIn));
           const isAcctOnly = currentMember.status === 'account_only' && !currentMember.newsletterOptIn;
           memberBadge.textContent = isSub
             ? 'Subscribed · Weekly Email Active'
@@ -9049,7 +9284,7 @@
           memberBadge.className = `badge ${isSub ? 'badge-success' : 'badge-warning'}`;
         }
         if (unsubBtn) {
-          const isSubNow = currentMember.status === 'active' || Boolean(currentMember.newsletterOptIn);
+          const isSubNow = currentMember.status !== 'unsubscribed' && (currentMember.status === 'active' || Boolean(currentMember.newsletterOptIn));
           unsubBtn.textContent = isSubNow ? 'Unsubscribe from Email' : 'Opt In to Weekly Email';
         }
       } else {
@@ -9179,8 +9414,8 @@
             showFeedback(feedbackEl, 'Please enter your Baler Twine account password.', true);
             return;
           }
-        } else if (!password || password.length < 6) {
-          showFeedback(feedbackEl, 'Please enter a password of at least 6 characters.', true);
+        } else if (!password || password.length < 8) {
+          showFeedback(feedbackEl, 'Please enter a password of at least 8 characters.', true);
           return;
         }
       }
@@ -9209,6 +9444,7 @@
               referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
               newsletterOptIn,
               consent: newsletterOptIn,
+              consentTextVersion: 'casl-v2-2027-01',
             };
 
         const res = await fetch(endpoint, {
@@ -9239,8 +9475,8 @@
           throw new Error((data && data.error) || 'Could not reach account service.');
         }
 
-        currentMember = data.subscriber;
-        if (data.sessionToken) currentMember.sessionToken = data.sessionToken;
+        currentMember = Object.assign({}, data.subscriber);
+        delete currentMember.sessionToken;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
           localStorage.setItem(DISMISS_KEY, '1');
@@ -9309,7 +9545,7 @@
         smsCarrier: carrierSelect ? carrierSelect.value : 'none',
         priceAlertsOptIn: priceAlertsInput ? priceAlertsInput.checked : false,
         agroAlertsOptIn: agroAlertsInput ? agroAlertsInput.checked : false,
-        consent: consentInput ? consentInput.checked : true,
+        consent: consentInput ? Boolean(consentInput.checked) : false,
         signupSource: 'tab',
         feedbackEl: feedback,
         btnEl: submitBtn,
@@ -9333,11 +9569,14 @@
           showFeedback(feedback, msg, true);
         },
         onSuccess: (sub) => {
+          const isSubscribed = Boolean(sub.newsletterOptIn && sub.status === 'active');
           showFeedback(
             memberFeedback,
             mode === 'login'
               ? `Welcome back! Loaded your saved farm profile for ${sub.email}.`
-              : `Account created & subscribed! Weekly Sunday briefs will go to ${sub.email}.`,
+              : (isSubscribed
+                ? `Account created & subscribed! Weekly Sunday briefs will go to ${sub.email}.`
+                : `Account created for ${sub.email}. Weekly email briefs are off — opt in anytime on the Account tab.`),
             false
           );
         },
@@ -9356,7 +9595,7 @@
           operation: modalOp ? modalOp.value : profile.focus,
           farmScale: modalScale ? modalScale.value : '',
           town: modalTown ? modalTown.value.trim() : '',
-          consent: modalConsent ? modalConsent.checked : true,
+          consent: modalConsent ? Boolean(modalConsent.checked) : false,
           signupSource: 'popup',
           feedbackEl: modalFeedback,
           btnEl: modalSubmit,
@@ -9386,6 +9625,41 @@
       });
     }
 
+    async function purgeLocalUserStorage() {
+      try {
+        [
+          STORAGE_KEY,
+          'baler_ai_farms_v1', 'baler_ai_active_farm_v1', 'baler_ai_scenarios_v1', 'baler_ai_conversations_v1',
+          'baler_ai_farms_v2', 'baler_ai_active_farm_v2', 'baler_ai_scenarios_v2', 'baler_ai_conversations_v2',
+          'baler_ai_farm_archive_v1',
+          'baler_ai_owner_v2',
+          'bt_grain_contracts_v1',
+          'bt_bin_probe_log_v1',
+          'bt_chem_compare_v1',
+          'bt_seed_compare_v1',
+          'bt_equip_npv_v1',
+          'sfw_profile_v1',
+          'bt_auth_modal_dismissed_v1',
+        ].forEach((k) => localStorage.removeItem(k));
+      } catch { /* ignore */ }
+      try {
+        if (window.BalerCabOffline && typeof window.BalerCabOffline.clear === 'function') {
+          await window.BalerCabOffline.clear();
+        }
+      } catch { /* ignore */ }
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_USER_CACHES' });
+        }
+      } catch { /* ignore */ }
+      try {
+        if (window.caches && typeof window.caches.keys === 'function') {
+          const keys = await window.caches.keys();
+          await Promise.all(keys.filter((k) => /user|farm|api|private/i.test(k)).map((k) => window.caches.delete(k)));
+        }
+      } catch { /* ignore */ }
+    }
+
     if (prefsForm) {
       prefsForm.addEventListener('submit', async (ev) => {
         ev.preventDefault();
@@ -9396,7 +9670,6 @@
           const operation = memberOpSelect ? memberOpSelect.value : 'mixed';
           const region = soilZone === 'brown' ? 'sw' : soilZone === 'black' ? 'ne_east' : 'central';
           const reqHeaders = { 'Content-Type': 'application/json' };
-          if (currentMember.sessionToken) reqHeaders['X-Baler-Session'] = currentMember.sessionToken;
           const res = await fetch('/api/subscribe', {
             method: 'POST',
             credentials: 'same-origin',
@@ -9414,16 +9687,16 @@
               authMethod: currentMember.authMethod || 'gmail',
               updateOnly: true,
               referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
-              consent: true,
+              consentTextVersion: 'casl-v2-2027-01',
+              consentSource: 'prefs_update',
             }),
           });
           const data = await res.json().catch(() => null);
           if (!res.ok || !data || !data.ok) {
             throw new Error((data && data.error) || 'Could not update preferences.');
           }
-          const prevToken = currentMember.sessionToken || '';
-          currentMember = data.subscriber;
-          if (data.sessionToken || prevToken) currentMember.sessionToken = data.sessionToken || prevToken;
+          currentMember = Object.assign({}, data.subscriber);
+          delete currentMember.sessionToken;
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
           } catch { /* ignore */ }
@@ -9440,15 +9713,6 @@
       signOutBtn.addEventListener('click', () => {
         currentMember = null;
         try {
-          [
-            STORAGE_KEY,
-            'baler_ai_farms_v1', 'baler_ai_active_farm_v1', 'baler_ai_scenarios_v1', 'baler_ai_conversations_v1',
-            'baler_ai_farms_v2', 'baler_ai_active_farm_v2', 'baler_ai_scenarios_v2', 'baler_ai_conversations_v2',
-            'baler_ai_farm_archive_v1',
-            'baler_ai_owner_v2',
-          ].forEach((k) => localStorage.removeItem(k));
-        } catch { /* ignore */ }
-        try {
           window.google?.accounts?.id?.disableAutoSelect?.();
         } catch { /* ignore */ }
         clearFeedback(memberFeedback);
@@ -9457,16 +9721,7 @@
           try {
             await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
           } catch { /* ignore */ }
-          try {
-            if (window.BalerCabOffline && typeof window.BalerCabOffline.clear === 'function') {
-              window.BalerCabOffline.clear();
-            }
-            if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-              navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_USER_CACHES' });
-            }
-            localStorage.removeItem('bt_grain_contracts_v1');
-            localStorage.removeItem('bt_bin_probe_log_v1');
-          } catch { /* ignore */ }
+          await purgeLocalUserStorage();
           window.dispatchEvent(new CustomEvent('baler:authchange'));
           const h = window.location.hostname;
           if (!navigator.webdriver && h !== '127.0.0.1' && h !== 'localhost') {
@@ -9477,15 +9732,79 @@
       });
     }
 
+    const exportDataBtn = document.getElementById('sub-export-data-btn');
+    if (exportDataBtn && !exportDataBtn.dataset.bound) {
+      exportDataBtn.dataset.bound = '1';
+      exportDataBtn.addEventListener('click', async () => {
+        clearFeedback(memberFeedback);
+        try {
+          exportDataBtn.disabled = true;
+          const res = await fetch('/api/farms?export=1', { credentials: 'same-origin', cache: 'no-store' });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => null);
+            throw new Error((errData && errData.error) || 'Could not export account data.');
+          }
+          const jsonData = await res.json();
+          const blob = new Blob([JSON.stringify(jsonData, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const stamp = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `balertwine-farm-export-${stamp}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showFeedback(memberFeedback, 'Your data export has been downloaded as JSON.', false);
+        } catch (err) {
+          showFeedback(memberFeedback, err.message || 'Unable to export data right now.', true);
+        } finally {
+          exportDataBtn.disabled = false;
+        }
+      });
+    }
+
+    const deleteAccountBtn = document.getElementById('sub-delete-account-btn');
+    if (deleteAccountBtn && !deleteAccountBtn.dataset.bound) {
+      deleteAccountBtn.dataset.bound = '1';
+      deleteAccountBtn.addEventListener('click', async () => {
+        clearFeedback(memberFeedback);
+        const ok = window.confirm('Permanently delete ALL cloud-stored farm portfolios, scenarios, and account data? This action cannot be undone.');
+        if (!ok) return;
+        try {
+          deleteAccountBtn.disabled = true;
+          const res = await fetch('/api/farms', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'delete_all_user_data' }),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || (data && data.ok === false)) {
+            throw new Error((data && data.error) || 'Could not delete account data.');
+          }
+          currentMember = null;
+          try {
+            window.google?.accounts?.id?.disableAutoSelect?.();
+          } catch { /* ignore */ }
+          await purgeLocalUserStorage();
+          window.dispatchEvent(new CustomEvent('baler:authchange'));
+          window.location.replace('/login');
+        } catch (err) {
+          showFeedback(memberFeedback, err.message || 'Unable to delete account data right now.', true);
+          deleteAccountBtn.disabled = false;
+        }
+      });
+    }
+
     if (unsubBtn) {
       unsubBtn.addEventListener('click', async () => {
         if (!currentMember || !currentMember.email) return;
         clearFeedback(memberFeedback);
-        const isResub = currentMember.status !== 'active' && !currentMember.newsletterOptIn;
+        const isResub = currentMember.status === 'unsubscribed' || (currentMember.status !== 'active' && !currentMember.newsletterOptIn);
         try {
           const endpoint = isResub ? '/api/subscribe' : '/api/unsubscribe';
           const reqHeaders = { 'Content-Type': 'application/json' };
-          if (currentMember.sessionToken) reqHeaders['X-Baler-Session'] = currentMember.sessionToken;
           const res = await fetch(endpoint, {
             method: 'POST',
             credentials: 'same-origin',
@@ -9501,6 +9820,8 @@
                     referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
                     newsletterOptIn: true,
                     consent: true,
+                    consentTextVersion: 'casl-v2-2027-01',
+                    consentSource: 'member_resubscribe',
                   }
                 : { email: currentMember.email }
             ),
@@ -9509,9 +9830,20 @@
           if (!res.ok || !data || !data.ok) {
             throw new Error((data && data.error) || 'Request failed.');
           }
-          const prevToken = currentMember.sessionToken || '';
-          currentMember = isResub ? data.subscriber : { ...currentMember, status: 'unsubscribed' };
-          if (data.sessionToken || prevToken) currentMember.sessionToken = data.sessionToken || prevToken;
+          currentMember = Object.assign(
+            {},
+            isResub
+              ? data.subscriber
+              : (data.subscriber || {
+                  ...currentMember,
+                  status: 'unsubscribed',
+                  newsletterOptIn: false,
+                  priceAlertsOptIn: false,
+                  agroAlertsOptIn: false,
+                  smsOptIn: false,
+                })
+          );
+          delete currentMember.sessionToken;
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember));
           } catch { /* ignore */ }
@@ -9580,16 +9912,15 @@
     if (!navigator.webdriver && _host !== '127.0.0.1' && _host !== 'localhost') {
       fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
-        .then((sess) => {
+        .then(async (sess) => {
           if (sess && sess.authenticated && sess.subscriber) {
-            const prevTok = (currentMember && currentMember.sessionToken) || '';
             currentMember = Object.assign({}, sess.subscriber);
-            if (prevTok) currentMember.sessionToken = prevTok;
+            delete currentMember.sessionToken;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember)); } catch { /* ignore */ }
             renderState();
             window.dispatchEvent(new CustomEvent('baler:authchange'));
           } else if (sess && sess.authenticated === false) {
-            try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+            await purgeLocalUserStorage();
             window.location.replace('/login');
           }
         })
@@ -9638,7 +9969,7 @@
     const queue = [];
     let flushTimer = null;
 
-    const ADMIN_TRACK_IGNORE = new Set(['ruwindafdo@gmail.com', 'balertwineweekly@gmail.com']);
+    const ADMIN_TRACK_IGNORE = new Set(['balertwineweekly@gmail.com']);
     const ADMIN_DEV_KEY = 'bt_admin_device_v1';
 
     function getSignedInEmail() {
@@ -10158,25 +10489,26 @@
       geoVectorGroup = group;
     }
 
-    function applyBasemap(dark) {
-      isDarkBasemap = dark;
-      if (stageEl) stageEl.classList.toggle('is-light-basemap', !dark);
-      if (themeBtn) themeBtn.textContent = dark ? 'OSM Streets' : 'NRCan Map';
+    function applyBasemap(satelliteMode) {
+      isDarkBasemap = satelliteMode;
+      if (stageEl) stageEl.classList.toggle('is-light-basemap', !satelliteMode);
+      if (themeBtn) themeBtn.textContent = satelliteMode ? 'NRCan Map' : 'Satellite';
       if (!radarMap) return;
       if (baseLayer) radarMap.removeLayer(baseLayer);
       if (labelLayer) radarMap.removeLayer(labelLayer);
 
-      // Commercial-safe OGL-Canada & OpenStreetMap basemaps (no Esri ArcGIS endpoints)
-      const primaryUrl = dark
-        ? 'https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}'
-        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-      const primaryAttr = dark
-        ? 'Map &copy; <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Natural Resources Canada (OGL-Canada v2.0)</a>'
-        : '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
+      // Commercial-safe open-government basemaps (NASA GIBS Public Domain + NRCan OGL-Canada v2.0)
+      const primaryUrl = satelliteMode
+        ? 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'
+        : 'https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}';
+      const primaryAttr = satelliteMode
+        ? 'Imagery: <a href="https://nasa-gibs.github.io/gibs-api-docs/" target="_blank" rel="noopener noreferrer">NASA GIBS</a> (Public Domain) &middot; Labels: <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">NRCan (OGL-Canada v2.0)</a>'
+        : 'Map &copy; <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Natural Resources Canada (OGL-Canada v2.0)</a>';
 
       let switchedToFallback = false;
       baseLayer = window.L.tileLayer(primaryUrl, {
         attribution: primaryAttr,
+        maxNativeZoom: satelliteMode ? 8 : 12,
         maxZoom: 12,
         opacity: 1,
         zIndex: 1,
@@ -10194,8 +10526,8 @@
         }).addTo(radarMap);
       });
 
-      // Draw NRCan OGL-Canada labels ABOVE the radar layer in NRCan mode
-      if (dark) {
+      // Draw NRCan OGL-Canada v2.0 transparent labels ABOVE the radar layer in Satellite mode
+      if (satelliteMode) {
         labelLayer = window.L.layerGroup([
           window.L.tileLayer(
             'https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_TXT_3857/MapServer/tile/{z}/{y}/{x}',
@@ -10206,7 +10538,7 @@
         labelLayer = null;
       }
 
-      buildSkGeoOverlay(dark);
+      buildSkGeoOverlay(satelliteMode);
     }
 
     if (hasLeaflet) {
@@ -10223,7 +10555,7 @@
         zoomControl: true,
       });
 
-      // Default to crystal-clear Satellite Imagery (Esri World_Imagery at 100% opacity) + SK roads, rivers & borders
+      // Default to NASA GIBS Blue Marble Satellite (Public Domain) + NRCan OGL-Canada labels
       applyBasemap(true);
 
       // High-contrast Saskatchewan agricultural hub pins (cleanly spaced with zero label overlap)
@@ -10256,6 +10588,35 @@
           }),
         }).addTo(radarMap);
       });
+
+      // Live cursor coordinates, closest SK town & approx. RM readout on Weather Radar
+      if (typeof findNearestSkTownRm === 'function') {
+        const radarHoverTip = window.L.tooltip({
+          className: 'sk-map-tooltip',
+          direction: 'top',
+          offset: [0, -14],
+          opacity: 1,
+          sticky: true,
+        });
+        radarMap.on('mousemove', (ev) => {
+          if (!ev || !ev.latlng) return;
+          const { lat, lng } = ev.latlng;
+          if (lat < 48.0 || lat > 60.5 || lng < -111.5 || lng > -100.5) {
+            radarMap.closeTooltip(radarHoverTip);
+            return;
+          }
+          const near = findNearestSkTownRm(lat, lng);
+          const coordText = `${lat.toFixed(2)}°N, ${Math.abs(lng).toFixed(2)}°W`;
+          const html = near
+            ? `<strong>${escHtml(coordText)}</strong><br/>Near ${escHtml(near.town)} (~${near.distKm} km) &middot; Approx. RM ${escHtml(near.rmNum)} (${escHtml(near.rmName)})`
+            : `<strong>${escHtml(coordText)}</strong>`;
+          radarHoverTip.setLatLng(ev.latlng).setContent(html);
+          if (!radarMap.hasLayer(radarHoverTip)) radarHoverTip.addTo(radarMap);
+        });
+        radarMap.on('mouseout', () => {
+          radarMap.closeTooltip(radarHoverTip);
+        });
+      }
     }
 
     function updateStepButtons(activeOffsetMin) {
@@ -10952,6 +11313,11 @@
       alertForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const statusEl = document.getElementById('mkt-alert-status');
+        const consentEl = document.getElementById('mkt-alert-consent');
+        if (!consentEl || !consentEl.checked) {
+          if (statusEl) statusEl.textContent = 'Please check the alert consent box first.';
+          return;
+        }
         const crop = ((document.getElementById('mkt-alert-crop-lbl') || {}).textContent || 'Canola').trim();
         const targetInput = document.getElementById('mkt-alert-target');
         const targetPrice = parseFloat((targetInput || {}).value);
@@ -10960,19 +11326,29 @@
         const phone = String((document.getElementById('mkt-alert-phone') || {}).value || '').trim();
         const smsCarrier = String((document.getElementById('mkt-alert-carrier') || {}).value || 'none');
         let referredBy = '';
-        try { referredBy = localStorage.getItem('bt_referred_by') || ''; } catch { /* ignore */ }
+        try {
+          referredBy = localStorage.getItem('bt_referred_by') || '';
+        } catch { /* ignore */ }
         if (!Number.isFinite(targetPrice) || targetPrice <= 0 || !email) {
           if (statusEl) statusEl.textContent = 'Enter a valid target price and email.';
           return;
         }
         if (statusEl) statusEl.textContent = 'Saving alert\u2026';
         try {
+          const reqHeaders = { 'Content-Type': 'application/json' };
           const resp = await fetch('/api/subscribe', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
+            headers: reqHeaders,
             body: JSON.stringify({
-              email, phone, smsCarrier, updateOnly: true, consent: true, priceAlertsOptIn: true,
+              email,
+              phone,
+              smsCarrier,
+              updateOnly: true,
+              priceAlertsOptIn: true,
+              smsConsent: Boolean(phone && smsCarrier !== 'none'),
+              consentTextVersion: 'casl-v2-2027-01',
+              consentSource: 'markets_alert_widget',
               referredBy,
               priceAlert: { commodity: crop, targetPrice, unit: alertUnit },
             }),
@@ -10990,6 +11366,61 @@
     }
   }
 
+  // Collapsible OCR Gemini privacy notice (hidden by default; shown on (i) click or first upload trigger per session)
+  window.showBalerOcrPrivacyNotice = function (forceOpen) {
+    const notice = document.getElementById('bt-ocr-privacy-notice');
+    const infoBtn = document.getElementById('bt-ocr-privacy-info-btn');
+    if (!notice) return;
+    const dismissKey = 'bt_ocr_privacy_dismissed_v1';
+    if (forceOpen === true) {
+      notice.classList.remove('hidden');
+      if (infoBtn) infoBtn.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    if (forceOpen === false) {
+      notice.classList.add('hidden');
+      if (infoBtn) infoBtn.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem(dismissKey) === '1'; } catch { /* ignore */ }
+    if (!dismissed) {
+      notice.classList.remove('hidden');
+      if (infoBtn) infoBtn.setAttribute('aria-expanded', 'true');
+    }
+  };
+
+  function initOcrPrivacyNotice() {
+    const infoBtn = document.getElementById('bt-ocr-privacy-info-btn');
+    const dismissBtn = document.getElementById('bt-ocr-privacy-dismiss');
+    const notice = document.getElementById('bt-ocr-privacy-notice');
+    const dismissKey = 'bt_ocr_privacy_dismissed_v1';
+
+    if (infoBtn && !infoBtn.dataset.bound) {
+      infoBtn.dataset.bound = '1';
+      infoBtn.addEventListener('click', () => {
+        if (!notice) return;
+        const willOpen = notice.classList.contains('hidden');
+        window.showBalerOcrPrivacyNotice(willOpen);
+      });
+    }
+
+    if (dismissBtn && !dismissBtn.dataset.bound) {
+      dismissBtn.dataset.bound = '1';
+      dismissBtn.addEventListener('click', () => {
+        try { sessionStorage.setItem(dismissKey, '1'); } catch { /* ignore */ }
+        window.showBalerOcrPrivacyNotice(false);
+      });
+    }
+
+    const triggerBtns = document.querySelectorAll('#bt-ocr-scan-bar [data-ocr-doc], #bai-ai-attach-btn, #bai-ai-camera-btn');
+    triggerBtns.forEach((btn) => {
+      if (btn.dataset.privacyNoticeBound) return;
+      btn.dataset.privacyNoticeBound = '1';
+      btn.addEventListener('click', () => window.showBalerOcrPrivacyNotice());
+    });
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       init();
@@ -10998,6 +11429,7 @@
       initPortfolioSync();
       initSkLiveRadar();
       initQuickWinsApp();
+      initOcrPrivacyNotice();
     }, { once: true });
   } else {
     init();
@@ -11006,6 +11438,7 @@
     initPortfolioSync();
     initSkLiveRadar();
     initQuickWinsApp();
+    initOcrPrivacyNotice();
   }
 })();
 

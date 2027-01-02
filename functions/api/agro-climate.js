@@ -677,14 +677,23 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
       timezone: tz,
       retrievedAt: new Date().toISOString(),
       normalsWindow: normals10Yr ? normals10Yr.window : '10-Yr ERA5-Land Historical Avg',
+      attribution: 'Weather & ERA5-Land reanalysis via Open-Meteo (CC BY 4.0) & Environment and Climate Change Canada (OGL-Canada v2.0)',
+      licenseUrls: {
+        openMeteo: 'https://creativecommons.org/licenses/by/4.0/',
+        eccc: 'https://open.canada.ca/en/open-government-licence-canada',
+      },
       sources: [
         {
-          name: 'ERA5-Land Historical Reanalysis (ECMWF Copernicus via Open-Meteo Archive)',
+          name: 'ERA5-Land Historical Reanalysis (ECMWF Copernicus via Open-Meteo Archive, CC BY 4.0)',
           url: 'https://open-meteo.com/en/docs/historical-weather-api',
         },
         {
-          name: 'Environment & Climate Change Canada GEM / Open-Meteo Seamless Forecast',
+          name: 'Environment & Climate Change Canada GEM / Open-Meteo Seamless Forecast (CC BY 4.0)',
           url: 'https://open-meteo.com/en/docs',
+        },
+        {
+          name: 'ECCC MSC GeoMet Weather Alerts API (OGL-Canada v2.0)',
+          url: 'https://api.weather.gc.ca/',
         },
       ],
       growingSeason: {
@@ -731,7 +740,7 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
                 severity: String((ft.properties && ft.properties.severity) || 'moderate').toLowerCase(),
                 effective: String((ft.properties && ft.properties.effective) || ''),
                 expires: String((ft.properties && ft.properties.expires) || ''),
-                source: 'ECCC MSC GeoMet',
+                source: 'ECCC MSC GeoMet (OGL-Canada v2.0)',
               }))
             : [];
         } catch (_) {

@@ -1728,7 +1728,7 @@
     {
       "as_of_date": "2026-12-04",
       "as_of_label": "Wk ending Dec 4",
-      "label": "AB Fed Steers & Heifers (Official Canfax Avg)",
+      "label": "AB Fed Steers & Heifers (Canfax Avg)",
       "value": "Steers $289.92 (+$2.45) · Heifers $286.55 (+$3.35) / cwt",
       "source_tier": "Industry Benchmark",
       "source_label": "Canfax / Western Producer",
@@ -1881,7 +1881,7 @@
     {
       "as_of_date": "2026-12-14",
       "as_of_label": "Wk of Dec 14, 2026",
-      "label": "AB Fed Steers & Heifers (Official Canfax Avg)",
+      "label": "AB Fed Steers & Heifers (Canfax Avg)",
       "value": "Live avg ~$285.00/cwt (mostly steady WoW) · 1st-half Jan delivery",
       "source_tier": "Industry Benchmark",
       "source_label": "Canfax / ABP Daily",
@@ -1971,7 +1971,7 @@
     {
       "as_of_date": "2026-12-21",
       "as_of_label": "Wk of Dec 21, 2026",
-      "label": "AB Fed Steers & Heifers (Official Canfax Avg)",
+      "label": "AB Fed Steers & Heifers (Canfax Avg)",
       "value": "Mid-to-upper $280s/cwt avg · 28,980 AB auction hd (4,258 bred, 5,588 forward)",
       "source_tier": "Industry Benchmark",
       "source_label": "Canfax / ABP Daily",

@@ -462,7 +462,7 @@ def _html_shell(
     </main>
     <footer>
       <div style="width:100%;font-size:.76rem;line-height:1.45;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:6px;">
-        <strong>Informational Only:</strong> AI &amp; calculators can make mistakes. Not professional agronomic (SK P.Ag.), veterinary (SVMA), financial, tax (CPA), or legal advice. Confirm pesticide directions on official Health Canada PMRA labels and verify program rules directly with government agencies. Public federal datasets used under <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">OGL-Canada</a> / <a href="https://www.statcan.gc.ca/en/reference/licence" target="_blank" rel="noopener noreferrer">StatCan Open Licence</a>.
+        <strong>Informational Only:</strong> AI &amp; calculators can make mistakes. Not professional agronomic (SK P.Ag.), veterinary (SVMA), financial, tax (CPA), or legal advice. Confirm pesticide directions on official Health Canada PMRA labels and verify program rules directly with government agencies. Public federal datasets used under <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">OGL-Canada v2.0</a> / <a href="https://www.statcan.gc.ca/en/reference/licence" target="_blank" rel="noopener noreferrer">Statistics Canada Open Licence</a> (no government endorsement implied). Third-party trademarks are referenced nominatively only. Editorial guide illustrations may be AI-generated for visual reference.
       </div>
       <span>&copy; 2026 Baler Twine · Saskatoon, Saskatchewan, Canada · Updated {_esc(lastmod)}</span>
       <span><a href="/">Home</a> · <a href="/issues/">Issues</a> · <a href="/carryover/">Carryover</a> · <a href="/varieties/">Varieties</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refunds/">Refunds</a> · <a href="/copyright/">Copyright</a> · <a href="/accessibility/">Accessibility</a> · <a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></span>
@@ -914,7 +914,7 @@ def _page_specs(m: dict) -> list[dict]:
                 "Regional market hubs: <a href=\"/markets/saskatoon/\">Saskatoon</a> · <a href=\"/markets/regina/\">Regina</a> · <a href=\"/markets/swift-current/\">Swift Current</a> · <a href=\"/markets/yorkton/\">Yorkton</a> · <a href=\"/markets/rosetown/\">Rosetown</a>.",
                 "Monitor <strong>ICE Canola, CWRS spring wheat, CWAD durum, yellow peas, lentils, barley, and oats</strong> across Saskatchewan quadrants.",
                 "Follow <strong>Canfax cattle, Saskatoon Livestock Sales, and Johnstone Auction</strong> sheep/goat benchmarks plus SCIC LPI windows.",
-                "Includes direct links to official PDQinfo, Canfax, StatCan, CGC, and Bank of Canada primary sources.",
+                "Includes direct links to official StatCan, CGC, and Bank of Canada sources alongside regional PDQinfo and secondary market summaries (Canfax/ABP, ICE/WP).",
             ],
             "faqs": [
                 ("How often are Baler Twine market benchmarks updated?", "The weekly Saskatchewan brief is updated every Sunday at 9:00 PM CST (America/Regina), alongside live Bank of Canada FX and intraday links to PDQ and Canfax."),
@@ -2044,7 +2044,7 @@ def build_all(site_dir: Path | None = None) -> list[str]:
             "These Terms of Use govern your access to and use of Baler Twine (https://balertwine.ca/) and Baler AI. By using this site, you agree to these terms.",
             """      <section class="card">
         <h2>1. Operator &amp; Governing Law</h2>
-        <p style="margin:0;color:var(--muted);">Baler Twine is operated independently from Saskatoon, Saskatchewan, Canada (<strong>[Insert Registered Business Name &amp; Physical / PO Box Mailing Address]</strong>). Contact: <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>. These Terms are governed by the laws of the Province of Saskatchewan and the federal laws of Canada applicable therein.</p>
+        <p style="margin:0;color:var(--muted);">Baler Twine &mdash; Independent Saskatchewan Agricultural Information Publisher, Saskatoon, Saskatchewan, Canada; physical/PO Box mailing address updated upon registry filing; contact <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>. These Terms are governed by the laws of the Province of Saskatchewan and the federal laws of Canada applicable therein.</p>
       </section>
       <section class="card">
         <h2>2. Informational Only — No Professional Advice</h2>
@@ -2057,6 +2057,11 @@ def build_all(site_dir: Path | None = None) -> list[str]:
       <section class="card">
         <h2>4. Acceptable Use &amp; Anti-Scraping</h2>
         <p style="margin:0;color:var(--muted);">You agree not to scrape, mirror, automate bulk harvesting of, probe security controls on, or submit unlawful or defamatory content to Baler Twine. User-submitted price quotes require accuracy attestation and may be moderated or removed at any time.</p>
+      </section>
+      <section class="card">
+        <h2>5. Notices &amp; Disclosures</h2>
+        <p style="margin:0 0 8px;color:var(--muted);"><strong>Nominative Trademark Notice:</strong> All third-party brand, product, and variety names referenced for identification belong to their respective owners and imply no affiliation, sponsorship, or endorsement.</p>
+        <p style="margin:0;color:var(--muted);"><strong>AI-Generated Editorial Illustration Notice:</strong> Select guide banners, crop/livestock icons, and editorial illustrations on Baler Twine are AI-generated for visual reference and are not diagnostic photographs of real-world fields, pests, diseases, or products.</p>
       </section>""",
         ),
         (
@@ -2080,15 +2085,31 @@ def build_all(site_dir: Path | None = None) -> list[str]:
       </section>
       <section class="card">
         <h2>3. Cross-Border Cloud Processors (United States &amp; Global)</h2>
-        <p style="margin:0;color:var(--muted);">By using cloud-synced features, Ask Baler AI, OCR extraction, email delivery, or future billing, data may be processed on servers outside Canada (including the United States) by <strong>Cloudflare</strong> (hosting/KV), <strong>Google Gemini &amp; Google OAuth</strong> (AI responses, optional OCR, sign-in), <strong>Cloudflare Workers AI</strong>, <strong>Gmail/SMTP</strong> (opt-in email briefings), and <strong>Stripe</strong> (when paid plans are enabled). While outside Canada, data may be subject to lawful access under local laws.</p>
+        <p style="margin:0;color:var(--muted);">By using cloud-synced features, Ask Baler AI, OCR extraction, email delivery, or future billing, data may be processed on servers outside Canada (including the United States) by <strong>Cloudflare</strong> (hosting/KV/D1/R2), <strong>Google Gemini &amp; Google OAuth</strong> (AI responses, optional OCR, sign-in), <strong>Cloudflare Workers AI</strong>, <strong>Gmail/SMTP</strong> (opt-in email briefings), and <strong>Stripe</strong> (when paid plans are enabled). While outside Canada, data may be subject to lawful access under local laws.</p>
       </section>
       <section class="card">
-        <h2>4. Retention, Access, Erasure &amp; Breach Notification</h2>
-        <p style="margin:0;color:var(--muted);">Signed-in users can export their account/farm data as JSON or permanently delete all cloud records directly from Account &amp; Farm Portfolios (<code>DELETE</code> removes KV records including <code>farms:</code>, <code>scenarios:</code>, <code>conv:</code>, <code>farm_archive:</code>, <code>sub:</code>, <code>plan:</code>, and <code>docs_meta:</code>). Ephemeral rate-limit counters expire automatically after 48 hours; aggregate daily analytics contain no personal identifiers. Authenticated <code>/api/*</code> responses are never cached by the Service Worker, and signing out wipes local cached queues. In the event of a breach creating a real risk of significant harm (RROSH), we will notify affected individuals and the Office of the Privacy Commissioner of Canada (OPC) as required by PIPEDA Div. 1.1. You may also contact the <a href="https://www.priv.gc.ca/en/" target="_blank" rel="noopener noreferrer">Office of the Privacy Commissioner of Canada</a> with unresolved privacy concerns.</p>
+        <h2>4. Retention Schedule (KV / D1 / R2)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data Category</th><th>Storage Layer</th><th>Retention Period</th></tr></thead>
+            <tbody>
+              <tr><td>Account profile, subscriptions &amp; saved farm portfolios (<code>farms:</code>, <code>scenarios:</code>, <code>conv:</code>, <code>sub:</code>, <code>plan:</code>, <code>docs_meta:</code>)</td><td>Cloudflare KV / D1 / R2</td><td>Persistent until self-serve deletion or written erasure request</td></tr>
+              <tr><td>Soft-deleted farm archive trash (<code>farm_archive:</code>)</td><td>Cloudflare KV / R2</td><td>30 days (or immediately purged on full erasure)</td></tr>
+              <tr><td>API rate-limit &amp; abuse-prevention counters</td><td>Cloudflare KV</td><td>48 hours (automatic TTL expiry)</td></tr>
+              <tr><td>Stripe webhook idempotency keys (when billing is enabled)</td><td>Cloudflare KV / D1</td><td>30 days (automatic TTL expiry)</td></tr>
+              <tr><td>PIPEDA security breach records (Div. 1.1)</td><td>Restricted internal log</td><td>24 months minimum from date of determination</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
       <section class="card">
-        <h2>5. CASL Email &amp; Alert Controls</h2>
-        <p style="margin:0;color:var(--muted);">Weekly briefings, price target alerts, and agronomic weather/pest alerts use separate consent toggles. You may withdraw consent or unsubscribe at any time via your account settings or by emailing <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.</p>
+        <h2>5. Self-Serve Access, Erasure &amp; Breach Notification</h2>
+        <p style="margin:0;color:var(--muted);">Signed-in users can export their account/farm data as JSON or permanently delete all cloud records directly from the <strong>Account</strong> tab using the self-serve <strong>Export Data</strong> and <strong>Delete Account / Data</strong> buttons (which invoke <code>DELETE /api/farms?all=1</code> and remove KV/D1/R2 records including <code>farms:</code>, <code>scenarios:</code>, <code>conv:</code>, <code>farm_archive:</code>, <code>sub:</code>, <code>plan:</code>, and <code>docs_meta:</code>). Authenticated <code>/api/*</code> responses are never cached by the Service Worker, and signing out wipes local cached queues. In the event of a breach creating a real risk of significant harm (RROSH), we will notify affected individuals and the Office of the Privacy Commissioner of Canada (OPC) as required by PIPEDA Div. 1.1. You may also contact the <a href="https://www.priv.gc.ca/en/" target="_blank" rel="noopener noreferrer">Office of the Privacy Commissioner of Canada</a> with unresolved privacy concerns.</p>
+      </section>
+      <section class="card">
+        <h2>6. CASL Email &amp; Alert Controls &amp; Editorial Notice</h2>
+        <p style="margin:0 0 8px;color:var(--muted);">Weekly briefings, price target alerts, and agronomic weather/pest alerts use separate consent toggles. You may withdraw consent or unsubscribe at any time via your account settings or by emailing <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.</p>
+        <p style="margin:0;color:var(--muted);"><strong>AI-Generated Editorial Illustration Notice:</strong> Select guide banners and editorial illustrations on Baler Twine are AI-generated for visual reference only and do not depict real identifiable individuals, private farms, or diagnostic field photographs.</p>
       </section>""",
         ),
         (
@@ -2126,7 +2147,7 @@ def build_all(site_dir: Path | None = None) -> list[str]:
         <h2>2. Open Government &amp; Third-Party Attribution</h2>
         <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--muted);">
           <li><strong>Open Government Licence &mdash; Canada v2.0:</strong> Used for ECCC MSC GeoMet weather, Natural Resources Canada CBMT basemaps, and federal agricultural datasets (<a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">licence text</a>). Derived forecasts and calculators are independent adaptations and are <strong>not endorsed by the Government of Canada</strong>.</li>
-          <li><strong>Statistics Canada Open Licence:</strong> Used for Table 32-10-0077-01 (farm product prices), Table 18-10-0258-01 (FIPI), and Table 18-10-0004-01 (CPI) (<a href="https://www.statcan.gc.ca/en/reference/licence" target="_blank" rel="noopener noreferrer">licence text</a>).</li>
+          <li><strong>Statistics Canada Open Licence:</strong> Used for Table 32-10-0077-01 (farm product prices), Table 18-10-0258-01 (FIPI), and Table 18-10-0004-01 (CPI) (<a href="https://www.statcan.gc.ca/en/reference/licence" target="_blank" rel="noopener noreferrer">licence text</a>). Statistics Canada does not endorse Baler Twine or derived forecasts.</li>
           <li><strong>Map &amp; Fallback Weather Credits:</strong> OpenStreetMap fallback tiles &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>; RainViewer radar fallback &copy; <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>; Open-Meteo fallback weather data under CC BY 4.0.</li>
         </ul>
       </section>
@@ -2135,7 +2156,11 @@ def build_all(site_dir: Path | None = None) -> list[str]:
         <p style="margin:0;color:var(--muted);">All third-party brand names, product names, and trademarks referenced for identification (including John Deere, Case IH, New Holland, CLAAS, InVigor, LibertyLink, TruFlex, Roundup Ready, Clearfield, Optimum GLY) belong to their respective owners and imply no affiliation, sponsorship, or endorsement.</p>
       </section>
       <section class="card">
-        <h2>4. Notice-and-Notice / Takedown Contact</h2>
+        <h2>4. AI-Generated Editorial Illustration Disclosure</h2>
+        <p style="margin:0;color:var(--muted);">Select editorial illustrations, guide headers, and visual reference artwork on Baler Twine are generated with AI image tools for illustrative purposes only. They are not real-world field photographs, diagnostic imagery, or endorsements by any manufacturer, seed company, or government agency.</p>
+      </section>
+      <section class="card">
+        <h2>5. Notice-and-Notice / Takedown Contact</h2>
         <p style="margin:0;color:var(--muted);">If you believe any material hosted on balertwine.ca infringes your copyright or contains an inaccurate third-party listing, send a notice under Canada&rsquo;s <em>Copyright Act</em> (ss. 41.25&ndash;41.26) identifying the work and exact URL to <a href="mailto:balertwineweekly@gmail.com"><strong>balertwineweekly@gmail.com</strong></a> for prompt review and removal or correction.</p>
       </section>""",
         ),

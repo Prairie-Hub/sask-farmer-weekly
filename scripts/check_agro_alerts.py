@@ -19,6 +19,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import sys
 from typing import Any
 import urllib.parse
@@ -30,6 +31,12 @@ WEEKLY_ISSUE_PATH = ROOT / "data" / "weekly-issue.json"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from casl_config import (  # type: ignore
+    build_email_casl_footer_text,
+    build_sms_casl_message,
+    build_unsubscribe_url,
+    has_real_mailing_address,
+)
 from check_price_alerts import (  # type: ignore
     MAX_SENT_KEYS,
     _dispatch_email_or_sms,
@@ -174,6 +181,11 @@ def evaluate_agro_alerts(
     if not email:
         return []
 
+    token = str(subscriber.get("unsubscribeToken") or "").strip()
+    unsub_url = build_unsubscribe_url(email, token, scope="agro_alerts")
+    sms_unsub_url = build_unsubscribe_url(email, token, scope="agro_alerts", compact=True)
+    email_footer = build_email_casl_footer_text(unsub_url, scope_label="agro alerts")
+
     day_key = today_str or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     sent = sent_keys or set()
     hits: list[dict[str, Any]] = []
@@ -185,6 +197,10 @@ def evaluate_agro_alerts(
             continue
         title = str(trig.get("title") or "SK Agro Alert")
         detail = str(trig.get("detail") or "")
+        core_text = (
+            f"Baler Twine Agro Alert: {title}. {detail} "
+            f"Verify field decisions with a licensed P.Ag. and PMRA labels."
+        )
         hits.append({
             "itemKey": item_key,
             "triggerId": tid,
@@ -192,10 +208,11 @@ def evaluate_agro_alerts(
             "severity": trig.get("severity", "info"),
             "title": title,
             "detail": detail,
-            "message": (
-                f"Baler Twine Agro Alert: {title}. {detail} "
-                f"Verify field decisions with a licensed P.Ag. and PMRA labels. balertwine.ca"
-            )[:320],
+            "unsubscribeUrl": unsub_url,
+            "smsUnsubscribeUrl": sms_unsub_url,
+            "emailBody": f"{core_text}\n\n{email_footer}",
+            "smsMessage": build_sms_casl_message(f"Baler Twine Agro Alert: {title}. {detail}", sms_unsub_url, max_len=160),
+            "message": f"{core_text} Opt out: {unsub_url}",
         })
     return hits
 
@@ -204,7 +221,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Check Saskatchewan weather & pest agronomic alert thresholds.")
     parser.add_argument("--dry-run", action="store_true", help="Evaluate alerts without sending emails/SMS or writing KV.")
     parser.add_argument("--test-fixture", type=str, default="", help="Optional JSON fixture with subscribers[] and optional extraTriggers[].")
+    parser.add_argument(
+        "--allow-placeholder-address",
+        action="store_true",
+        help="Allow live sends even when BALERTWINE_MAILING_ADDRESS is still a placeholder.",
+    )
     args = parser.parse_args()
+
+    if not args.dry_run and not args.test_fixture and not args.allow_placeholder_address and not has_real_mailing_address():
+        print(
+            "ERROR: Refusing live agro alert send without a real physical/PO Box mailing address. "
+            "Set BALERTWINE_MAILING_ADDRESS or pass --allow-placeholder-address for non-production testing.",
+            file=sys.stderr,
+        )
+        return 1
 
     edition = json.loads(WEEKLY_ISSUE_PATH.read_text(encoding="utf-8"))
     triggers = extract_issue_triggers(edition)
@@ -224,6 +254,7 @@ def main() -> int:
                 "agroAlertsOptIn": True,
                 "priceAlertsOptIn": True,
                 "status": "active",
+                "unsubscribeToken": "demo_agro_token_0001",
             }
         ]
         # Ensure --dry-run self-test exercises at least one synthetic threshold trigger if issue is calm
@@ -245,6 +276,9 @@ def main() -> int:
             try:
                 sub = json.loads(cf_kv_request("GET", f"/values/{urllib.parse.quote(k, safe='')}"))
                 if sub.get("agroAlertsOptIn") and sub.get("status") != "unsubscribed":
+                    if not str(sub.get("unsubscribeToken") or "").strip():
+                        sub["unsubscribeToken"] = secrets.token_hex(18)
+                        cf_kv_request("PUT", f"/values/{urllib.parse.quote(k, safe='')}", json.dumps(sub).encode("utf-8"))
                     subscribers.append(sub)
             except Exception:
                 continue
@@ -281,15 +315,28 @@ def main() -> int:
                 if tw_sid and tw_tok and tw_from and p10:
                     channels.append(f"twilio:+1{p10}")
             else:
-                ok_em, info_em = _dispatch_email_or_sms(email, subj, h["message"], smtp_user, smtp_pass)
+                ok_em, info_em = _dispatch_email_or_sms(
+                    email,
+                    subj,
+                    h["emailBody"],
+                    smtp_user,
+                    smtp_pass,
+                    unsubscribe_url=h["unsubscribeUrl"],
+                )
                 channels.append("email")
                 delivery["email"] = info_em if ok_em else f"failed:{info_em}"
                 if sms_addr:
-                    ok_sms, info_sms = _dispatch_email_or_sms(sms_addr, "Agro Alert", h["message"][:150], smtp_user, smtp_pass)
+                    ok_sms, info_sms = _dispatch_email_or_sms(
+                        sms_addr,
+                        "Agro Alert",
+                        h["smsMessage"],
+                        smtp_user,
+                        smtp_pass,
+                    )
                     channels.append(f"carrier_sms:{sms_addr}")
                     delivery["carrier_sms"] = info_sms if ok_sms else f"failed:{info_sms}"
                 if tw_sid and tw_tok and tw_from and p10:
-                    send_twilio_sms(p10, h["message"], tw_sid, tw_tok, tw_from)
+                    send_twilio_sms(p10, h["smsMessage"], tw_sid, tw_tok, tw_from)
                     channels.append(f"twilio:+1{p10}")
                     delivery["twilio"] = "sent"
                 if ok_em:

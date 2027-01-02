@@ -27,14 +27,34 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import shutil
+import smtplib
+import ssl
 import subprocess
 import sys
 import tempfile
+import urllib.parse
+import urllib.request
+from email.message import EmailMessage
 
 from PIL import Image, ImageDraw, ImageFont
 
-SITE_DIR = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from casl_config import (  # type: ignore
+    SENDER_EMAIL,
+    SENDER_NAME,
+    build_email_casl_footer_text,
+    build_rfc8058_headers,
+    build_unsubscribe_url,
+    get_mailing_address,
+    has_real_mailing_address,
+)
+
+SITE_DIR = SCRIPT_DIR.parent
 EMAIL_ASSETS_DIR = SITE_DIR / "assets" / "email"
 DEFAULT_BASE_URL = "https://balertwine.ca"
 SENDER_ADDRESS = os.environ.get("BALER_FROM_EMAIL", "balertwineweekly@gmail.com")
@@ -508,8 +528,17 @@ def _asset_url(base_url: str, path: str, version: str = "") -> str:
     return f"{base_url.rstrip('/')}/{clean}{suffix}"
 
 
-def build_customer_email(ed: dict, statcan_data: dict, base_url: str = DEFAULT_BASE_URL) -> tuple[str, str]:
+def build_customer_email(
+    ed: dict,
+    statcan_data: dict,
+    base_url: str = DEFAULT_BASE_URL,
+    recipient_email: str = "",
+    unsubscribe_token: str = "",
+    mailing_address: str | None = None,
+) -> tuple[str, str]:
     """Build polished, strictly consumer-only business newsletter HTML."""
+    unsub_url = build_unsubscribe_url(recipient_email, unsubscribe_token, base_url=base_url, scope="all")
+    addr = get_mailing_address(mailing_address)
     meta = ed.get("meta") or {}
     ed_id = str(meta.get("id") or "latest")
     issue_num = meta.get("issueNumber") or ""
@@ -885,8 +914,8 @@ def build_customer_email(ed: dict, statcan_data: dict, base_url: str = DEFAULT_B
           <tr>
             <td style="background:#EFECE3;padding:18px 24px;border-top:1px solid #D5CEBC;font-size:11px;line-height:1.55;color:#4B5B51;">
               <p style="margin:0 0 8px 0;"><strong>Informational Notice:</strong> Market quotes, weather outlooks, grant deadlines, fertilizer benchmarks, and AI outputs are provided for general Saskatchewan farm planning only and do not constitute agronomic, financial, or legal advice. AI can make mistakes — verify all contract bids, registered Health Canada PMRA labels, and program eligibility directly with official sources or a licensed Professional Agrologist (P.Ag.).</p>
-              <p style="margin:0;">You are receiving this weekly Saskatchewan briefing because you subscribed at <a href="{_esc(base_url)}/" style="color:#156B43;font-weight:700;text-decoration:none;">balertwine.ca</a>. <a href="{_esc(base_url)}/#subscribe" style="color:#156B43;font-weight:700;text-decoration:none;">Manage preferences or unsubscribe anytime</a> (CASL-compliant).</p>
-              <p style="margin:6px 0 0 0;color:#6B7280;">&copy; 2026 Baler Twine &mdash; Saskatchewan Farm Weekly &middot; America/Regina</p>
+              <p style="margin:0 0 6px 0;">You are receiving this weekly Saskatchewan briefing because you opted in at <a href="{_esc(base_url)}/" style="color:#156B43;font-weight:700;text-decoration:none;">balertwine.ca</a>. <a href="{_esc(unsub_url)}" style="color:#156B43;font-weight:700;text-decoration:underline;">Unsubscribe in one click</a> &middot; <a href="{_esc(base_url)}/#subscribe" style="color:#156B43;font-weight:700;text-decoration:none;">Manage preferences</a>.</p>
+              <p style="margin:6px 0 0 0;color:#4B5B51;"><strong>{_esc(SENDER_NAME)}</strong><br />Mailing Address: {_esc(addr)}<br />Contact: <a href="mailto:{_esc(SENDER_EMAIL)}" style="color:#156B43;text-decoration:none;">{_esc(SENDER_EMAIL)}</a> &middot; <a href="{_esc(base_url)}/terms/" style="color:#156B43;text-decoration:none;">Terms</a> &middot; <a href="{_esc(base_url)}/privacy/" style="color:#156B43;text-decoration:none;">Privacy</a></p>
             </td>
           </tr>
 
@@ -1114,8 +1143,8 @@ def build_admin_email(
     return subject, html
 
 
-def partition_recipients(subscribers: list[dict], admin_emails: list[str]) -> tuple[list[str], list[str]]:
-    """Split recipients so admins get BOTH emails and customers get ONLY the consumer brief via BCC."""
+def partition_subscriber_records(subscribers: list[dict], admin_emails: list[str]) -> tuple[list[dict], list[str]]:
+    """Split recipients into deduplicated opted-in customer subscriber records and admin emails."""
     admins: list[str] = []
     seen_admins: set[str] = set()
     for a in admin_emails:
@@ -1124,19 +1153,25 @@ def partition_recipients(subscribers: list[dict], admin_emails: list[str]) -> tu
             seen_admins.add(clean)
             admins.append(clean)
 
-    customers: list[str] = []
+    customers: list[dict] = []
     seen_customers: set[str] = set()
     for s in subscribers:
         if not isinstance(s, dict):
             continue
-        if s.get("status") not in (None, "active"):
+        if s.get("status") != "active" or s.get("newsletterOptIn") is False:
             continue
         em = str(s.get("email") or "").strip().lower()
         if not em or "@" not in em or em in seen_admins or em in seen_customers:
             continue
         seen_customers.add(em)
-        customers.append(em)
+        customers.append(dict(s, email=em))
     return customers, admins
+
+
+def partition_recipients(subscribers: list[dict], admin_emails: list[str]) -> tuple[list[str], list[str]]:
+    """Split recipients so admins get BOTH emails and customers get ONLY opted-in consumer briefs individually."""
+    customer_records, admins = partition_subscriber_records(subscribers, admin_emails)
+    return [str(r["email"]) for r in customer_records], admins
 
 
 def _parse_normalizer_summary() -> str:
@@ -1280,6 +1315,97 @@ def _gmail_dispatch(
         body_path.unlink(missing_ok=True)
 
 
+def _persist_unsubscribe_token(email: str, record: dict) -> str:
+    """Ensure a subscriber record has a 36-char hex unsubscribeToken and save it back to KV when possible."""
+    existing = str(record.get("unsubscribeToken") or "").strip()
+    if existing:
+        return existing
+    new_token = secrets.token_hex(18)
+    record["unsubscribeToken"] = new_token
+    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    if not token:
+        return new_token
+    try:
+        import fetch_subscribers as fs  # type: ignore
+
+        key = f"sub:{email.strip().lower()}"
+        enc_key = urllib.parse.quote(key, safe="")
+        url = (
+            f"{fs.CF_API_BASE}/accounts/{fs.ACCOUNT_ID}"
+            f"/storage/kv/namespaces/{fs.NAMESPACE_ID}/values/{enc_key}"
+        )
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(record).encode("utf-8"),
+            method="PUT",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            resp.read()
+    except Exception as exc:
+        print(f"[warn] Could not persist unsubscribeToken for {email}: {exc}", file=sys.stderr)
+    return new_token
+
+
+def _build_smtp_mime_message(
+    to_addr: str,
+    subject: str,
+    html_body: str,
+    unsubscribe_url: str,
+    smtp_user: str,
+    mailing_address: str | None = None,
+) -> EmailMessage:
+    """Build a multipart MIME email with plain-text CASL fallback, HTML body, and RFC 8058 headers."""
+    msg = EmailMessage()
+    msg["From"] = f"{SENDER_NAME} <{smtp_user or SENDER_EMAIL}>"
+    msg["To"] = to_addr
+    msg["Subject"] = subject
+    for hk, hv in build_rfc8058_headers(unsubscribe_url).items():
+        msg[hk] = hv
+    plain_text = (
+        f"{subject}\n\n"
+        f"View this week's full Saskatchewan Farm Weekly briefing in an HTML-capable email client "
+        f"or online at https://balertwine.ca/.\n\n"
+        f"{build_email_casl_footer_text(unsubscribe_url, scope_label='weekly brief', mailing_address=mailing_address)}"
+    )
+    msg.set_content(plain_text)
+    msg.add_alternative(html_body, subtype="html")
+    return msg
+
+
+def _smtp_dispatch(
+    *,
+    to_addr: str,
+    subject: str,
+    html_body: str,
+    unsubscribe_url: str,
+    smtp_user: str,
+    smtp_pass: str,
+    mailing_address: str | None = None,
+) -> tuple[bool, str]:
+    """Send a single HTML+text email via SMTP_SSL with RFC 8058 List-Unsubscribe headers."""
+    if not to_addr:
+        return False, "No recipient address supplied"
+    if not smtp_user or not smtp_pass:
+        return False, "SMTP credentials not configured"
+    msg = _build_smtp_mime_message(
+        to_addr=to_addr,
+        subject=subject,
+        html_body=html_body,
+        unsubscribe_url=unsubscribe_url,
+        smtp_user=smtp_user,
+        mailing_address=mailing_address,
+    )
+    try:
+        ctx = ssl.create_default_context()
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ctx, timeout=20) as server:
+            server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+        return True, "smtp: sent (RFC 8058)"
+    except Exception as exc:
+        return False, f"smtp error: {exc}"
+
+
 def _gmail_already_sent(subject: str) -> bool:
     """Return True if an email with this exact subject already exists in Gmail Sent."""
     gmail_bin = shutil.which("gmail") or "/opt/antigravity/plugins/gmail/skills/gmail/scripts/gmail"
@@ -1314,12 +1440,17 @@ def main() -> int:
     parser.add_argument("--skip-charts", action="store_true", help="Skip regenerating chart PNGs")
     parser.add_argument("--render-only", action="store_true", help="Write HTML previews without sending")
     parser.add_argument("--out-dir", type=Path, default=Path("/tmp/bt_emails"), help="Directory for rendered HTML previews")
-    parser.add_argument("--send-customer", action="store_true", help="Send Customer Weekly Brief (admins To + customers BCC)")
+    parser.add_argument("--send-customer", action="store_true", help="Send Customer Weekly Brief individually per opted-in customer")
     parser.add_argument("--send-admin", action="store_true", help="Send Admin Technical Report to admins only")
     parser.add_argument("--send-all", action="store_true", help="Send both emails (admins get both; customers get customer only)")
     parser.add_argument("--admin-only", action="store_true", help="Restrict customer brief send to admins only (preview)")
     parser.add_argument("--draft", action="store_true", help="Save Gmail drafts instead of sending immediately")
     parser.add_argument("--force-send", action="store_true", help="Send customer brief even if an email with the same subject is already in Gmail Sent")
+    parser.add_argument(
+        "--allow-placeholder-address",
+        action="store_true",
+        help="Allow live customer sends even when BALERTWINE_MAILING_ADDRESS is still a placeholder.",
+    )
     parser.add_argument("--admin-emails", default=",".join(DEFAULT_ADMIN_EMAILS), help="Comma-separated admin emails")
     parser.add_argument("--deploy-id", default="", help="Optional Cloudflare deploy ID for admin report")
     parser.add_argument("--qa-summary", default="", help="Optional QA summary line for admin report")
@@ -1344,14 +1475,27 @@ def main() -> int:
 
     admin_emails = [s.strip().lower() for s in args.admin_emails.split(",") if s.strip()]
     subs, analytics, sub_stats, queues = _fetch_live_kv_context()
-    customer_bcc, admin_list = partition_recipients(subs, admin_emails)
+    customer_records, admin_list = partition_subscriber_records(subs, admin_emails)
 
     cust_subj, cust_html = build_customer_email(ed, statcan_data, base_url=args.base_url)
 
     send_cust = args.send_customer or args.send_all
     send_adm = args.send_admin or args.send_all
     delivery_status = "Rendered / Preview Only"
+
+    smtp_user = os.environ.get("BALERTWINE_SMTP_USER") or os.environ.get("GMAIL_USER") or ""
+    smtp_pass = os.environ.get("BALERTWINE_SMTP_APP_PASSWORD") or os.environ.get("GMAIL_APP_PASSWORD") or ""
+    unattended = bool(os.environ.get("AGY_UNATTENDED", "").strip())
+    use_smtp = bool(smtp_user and smtp_pass and not args.draft and not unattended)
+
     if send_cust and not args.render_only:
+        if not args.draft and not args.admin_only and not args.allow_placeholder_address and not has_real_mailing_address():
+            print(
+                "ERROR: Refusing live customer send without a real physical/PO Box mailing address. "
+                "Set BALERTWINE_MAILING_ADDRESS or pass --allow-placeholder-address for non-production testing.",
+                file=sys.stderr,
+            )
+            return 1
         if not args.draft and not args.admin_only and not args.force_send and _gmail_already_sent(cust_subj):
             print(f"Skipped duplicate customer brief (already sent): {cust_subj}")
             delivery_status = "Skipped duplicate customer brief (already sent; pass --force-send to override)"
@@ -1366,18 +1510,47 @@ def main() -> int:
             print(f"Customer brief -> admins ({admin_list}): ok={ok_adm} ({msg_adm})")
             if not ok_adm:
                 return 1
-            if not args.admin_only and customer_bcc:
-                ok_cust, msg_cust = _gmail_dispatch(
-                    to_list=[SENDER_ADDRESS],
-                    bcc_list=customer_bcc,
-                    subject=cust_subj,
-                    html_body=cust_html,
-                    as_draft=args.draft,
-                )
-                print(f"Customer brief -> {len(customer_bcc)} customer(s) BCC: ok={ok_cust} ({msg_cust})")
-                if not ok_cust:
+            if not args.admin_only and customer_records:
+                sent_count = 0
+                failed: list[str] = []
+                for rec in customer_records:
+                    rec_email = str(rec["email"]).strip().lower()
+                    rec_token = _persist_unsubscribe_token(rec_email, rec)
+                    rec_unsub_url = build_unsubscribe_url(rec_email, rec_token, base_url=args.base_url, scope="all")
+                    rec_subj, rec_html = build_customer_email(
+                        ed,
+                        statcan_data,
+                        base_url=args.base_url,
+                        recipient_email=rec_email,
+                        unsubscribe_token=rec_token,
+                    )
+                    if use_smtp:
+                        ok_one, msg_one = _smtp_dispatch(
+                            to_addr=rec_email,
+                            subject=rec_subj,
+                            html_body=rec_html,
+                            unsubscribe_url=rec_unsub_url,
+                            smtp_user=smtp_user,
+                            smtp_pass=smtp_pass,
+                        )
+                    else:
+                        ok_one, msg_one = _gmail_dispatch(
+                            to_list=[rec_email],
+                            bcc_list=None,
+                            subject=rec_subj,
+                            html_body=rec_html,
+                            as_draft=args.draft,
+                        )
+                    if ok_one:
+                        sent_count += 1
+                    else:
+                        failed.append(f"{rec_email}:{msg_one}")
+                transport = "SMTP (RFC 8058)" if use_smtp else "Gmail CLI"
+                print(f"Customer brief -> {sent_count}/{len(customer_records)} customer(s) individually via {transport}")
+                if failed:
+                    print(f"[error] Failed customer deliveries: {'; '.join(failed[:10])}", file=sys.stderr)
                     return 1
-                delivery_status = f"Sent (draft={args.draft}) to {len(customer_bcc)} customers + {len(admin_list)} admins"
+                delivery_status = f"Sent individually ({transport}, draft={args.draft}) to {sent_count} customers + {len(admin_list)} admins"
             elif args.admin_only:
                 delivery_status = f"Admin preview only (draft={args.draft}) -> {', '.join(admin_list)}"
             else:
@@ -1401,7 +1574,7 @@ def main() -> int:
         "queues": queues,
         "delivery": {
             "customerSubject": cust_subj,
-            "customerCount": 0 if args.admin_only else len(customer_bcc),
+            "customerCount": 0 if args.admin_only else len(customer_records),
             "adminRecipients": admin_list,
             "status": delivery_status,
         },

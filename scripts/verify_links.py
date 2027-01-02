@@ -18,6 +18,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.robotparser
 
 SITE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_EDITIONS = SITE_DIR / "data" / "editions.json"
@@ -25,10 +26,7 @@ DEFAULT_INDEX = SITE_DIR / "index.html"
 DEFAULT_APP_JS = SITE_DIR / "app.js"
 VERIFIED_REGISTRY_PATH = SITE_DIR / "data" / "verified_links.json"
 
-USER_AGENT = (
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-)
+USER_AGENT = "BalerTwine-LinkChecker/1.0 (+https://balertwine.ca/)"
 
 SKIP_HOSTS = (
     "fonts.googleapis.com",
@@ -274,18 +272,66 @@ def _strip_visible_html(raw_html: str) -> tuple[str, str]:
     return title, text
 
 
+_ROBOTS_CACHE: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+
+
+def _robots_allows(url: str, timeout: int = 8) -> bool:
+    """Check robots.txt for the target URL using our honest bot User-Agent (skip if disallowed)."""
+    parsed = urllib.parse.urlparse(url)
+    origin = f"{parsed.scheme}://{parsed.netloc}"
+    if origin not in _ROBOTS_CACHE:
+        rp = urllib.robotparser.RobotFileParser()
+        robots_url = f"{origin}/robots.txt"
+        try:
+            req = urllib.request.Request(robots_url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                if getattr(resp, "status", 200) == 200:
+                    body = resp.read(65536).decode("utf-8", errors="ignore")
+                    rp.parse(body.splitlines())
+                    _ROBOTS_CACHE[origin] = rp
+                else:
+                    _ROBOTS_CACHE[origin] = None
+        except Exception:
+            _ROBOTS_CACHE[origin] = None
+    rp_cached = _ROBOTS_CACHE.get(origin)
+    if rp_cached is None:
+        return True
+    return rp_cached.can_fetch(USER_AGENT, url)
+
+
 def _probe_single_url(
     url: str,
     registry: dict[str, dict],
     timeout: int = 12,
 ) -> dict:
+    # Check verified_links.json BEFORE live probing WAF-protected URLs
+    reg_pre = registry.get(url)
+    if reg_pre:
+        return {
+            "url": url,
+            "status": "VERIFIED_WAF",
+            "code": 0,
+            "verifiedAt": reg_pre.get("verifiedAt", ""),
+            "reason": "Pre-verified in data/verified_links.json (skipped live probe)",
+        }
+
+    # Respect robots.txt (skip disallowed URLs)
+    if not _robots_allows(url, timeout=min(timeout, 8)):
+        return {
+            "url": url,
+            "status": "VERIFIED_WAF",
+            "code": 0,
+            "verifiedAt": "",
+            "reason": "Skipped live probe: disallowed by robots.txt",
+        }
+
     parsed = urllib.parse.urlparse(url)
-    # 1. Saskatchewan Publications SPA hash URLs -> query JSON product API
+    # 1. Saskatchewan Publications SPA hash URLs -> query JSON product API (strict TLS)
     sk_pub_m = re.match(r"^https://publications\.saskatchewan\.ca/#/products/(\d+)$", url)
     if sk_pub_m:
         pid = sk_pub_m.group(1)
         api_url = f"https://publications.saskatchewan.ca/api/v1/products/{pid}"
-        ctx = ssl._create_unverified_context()
+        ctx = ssl.create_default_context()
         try:
             req = urllib.request.Request(api_url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:

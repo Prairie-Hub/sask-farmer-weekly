@@ -89,9 +89,10 @@ function withSecurityHeaders(response, url, extra = {}) {
   const headers = new Headers(response.headers);
   headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   headers.set('X-Content-Type-Options', 'nosniff');
-  headers.set('X-Frame-Options', 'DENY');
+  headers.set('X-Frame-Options', 'SAMEORIGIN');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  headers.set('Permissions-Policy', 'camera=(), geolocation=(), payment=(), microphone=()');
+  headers.set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(self)');
+  headers.set('Content-Security-Policy', "default-src 'self' https:; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://www.bankofcanada.ca https://api.weather.gc.ca https://api.open-meteo.com https://api.rainviewer.com https://geo.weather.gc.ca https://gibs.earthdata.nasa.gov https://basemap.nationalmap.gov https://maps-cartes.services.geo.ca https://tile.openstreetmap.org https://accounts.google.com https://oauth2.googleapis.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src 'self' https://accounts.google.com; base-uri 'self'; form-action 'self'");
 
   if (url.hostname.endsWith('.pages.dev')) {
     headers.set('X-Robots-Tag', 'noindex, nofollow');

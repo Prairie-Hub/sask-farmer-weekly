@@ -33,7 +33,7 @@
       "name": "2,4-D",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - 2,4-D",
-      "company": "Multiple Registrants — ADAMA, Albaugh, Corteva, FCL/IPCO, Loveland, NewAgco, Nufarm, WinField (SK 600 Amine & 700 Ester PCP# variants)",
+      "company": "See official Health Canada PMRA label for registrant & rate details.",
       "pcpNumbers": [
         "PCP#33111",
         "PCP#34808",
@@ -109,13 +109,13 @@
       "discontinuedNote": "",
       "page": 74,
       "pdfPage": 75,
-      "excerpt": "2,4-D (Herbicide) | Herbicide Group 4 - 2,4-D | Multiple Registrants — ADAMA, Albaugh, Corteva, FCL/IPCO, Loveland, NewAgco, Nufarm, WinField (SK… | PCP#33111, PCP#34808, PCP#31332, PCP#29979 (+9 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Fall Rye, Spring Rye, Soybeans, Corn (+2 more) | Listed targets: 20 weeds | Reference: 2026 SK Guide to Crop Protection (p. 74) & Health Canada PMRA label lookup."
+      "excerpt": "2,4-D (Herbicide) | Herbicide Group 4 - 2,4-D | See official Health Canada PMRA label for registrant & rate details. | PCP#33111, PCP#34808, PCP#31332, PCP#29979 (+9 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Fall Rye, Spring Rye, Soybeans, Corn (+2 more) | Listed targets: 20 weeds | Reference: 2026 SK Guide to Crop Protection (p. 74) & Health Canada PMRA label lookup."
     },
     {
       "name": "2,4-DB",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - 2,4-DB",
-      "company": "Interprovincial Cooperative Limited ( Cobutox 625 – PCP#27911) Nufarm Agriculture ( Embutox – PCP#27912) Loveland Products Canada ( Caliber 625 – PCP#27910)",
+      "company": "Interprovincial Cooperative Limited — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#27911",
         "PCP#27912",
@@ -167,7 +167,7 @@
       "discontinuedNote": "",
       "page": 77,
       "pdfPage": 78,
-      "excerpt": "2,4-DB (Herbicide) | Herbicide Group 4 - 2,4-DB | Interprovincial Cooperative Limited ( Cobutox 625 – PCP#27911) Nufarm Agriculture ( Embutox –… | PCP#27911, PCP#27912, PCP#27910 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Corn, Alfalfa & Clovers, Forages & Grasses, Pastures & Rangeland | Listed targets: 11 weeds | Reference: 2026 SK Guide to Crop Protection (p. 77) & Health Canada PMRA label lookup."
+      "excerpt": "2,4-DB (Herbicide) | Herbicide Group 4 - 2,4-DB | Interprovincial Cooperative Limited — see official PMRA label for registrants & rates. | PCP#27911, PCP#27912, PCP#27910 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Corn, Alfalfa & Clovers, Forages & Grasses, Pastures & Rangeland | Listed targets: 11 weeds | Reference: 2026 SK Guide to Crop Protection (p. 77) & Health Canada PMRA label lookup."
     },
     {
       "name": "AAtrex Liquid",
@@ -1163,7 +1163,7 @@
       "name": "Bentazon",
       "section": "Herbicide",
       "group": "Herbicide Group 6 - bentazon",
-      "company": "BASF Canada ( Basagran – PCP#12221, Basagran Forté – PCP#22006) NewAgco ( Boa – PCP#33011) Nufarm Agriculture ( Berserk – PCP # 34190) Sharda CropChem Canada ( Benta Super – PCP#32827) UPL AgroSolutions Canada ( Broadloom – PCP#32661) Viking ( Viking Bentazon – PCP#34758)",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#12221",
         "PCP#22006",
@@ -1227,7 +1227,7 @@
       "discontinuedNote": "",
       "page": 106,
       "pdfPage": 107,
-      "excerpt": "Bentazon (Herbicide) | Herbicide Group 6 - bentazon | BASF Canada ( Basagran – PCP#12221, Basagran Forté – PCP#22006) NewAgco ( Boa – PCP#33011) Nufarm… | PCP#12221, PCP#22006, PCP#33011, PCP#34190 (+3 more) | Registered crops: Spring Wheat, Flax, Field Peas, Fababeans, Dry Beans, Soybeans, Corn, Millet (+2 more) | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 106) & Health Canada PMRA label lookup."
+      "excerpt": "Bentazon (Herbicide) | Herbicide Group 6 - bentazon | BASF Canada — see official PMRA label for registrants & rates. | PCP#12221, PCP#22006, PCP#33011, PCP#34190 (+3 more) | Registered crops: Spring Wheat, Flax, Field Peas, Fababeans, Dry Beans, Soybeans, Corn, Millet (+2 more) | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 106) & Health Canada PMRA label lookup."
     },
     {
       "name": "BlackHawk",
@@ -1480,7 +1480,7 @@
       "name": "Bromoxynil",
       "section": "Herbicide",
       "group": "Herbicide Group 6 - bromoxynil",
-      "company": "Bayer ( Pardner ) Interprovincial Cooperative Limited ( IPCO Brotex 240 , IPCO Brotex 480*, IPCO Brotex 4AT, Co-op Brotex 4AT ) ADAMA Canada ( Bromotril 240 EC ) WinField United Canada ( Starbuck* ) Albaugh ( Brox 240 EC ) NewAgco ( MPOWER Buck ) * Note: This product is no longer manufactured but inventories still remain in distribution. This product may be removed from future editions.",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#18001",
         "PCP#33399",
@@ -1548,13 +1548,13 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations under this active are marked 'no longer manufactured' (existing inventories remain).",
       "page": 117,
       "pdfPage": 118,
-      "excerpt": "Bromoxynil (Herbicide) | Herbicide Group 6 - bromoxynil | Bayer ( Pardner ) Interprovincial Cooperative Limited ( IPCO Brotex 240 , IPCO Brotex 480*, IPCO… | PCP#18001, PCP#33399, PCP#28276, PCP#32622 (+5 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Rye, Triticale (+8 more) | Listed targets: 10 weeds | Reference: 2026 SK Guide to Crop Protection (p. 117) & Health Canada PMRA label lookup."
+      "excerpt": "Bromoxynil (Herbicide) | Herbicide Group 6 - bromoxynil | Bayer — see official PMRA label for registrants & rates. | PCP#18001, PCP#33399, PCP#28276, PCP#32622 (+5 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Rye, Triticale (+8 more) | Listed targets: 10 weeds | Reference: 2026 SK Guide to Crop Protection (p. 117) & Health Canada PMRA label lookup."
     },
     {
       "name": "Bromoxynil/2,4-D Ester",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - 2,4-D 6 - bromoxynil",
-      "company": "Bayer ( Thumper ) Interprovincial Cooperative Limited ( Leader ) * Sharda CropChem ( Swipe ) Viking Crop Production Partners Inc. ( Viking Harstad ) * Note: This product is no longer manufactured but inventories still remain in distribution. This product may be removed from future editions.",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#22659",
         "PCP#34380",
@@ -1611,13 +1611,13 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations under this active are marked 'no longer manufactured' (existing inventories remain).",
       "page": 120,
       "pdfPage": 121,
-      "excerpt": "Bromoxynil/2,4-D Ester (Herbicide) | Herbicide Group 4 - 2,4-D 6 - bromoxynil | Bayer ( Thumper ) Interprovincial Cooperative Limited ( Leader ) * Sharda CropChem ( Swipe ) Viking… | PCP#22659, PCP#34380, PCP#28853, PCP#34813 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley | Listed targets: 14 weeds | Reference: 2026 SK Guide to Crop Protection (p. 120) & Health Canada PMRA label lookup."
+      "excerpt": "Bromoxynil/2,4-D Ester (Herbicide) | Herbicide Group 4 - 2,4-D 6 - bromoxynil | Bayer — see official PMRA label for registrants & rates. | PCP#22659, PCP#34380, PCP#28853, PCP#34813 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley | Listed targets: 14 weeds | Reference: 2026 SK Guide to Crop Protection (p. 120) & Health Canada PMRA label lookup."
     },
     {
       "name": "Bromoxynil + Carfentrazone-ethyl",
       "section": "Herbicide",
       "group": "Herbicide Group 6 – bromoxynil 14 – carfentrazone-ethyl",
-      "company": "ADAMA Canada ( Emphasis Max ) NewAgco ( Revenge B, Revenge B Extreme ) Interprovincial Cooperatives ( IPCO/Co-op Octagon ) Viking ( Viking Vardo )",
+      "company": "ADAMA Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#33987",
         "PCP#33716",
@@ -1655,13 +1655,13 @@
       "discontinuedNote": "",
       "page": 122,
       "pdfPage": 123,
-      "excerpt": "Bromoxynil + Carfentrazone-ethyl (Herbicide) | Herbicide Group 6 – bromoxynil 14 – carfentrazone-ethyl | ADAMA Canada ( Emphasis Max ) NewAgco ( Revenge B, Revenge B Extreme ) Interprovincial Cooperatives… | PCP#33987, PCP#33716, PCP#33580, PCP#34736 (+5 more) | Registered crops: Canola | Listed targets: 1 weeds | Reference: 2026 SK Guide to Crop Protection (p. 122) & Health Canada PMRA label lookup."
+      "excerpt": "Bromoxynil + Carfentrazone-ethyl (Herbicide) | Herbicide Group 6 – bromoxynil 14 – carfentrazone-ethyl | ADAMA Canada — see official PMRA label for registrants & rates. | PCP#33987, PCP#33716, PCP#33580, PCP#34736 (+5 more) | Registered crops: Canola | Listed targets: 1 weeds | Reference: 2026 SK Guide to Crop Protection (p. 122) & Health Canada PMRA label lookup."
     },
     {
       "name": "Bromoxynil/MCPA Ester",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - MCPA 6 - bromoxynil",
-      "company": "Bayer ( Buctril M ) ADAMA Canada ( Badge ) NewAgco ( Canuck ) Albaugh ( Brox M, Double Trouble ) Interprovincial Cooperative Limited ( Logic M ) Sharda CropChem (Brilliant) Viking ( Viking Hamar )",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#18022",
         "PCP#34173",
@@ -1730,13 +1730,13 @@
       "discontinuedNote": "",
       "page": 123,
       "pdfPage": 124,
-      "excerpt": "Bromoxynil/MCPA Ester (Herbicide) | Herbicide Group 4 - MCPA 6 - bromoxynil | Bayer ( Buctril M ) ADAMA Canada ( Badge ) NewAgco ( Canuck ) Albaugh ( Brox M, Double Trouble )… | PCP#18022, PCP#34173, PCP#34383, PCP#34806 (+4 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Rye, Flax (+3 more) | Listed targets: 16 weeds | Reference: 2026 SK Guide to Crop Protection (p. 123) & Health Canada PMRA label lookup."
+      "excerpt": "Bromoxynil/MCPA Ester (Herbicide) | Herbicide Group 4 - MCPA 6 - bromoxynil | Bayer — see official PMRA label for registrants & rates. | PCP#18022, PCP#34173, PCP#34383, PCP#34806 (+4 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Rye, Flax (+3 more) | Listed targets: 16 weeds | Reference: 2026 SK Guide to Crop Protection (p. 123) & Health Canada PMRA label lookup."
     },
     {
       "name": "Bromoxynil + MCPA + Fluroxypyr",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - fluroxypyr, MCPA MCPA + Fluroxypyr 6 - bromoxynil",
-      "company": "Nufarm Agriculture ( Enforcer M ) ADAMA Canada ( ForceFighter All In ) NewAgco ( Foxxy Canuck ) Interprovincial Cooperatives ( IPCO Emit, Co-op Emit ) Sharda CropChem ( Pierce ) Viking ( Viking Trycka )",
+      "company": "Nufarm Agriculture — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#30691",
         "PCP#34600",
@@ -1809,7 +1809,7 @@
       "discontinuedNote": "",
       "page": 127,
       "pdfPage": 128,
-      "excerpt": "Bromoxynil + MCPA + Fluroxypyr (Herbicide) | Herbicide Group 4 - fluroxypyr, MCPA MCPA + Fluroxypyr 6 - bromoxynil | Nufarm Agriculture ( Enforcer M ) ADAMA Canada ( ForceFighter All In ) NewAgco ( Foxxy Canuck )… | PCP#30691, PCP#34600, PCP#34614, PCP#34328 (+5 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Canary Seed, Forages & Grasses | Listed targets: 23 weeds | Reference: 2026 SK Guide to Crop Protection (p. 127) & Health Canada PMRA label lookup."
+      "excerpt": "Bromoxynil + MCPA + Fluroxypyr (Herbicide) | Herbicide Group 4 - fluroxypyr, MCPA MCPA + Fluroxypyr 6 - bromoxynil | Nufarm Agriculture — see official PMRA label for registrants & rates. | PCP#30691, PCP#34600, PCP#34614, PCP#34328 (+5 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Canary Seed, Forages & Grasses | Listed targets: 23 weeds | Reference: 2026 SK Guide to Crop Protection (p. 127) & Health Canada PMRA label lookup."
     },
     {
       "name": "Callisto 480 SC*",
@@ -1857,7 +1857,7 @@
       "name": "Carfentrazone",
       "section": "Herbicide",
       "group": "Herbicide Group 14 - carfentrazone-ethyl",
-      "company": "FMC Corporation ( Aim EC – PCP#28573) NewAgco ( Revenge – PCP#33716) Albaugh ( InStep – PCP#33956) Interprovincial Cooperatives ( IPCO C-Zone – PCP#33580) WinField United Canada ( Foremost – PCP#34275) Viking ( Viking Carfentrazone – PCP# 34736) Sipcam Agro USA Inc. ( Miricell – PCP#35309)",
+      "company": "FMC Corporation — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28573",
         "PCP#33716",
@@ -1933,7 +1933,7 @@
       "discontinuedNote": "",
       "page": 131,
       "pdfPage": 132,
-      "excerpt": "Carfentrazone (Herbicide) | Herbicide Group 14 - carfentrazone-ethyl | FMC Corporation ( Aim EC – PCP#28573) NewAgco ( Revenge – PCP#33716) Albaugh ( InStep – PCP#33956)… | PCP#28573, PCP#33716, PCP#33956, PCP#33580 (+3 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Rye, Triticale, Canola (+14 more) | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 131) & Health Canada PMRA label lookup."
+      "excerpt": "Carfentrazone (Herbicide) | Herbicide Group 14 - carfentrazone-ethyl | FMC Corporation — see official PMRA label for registrants & rates. | PCP#28573, PCP#33716, PCP#33956, PCP#33580 (+3 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Rye, Triticale, Canola (+14 more) | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 131) & Health Canada PMRA label lookup."
     },
     {
       "name": "Carfentrazone + 2,4-D Ester",
@@ -2332,7 +2332,7 @@
       "name": "Clethodim",
       "section": "Herbicide",
       "group": "Herbicide Group 1 - clethodim",
-      "company": "UPL AgroSolutions Canada ( Select – PCP#22625 & Amigo – PCP#22644; Select 1EC – PCP# 34250) ADAMA Canada ( Arrow All In – PCP#33225) Advantage Crop Protection ( Advantage Clethodim 240 – PCP#33721 & Advantage Clethodim Adjuvant – PCP#33902) NewAgco ( Independence – PCP#32851 & Empire Adjuvant – PCP#33380) Albaugh ( Clethodim 240 – PCP#32334 & Surf-Act – PCP#32313; Deputy – PCP#33703 & Surf-Act – PCP#32313). BASF Canada ( Centurion – PCP#27598 & Amigo – PCP#22644); Centurion ADV – PCP# 34836) Interprovincial Cooperative Ltd. ( IPCO GraminX – PCP#33659 & IPCO X-Surf Adjuvant – PCP#33660; Co-op Patron II – PCP#33661 & Co-op Patron II Adjuvant – PCP#33662; IPCO GraminX Complete – PCP#34933; Co-op Patron Complete – PCP#34934) Loveland Products Canada ( Shadow RTM – PCP#29277 & Amigo – PCP#22644; Shadow XL – PCP 34960) Nufarm Agriculture ( Statue – PCP#32885) WinField United Canada ( Antler 240EC – PCP#32880 & Journey HSOC – PCP#33800; Antler 360 Unpacked – PCP#33866) Viking ( Viking Clethodim – PCP#34745) Tide International Canada Inc. ( Tide Clethodim 240 EC – PCP#34965)",
+      "company": "UPL AgroSolutions Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#22625",
         "PCP#34250",
@@ -2412,7 +2412,7 @@
       "discontinuedNote": "",
       "page": 146,
       "pdfPage": 147,
-      "excerpt": "Clethodim (Herbicide) | Herbicide Group 1 - clethodim | UPL AgroSolutions Canada ( Select – PCP#22625 & Amigo – PCP#22644; Select 1EC – PCP# 34250) ADAMA… | PCP#22625, PCP#34250, PCP#33225, PCP#33721 (+16 more) | Registered crops: Canola, Flax, Mustard, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+9 more) | Listed targets: 10 weeds | Reference: 2026 SK Guide to Crop Protection (p. 146) & Health Canada PMRA label lookup."
+      "excerpt": "Clethodim (Herbicide) | Herbicide Group 1 - clethodim | UPL AgroSolutions Canada — see official PMRA label for registrants & rates. | PCP#22625, PCP#34250, PCP#33225, PCP#33721 (+16 more) | Registered crops: Canola, Flax, Mustard, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+9 more) | Listed targets: 10 weeds | Reference: 2026 SK Guide to Crop Protection (p. 146) & Health Canada PMRA label lookup."
     },
     {
       "name": "Clethodim + Imazamox",
@@ -2480,7 +2480,7 @@
       "name": "Clodinafop",
       "section": "Herbicide",
       "group": "Herbicide Group 1 - clodinafop",
-      "company": "Syngenta Canada ( Horizon NG – PCP#29089; built in adjuvant) ADAMA Canada ( Ladder All In – PCP#32497; built in adjuvant) Albaugh ( Slam’R – PCP#31053 ; Albaugh Surfactant – PCP#32599; Winner – PCP#33786; Albaugh Surfactant – PCP#32599) NewAgco ( Aurora – PCP#29711; Chem Spray COC Adjuvant – PCP#29712) Farmers Business Network Canada ( Foax – PCP#31261; CropOil 83/17 Adjuvant – PCP#30978) Loveland Products Canada ( Foothills NG – PCP#30341; built in adjuvant) Nufarm Agriculture ( Signal – PCP#29172 ; Nufarm Enhance – PCP#29952) WinField United Canada ( Cadillac Unpacked – PCP#30428; Cadillac One – PCP#32539; built in adjuvant) Viking ( Viking Clodinafop – PCP# 34749; Viking Crop Oil Concentrate – PCP# 34811)",
+      "company": "Syngenta Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#29089",
         "PCP#32497",
@@ -2533,13 +2533,13 @@
       "discontinuedNote": "",
       "page": 151,
       "pdfPage": 152,
-      "excerpt": "Clodinafop (Herbicide) | Herbicide Group 1 - clodinafop | Syngenta Canada ( Horizon NG – PCP#29089; built in adjuvant) ADAMA Canada ( Ladder All In –… | PCP#29089, PCP#32497, PCP#31053, PCP#33786 (+7 more) | Registered crops: Spring Wheat, Durum Wheat | Listed targets: 6 weeds | Reference: 2026 SK Guide to Crop Protection (p. 151) & Health Canada PMRA label lookup."
+      "excerpt": "Clodinafop (Herbicide) | Herbicide Group 1 - clodinafop | Syngenta Canada — see official PMRA label for registrants & rates. | PCP#29089, PCP#32497, PCP#31053, PCP#33786 (+7 more) | Registered crops: Spring Wheat, Durum Wheat | Listed targets: 6 weeds | Reference: 2026 SK Guide to Crop Protection (p. 151) & Health Canada PMRA label lookup."
     },
     {
       "name": "Clomazone",
       "section": "Herbicide",
       "group": "Herbicide Group 13 - clomazone",
-      "company": "FMC Corporation ( Command 360 ME – PCP#27827) Interprovincial Cooperatives ( IPCO Clomazone – PCP#33910) Sharda CropChem Limited ( Czar – PCP#34338) Sipcam Agro USA Inc. ( Caravel – PCP#34429)",
+      "company": "FMC Corporation — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#27827",
         "PCP#33910",
@@ -2585,13 +2585,13 @@
       "discontinuedNote": "",
       "page": 154,
       "pdfPage": 155,
-      "excerpt": "Clomazone (Herbicide) | Herbicide Group 13 - clomazone | FMC Corporation ( Command 360 ME – PCP#27827) Interprovincial Cooperatives ( IPCO Clomazone –… | PCP#27827, PCP#33910, PCP#34338, PCP#34429 | Registered crops: Canola, Mustard, Dry Beans, Camelina, Carinata, Coriander | Listed targets: 3 weeds | Reference: 2026 SK Guide to Crop Protection (p. 154) & Health Canada PMRA label lookup."
+      "excerpt": "Clomazone (Herbicide) | Herbicide Group 13 - clomazone | FMC Corporation — see official PMRA label for registrants & rates. | PCP#27827, PCP#33910, PCP#34338, PCP#34429 | Registered crops: Canola, Mustard, Dry Beans, Camelina, Carinata, Coriander | Listed targets: 3 weeds | Reference: 2026 SK Guide to Crop Protection (p. 154) & Health Canada PMRA label lookup."
     },
     {
       "name": "Clopyralid",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - clopyralid",
-      "company": "Corteva Agriscience ( Lontrel XC ) Sharda CropChem Canada ( Pyralid ) NewAgco ( Clobber ) Advantage Crop Protection ( Advantage Clopyralid 360 ) Albaugh ( Spur 360 ) Viking ( Viking Clopyralid ) Vincere Agri Solutions Ltd. ( Tissel X 360 ) Interprovincial Cooperative Ltd. ( IPCO Warrant ) Tide International Canada Inc. ( Tide Clopyralid 360 SL )",
+      "company": "Corteva Agriscience — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#32795",
         "PCP#35378",
@@ -2650,7 +2650,7 @@
       "discontinuedNote": "",
       "page": 156,
       "pdfPage": 157,
-      "excerpt": "Clopyralid (Herbicide) | Herbicide Group 4 - clopyralid | Corteva Agriscience ( Lontrel XC ) Sharda CropChem Canada ( Pyralid ) NewAgco ( Clobber ) Advantage… | PCP#32795, PCP#35378, PCP#33114, PCP#33795 (+5 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Rye, Canola (+4 more) | Listed targets: 5 weeds | Reference: 2026 SK Guide to Crop Protection (p. 156) & Health Canada PMRA label lookup."
+      "excerpt": "Clopyralid (Herbicide) | Herbicide Group 4 - clopyralid | Corteva Agriscience — see official PMRA label for registrants & rates. | PCP#32795, PCP#35378, PCP#33114, PCP#33795 (+5 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Rye, Canola (+4 more) | Listed targets: 5 weeds | Reference: 2026 SK Guide to Crop Protection (p. 156) & Health Canada PMRA label lookup."
     },
     {
       "name": "Clopyralid/Fluroxypyr",
@@ -2706,7 +2706,7 @@
       "name": "Clopyralid/MCPA",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - clopyralid, MCPA",
-      "company": "Nufarm Agriculture ( Curtail M ) NewAgco ( Clobber M ) Albaugh ( Spur-M ) Sharda CropChem ( Certain ) Viking ( Viking Drammen )",
+      "company": "Nufarm Agriculture — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#30914",
         "PCP#34157",
@@ -2765,13 +2765,13 @@
       "discontinuedNote": "",
       "page": 161,
       "pdfPage": 162,
-      "excerpt": "Clopyralid/MCPA (Herbicide) | Herbicide Group 4 - clopyralid, MCPA | Nufarm Agriculture ( Curtail M ) NewAgco ( Clobber M ) Albaugh ( Spur-M ) Sharda CropChem ( Certain… | PCP#30914, PCP#34157, PCP#34356, PCP#34458 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Barley, Oats, Flax, Canary Seed, Forages & Grasses | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 161) & Health Canada PMRA label lookup."
+      "excerpt": "Clopyralid/MCPA (Herbicide) | Herbicide Group 4 - clopyralid, MCPA | Nufarm Agriculture — see official PMRA label for registrants & rates. | PCP#30914, PCP#34157, PCP#34356, PCP#34458 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Barley, Oats, Flax, Canary Seed, Forages & Grasses | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 161) & Health Canada PMRA label lookup."
     },
     {
       "name": "Clopyralid/MCPA + Fluroxypyr",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - fluroxypyr, clopyralid, MCPA",
-      "company": "Corteva Agriscience ( Prestige Brands ) ADAMA Canada ( Esteem All In ) NewAgco ( Foxxy CM ) Interprovincial Cooperatives ( IPCO State, Co-op State ) NuFarm Canada ( TruSlate Pro ) Viking ( Viking Stavanger ) Sharda Cropchem ( Repute)",
+      "company": "Corteva Agriscience — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#29462",
         "PCP#29465",
@@ -2846,7 +2846,7 @@
       "discontinuedNote": "",
       "page": 163,
       "pdfPage": 164,
-      "excerpt": "Clopyralid/MCPA + Fluroxypyr (Herbicide) | Herbicide Group 4 - fluroxypyr, clopyralid, MCPA | Corteva Agriscience ( Prestige Brands ) ADAMA Canada ( Esteem All In ) NewAgco ( Foxxy CM )… | PCP#29462, PCP#29465, PCP#35375, PCP#34157 (+8 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Canary Seed, Forages & Grasses, Pastures & Rangeland | Listed targets: 21 weeds | Reference: 2026 SK Guide to Crop Protection (p. 163) & Health Canada PMRA label lookup."
+      "excerpt": "Clopyralid/MCPA + Fluroxypyr (Herbicide) | Herbicide Group 4 - fluroxypyr, clopyralid, MCPA | Corteva Agriscience — see official PMRA label for registrants & rates. | PCP#29462, PCP#29465, PCP#35375, PCP#34157 (+8 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Canary Seed, Forages & Grasses, Pastures & Rangeland | Listed targets: 21 weeds | Reference: 2026 SK Guide to Crop Protection (p. 163) & Health Canada PMRA label lookup."
     },
     {
       "name": "Command Charge",
@@ -3026,7 +3026,7 @@
       "name": "Dicamba",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - dicamba",
-      "company": "BASF Canada ( Engenia, Banvel VM) Gharda Chemicals ( Oracle distributed by UAP) Bayer ( Xtendimax*, Xtendimax 2 ) Sharda Cropchem ( Disha 480 ) NewAgco( Ammo ) Viking ( Viking Dicamba ) Interprovincial Cooperative Ltd. ( IPCO Dicamba )",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#29249",
         "PCP#33851",
@@ -3087,7 +3087,7 @@
       "discontinuedNote": "",
       "page": 170,
       "pdfPage": 171,
-      "excerpt": "Dicamba (Herbicide) | Herbicide Group 4 - dicamba | BASF Canada ( Engenia, Banvel VM) Gharda Chemicals ( Oracle distributed by UAP) Bayer ( Xtendimax*… | PCP#29249, PCP#33851, PCP#32220, PCP#26722 (+5 more) | Registered crops: Spring Wheat, Winter Wheat, Barley, Oats, Spring Rye, Rye, Soybeans, Corn (+3 more) | Listed targets: 9 weeds | Reference: 2026 SK Guide to Crop Protection (p. 170) & Health Canada PMRA label lookup."
+      "excerpt": "Dicamba (Herbicide) | Herbicide Group 4 - dicamba | BASF Canada — see official PMRA label for registrants & rates. | PCP#29249, PCP#33851, PCP#32220, PCP#26722 (+5 more) | Registered crops: Spring Wheat, Winter Wheat, Barley, Oats, Spring Rye, Rye, Soybeans, Corn (+3 more) | Listed targets: 9 weeds | Reference: 2026 SK Guide to Crop Protection (p. 170) & Health Canada PMRA label lookup."
     },
     {
       "name": "Dicamba/Fluroxypyr",
@@ -3338,7 +3338,7 @@
       "name": "Diquat",
       "section": "Herbicide",
       "group": "Herbicide Group 22 - diquat",
-      "company": "Syngenta Canada ( Reglone , Reglone Ion , Desica ) ADAMA Canada ( Armory 240, Armory All In ) Advantage Crop Protection ( Advantage Diquat 240 ) NewAgco ( Clone ) Sharda Cropchem Canada ( Dessicash Desiccant ) Federated Cooperatives ( Co-op Bolster II ) Interprovincial Cooperative Limited ( IPCO Bolster II ) Loveland Products Canada ( Stage ) Nufarm Agriculture ( Drifast ) WinField United Canada ( Craven )* Viking ( Viking Diquat ) Innovis Crop Protection Limited ( Innovis Diquat 240 Harvest Aide ) *Note: This product is no longer manufactured but inventories still remain in distribution. This product may be removed from future editions.",
+      "company": "Syngenta Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#32726",
         "PCP#33731",
@@ -3399,7 +3399,7 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations (e.g., Craven*) are marked 'no longer manufactured' in the 2026 SK Guide.",
       "page": 182,
       "pdfPage": 183,
-      "excerpt": "Diquat (Herbicide) | Herbicide Group 22 - diquat | Syngenta Canada ( Reglone , Reglone Ion , Desica ) ADAMA Canada ( Armory 240, Armory All In )… | PCP#32726, PCP#33731, PCP#33743, PCP#32997 (+11 more) | Registered crops: Canola, Flax, Mustard, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+4 more) | Listed targets: 1 weeds | Reference: 2026 SK Guide to Crop Protection (p. 182) & Health Canada PMRA label lookup."
+      "excerpt": "Diquat (Herbicide) | Herbicide Group 22 - diquat | Syngenta Canada — see official PMRA label for registrants & rates. | PCP#32726, PCP#33731, PCP#33743, PCP#32997 (+11 more) | Registered crops: Canola, Flax, Mustard, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+4 more) | Listed targets: 1 weeds | Reference: 2026 SK Guide to Crop Protection (p. 182) & Health Canada PMRA label lookup."
     },
     {
       "name": "Distinct",
@@ -4329,7 +4329,7 @@
       "name": "Florasulam",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - florasulam",
-      "company": "Corteva Agriscience ( PrePass Flex ) NewAgco ( Battlefront ) Loveland Products Canada ( Blitz , Bombard 50SC ) ADAMA Canada ( Priority HL ) Sharda Cropchem ( Flora, Start 25 WDG ) Advantage Crop Protection ( Advantage Florasulam 50 SC ) Albaugh ( Clorvante ) Viking ( Viking Florasulam )",
+      "company": "Corteva Agriscience — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#31259",
         "PCP#34969",
@@ -4394,13 +4394,13 @@
       "discontinuedNote": "",
       "page": 214,
       "pdfPage": 215,
-      "excerpt": "Florasulam (Herbicide) | Herbicide Group 2 - florasulam | Corteva Agriscience ( PrePass Flex ) NewAgco ( Battlefront ) Loveland Products Canada ( Blitz… | PCP#31259, PCP#34969, PCP#31687, PCP#33003 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Alfalfa & Clovers | Listed targets: 15 weeds | Reference: 2026 SK Guide to Crop Protection (p. 214) & Health Canada PMRA label lookup."
+      "excerpt": "Florasulam (Herbicide) | Herbicide Group 2 - florasulam | Corteva Agriscience — see official PMRA label for registrants & rates. | PCP#31259, PCP#34969, PCP#31687, PCP#33003 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Alfalfa & Clovers | Listed targets: 15 weeds | Reference: 2026 SK Guide to Crop Protection (p. 214) & Health Canada PMRA label lookup."
     },
     {
       "name": "Florasulam + Dicamba",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - florasulam 4 - dicamba",
-      "company": "Corteva Agriscience ( Korrex II ) Viking Crop Production Partners Inc. ( Viking Kiruna ) ADAMA Canada ( Gordex ) NewAgco ( Pilot )",
+      "company": "Corteva Agriscience — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#31405",
         "PCP#34738",
@@ -4464,7 +4464,7 @@
       "discontinuedNote": "",
       "page": 217,
       "pdfPage": 218,
-      "excerpt": "Florasulam + Dicamba (Herbicide) | Herbicide Group 2 - florasulam 4 - dicamba | Corteva Agriscience ( Korrex II ) Viking Crop Production Partners Inc. ( Viking Kiruna ) ADAMA… | PCP#31405, PCP#34738, PCP#31205, PCP#34737 (+4 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats | Listed targets: 17 weeds | Reference: 2026 SK Guide to Crop Protection (p. 217) & Health Canada PMRA label lookup."
+      "excerpt": "Florasulam + Dicamba (Herbicide) | Herbicide Group 2 - florasulam 4 - dicamba | Corteva Agriscience — see official PMRA label for registrants & rates. | PCP#31405, PCP#34738, PCP#31205, PCP#34737 (+4 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats | Listed targets: 17 weeds | Reference: 2026 SK Guide to Crop Protection (p. 217) & Health Canada PMRA label lookup."
     },
     {
       "name": "Florasulam + Fluroxypyr + MCPA",
@@ -4599,7 +4599,7 @@
       "name": "Florasulam/fluroxypyr + MCPA Ester",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - florasulam 4 - fluroxypyr, MCPA",
-      "company": "ADAMA Canada ( Outshine All In ) NewAgco ( Battlestar ) Corteva Agriscience ( Stellar Unpacked, Stellar XL ) Sharda Crop Chem ( Alloy ) Viking ( Viking Bodo ) Syngenta ( Sabatis ) Interprovincial Cooperative Ltd. ( IPCO Trace , CO-OP Revlox )",
+      "company": "ADAMA Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#34567",
         "PCP#34799",
@@ -4666,13 +4666,13 @@
       "discontinuedNote": "",
       "page": 223,
       "pdfPage": 224,
-      "excerpt": "Florasulam/fluroxypyr + MCPA Ester (Herbicide) | Herbicide Group 2 - florasulam 4 - fluroxypyr, MCPA | ADAMA Canada ( Outshine All In ) NewAgco ( Battlestar ) Corteva Agriscience ( Stellar Unpacked… | PCP#34567, PCP#34799, PCP#34669, PCP#34516 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Rye, Forages & Grasses | Listed targets: 15 weeds | Reference: 2026 SK Guide to Crop Protection (p. 223) & Health Canada PMRA label lookup."
+      "excerpt": "Florasulam/fluroxypyr + MCPA Ester (Herbicide) | Herbicide Group 2 - florasulam 4 - fluroxypyr, MCPA | ADAMA Canada — see official PMRA label for registrants & rates. | PCP#34567, PCP#34799, PCP#34669, PCP#34516 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Rye, Forages & Grasses | Listed targets: 15 weeds | Reference: 2026 SK Guide to Crop Protection (p. 223) & Health Canada PMRA label lookup."
     },
     {
       "name": "Flucarbazone",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - flucarbazone",
-      "company": "UPL AgroSolutions Canada ( Everest 3.0 AG ) Syngenta Canada ( Sierra 3.0 AG ) NewAgco ( Himalaya ) Viking ( Viking Flucarbazone ) Nufarm Agriculture Inc. ( Reata )",
+      "company": "UPL AgroSolutions Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#33258",
         "PCP#33538",
@@ -4727,7 +4727,7 @@
       "discontinuedNote": "",
       "page": 225,
       "pdfPage": 226,
-      "excerpt": "Flucarbazone (Herbicide) | Herbicide Group 2 - flucarbazone | UPL AgroSolutions Canada ( Everest 3.0 AG ) Syngenta Canada ( Sierra 3.0 AG ) NewAgco ( Himalaya )… | PCP#33258, PCP#33538, PCP#33370, PCP#34739 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 225) & Health Canada PMRA label lookup."
+      "excerpt": "Flucarbazone (Herbicide) | Herbicide Group 2 - flucarbazone | UPL AgroSolutions Canada — see official PMRA label for registrants & rates. | PCP#33258, PCP#33538, PCP#33370, PCP#34739 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 225) & Health Canada PMRA label lookup."
     },
     {
       "name": "Flucarbazone + Tribenuron",
@@ -4787,7 +4787,7 @@
       "name": "Flumioxazin",
       "section": "Herbicide",
       "group": "Herbicide Group 14 - flumioxazin",
-      "company": "NewAgco ( Fury ) Valent Canada, Inc. Distributed by Nufarm Agriculture ( Chateau EZ, Valtera EZ ) Interprovincial Cooperative Ltd. ( IPCO Tetra )",
+      "company": "NewAgco — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#35513",
         "PCP#34036",
@@ -4848,13 +4848,13 @@
       "discontinuedNote": "",
       "page": 230,
       "pdfPage": 231,
-      "excerpt": "Flumioxazin (Herbicide) | Herbicide Group 14 - flumioxazin | NewAgco ( Fury ) Valent Canada, Inc. Distributed by Nufarm Agriculture ( Chateau EZ, Valtera EZ )… | PCP#35513, PCP#34036, PCP#33523, PCP#35453 | Registered crops: Spring Wheat, Winter Wheat, Barley, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+5 more) | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 230) & Health Canada PMRA label lookup."
+      "excerpt": "Flumioxazin (Herbicide) | Herbicide Group 14 - flumioxazin | NewAgco — see official PMRA label for registrants & rates. | PCP#35513, PCP#34036, PCP#33523, PCP#35453 | Registered crops: Spring Wheat, Winter Wheat, Barley, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+5 more) | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 230) & Health Canada PMRA label lookup."
     },
     {
       "name": "Fluroxypyr",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - fluroxypyr",
-      "company": "Parijat Industries India Ltd. ( Ikwin, Ikwin Gold ) FMC Corporation ( Perimeter II, FMC Fluroxypyr 333EC ) Albaugh ( Fluro Star, Fluro Star Max ) WinField United ( Cavalier 333) Advantage ( Advantage Fluroxypyr 333 EC )",
+      "company": "Parijat Industries India Ltd. — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#33047",
         "PCP#33280",
@@ -4908,7 +4908,7 @@
       "discontinuedNote": "",
       "page": 234,
       "pdfPage": 235,
-      "excerpt": "Fluroxypyr (Herbicide) | Herbicide Group 4 - fluroxypyr | Parijat Industries India Ltd. ( Ikwin, Ikwin Gold ) FMC Corporation ( Perimeter II, FMC Fluroxypyr… | PCP#33047, PCP#33280, PCP#30094, PCP#35620 (+4 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Pastures & Rangeland | Listed targets: 7 weeds | Reference: 2026 SK Guide to Crop Protection (p. 234) & Health Canada PMRA label lookup."
+      "excerpt": "Fluroxypyr (Herbicide) | Herbicide Group 4 - fluroxypyr | Parijat Industries India Ltd. — see official PMRA label for registrants & rates. | PCP#33047, PCP#33280, PCP#30094, PCP#35620 (+4 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Pastures & Rangeland | Listed targets: 7 weeds | Reference: 2026 SK Guide to Crop Protection (p. 234) & Health Canada PMRA label lookup."
     },
     {
       "name": "Fluroxypyr + 2,4-D",
@@ -4964,7 +4964,7 @@
       "name": "Fluroxypyr/2,4-D",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - fluroxypyr, 2,4-D",
-      "company": "Corteva Agriscience ( OcTTain XL – PCP#30077) Interprovincial Cooperative Ltd. ( Co-op OcTTain XL – PCP#33892, IPCO OcTTain XL – PCP#33891) Sharda Crop Chem ( OSim Plus – PCP#34712) ADAMA Canada ( Rush 24 All In – PCP#34878) Viking Crop Production Partners Inc. ( Viking Kalmar - PCP#35353)",
+      "company": "Corteva Agriscience — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#30077",
         "PCP#33892",
@@ -5032,7 +5032,7 @@
       "discontinuedNote": "",
       "page": 238,
       "pdfPage": 239,
-      "excerpt": "Fluroxypyr/2,4-D (Herbicide) | Herbicide Group 4 - fluroxypyr, 2,4-D | Corteva Agriscience ( OcTTain XL – PCP#30077) Interprovincial Cooperative Ltd. ( Co-op OcTTain XL –… | PCP#30077, PCP#33892, PCP#33891, PCP#34712 (+2 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Forages & Grasses, Pastures & Rangeland | Listed targets: 22 weeds | Reference: 2026 SK Guide to Crop Protection (p. 238) & Health Canada PMRA label lookup."
+      "excerpt": "Fluroxypyr/2,4-D (Herbicide) | Herbicide Group 4 - fluroxypyr, 2,4-D | Corteva Agriscience — see official PMRA label for registrants & rates. | PCP#30077, PCP#33892, PCP#33891, PCP#34712 (+2 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Forages & Grasses, Pastures & Rangeland | Listed targets: 22 weeds | Reference: 2026 SK Guide to Crop Protection (p. 238) & Health Canada PMRA label lookup."
     },
     {
       "name": "Fluroxypyr + MCPA",
@@ -5347,7 +5347,7 @@
       "name": "Glufosinate 150, 180, 280 SN",
       "section": "Herbicide",
       "group": "Herbicide Group 10 - glufosinate",
-      "company": "BASF Canada ( Liberty 150SN Liberty AMP ) NewAgco ( Victus ) UPL AgroSolutions Canada ( Interline ) Advantage Crop Protection ( Advantage Glufosinate-ammonium 150SN ) WinField United ( Justice )* Sharda CropChem ( Opportunity 15SL ) Viking ( Viking Glufosinate 150) NuFarm Agriculture ( Granata) Innovis Crop Protection Limited (Innovis Glufosinate-ammonium 150 SN, SyntheSIZE 280 HE ) ADAMA Canada ( ADAMA Glufosinate 150 SL ) Advantage Crop Protection ( Advantage Glufosinate 150 ) Rath Holdco Inc. ( RHI Glufosinate Ammonium 150, RHI Glufosinate 280) Interprovincial Cooperative Ltd. ( IPCO Glufosinate 150 ) Tide International Canada Inc. ( Tide Glufosinate Ammonium 150SL ) Maunitech North America Inc. ( Maxunitech Glufosinate 150 SN ) * Note: This product is no longer manufactured but inventories still remain in distribution. This product may be removed from future editions.",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28837",
         "PCP#33267",
@@ -5429,13 +5429,13 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations (e.g., Justice*) are marked 'no longer manufactured' in the 2026 SK Guide.",
       "page": 250,
       "pdfPage": 251,
-      "excerpt": "Glufosinate 150, 180, 280 SN (Herbicide) | Herbicide Group 10 - glufosinate | BASF Canada ( Liberty 150SN Liberty AMP ) NewAgco ( Victus ) UPL AgroSolutions Canada ( Interline )… | PCP#28837, PCP#33267, PCP#32860, PCP#33472 (+13 more) | Registered crops: Canola, Lentils, Soybeans, Potatoes, Alfalfa & Clovers | Listed targets: 26 weeds | Reference: 2026 SK Guide to Crop Protection (p. 250) & Health Canada PMRA label lookup."
+      "excerpt": "Glufosinate 150, 180, 280 SN (Herbicide) | Herbicide Group 10 - glufosinate | BASF Canada — see official PMRA label for registrants & rates. | PCP#28837, PCP#33267, PCP#32860, PCP#33472 (+13 more) | Registered crops: Canola, Lentils, Soybeans, Potatoes, Alfalfa & Clovers | Listed targets: 26 weeds | Reference: 2026 SK Guide to Crop Protection (p. 250) & Health Canada PMRA label lookup."
     },
     {
       "name": "Glufosinate 200 SN",
       "section": "Herbicide",
       "group": "Herbicide Group 10 - glufosinate",
-      "company": "BASF Canada ( Liberty 200 SN – PCP#25337) Innovis Crop Protecton Limited ( Innovis Glufosinate 200 SN – PCP#32823) NewAgco ( Victus 200 SN – PCP#33613) Maxunitech North America Inc. ( Maxunitech Gufosinate 200 SN - PCP#35549)",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#25337",
         "PCP#32823",
@@ -5495,13 +5495,13 @@
       "discontinuedNote": "",
       "page": 254,
       "pdfPage": 255,
-      "excerpt": "Glufosinate 200 SN (Herbicide) | Herbicide Group 10 - glufosinate | BASF Canada ( Liberty 200 SN – PCP#25337) Innovis Crop Protecton Limited ( Innovis Glufosinate 200… | PCP#25337, PCP#32823, PCP#33613, PCP#35549 | Registered crops: Soybeans, Corn | Listed targets: 20 weeds | Reference: 2026 SK Guide to Crop Protection (p. 254) & Health Canada PMRA label lookup."
+      "excerpt": "Glufosinate 200 SN (Herbicide) | Herbicide Group 10 - glufosinate | BASF Canada — see official PMRA label for registrants & rates. | PCP#25337, PCP#32823, PCP#33613, PCP#35549 | Registered crops: Soybeans, Corn | Listed targets: 20 weeds | Reference: 2026 SK Guide to Crop Protection (p. 254) & Health Canada PMRA label lookup."
     },
     {
       "name": "Glyphosate",
       "section": "Herbicide",
       "group": "Herbicide Group 9 - glyphosate",
-      "company": "Multiple Registrants — Bayer (Roundup), Nufarm (Credit), ADAMA, Corteva, Loveland, IPCO/FCL, Sharda, UPL, WinField & others (31+ SK brand variants / PCP#s)",
+      "company": "See official Health Canada PMRA label for registrant & rate details.",
       "pcpNumbers": [
         "PCP#33694",
         "PCP#33764",
@@ -5617,7 +5617,7 @@
       "discontinuedNote": "",
       "page": 256,
       "pdfPage": 257,
-      "excerpt": "Glyphosate (Herbicide) | Herbicide Group 9 - glyphosate | Multiple Registrants — Bayer (Roundup), Nufarm (Credit), ADAMA, Corteva, Loveland, IPCO/FCL… | PCP#33694, PCP#33764, PCP#35466, PCP#35608 (+27 more) | Registered crops: Winter Wheat, Barley, Oats, Rye, Canola, Flax, Field Peas, Lentils (+14 more) | Listed targets: 31 weeds | Reference: 2026 SK Guide to Crop Protection (p. 256) & Health Canada PMRA label lookup."
+      "excerpt": "Glyphosate (Herbicide) | Herbicide Group 9 - glyphosate | See official Health Canada PMRA label for registrant & rate details. | PCP#33694, PCP#33764, PCP#35466, PCP#35608 (+27 more) | Registered crops: Winter Wheat, Barley, Oats, Rye, Canola, Flax, Field Peas, Lentils (+14 more) | Listed targets: 31 weeds | Reference: 2026 SK Guide to Crop Protection (p. 256) & Health Canada PMRA label lookup."
     },
     {
       "name": "GoldWing",
@@ -5929,7 +5929,7 @@
       "name": "Imazamox",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - imazamox",
-      "company": "BASF Canada ( Solo ADV II ) ADAMA Canada ( Davai 80 SL ) Corteva Agriscience ( Amity WDG ) NewAgco ( Samurai ) Sharda Cropchem ( Next ) Nufarm Agriculture ( Venim ) Albaugh ( Dakota ) Viking ( Viking Imazamox ) Syngenta Canada ( Canvista ) Parijat Industries India Ltd. ( Cavort, Cavort 120 SL ) Sharda Cropchem ( Image )",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#33720",
         "PCP#33180",
@@ -6002,13 +6002,13 @@
       "discontinuedNote": "",
       "page": 274,
       "pdfPage": 275,
-      "excerpt": "Imazamox (Herbicide) | Herbicide Group 2 - imazamox | BASF Canada ( Solo ADV II ) ADAMA Canada ( Davai 80 SL ) Corteva Agriscience ( Amity WDG ) NewAgco… | PCP#33720, PCP#33180, PCP#33033, PCP#33620 (+8 more) | Registered crops: Wheat (Spring / Durum), Canola, Mustard, Field Peas, Lentils, Chickpeas, Dry Beans, Soybeans (+1 more) | Listed targets: 20 weeds | Reference: 2026 SK Guide to Crop Protection (p. 274) & Health Canada PMRA label lookup."
+      "excerpt": "Imazamox (Herbicide) | Herbicide Group 2 - imazamox | BASF Canada — see official PMRA label for registrants & rates. | PCP#33720, PCP#33180, PCP#33033, PCP#33620 (+8 more) | Registered crops: Wheat (Spring / Durum), Canola, Mustard, Field Peas, Lentils, Chickpeas, Dry Beans, Soybeans (+1 more) | Listed targets: 20 weeds | Reference: 2026 SK Guide to Crop Protection (p. 274) & Health Canada PMRA label lookup."
     },
     {
       "name": "Imazamox/Bentazon",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - imazamox 6 - bentazon",
-      "company": "BASF Canada ( Viper ADV ) ADAMA Canada ( Python ) NewAgco ( Boa Pro, Boa Pro Advance )* Sharda CropChem ( Benz ) NuFarm Agriculture ( Ransack ) Syngenta Canada ( Nelatic ) Interprovincial Cooperative Ltd. ( IPCO Maraud )",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#30626",
         "PCP#33830",
@@ -6078,7 +6078,7 @@
       "discontinuedNote": "",
       "page": 277,
       "pdfPage": 278,
-      "excerpt": "Imazamox/Bentazon (Herbicide) | Herbicide Group 2 - imazamox 6 - bentazon | BASF Canada ( Viper ADV ) ADAMA Canada ( Python ) NewAgco ( Boa Pro, Boa Pro Advance )* Sharda… | PCP#30626, PCP#33830, PCP#35669, PCP#34931 (+6 more) | Registered crops: Field Peas, Fababeans, Dry Beans, Soybeans, Alfalfa & Clovers | Listed targets: 21 weeds | Reference: 2026 SK Guide to Crop Protection (p. 277) & Health Canada PMRA label lookup."
+      "excerpt": "Imazamox/Bentazon (Herbicide) | Herbicide Group 2 - imazamox 6 - bentazon | BASF Canada — see official PMRA label for registrants & rates. | PCP#30626, PCP#33830, PCP#35669, PCP#34931 (+6 more) | Registered crops: Field Peas, Fababeans, Dry Beans, Soybeans, Alfalfa & Clovers | Listed targets: 21 weeds | Reference: 2026 SK Guide to Crop Protection (p. 277) & Health Canada PMRA label lookup."
     },
     {
       "name": "Imazamox + Clethodim",
@@ -6317,7 +6317,7 @@
       "name": "Imazethapyr",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - imazethapyr",
-      "company": "BASF Canada ( Pursuit 240 – PCP#23844) NewAgco ( Kamikaze – PCP#30127) ADAMA Canada ( Phantom – PCP#30017) Viking ( Viking Imazethapyr – PCP#34747)",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#23844",
         "PCP#30127",
@@ -6370,7 +6370,7 @@
       "discontinuedNote": "",
       "page": 284,
       "pdfPage": 285,
-      "excerpt": "Imazethapyr (Herbicide) | Herbicide Group 2 - imazethapyr | BASF Canada ( Pursuit 240 – PCP#23844) NewAgco ( Kamikaze – PCP#30127) ADAMA Canada ( Phantom –… | PCP#23844, PCP#30127, PCP#30017, PCP#34747 | Registered crops: Dry Beans, Alfalfa & Clovers | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 284) & Health Canada PMRA label lookup."
+      "excerpt": "Imazethapyr (Herbicide) | Herbicide Group 2 - imazethapyr | BASF Canada — see official PMRA label for registrants & rates. | PCP#23844, PCP#30127, PCP#30017, PCP#34747 | Registered crops: Dry Beans, Alfalfa & Clovers | Listed targets: 13 weeds | Reference: 2026 SK Guide to Crop Protection (p. 284) & Health Canada PMRA label lookup."
     },
     {
       "name": "Inferno Trio",
@@ -6703,7 +6703,7 @@
         "rei": "DO NOT re-enter treated fields for 12 hours.",
         "phi": "DO NOT harvest soybeans with 100 days of application to soybeans, 70 days of application to field peas, lentils, or 60 days of application spring wheat.",
         "grazing": "MUST NOT be grazed by livestock or cut for greenfeed within 21 days of application or cut for hay within 50 days of application to soybean. DO NOT graze or otherwise cut…",
-        "recropping": "Rotational Interval IPCO BIFECTA EZ Rate Crop (mL per acre) 356 Soybean, field corn, chickpea, field pea Immediately Spring Wheat, lentils [small red and large green…",
+        "recropping": "Rotational Interval IPCO BIFECTA EZ Rate [see PMRA label] Soybean, field corn, chickpea, field pea Immediately Spring Wheat, lentils [small red and large green…",
         "buffers": "Observe buffer zones outlined in the label."
       },
       "weatherNotes": "Follow wind, temperature, humidity, and rainfastness conditions listed on the official Health Canada PMRA label.",
@@ -6915,7 +6915,7 @@
       "name": "MCPA",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - MCPA",
-      "company": "Multiple Registrants — ADAMA, Albaugh, Corteva, FCL/IPCO, Loveland, NewAgco, Nufarm, Sharda, WinField (SK Amine 500/600, Ester 500/600 & Na 300 PCP# variants)",
+      "company": "See official Health Canada PMRA label for registrant & rate details.",
       "pcpNumbers": [
         "PCP#31669",
         "PCP#34156",
@@ -6993,13 +6993,13 @@
       "discontinuedNote": "",
       "page": 303,
       "pdfPage": 304,
-      "excerpt": "MCPA (Herbicide) | Herbicide Group 4 - MCPA | Multiple Registrants — ADAMA, Albaugh, Corteva, FCL/IPCO, Loveland, NewAgco, Nufarm, Sharda… | PCP#31669, PCP#34156, PCP#27858, PCP#31322 (+12 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Spring Rye, Flax (+5 more) | Listed targets: 16 weeds | Reference: 2026 SK Guide to Crop Protection (p. 303) & Health Canada PMRA label lookup."
+      "excerpt": "MCPA (Herbicide) | Herbicide Group 4 - MCPA | See official Health Canada PMRA label for registrant & rate details. | PCP#31669, PCP#34156, PCP#27858, PCP#31322 (+12 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Fall Rye, Spring Rye, Flax (+5 more) | Listed targets: 16 weeds | Reference: 2026 SK Guide to Crop Protection (p. 303) & Health Canada PMRA label lookup."
     },
     {
       "name": "MCPB / MCPA",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - MCPB, MCPA",
-      "company": "Interprovincial Cooperative Limited ( Clovitox Plus – PCP#24336) Nufarm Agriculture ( Tropotox Plus – PCP#8211) Loveland Products Canada ( Topside – PCP#22003)",
+      "company": "Interprovincial Cooperative Limited — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#24336",
         "PCP#8211",
@@ -7051,7 +7051,7 @@
       "discontinuedNote": "",
       "page": 306,
       "pdfPage": 307,
-      "excerpt": "MCPB / MCPA (Herbicide) | Herbicide Group 4 - MCPB, MCPA | Interprovincial Cooperative Limited ( Clovitox Plus – PCP#24336) Nufarm Agriculture ( Tropotox Plus… | PCP#24336, PCP#8211, PCP#22003 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Field Peas, Corn, Alfalfa & Clovers, Forages & Grasses (+1 more) | Listed targets: 9 weeds | Reference: 2026 SK Guide to Crop Protection (p. 306) & Health Canada PMRA label lookup."
+      "excerpt": "MCPB / MCPA (Herbicide) | Herbicide Group 4 - MCPB, MCPA | Interprovincial Cooperative Limited — see official PMRA label for registrants & rates. | PCP#24336, PCP#8211, PCP#22003 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Field Peas, Corn, Alfalfa & Clovers, Forages & Grasses (+1 more) | Listed targets: 9 weeds | Reference: 2026 SK Guide to Crop Protection (p. 306) & Health Canada PMRA label lookup."
     },
     {
       "name": "Mecoprop-p",
@@ -7104,7 +7104,7 @@
       "name": "Metolachlor",
       "section": "Herbicide",
       "group": "Herbicide Group 15 - metolachlor",
-      "company": "Syngenta Canada ( Dual II Magnum – PCP#25729) UPL AgroSolutions Canada ( Komodo – PCP#33599) Sharda Cropchem ( Metallica – PCP#34054) NewAgco ( Stallion – PCP#34334)",
+      "company": "Syngenta Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#25729",
         "PCP#33599",
@@ -7153,13 +7153,13 @@
       "discontinuedNote": "",
       "page": 309,
       "pdfPage": 310,
-      "excerpt": "Metolachlor (Herbicide) | Herbicide Group 15 - metolachlor | Syngenta Canada ( Dual II Magnum – PCP#25729) UPL AgroSolutions Canada ( Komodo – PCP#33599) Sharda… | PCP#25729, PCP#33599, PCP#34054, PCP#34334 | Registered crops: Dry Beans, Soybeans, Corn, Potatoes, Lupins | Listed targets: 6 weeds | Reference: 2026 SK Guide to Crop Protection (p. 309) & Health Canada PMRA label lookup."
+      "excerpt": "Metolachlor (Herbicide) | Herbicide Group 15 - metolachlor | Syngenta Canada — see official PMRA label for registrants & rates. | PCP#25729, PCP#33599, PCP#34054, PCP#34334 | Registered crops: Dry Beans, Soybeans, Corn, Potatoes, Lupins | Listed targets: 6 weeds | Reference: 2026 SK Guide to Crop Protection (p. 309) & Health Canada PMRA label lookup."
     },
     {
       "name": "Metribuzin",
       "section": "Herbicide",
       "group": "Herbicide Group 5 - metribuzin",
-      "company": "Bayer ( Sencor 75 DF, Sencor 480 F ) UPL AgroSolutions Canada ( Tricor 75 DF, Tricor LQ ) ADAMA Canada ( Squadron ) Sharda CropChem Canada ( Buzzin 70 WDG; Mextrix SC; Meter 75DF ) NewAgco ( Meteor ) Viking ( Viking Metribuzin )",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#17242",
         "PCP#32081",
@@ -7224,13 +7224,13 @@
       "discontinuedNote": "",
       "page": 311,
       "pdfPage": 312,
-      "excerpt": "Metribuzin (Herbicide) | Herbicide Group 5 - metribuzin | Bayer ( Sencor 75 DF, Sencor 480 F ) UPL AgroSolutions Canada ( Tricor 75 DF, Tricor LQ ) ADAMA… | PCP#17242, PCP#32081, PCP#30661, PCP#33932 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Barley, Field Peas, Lentils, Chickpeas, Fababeans, Soybeans (+1 more) | Listed targets: 12 weeds | Reference: 2026 SK Guide to Crop Protection (p. 311) & Health Canada PMRA label lookup."
+      "excerpt": "Metribuzin (Herbicide) | Herbicide Group 5 - metribuzin | Bayer — see official PMRA label for registrants & rates. | PCP#17242, PCP#32081, PCP#30661, PCP#33932 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Barley, Field Peas, Lentils, Chickpeas, Fababeans, Soybeans (+1 more) | Listed targets: 12 weeds | Reference: 2026 SK Guide to Crop Protection (p. 311) & Health Canada PMRA label lookup."
     },
     {
       "name": "Metsulfuron",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - metsulfuron",
-      "company": "FMC Corporation ( Ally - PCP#20214) Albaugh ( Plotter - PCP#34619) NewAgco ( MPower Pro * - PCP#31118, Met Pro II - PCP# 35382) * Note: This product is no longer manufactured but inventories still remain in distribution. This product may be removed from future editions.",
+      "company": "FMC Corporation — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#20214",
         "PCP#34619",
@@ -7283,7 +7283,7 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations under this active are marked 'no longer manufactured' (existing inventories remain).",
       "page": 314,
       "pdfPage": 315,
-      "excerpt": "Metsulfuron (Herbicide) | Herbicide Group 2 - metsulfuron | FMC Corporation ( Ally - PCP#20214) Albaugh ( Plotter - PCP#34619) NewAgco ( MPower Pro *… | PCP#20214, PCP#34619, PCP#31118, PCP#35382 | Registered crops: Spring Wheat, Durum Wheat, Barley, Forages & Grasses | Listed targets: 14 weeds | Reference: 2026 SK Guide to Crop Protection (p. 314) & Health Canada PMRA label lookup."
+      "excerpt": "Metsulfuron (Herbicide) | Herbicide Group 2 - metsulfuron | FMC Corporation — see official PMRA label for registrants & rates. | PCP#20214, PCP#34619, PCP#31118, PCP#35382 | Registered crops: Spring Wheat, Durum Wheat, Barley, Forages & Grasses | Listed targets: 14 weeds | Reference: 2026 SK Guide to Crop Protection (p. 314) & Health Canada PMRA label lookup."
     },
     {
       "name": "Muster",
@@ -7396,7 +7396,7 @@
       "name": "Nicosulfuron",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - nicosulfuron",
-      "company": "Corteva Agriscience ( Accent *, Accent IS ) Sharda Cropchem Canada ( Nicosh ) Albaugh (Primero) * Note: This product is no longer manufactured but inventories still remain in distribution. This product may be removed from future editions.",
+      "company": "Corteva Agriscience — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#32884",
         "PCP#33227",
@@ -7439,7 +7439,7 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations under this active are marked 'no longer manufactured' (existing inventories remain).",
       "page": 321,
       "pdfPage": 322,
-      "excerpt": "Nicosulfuron (Herbicide) | Herbicide Group 2 - nicosulfuron | Corteva Agriscience ( Accent *, Accent IS ) Sharda Cropchem Canada ( Nicosh ) Albaugh (Primero) *… | PCP#32884, PCP#33227, PCP#34948, PCP#34410 | Registered crops: Corn | Listed targets: 5 weeds | Reference: 2026 SK Guide to Crop Protection (p. 321) & Health Canada PMRA label lookup."
+      "excerpt": "Nicosulfuron (Herbicide) | Herbicide Group 2 - nicosulfuron | Corteva Agriscience — see official PMRA label for registrants & rates. | PCP#32884, PCP#33227, PCP#34948, PCP#34410 | Registered crops: Corn | Listed targets: 5 weeds | Reference: 2026 SK Guide to Crop Protection (p. 321) & Health Canada PMRA label lookup."
     },
     {
       "name": "Odyssey Ultra Q",
@@ -7951,7 +7951,7 @@
       "name": "Pinoxaden",
       "section": "Herbicide",
       "group": "Herbicide Group 1 - pinoxaden",
-      "company": "Syngenta Canada ( Axial with built in adjuvant; Trondus plus Adigor Adjuvant ) ADAMA Canada ( Brazen II plus Cohere Adjuvant, Brazen All In ) Nufarm Agriculture ( Epic adjuvant sold separately; Epic II adjuvant sold seperately) Interprovincial Cooperatives ( Co-op Avant, IPCO Avant plus IPCO MSO Adjuvant ) Sharda CropChem ( Pina with built in adjuvant) Advantage Crop Protection ( Advantage Pinoxaden ) NewAgco ( Ace 50 with built in adjuvant) Viking ( Viking Pinoxaden 50 with built in adjuvant) Maxunitech North America Inc. ( Maxunitech Pinoxaden 100EC )",
+      "company": "Syngenta Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#30431",
         "PCP#34640",
@@ -8009,7 +8009,7 @@
       "discontinuedNote": "",
       "page": 337,
       "pdfPage": 338,
-      "excerpt": "Pinoxaden (Herbicide) | Herbicide Group 1 - pinoxaden | Syngenta Canada ( Axial with built in adjuvant; Trondus plus Adigor Adjuvant ) ADAMA Canada (… | PCP#30431, PCP#34640, PCP#34668, PCP#34956 (+9 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Forages & Grasses | Listed targets: 6 weeds | Reference: 2026 SK Guide to Crop Protection (p. 337) & Health Canada PMRA label lookup."
+      "excerpt": "Pinoxaden (Herbicide) | Herbicide Group 1 - pinoxaden | Syngenta Canada — see official PMRA label for registrants & rates. | PCP#30431, PCP#34640, PCP#34668, PCP#34956 (+9 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Forages & Grasses | Listed targets: 6 weeds | Reference: 2026 SK Guide to Crop Protection (p. 337) & Health Canada PMRA label lookup."
     },
     {
       "name": "Pinoxaden/fluroxypyr",
@@ -8362,7 +8362,7 @@
       "name": "Pyroxsulam",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - pyroxsulam",
-      "company": "Corteva Agriscience ( Simplicity 30 OD, Simplicity GoDRI ) Interprovincial Cooperative Ltd. ( IPCO Aura, Co-op Tranquil )",
+      "company": "Corteva Agriscience — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28887",
         "PCP#35518",
@@ -8428,13 +8428,13 @@
       "discontinuedNote": "",
       "page": 350,
       "pdfPage": 351,
-      "excerpt": "Pyroxsulam (Herbicide) | Herbicide Group 2 - pyroxsulam | Corteva Agriscience ( Simplicity 30 OD, Simplicity GoDRI ) Interprovincial Cooperative Ltd. ( IPCO… | PCP#28887, PCP#35518, PCP#35520, PCP#31916 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Fall Rye, Rye, Triticale | Listed targets: 24 weeds | Reference: 2026 SK Guide to Crop Protection (p. 350) & Health Canada PMRA label lookup."
+      "excerpt": "Pyroxsulam (Herbicide) | Herbicide Group 2 - pyroxsulam | Corteva Agriscience — see official PMRA label for registrants & rates. | PCP#28887, PCP#35518, PCP#35520, PCP#31916 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Fall Rye, Rye, Triticale | Listed targets: 24 weeds | Reference: 2026 SK Guide to Crop Protection (p. 350) & Health Canada PMRA label lookup."
     },
     {
       "name": "Quinclorac",
       "section": "Herbicide",
       "group": "Herbicide Group 4 - quinclorac (broadleaf) 26 - quinclorac (grass)",
-      "company": "BASF Canada ( Facet L ) Farmers Business Network Canada ( Clever ) Advantage Crop Protection (Advantage Quinclorac, Ingenious)",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#31365",
         "PCP#35274",
@@ -8483,13 +8483,13 @@
       "discontinuedNote": "",
       "page": 353,
       "pdfPage": 354,
-      "excerpt": "Quinclorac (Herbicide) | Herbicide Group 4 - quinclorac (broadleaf) 26 - quinclorac (grass) | BASF Canada ( Facet L ) Farmers Business Network Canada ( Clever ) Advantage Crop Protection… | PCP#31365, PCP#35274, PCP#32213, PCP#31539 | Registered crops: Spring Wheat, Durum Wheat, Barley, Canola, Mustard, Canary Seed | Listed targets: 5 weeds | Reference: 2026 SK Guide to Crop Protection (p. 353) & Health Canada PMRA label lookup."
+      "excerpt": "Quinclorac (Herbicide) | Herbicide Group 4 - quinclorac (broadleaf) 26 - quinclorac (grass) | BASF Canada — see official PMRA label for registrants & rates. | PCP#31365, PCP#35274, PCP#32213, PCP#31539 | Registered crops: Spring Wheat, Durum Wheat, Barley, Canola, Mustard, Canary Seed | Listed targets: 5 weeds | Reference: 2026 SK Guide to Crop Protection (p. 353) & Health Canada PMRA label lookup."
     },
     {
       "name": "Quizalofop",
       "section": "Herbicide",
       "group": "Herbicide Group 1 - quizalofop",
-      "company": "AMVAC ( Assure II ) Gowan Canada ( Yuma GL Liquid EC ) Interprovincial Cooperative Limited ( Co-op/IPCO Contender II ) NewAgco ( Quiz ) Nufarm Agriculture ( Idol ) ADAMA Canada ( Leopard, ADAMA Quizalofop ) Sharda ( Elegant 10EC ) BASF ( Caziva Ultra Q – only available in Odyssey Ultra Q or Solo Ultra Q packs) Viking ( Viking Quizalofop )",
+      "company": "AMVAC — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#25462",
         "PCP#30100",
@@ -8557,7 +8557,7 @@
       "discontinuedNote": "",
       "page": 355,
       "pdfPage": 356,
-      "excerpt": "Quizalofop (Herbicide) | Herbicide Group 1 - quizalofop | AMVAC ( Assure II ) Gowan Canada ( Yuma GL Liquid EC ) Interprovincial Cooperative Limited (… | PCP#25462, PCP#30100, PCP#33961, PCP#33960 (+7 more) | Registered crops: Canola, Flax, Mustard, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+7 more) | Listed targets: 8 weeds | Reference: 2026 SK Guide to Crop Protection (p. 355) & Health Canada PMRA label lookup."
+      "excerpt": "Quizalofop (Herbicide) | Herbicide Group 1 - quizalofop | AMVAC — see official PMRA label for registrants & rates. | PCP#25462, PCP#30100, PCP#33961, PCP#33960 (+7 more) | Registered crops: Canola, Flax, Mustard, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+7 more) | Listed targets: 8 weeds | Reference: 2026 SK Guide to Crop Protection (p. 355) & Health Canada PMRA label lookup."
     },
     {
       "name": "Reclaim II/ClearView",
@@ -9138,7 +9138,7 @@
       "restrictions": "Verify REI, PHI, grazing, buffer zone, and recropping intervals on the official Health Canada PMRA label (2026 SK Guide to Crop Protection (p. 377)).",
       "keyRestrictions": {
         "rainfall": "Rainfall shortly after product application can result in slight injury to the crop. Lentils will be more susceptible to injury on coarse textured (sandy or gravely) and low…",
-        "recropping": "Crop Rate [see PMRA label] and Timing Spring Application Fall Application Heat WG rate 10.4 g up to 28.4 g up to 28.4 g Heat LQ or Torch rate 21.4 mL up to 59 mL up to 59 mL…",
+        "recropping": "Crop Rate [see PMRA label] and Timing Spring Application Fall Application Heat WG [see PMRA label] Heat LQ or Torch [see PMRA label]…",
         "buffers": "Observe buffer zones outlined in the label."
       },
       "weatherNotes": "Follow wind, temperature, humidity, and rainfastness conditions listed on the official Health Canada PMRA label.",
@@ -9696,7 +9696,7 @@
       "name": "Sulfentrazone",
       "section": "Herbicide",
       "group": "Herbicide Group 14 - sulfentrazone",
-      "company": "FMC Corporation ( Authority 480 - PCP#29012, Sulfentra - PCP#35231) Sharda CropChem Canada ( Intensa - PCP#35041) Interprovincial Cooperative Limited ( Co-op Governor - PCP#35237, IPCO Tactic - PCP#35236) NewAgco ( Throne II - PCP#35249) Viking ( Viking Sulfentrazone - PCP#35327) Nufarm Agriculture Inc. ( Astir - PCP#35356) Sipcam Agro USA Inc. ( Lucto - PCP #35310)",
+      "company": "FMC Corporation — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#29012",
         "PCP#35231",
@@ -9756,7 +9756,7 @@
       "discontinuedNote": "",
       "page": 399,
       "pdfPage": 400,
-      "excerpt": "Sulfentrazone (Herbicide) | Herbicide Group 14 - sulfentrazone | FMC Corporation ( Authority 480 - PCP#29012, Sulfentra - PCP#35231) Sharda CropChem Canada (… | PCP#29012, PCP#35231, PCP#35041, PCP#35237 (+5 more) | Registered crops: Spring Wheat, Durum Wheat, Flax, Mustard, Field Peas, Chickpeas, Fababeans, Soybeans (+2 more) | Listed targets: 8 weeds | Reference: 2026 SK Guide to Crop Protection (p. 399) & Health Canada PMRA label lookup."
+      "excerpt": "Sulfentrazone (Herbicide) | Herbicide Group 14 - sulfentrazone | FMC Corporation — see official PMRA label for registrants & rates. | PCP#29012, PCP#35231, PCP#35041, PCP#35237 (+5 more) | Registered crops: Spring Wheat, Durum Wheat, Flax, Mustard, Field Peas, Chickpeas, Fababeans, Soybeans (+2 more) | Listed targets: 8 weeds | Reference: 2026 SK Guide to Crop Protection (p. 399) & Health Canada PMRA label lookup."
     },
     {
       "name": "Talinor",
@@ -9927,7 +9927,7 @@
       "name": "Thifensulfuron",
       "section": "Herbicide",
       "group": "Herbicide Group 2- thifensulfuron",
-      "company": "FMC Corporation ( Pinnacle SG, Pinnacle Toss n Go*) Albaugh ( Volta ) * Note: This product is no longer manufactured but inventories still remain in distribution. This product may be removed from future editions.",
+      "company": "FMC Corporation — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#29349",
         "PCP#30741",
@@ -9981,7 +9981,7 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations under this active are marked 'no longer manufactured' (existing inventories remain).",
       "page": 406,
       "pdfPage": 407,
-      "excerpt": "Thifensulfuron (Herbicide) | Herbicide Group 2- thifensulfuron | FMC Corporation ( Pinnacle SG, Pinnacle Toss n Go*) Albaugh ( Volta ) * Note: This product is no… | PCP#29349, PCP#30741, PCP#33178 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Soybeans, Camelina | Listed targets: 11 weeds | Reference: 2026 SK Guide to Crop Protection (p. 406) & Health Canada PMRA label lookup."
+      "excerpt": "Thifensulfuron (Herbicide) | Herbicide Group 2- thifensulfuron | FMC Corporation — see official PMRA label for registrants & rates. | PCP#29349, PCP#30741, PCP#33178 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Soybeans, Camelina | Listed targets: 11 weeds | Reference: 2026 SK Guide to Crop Protection (p. 406) & Health Canada PMRA label lookup."
     },
     {
       "name": "Thifensulfuron/Tribenuron + Fluroxypyr + Clopyralid",
@@ -10089,7 +10089,7 @@
       "name": "Thifen/Triben (25:25) + Fluroxypyr",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - thifensulfuron, tribenuron 4 - fluroxypyr",
-      "company": "FMC Corporation ( Barricade II*, Barricade III ) NewAgco ( Foxxy R Extreme, Foxxy RCK ) * Note: This product is no longer manufactured but inventories still remain in distribution. This product may be removed from future editions.",
+      "company": "FMC Corporation — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#29544",
         "PCP#30094",
@@ -10153,13 +10153,13 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations under this active are marked 'no longer manufactured' (existing inventories remain).",
       "page": 410,
       "pdfPage": 411,
-      "excerpt": "Thifen/Triben (25:25) + Fluroxypyr (Herbicide) | Herbicide Group 2 - thifensulfuron, tribenuron 4 - fluroxypyr | FMC Corporation ( Barricade II*, Barricade III ) NewAgco ( Foxxy R Extreme, Foxxy RCK ) * Note… | PCP#29544, PCP#30094, PCP#35620, PCP#33574 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats | Listed targets: 20 weeds | Reference: 2026 SK Guide to Crop Protection (p. 410) & Health Canada PMRA label lookup."
+      "excerpt": "Thifen/Triben (25:25) + Fluroxypyr (Herbicide) | Herbicide Group 2 - thifensulfuron, tribenuron 4 - fluroxypyr | FMC Corporation — see official PMRA label for registrants & rates. | PCP#29544, PCP#30094, PCP#35620, PCP#33574 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats | Listed targets: 20 weeds | Reference: 2026 SK Guide to Crop Protection (p. 410) & Health Canada PMRA label lookup."
     },
     {
       "name": "Thifensulfuron/tribenuron (2:1 ratio)",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - thifensulfuron, tribenuron",
-      "company": "FMC Corporation ( Refine SG ) NewAgco ( MPOWER RX ) Nufarm Agriculture ( Boost ) Albaugh ( Draft ) Viking ( Viking Navik )",
+      "company": "FMC Corporation — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28285",
         "PCP#30377",
@@ -10222,7 +10222,7 @@
       "discontinuedNote": "",
       "page": 413,
       "pdfPage": 414,
-      "excerpt": "Thifensulfuron/tribenuron (2:1 ratio) (Herbicide) | Herbicide Group 2 - thifensulfuron, tribenuron | FMC Corporation ( Refine SG ) NewAgco ( MPOWER RX ) Nufarm Agriculture ( Boost ) Albaugh ( Draft )… | PCP#28285, PCP#30377, PCP#31904, PCP#33520 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Canola, Forages & Grasses | Listed targets: 18 weeds | Reference: 2026 SK Guide to Crop Protection (p. 413) & Health Canada PMRA label lookup."
+      "excerpt": "Thifensulfuron/tribenuron (2:1 ratio) (Herbicide) | Herbicide Group 2 - thifensulfuron, tribenuron | FMC Corporation — see official PMRA label for registrants & rates. | PCP#28285, PCP#30377, PCP#31904, PCP#33520 (+1 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Canola, Forages & Grasses | Listed targets: 18 weeds | Reference: 2026 SK Guide to Crop Protection (p. 413) & Health Canada PMRA label lookup."
     },
     {
       "name": "Thifensulfuron/tribenuron (2:1) + MCPA Ester",
@@ -10512,7 +10512,7 @@
       "name": "Tralkoxydim",
       "section": "Herbicide",
       "group": "Herbicide Group 1 - tralkoxydim",
-      "company": "Corteva Agriscience ( Liquid Achieve – PCP#28555 & Carrier adjuvant – PCP#30639) ADAMA Canada ( Bison – PCP#29256 & Addit adjuvant – PCP#29263) Loveland Products Canada ( Marengo – PCP#29289 & Marengo adjuvant – PCP#31670) Nufarm Agriculture ( Nufarm Tralkoxydim Liquid – PCP#32078 & Carrier adjuvant – PCP#30639)",
+      "company": "Corteva Agriscience — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28555",
         "PCP#29256",
@@ -10561,7 +10561,7 @@
       "discontinuedNote": "",
       "page": 423,
       "pdfPage": 424,
-      "excerpt": "Tralkoxydim (Herbicide) | Herbicide Group 1 - tralkoxydim | Corteva Agriscience ( Liquid Achieve – PCP#28555 & Carrier adjuvant – PCP#30639) ADAMA Canada (… | PCP#28555, PCP#29256, PCP#32078 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Rye, Triticale, Alfalfa & Clovers, Forages & Grasses | Listed targets: 4 weeds | Reference: 2026 SK Guide to Crop Protection (p. 423) & Health Canada PMRA label lookup."
+      "excerpt": "Tralkoxydim (Herbicide) | Herbicide Group 1 - tralkoxydim | Corteva Agriscience — see official PMRA label for registrants & rates. | PCP#28555, PCP#29256, PCP#32078 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Rye, Triticale, Alfalfa & Clovers, Forages & Grasses | Listed targets: 4 weeds | Reference: 2026 SK Guide to Crop Protection (p. 423) & Health Canada PMRA label lookup."
     },
     {
       "name": "Travallas",
@@ -10915,7 +10915,7 @@
       "name": "Tribenuron",
       "section": "Herbicide",
       "group": "Herbicide Group 2 - tribenuron",
-      "company": "FMC Corporation ( Express SG ) NewAgco ( MPOWER Extra ) ADAMA Canada ( Involve 50 WDG ) Albaugh ( Cleat ) Sharda Cropchem ( Tribe 75 WDG ) Viking ( Viking Tribenuron )",
+      "company": "FMC Corporation — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28262",
         "PCP#33852",
@@ -10983,7 +10983,7 @@
       "discontinuedNote": "",
       "page": 437,
       "pdfPage": 438,
-      "excerpt": "Tribenuron (Herbicide) | Herbicide Group 2 - tribenuron | FMC Corporation ( Express SG ) NewAgco ( MPOWER Extra ) ADAMA Canada ( Involve 50 WDG ) Albaugh (… | PCP#28262, PCP#33852, PCP#33143, PCP#33327 (+2 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Canola, Flax, Field Peas (+11 more) | Listed targets: 12 weeds | Reference: 2026 SK Guide to Crop Protection (p. 437) & Health Canada PMRA label lookup."
+      "excerpt": "Tribenuron (Herbicide) | Herbicide Group 2 - tribenuron | FMC Corporation — see official PMRA label for registrants & rates. | PCP#28262, PCP#33852, PCP#33143, PCP#33327 (+2 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Canola, Flax, Field Peas (+11 more) | Listed targets: 12 weeds | Reference: 2026 SK Guide to Crop Protection (p. 437) & Health Canada PMRA label lookup."
     },
     {
       "name": "Tridem",
@@ -11049,7 +11049,7 @@
       "name": "Trifluralin",
       "section": "Herbicide",
       "group": "Herbicide Group 3 - trifluralin",
-      "company": "Gowan Canada ( Treflan Liquid EC, Treflan MicroActiv ) Nufarm Agriculture ( Rival ) Loveland Products Canada ( Bonanza ) Rath Holdco Inc. ( RHI Trifluralin 480 EC, Yieldshield Respectra Soilsorb ) Sharda Cropchem Limited ( Bonita, Thrill )",
+      "company": "Gowan Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28289",
         "PCP#22744",
@@ -11107,7 +11107,7 @@
       "discontinuedNote": "",
       "page": 442,
       "pdfPage": 443,
-      "excerpt": "Trifluralin (Herbicide) | Herbicide Group 3 - trifluralin | Gowan Canada ( Treflan Liquid EC, Treflan MicroActiv ) Nufarm Agriculture ( Rival ) Loveland… | PCP#28289, PCP#22744, PCP#18612, PCP#18926 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Barley, Canola, Flax, Mustard, Field Peas, Lentils (+6 more) | Listed targets: 1 weeds | Reference: 2026 SK Guide to Crop Protection (p. 442) & Health Canada PMRA label lookup."
+      "excerpt": "Trifluralin (Herbicide) | Herbicide Group 3 - trifluralin | Gowan Canada — see official PMRA label for registrants & rates. | PCP#28289, PCP#22744, PCP#18612, PCP#18926 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Barley, Canola, Flax, Mustard, Field Peas, Lentils (+6 more) | Listed targets: 1 weeds | Reference: 2026 SK Guide to Crop Protection (p. 442) & Health Canada PMRA label lookup."
     },
     {
       "name": "Tundra",
@@ -11932,7 +11932,7 @@
       "name": "Azoxystrobin",
       "section": "Fungicide",
       "group": "Fungicide Group 11",
-      "company": "Parijat Industries India Ltd. ( Emissarius – PCP # 33729) Syngenta Canada ( Quadris – PCP#26153) Sharda Crop Chem Canada ( Azoshy 250 SC – PCP#32263) NewAgco Inc. ( Quasi – PCP#33807) Viking Crop Production Partners Inc. ( VIKING Azoxystrobin Fungicide – PCP # 34771) Albaugh ( Razor – PCP#34408)",
+      "company": "Parijat Industries India Ltd. — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#33729",
         "PCP#26153",
@@ -11990,13 +11990,13 @@
       "discontinuedNote": "",
       "page": 495,
       "pdfPage": 496,
-      "excerpt": "Azoxystrobin (Fungicide) | Fungicide Group 11 | Parijat Industries India Ltd. ( Emissarius – PCP # 33729) Syngenta Canada ( Quadris – PCP#26153)… | PCP#33729, PCP#26153, PCP#32263, PCP#33807 (+2 more) | Registered crops: Canola, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans, Soybeans, Corn (+3 more) | Listed targets: 10 diseases | Reference: 2026 SK Guide to Crop Protection (p. 495) & Health Canada PMRA label lookup."
+      "excerpt": "Azoxystrobin (Fungicide) | Fungicide Group 11 | Parijat Industries India Ltd. — see official PMRA label for registrants & rates. | PCP#33729, PCP#26153, PCP#32263, PCP#33807 (+2 more) | Registered crops: Canola, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans, Soybeans, Corn (+3 more) | Listed targets: 10 diseases | Reference: 2026 SK Guide to Crop Protection (p. 495) & Health Canada PMRA label lookup."
     },
     {
       "name": "Azoxystrobin and Prothioconazole",
       "section": "Fungicide",
       "group": "Fungicide Group 3, 11",
-      "company": "NewAgco Inc. [ Rambler Pro ( Quasi – PCP #33807, Rambler PCP # 35048)] VIKING Crop Production Partners Inc. “[ Viking Kannus ( VIKING Azoxystrobin PCP#33807, VIKING Prothioconazole – PCP#35109)]",
+      "company": "See official Health Canada PMRA label for registrant & rate details.",
       "pcpNumbers": [
         "PCP#33807",
         "PCP#35048",
@@ -12042,7 +12042,7 @@
       "discontinuedNote": "",
       "page": 497,
       "pdfPage": 498,
-      "excerpt": "Azoxystrobin and Prothioconazole (Fungicide) | Fungicide Group 3, 11 | NewAgco Inc. [ Rambler Pro ( Quasi – PCP #33807, Rambler PCP # 35048)] VIKING Crop Production… | PCP#33807, PCP#35048, PCP#35109 | Registered crops: Canola, Lentils, Chickpeas, Soybeans | Listed targets: 6 diseases | Reference: 2026 SK Guide to Crop Protection (p. 497) & Health Canada PMRA label lookup."
+      "excerpt": "Azoxystrobin and Prothioconazole (Fungicide) | Fungicide Group 3, 11 | See official Health Canada PMRA label for registrant & rate details. | PCP#33807, PCP#35048, PCP#35109 | Registered crops: Canola, Lentils, Chickpeas, Soybeans | Listed targets: 6 diseases | Reference: 2026 SK Guide to Crop Protection (p. 497) & Health Canada PMRA label lookup."
     },
     {
       "name": "AZteroid FC",
@@ -12087,7 +12087,7 @@
       "name": "Boscalid",
       "section": "Fungicide",
       "group": "Fungicide Group 7",
-      "company": "BASF Canada ( Lance WDG – PCP#27495) Sharda CropChem ( SHAFT Fungicide – PCP#34642) Maxunitech North America ( Maxunitech Boscalid 70% WG – PCP#35329) Tide International Canada, Inc. ( Terra Guard – PCP#35673)",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#27495",
         "PCP#34642",
@@ -12139,7 +12139,7 @@
       "discontinuedNote": "",
       "page": 499,
       "pdfPage": 500,
-      "excerpt": "Boscalid (Fungicide) | Fungicide Group 7 | BASF Canada ( Lance WDG – PCP#27495) Sharda CropChem ( SHAFT Fungicide – PCP#34642) Maxunitech… | PCP#27495, PCP#34642, PCP#35329, PCP#35673 | Registered crops: Canola, Mustard, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans, Potatoes (+3 more) | Listed targets: 6 diseases | Reference: 2026 SK Guide to Crop Protection (p. 499) & Health Canada PMRA label lookup."
+      "excerpt": "Boscalid (Fungicide) | Fungicide Group 7 | BASF Canada — see official PMRA label for registrants & rates. | PCP#27495, PCP#34642, PCP#35329, PCP#35673 | Registered crops: Canola, Mustard, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans, Potatoes (+3 more) | Listed targets: 6 diseases | Reference: 2026 SK Guide to Crop Protection (p. 499) & Health Canada PMRA label lookup."
     },
     {
       "name": "Cantus WDG Fungicide",
@@ -12324,7 +12324,7 @@
       "name": "Chlorothalonil",
       "section": "Fungicide",
       "group": "Fungicide Group M5 - chlorothalonil",
-      "company": "Syngenta Canada ( Bravo Zn – PCP#28900, Bravo ZNC – PCP#33515) Sipcam Canada ( Echo 720 – PCP#29355 Echo NP – PCP#33479, Echo 90WSP – PCP#33519)",
+      "company": "Syngenta Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28900",
         "PCP#33515",
@@ -12374,13 +12374,13 @@
       "discontinuedNote": "",
       "page": 507,
       "pdfPage": 508,
-      "excerpt": "Chlorothalonil (Fungicide) | Fungicide Group M5 - chlorothalonil | Syngenta Canada ( Bravo Zn – PCP#28900, Bravo ZNC – PCP#33515) Sipcam Canada ( Echo 720 – PCP#29355… | PCP#28900, PCP#33515, PCP#29355, PCP#33479 (+1 more) | Registered crops: Wheat (Spring / Durum), Field Peas, Lentils, Chickpeas, Potatoes | Listed targets: 9 diseases | Reference: 2026 SK Guide to Crop Protection (p. 507) & Health Canada PMRA label lookup."
+      "excerpt": "Chlorothalonil (Fungicide) | Fungicide Group M5 - chlorothalonil | Syngenta Canada — see official PMRA label for registrants & rates. | PCP#28900, PCP#33515, PCP#29355, PCP#33479 (+1 more) | Registered crops: Wheat (Spring / Durum), Field Peas, Lentils, Chickpeas, Potatoes | Listed targets: 9 diseases | Reference: 2026 SK Guide to Crop Protection (p. 507) & Health Canada PMRA label lookup."
     },
     {
       "name": "Copper",
       "section": "Fungicide",
       "group": "Fungicide Group M1 - copper",
-      "company": "Sharda CropChem ( HyCop – PCP#34645) Sharda CropChem ( Corbanza – PCP#34558) W. Neudorff GmbH KG ( Cueva – PCP#31825), Distributed by Belchim Crop Protection Canada Loveland Products Canada, ( Copper 53W – PCP#09934, Copper Spray – PCP#19146) Nufarm Agriculture Inc. ( Parasol WG – PCP#29063) Nufarm Agriculture Inc. ( Parasol FL – PCP#25901) Formulations, Crops, Diseases, Rates and Timing: Product Copper 53W Copper Spray and Cueva Parasol WG and Parasol FL Corbanza HyCop Formulation and Container 53% tribasic 50% copper Copper as 1.8% 50% elemental 24.4% elemental Size copper sulphate oxychloride copper octanate copper as copper copper, present as (wettable (wettable (solution). hydroxide (wettable copper hydroxide. 2 powder). 10 kg powder). 10x2 kg 1-1000L granule). 10 kg x 10 L Crop Disease Application Rate and Timing - Potato Septoria leaf - - Use a 0.5% to - spot (Septoria 2% solution, lycopersici) applied at 190 to 380 L/acre. Apply Early blight 2.2 kg/acre 1.6 kg/acre 0.44 to 1.0 kg/ 0.3 to 0.7 L/acre. 2 weeks before (Alternaria Apply when Apply when acre Apply when Apply when plants disease normally solani) plants are 5 to 7 plants are 4 to 8 plants are 6 inches are 6 inches (15 appears (make inches inches (10 to 20 (15 cm) tall. Apply cm) tall. Apply Late blight use of predictive (12 to 18 cm) tall. cm) tall. Repeat combined with 0.7 combined with (Phytophthora disease models Repeat at 7 day at 7 to 10 day to 0.9 kg 0.7 to 0.9 kg of infestans) if available) and intervals. intervals or as of mancozeb mancozeb (80% repeat using per indicated on (80%)/acre, at 7 to active)/acre at 7 to 5 to 10 day label. 10 day intervals. 10 day interval intervals. Strictly follow the labels of both products. Tuber blight - - - 1.36 kg/acre 1.0 L/acre (vinekill). (Phytophthora (vine kill). Apply Apply with desiccant infestans) with a desiccant at vine kill or alone recommended on after vine kill, prior to harvest . the label at vine kill or alone after vine kill, prior to harvest. Crop Disease Application Rate and Timing Dry bean Anthracnose 2.2 kg/acre. - - (Parasol WG only) ( Colletotrichum Apply prior 0.9 to 1.3 kg/acre. truncatum ) to disease Apply prior development or to disease at the onset of development or at disease the onset of disease Downy mildew - - - ( Phytophthora phaseoli ) Common Use a 0.5% to bacterial blight 2% solution, (Xanthomonas applied at 190 to campestris 380 L/acre. Apply pv. phaseoli) , 2 weeks before halo blight disease normally (Pseudomonas appears (make syringae pv. use of predictive phaseolicola) disease models if available). Dry Ascochyta blight Re-apply using 5 bean, (Ascochyta pisi) , to 10 day intervals. soybean, brown spot field pea, (Pseudomonas lentil syringae pv. and syringae) , chickpea powdery mildew (Erysiphe spp. ) , rust (Uromyces appendiculatus)",
+      "company": "Sharda CropChem — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#34645",
         "PCP#34558",
@@ -12431,7 +12431,7 @@
       "discontinuedNote": "",
       "page": 509,
       "pdfPage": 510,
-      "excerpt": "Copper (Fungicide) | Fungicide Group M1 - copper | Sharda CropChem ( HyCop – PCP#34645) Sharda CropChem ( Corbanza – PCP#34558) W. Neudorff GmbH KG (… | PCP#34645, PCP#34558, PCP#31825, PCP#09934 (+3 more) | Registered crops: Potatoes, Dry Beans, Soybeans, Field Peas, Lentils, Chickpeas | Listed targets: 7 diseases | Reference: 2026 SK Guide to Crop Protection (p. 509) & Health Canada PMRA label lookup."
+      "excerpt": "Copper (Fungicide) | Fungicide Group M1 - copper | Sharda CropChem — see official PMRA label for registrants & rates. | PCP#34645, PCP#34558, PCP#31825, PCP#09934 (+3 more) | Registered crops: Potatoes, Dry Beans, Soybeans, Field Peas, Lentils, Chickpeas | Listed targets: 7 diseases | Reference: 2026 SK Guide to Crop Protection (p. 509) & Health Canada PMRA label lookup."
     },
     {
       "name": "Cotegra",
@@ -13513,7 +13513,7 @@
       "name": "Mancozeb",
       "section": "Fungicide",
       "group": "Fungicide Group M3 - mancozeb",
-      "company": "UPL AgroSolutions Canada Inc. ( Manzate Pro-Stick – PCP#28217; Manzate Max – PCP#33299; Penncozeb 75 DF – PCP#25397; Penncozeb 80WP – PCP#25396), Dithane Rainshield – PCP#20553",
+      "company": "UPL AgroSolutions Canada Inc. — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28217",
         "PCP#33299",
@@ -13552,7 +13552,7 @@
       "discontinuedNote": "",
       "page": 542,
       "pdfPage": 543,
-      "excerpt": "Mancozeb (Fungicide) | Fungicide Group M3 - mancozeb | UPL AgroSolutions Canada Inc. ( Manzate Pro-Stick – PCP#28217; Manzate Max – PCP#33299; Penncozeb… | PCP#28217, PCP#33299, PCP#25397, PCP#25396 (+1 more) | Registered crops: Potatoes | Listed targets: 2 diseases | Reference: 2026 SK Guide to Crop Protection (p. 542) & Health Canada PMRA label lookup."
+      "excerpt": "Mancozeb (Fungicide) | Fungicide Group M3 - mancozeb | UPL AgroSolutions Canada Inc. — see official PMRA label for registrants & rates. | PCP#28217, PCP#33299, PCP#25397, PCP#25396 (+1 more) | Registered crops: Potatoes | Listed targets: 2 diseases | Reference: 2026 SK Guide to Crop Protection (p. 542) & Health Canada PMRA label lookup."
     },
     {
       "name": "Maxentis",
@@ -14289,7 +14289,7 @@
       "name": "Propiconazole",
       "section": "Fungicide",
       "group": "Fungicide Group 3",
-      "company": "Sharda CropChem ( Propi Super 25 EC – PCP#32240) Syngenta Canada ( Tilt 250E – PCP#19346, Propel – PCP#29548) ADAMA Canada ( Bumper 432 EC – PCP#28017) Interprovincial Cooperative Ltd. ( Pivot 418 EC – PCP#28219) Loveland Products ( Fitness – PCP#32639) Federated Co-operatives Limited ( Co-Op Pivot – PCP#32986) Sharda CropChem ( Princeton – PCP#33840) NewAgco Inc. ( Modo – PCP#34213) Viking Crop Production Partners Inc. ( VIKING Propiconazole Fungicide – PCP#34772 )",
+      "company": "Sharda CropChem — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#32240",
         "PCP#19346",
@@ -14353,7 +14353,7 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations under this active are marked 'no longer manufactured' (existing inventories remain).",
       "page": 561,
       "pdfPage": 562,
-      "excerpt": "Propiconazole (Fungicide) | Fungicide Group 3 | Sharda CropChem ( Propi Super 25 EC – PCP#32240) Syngenta Canada ( Tilt 250E – PCP#19346, Propel –… | PCP#32240, PCP#19346, PCP#29548, PCP#28017 (+6 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Canola, Field Peas, Lentils, Chickpeas, Fababeans (+5 more) | Listed targets: 10 diseases | Reference: 2026 SK Guide to Crop Protection (p. 561) & Health Canada PMRA label lookup."
+      "excerpt": "Propiconazole (Fungicide) | Fungicide Group 3 | Sharda CropChem — see official PMRA label for registrants & rates. | PCP#32240, PCP#19346, PCP#29548, PCP#28017 (+6 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Canola, Field Peas, Lentils, Chickpeas, Fababeans (+5 more) | Listed targets: 10 diseases | Reference: 2026 SK Guide to Crop Protection (p. 561) & Health Canada PMRA label lookup."
     },
     {
       "name": "Propiconazole + Azoxystrobin",
@@ -14470,7 +14470,7 @@
       "name": "Prothioconazole and Tebuconazole",
       "section": "Fungicide",
       "group": "Fungicide Group 3",
-      "company": "Bayer ( Prosaro XTR – PCP#32824) Albaugh ( StarPro – PCP#34349) Adama Canada ( Soraduo A – PCP#34367; Soraduo B – PCP#34368) Loveland Products Canada Inc distributed by Nutrien Ag Solutions ( Duplex A – PCP#35153; Duplex B – PCP#35154) Sharda CropChem ( Shalimar – PCP#34357) Viking Crop Production Partners Inc. ( VIKING Tromso Fungicide – PCP#34794 ) Advantage Crop Protection Inc. ( Advantage Prothio + Teb 250 EC – PCP#34975) NewAgco Inc. ( Fusaro – PCP#34693) Maxunitech North America, Inc. ( Maxunitech Prothio + Teb EC – PCP#34128)",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#32824",
         "PCP#34349",
@@ -14526,13 +14526,13 @@
       "discontinuedNote": "",
       "page": 567,
       "pdfPage": 568,
-      "excerpt": "Prothioconazole and Tebuconazole (Fungicide) | Fungicide Group 3 | Bayer ( Prosaro XTR – PCP#32824) Albaugh ( StarPro – PCP#34349) Adama Canada ( Soraduo A –… | PCP#32824, PCP#34349, PCP#34367, PCP#34368 (+7 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Triticale | Listed targets: 8 diseases | Reference: 2026 SK Guide to Crop Protection (p. 567) & Health Canada PMRA label lookup."
+      "excerpt": "Prothioconazole and Tebuconazole (Fungicide) | Fungicide Group 3 | Bayer — see official PMRA label for registrants & rates. | PCP#32824, PCP#34349, PCP#34367, PCP#34368 (+7 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Triticale | Listed targets: 8 diseases | Reference: 2026 SK Guide to Crop Protection (p. 567) & Health Canada PMRA label lookup."
     },
     {
       "name": "Prothioconazole",
       "section": "Fungicide",
       "group": "Fungicide Group 3",
-      "company": "Bayer ( Proline 480 SC – PCP#28359) WinField United Canada ( Holdfast – PCP#34013) ADAMA Canada ( Soratel – PCP#34155) Nufarm Agriculture ( Joust – PCP#34800) Albaugh ( Pavise 480SC – PCP#34769) Advantage Crop Protection Inc. ( Advantage Prothioconazole 480 SC – PCP#34978) Viking Crop Production Partners Inc. ( VIKING Prothioconazole – PCP#35109) Sharda Crop Chem ( Taj – PCP#35163) NewAgco Inc. ( Rambler – PCP#35048) Maxunitech North America, Inc. ( Maxunitech Prothioconazole 480SC – PCP#34735)",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28359",
         "PCP#34013",
@@ -14605,13 +14605,13 @@
       "discontinuedNote": "",
       "page": 570,
       "pdfPage": 571,
-      "excerpt": "Prothioconazole (Fungicide) | Fungicide Group 3 | Bayer ( Proline 480 SC – PCP#28359) WinField United Canada ( Holdfast – PCP#34013) ADAMA Canada (… | PCP#28359, PCP#34013, PCP#34155, PCP#34800 (+6 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Triticale, Canola, Flax, Mustard (+12 more) | Listed targets: 11 diseases | Reference: 2026 SK Guide to Crop Protection (p. 570) & Health Canada PMRA label lookup."
+      "excerpt": "Prothioconazole (Fungicide) | Fungicide Group 3 | Bayer — see official PMRA label for registrants & rates. | PCP#28359, PCP#34013, PCP#34155, PCP#34800 (+6 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Triticale, Canola, Flax, Mustard (+12 more) | Listed targets: 11 diseases | Reference: 2026 SK Guide to Crop Protection (p. 570) & Health Canada PMRA label lookup."
     },
     {
       "name": "Prothioconazole and Pyraclostrobin",
       "section": "Fungicide",
       "group": "Fungicide Group 3, 11",
-      "company": "NewAgco Inc. [ Spaxor ( Rambler – PCP # 35048, Spade – PCP #32927] VIKING Crop Production Partners Inc. \"[ VIKING Vaasa (VIKING Prothioconazole – PCP#35109, VIKING Pyraclostrobin PCP#34795)]",
+      "company": "See official Health Canada PMRA label for registrant & rate details.",
       "pcpNumbers": [
         "PCP#35048",
         "PCP#32927",
@@ -14667,13 +14667,13 @@
       "discontinuedNote": "",
       "page": 574,
       "pdfPage": 575,
-      "excerpt": "Prothioconazole and Pyraclostrobin (Fungicide) | Fungicide Group 3, 11 | NewAgco Inc. [ Spaxor ( Rambler – PCP # 35048, Spade – PCP #32927] VIKING Crop Production Partners… | PCP#35048, PCP#32927, PCP#35109, PCP#34795 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+1 more) | Listed targets: 10 diseases | Reference: 2026 SK Guide to Crop Protection (p. 574) & Health Canada PMRA label lookup."
+      "excerpt": "Prothioconazole and Pyraclostrobin (Fungicide) | Fungicide Group 3, 11 | See official Health Canada PMRA label for registrant & rate details. | PCP#35048, PCP#32927, PCP#35109, PCP#34795 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans (+1 more) | Listed targets: 10 diseases | Reference: 2026 SK Guide to Crop Protection (p. 574) & Health Canada PMRA label lookup."
     },
     {
       "name": "Pyraclostrobin",
       "section": "Fungicide",
       "group": "Fungicide Group 11",
-      "company": "BASF Canada ( Headline EC – PCP#27322) NewAgco Inc. ( Spade – PCP#32927) Albaugh ( Raclos – PCP#34615) Sharda Cropchem Limited ( Preach – PCP#33928) Viking Crop Production Partners Inc. ( VIKING Pyraclostrobin Fungicide – PCP#34795 ) Tide International Canada Inc. ( Tide Pyraclostrobin Shield – PCP#35577) Vincere Agri Solutions Ltd. ( Pyraline 250 – PCP#35597)",
+      "company": "BASF Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#27322",
         "PCP#32927",
@@ -14747,13 +14747,13 @@
       "discontinuedNote": "Note: Certain discontinued brand formulations under this active are marked 'no longer manufactured' (existing inventories remain).",
       "page": 576,
       "pdfPage": 577,
-      "excerpt": "Pyraclostrobin (Fungicide) | Fungicide Group 11 | BASF Canada ( Headline EC – PCP#27322) NewAgco Inc. ( Spade – PCP#32927) Albaugh ( Raclos –… | PCP#27322, PCP#32927, PCP#34615, PCP#33928 (+3 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Canola, Flax, Mustard, Field Peas (+10 more) | Listed targets: 17 diseases | Reference: 2026 SK Guide to Crop Protection (p. 576) & Health Canada PMRA label lookup."
+      "excerpt": "Pyraclostrobin (Fungicide) | Fungicide Group 11 | BASF Canada — see official PMRA label for registrants & rates. | PCP#27322, PCP#32927, PCP#34615, PCP#33928 (+3 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Canola, Flax, Mustard, Field Peas (+10 more) | Listed targets: 17 diseases | Reference: 2026 SK Guide to Crop Protection (p. 576) & Health Canada PMRA label lookup."
     },
     {
       "name": "Pyraclostrobin and Tebuconazole",
       "section": "Fungicide",
       "group": "Fungicide Group 3, 11",
-      "company": "NewAgco Inc. [ Tornado Pro ( Tornado – PCP#33995, Spade – PCP#32927)] VIKING Crop Production Partners Inc. \"[ VIKING Drobak (VIKING Pyraclostrobin – PCP#34795, VIKING Tebuconazole PCP#34770)]",
+      "company": "See official Health Canada PMRA label for registrant & rate details.",
       "pcpNumbers": [
         "PCP#33995",
         "PCP#32927",
@@ -14799,7 +14799,7 @@
       "discontinuedNote": "",
       "page": 580,
       "pdfPage": 581,
-      "excerpt": "Pyraclostrobin and Tebuconazole (Fungicide) | Fungicide Group 3, 11 | NewAgco Inc. [ Tornado Pro ( Tornado – PCP#33995, Spade – PCP#32927)] VIKING Crop Production… | PCP#33995, PCP#32927, PCP#34795, PCP#34770 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley | Listed targets: 7 diseases | Reference: 2026 SK Guide to Crop Protection (p. 580) & Health Canada PMRA label lookup."
+      "excerpt": "Pyraclostrobin and Tebuconazole (Fungicide) | Fungicide Group 3, 11 | See official Health Canada PMRA label for registrant & rate details. | PCP#33995, PCP#32927, PCP#34795, PCP#34770 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley | Listed targets: 7 diseases | Reference: 2026 SK Guide to Crop Protection (p. 580) & Health Canada PMRA label lookup."
     },
     {
       "name": "Pyrimethanil",
@@ -15219,7 +15219,7 @@
       "name": "Ridomil Gold Products",
       "section": "Fungicide",
       "group": "Fungicide Group 4 (metalaxyl-M) + Fungicide Group M5 (chlorothalonil in Bravo mixes)",
-      "company": "Ridomil Gold 480EC/Ridomil Gold 480SL Syngenta Canada Fungicide Group • ( Ridomil Gold/Bravo – PCP#26443; Ridomil Gold SL/Bravo – PCP#29239; Ridomil Gold 480EC – PCP#25384; Ridomil Gold 480SL – PCP#28474) M5",
+      "company": "See official Health Canada PMRA label for registrant & rate details.",
       "pcpNumbers": [
         "PCP#26443",
         "PCP#29239",
@@ -15261,7 +15261,7 @@
       "discontinuedNote": "",
       "page": 592,
       "pdfPage": 593,
-      "excerpt": "Ridomil Gold Products (Fungicide) | Fungicide Group 4 (metalaxyl-M) + Fungicide Group M5 (chlorothalonil in Bravo mixes) | Ridomil Gold 480EC/Ridomil Gold 480SL Syngenta Canada Fungicide Group • ( Ridomil Gold/Bravo –… | PCP#26443, PCP#29239, PCP#25384, PCP#28474 | Registered crops: Potatoes | Listed targets: 5 diseases | Reference: 2026 SK Guide to Crop Protection (p. 592) & Health Canada PMRA label lookup."
+      "excerpt": "Ridomil Gold Products (Fungicide) | Fungicide Group 4 (metalaxyl-M) + Fungicide Group M5 (chlorothalonil in Bravo mixes) | See official Health Canada PMRA label for registrant & rate details. | PCP#26443, PCP#29239, PCP#25384, PCP#28474 | Registered crops: Potatoes | Listed targets: 5 diseases | Reference: 2026 SK Guide to Crop Protection (p. 592) & Health Canada PMRA label lookup."
     },
     {
       "name": "Roxar*",
@@ -15555,7 +15555,7 @@
       "name": "Tebuconazole",
       "section": "Fungicide",
       "group": "Fungicide Group 3",
-      "company": "Bayer ( Palliser – PCP#30491), ( Folicur 250 EW – PCP#29820) Albaugh ( Toledo 250 EW – PCP#33719) Nufarm Agriculture Inc. ( Hornet 432 F – PCP#32500) ADAMA Canada ( Orius 430 SC – PCP#33673) Advantage Crop Protection Inc. ( Advantage Tebuconazole 250 – PCP#33887) Sharda CropChem Canada ( Tebbie – PCP#33901) Farmer’s Business Networks, Canada, Inc ( FBN Tebuconazole 250 Fungicide – PCP#33779) NewAgco Inc. ( Tornado – PCP#33995) Viking Crop Production Partners Inc. ( VIKING Tebuconazole Fungicide – PCP#34770 )",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#30491",
         "PCP#29820",
@@ -15611,7 +15611,7 @@
       "discontinuedNote": "",
       "page": 600,
       "pdfPage": 601,
-      "excerpt": "Tebuconazole (Fungicide) | Fungicide Group 3 | Bayer ( Palliser – PCP#30491), ( Folicur 250 EW – PCP#29820) Albaugh ( Toledo 250 EW – PCP#33719)… | PCP#30491, PCP#29820, PCP#33719, PCP#32500 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Soybeans | Listed targets: 9 diseases | Reference: 2026 SK Guide to Crop Protection (p. 600) & Health Canada PMRA label lookup."
+      "excerpt": "Tebuconazole (Fungicide) | Fungicide Group 3 | Bayer — see official PMRA label for registrants & rates. | PCP#30491, PCP#29820, PCP#33719, PCP#32500 (+6 more) | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Soybeans | Listed targets: 9 diseases | Reference: 2026 SK Guide to Crop Protection (p. 600) & Health Canada PMRA label lookup."
     },
     {
       "name": "TilMOR 240 EC",
@@ -16282,7 +16282,7 @@
       "name": "Clothianidin",
       "section": "Seed Treatment",
       "group": "Insecticide Group 4A",
-      "company": "Valent Canada Inc. distributed by Nufarm Agriculture ( NipsIt INSIDE 600 Insecticide – PCP#28975) BASF Canada ( Poncho 600 FS – PCP#27453, Titan – PCP#27449)",
+      "company": "Valent Canada Inc. distributed by Nufarm Agriculture — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#28975",
         "PCP#27453",
@@ -16326,7 +16326,7 @@
       "discontinuedNote": "",
       "page": 628,
       "pdfPage": 629,
-      "excerpt": "Clothianidin (Seed Treatment) | Insecticide Group 4A | Valent Canada Inc. distributed by Nufarm Agriculture ( NipsIt INSIDE 600 Insecticide – PCP#28975)… | PCP#28975, PCP#27453, PCP#27449 | Registered crops: Wheat (Spring / Durum), Canola, Corn, Potatoes | Listed targets: 7 insects | Reference: 2026 SK Guide to Crop Protection (p. 628) & Health Canada PMRA label lookup."
+      "excerpt": "Clothianidin (Seed Treatment) | Insecticide Group 4A | Valent Canada Inc. distributed by Nufarm Agriculture — see official PMRA label for registrants &… | PCP#28975, PCP#27453, PCP#27449 | Registered crops: Wheat (Spring / Durum), Canola, Corn, Potatoes | Listed targets: 7 insects | Reference: 2026 SK Guide to Crop Protection (p. 628) & Health Canada PMRA label lookup."
     },
     {
       "name": "Cruiser 5FS",
@@ -16526,7 +16526,7 @@
       "name": "Cyantraniliprole",
       "section": "Seed Treatment",
       "group": "Insecticide Group 28",
-      "company": "Corteva Agriscience ( Lumiderm – PCP#30894) Syngenta Canada Inc. ( Fortenza – PCP#30899) Corteva Agriscience ( Lumiderm ONIQ – PCP#35535)",
+      "company": "Corteva Agriscience — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#30894",
         "PCP#30899",
@@ -16578,7 +16578,7 @@
       "discontinuedNote": "",
       "page": 635,
       "pdfPage": 636,
-      "excerpt": "Cyantraniliprole (Seed Treatment) | Insecticide Group 28 | Corteva Agriscience ( Lumiderm – PCP#30894) Syngenta Canada Inc. ( Fortenza – PCP#30899) Corteva… | PCP#30894, PCP#30899, PCP#35535 | Registered crops: Spring Wheat, Winter Wheat, Barley, Oats, Rye, Triticale, Canola, Mustard (+5 more) | Listed targets: 6 insects | Reference: 2026 SK Guide to Crop Protection (p. 635) & Health Canada PMRA label lookup."
+      "excerpt": "Cyantraniliprole (Seed Treatment) | Insecticide Group 28 | Corteva Agriscience — see official PMRA label for registrants & rates. | PCP#30894, PCP#30899, PCP#35535 | Registered crops: Spring Wheat, Winter Wheat, Barley, Oats, Rye, Triticale, Canola, Mustard (+5 more) | Listed targets: 6 insects | Reference: 2026 SK Guide to Crop Protection (p. 635) & Health Canada PMRA label lookup."
     },
     {
       "name": "Emesto Complete",
@@ -16808,7 +16808,7 @@
       "name": "General Storage Disinfectant",
       "section": "Seed Treatment",
       "group": "Seed Treatment",
-      "company": "Ag-Services Inc. (PCP#14957) Distributed by JEM Holdings Inc. in Saskatchewan and by White Potato Services Ltd. in Manitoba",
+      "company": "Ag-Services Inc. — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#14957"
       ],
@@ -16838,7 +16838,7 @@
       "discontinuedNote": "",
       "page": 642,
       "pdfPage": 643,
-      "excerpt": "General Storage Disinfectant (Seed Treatment) | Seed Treatment | Ag-Services Inc. (PCP#14957) Distributed by JEM Holdings Inc. in Saskatchewan and by White Potato… | PCP#14957 | Registered crops: Potatoes | Listed targets: 1 diseases | Reference: 2026 SK Guide to Crop Protection (p. 642) & Health Canada PMRA label lookup."
+      "excerpt": "General Storage Disinfectant (Seed Treatment) | Seed Treatment | Ag-Services Inc. — see official PMRA label for registrants & rates. | PCP#14957 | Registered crops: Potatoes | Listed targets: 1 diseases | Reference: 2026 SK Guide to Crop Protection (p. 642) & Health Canada PMRA label lookup."
     },
     {
       "name": "Heads Up Plant Protectant",
@@ -17509,7 +17509,7 @@
       "name": "Metalaxyl",
       "section": "Seed Treatment",
       "group": "Fungicide Group 4",
-      "company": "Bayer ( Allegiance FL – PCP#26674) UPL AgroSolutions Canada Inc. ( Belmont 2.7 FS – PCP#30246); Sharda CropChem ( Telex Fungicide - PCP#34273)",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#26674",
         "PCP#30246",
@@ -17560,7 +17560,7 @@
       "discontinuedNote": "",
       "page": 661,
       "pdfPage": 662,
-      "excerpt": "Metalaxyl (Seed Treatment) | Fungicide Group 4 | Bayer ( Allegiance FL – PCP#26674) UPL AgroSolutions Canada Inc. ( Belmont 2.7 FS – PCP#30246)… | PCP#26674, PCP#30246, PCP#34273 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Triticale, Canola, Field Peas, Lentils (+7 more) | Listed targets: 3 diseases | Reference: 2026 SK Guide to Crop Protection (p. 661) & Health Canada PMRA label lookup."
+      "excerpt": "Metalaxyl (Seed Treatment) | Fungicide Group 4 | Bayer — see official PMRA label for registrants & rates. | PCP#26674, PCP#30246, PCP#34273 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Triticale, Canola, Field Peas, Lentils (+7 more) | Listed targets: 3 diseases | Reference: 2026 SK Guide to Crop Protection (p. 661) & Health Canada PMRA label lookup."
     },
     {
       "name": "Minuet",
@@ -18565,7 +18565,7 @@
       "name": "Vibrance Maxx RFC with INTEGO Solo",
       "section": "Seed Treatment",
       "group": "Fungicide Group 4, 7, 12, 22 INTEGO Solo",
-      "company": "Syngenta Canada Inc. ( Vibrance Maxx RFC – PCP#32272) Valent Canada Inc. distributed by Nufarm Agriculture ( INTEGO Solo Fungicide – PCP#31324)",
+      "company": "Syngenta Canada Inc. — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#32272",
         "PCP#31324"
@@ -18609,7 +18609,7 @@
       "discontinuedNote": "",
       "page": 688,
       "pdfPage": 689,
-      "excerpt": "Vibrance Maxx RFC with INTEGO Solo (Seed Treatment) | Fungicide Group 4, 7, 12, 22 INTEGO Solo | Syngenta Canada Inc. ( Vibrance Maxx RFC – PCP#32272) Valent Canada Inc. distributed by Nufarm… | PCP#32272, PCP#31324 | Registered crops: Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans, Soybeans | Listed targets: 9 diseases | Reference: 2026 SK Guide to Crop Protection (p. 688) & Health Canada PMRA label lookup."
+      "excerpt": "Vibrance Maxx RFC with INTEGO Solo (Seed Treatment) | Fungicide Group 4, 7, 12, 22 INTEGO Solo | Syngenta Canada Inc. — see official PMRA label for registrants & rates. | PCP#32272, PCP#31324 | Registered crops: Field Peas, Lentils, Chickpeas, Fababeans, Dry Beans, Soybeans | Listed targets: 9 diseases | Reference: 2026 SK Guide to Crop Protection (p. 688) & Health Canada PMRA label lookup."
     },
     {
       "name": "Vibrance Total",
@@ -18756,7 +18756,7 @@
       "name": "Vitaflo Brands",
       "section": "Seed Treatment",
       "group": "Fungicide Group 7, M3 - carbathiin + thiram",
-      "company": "Manufactured by UPL AgroSolutions Canada Inc. ( Vitaflo 280 Fungicide – PCP#11423) Manufactured by Interprovincial Cooperative Limited ( Vitaflo SP Fungicide – PCP#30381) Manufactured for Loveland Products by Interprovincial Cooperative Limited ( Vitaflo Fungicide – PCP#30380)",
+      "company": "Manufactured by UPL AgroSolutions Canada Inc. — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#11423",
         "PCP#30381",
@@ -18810,7 +18810,7 @@
       "discontinuedNote": "",
       "page": 693,
       "pdfPage": 694,
-      "excerpt": "Vitaflo Brands (Seed Treatment) | Fungicide Group 7, M3 - carbathiin + thiram | Manufactured by UPL AgroSolutions Canada Inc. ( Vitaflo 280 Fungicide – PCP#11423) Manufactured by… | PCP#11423, PCP#30381, PCP#30380 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Triticale, Flax, Field Peas, Lentils (+3 more) | Listed targets: 9 diseases | Reference: 2026 SK Guide to Crop Protection (p. 693) & Health Canada PMRA label lookup."
+      "excerpt": "Vitaflo Brands (Seed Treatment) | Fungicide Group 7, M3 - carbathiin + thiram | Manufactured by UPL AgroSolutions Canada Inc. — see official PMRA label for registrants & rates. | PCP#11423, PCP#30381, PCP#30380 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Triticale, Flax, Field Peas, Lentils (+3 more) | Listed targets: 9 diseases | Reference: 2026 SK Guide to Crop Protection (p. 693) & Health Canada PMRA label lookup."
     },
     {
       "name": "Zeltera Cereals",
@@ -18864,7 +18864,7 @@
       "name": "Acetamiprid",
       "section": "Insecticide",
       "group": "Insecticide Group 4A",
-      "company": "Sharda CropChem Limited ( Aceta 70 WP – PCP#33298) Nippon Soda Company Ltd. ( Assail 70 WP – PCP#27128) Distributed by Belchim Crop Protection.",
+      "company": "Sharda CropChem Limited — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#33298",
         "PCP#27128"
@@ -18903,7 +18903,7 @@
       "discontinuedNote": "",
       "page": 752,
       "pdfPage": 753,
-      "excerpt": "Acetamiprid (Insecticide) | Insecticide Group 4A | Sharda CropChem Limited ( Aceta 70 WP – PCP#33298) Nippon Soda Company Ltd. ( Assail 70 WP –… | PCP#33298, PCP#27128 | Registered crops: Potatoes, Alfalfa & Clovers | Listed targets: 4 insects | Reference: 2026 SK Guide to Crop Protection (p. 752) & Health Canada PMRA label lookup."
+      "excerpt": "Acetamiprid (Insecticide) | Insecticide Group 4A | Sharda CropChem Limited — see official PMRA label for registrants & rates. | PCP#33298, PCP#27128 | Registered crops: Potatoes, Alfalfa & Clovers | Listed targets: 4 insects | Reference: 2026 SK Guide to Crop Protection (p. 752) & Health Canada PMRA label lookup."
     },
     {
       "name": "Actara",
@@ -19167,7 +19167,7 @@
       "name": "Chlorantraniliprole",
       "section": "Insecticide",
       "group": "Insecticide Group 28",
-      "company": "FMC of Canada (Coragen MaX - PCP#34385) UPL AgroSolutions Canada ( Shenzi - PCP#34974) Maxunitech North America ( Maxunitech Chlorantraniliprole 200SC - PCP# 35432) ADAMA Agricultural Solutions Canada ( Cosayr - PCP#35005) AgraCity Crop & Nutrition Ltd ( Vermis Insecticide - PCP#35368)",
+      "company": "FMC of Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#34385",
         "PCP#34974",
@@ -19237,7 +19237,7 @@
       "discontinuedNote": "",
       "page": 760,
       "pdfPage": 761,
-      "excerpt": "Chlorantraniliprole (Insecticide) | Insecticide Group 28 | FMC of Canada (Coragen MaX - PCP#34385) UPL AgroSolutions Canada ( Shenzi - PCP#34974) Maxunitech… | PCP#34385, PCP#34974, PCP#35432, PCP#35005 (+1 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Canola, Flax, Mustard, Field Peas (+16 more) | Listed targets: 11 insects | Reference: 2026 SK Guide to Crop Protection (p. 760) & Health Canada PMRA label lookup."
+      "excerpt": "Chlorantraniliprole (Insecticide) | Insecticide Group 28 | FMC of Canada — see official PMRA label for registrants & rates. | PCP#34385, PCP#34974, PCP#35432, PCP#35005 (+1 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Canola, Flax, Mustard, Field Peas (+16 more) | Listed targets: 11 insects | Reference: 2026 SK Guide to Crop Protection (p. 760) & Health Canada PMRA label lookup."
     },
     {
       "name": "Cimegra",
@@ -19524,7 +19524,7 @@
       "name": "Deltamethrin",
       "section": "Insecticide",
       "group": "Insecticide Group 3A",
-      "company": "Bayer ( Decis 100 EC – PCP#33700) Sharda Cropchem Limited ( Poleci 2.5 EC Western – PCP#32446) Advantage Crop Protection Inc. ( Advantage Deltamethrin 5 EC – PCP#34043) AgraCity Crop & Nutrition Ltd. ( Decimate – PCP#35068) Viking Crop Protection Partners Inc. ( Rauma – PCP 35144)",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#33700",
         "PCP#32446",
@@ -19591,13 +19591,13 @@
       "discontinuedNote": "",
       "page": 770,
       "pdfPage": 771,
-      "excerpt": "Deltamethrin (Insecticide) | Insecticide Group 3A | Bayer ( Decis 100 EC – PCP#33700) Sharda Cropchem Limited ( Poleci 2.5 EC Western – PCP#32446)… | PCP#33700, PCP#32446, PCP#34043, PCP#35068 (+1 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Canola, Flax, Mustard, Field Peas, Lentils (+8 more) | Listed targets: 15 insects | Reference: 2026 SK Guide to Crop Protection (p. 770) & Health Canada PMRA label lookup."
+      "excerpt": "Deltamethrin (Insecticide) | Insecticide Group 3A | Bayer — see official PMRA label for registrants & rates. | PCP#33700, PCP#32446, PCP#34043, PCP#35068 (+1 more) | Registered crops: Wheat (Spring / Durum), Barley, Oats, Canola, Flax, Mustard, Field Peas, Lentils (+8 more) | Listed targets: 15 insects | Reference: 2026 SK Guide to Crop Protection (p. 770) & Health Canada PMRA label lookup."
     },
     {
       "name": "Dimethoate",
       "section": "Insecticide",
       "group": "Insecticide Group 1B",
-      "company": "FMC of Canada ( Cygon 480-Ag – PCP#25651, Cygon 400EC – PCP#35268) Loveland Products Canada ( Lagon 480E – PCP#9382) Sharda Cropchem Limited (Diamante 4 – PCP#34413) Different trade names refer to different companies. Note that products may have different label recommendations. Check your label for more information.",
+      "company": "FMC of Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#25651",
         "PCP#35268",
@@ -19653,7 +19653,7 @@
       "discontinuedNote": "",
       "page": 772,
       "pdfPage": 773,
-      "excerpt": "Dimethoate (Insecticide) | Insecticide Group 1B | FMC of Canada ( Cygon 480-Ag – PCP#25651, Cygon 400EC – PCP#35268) Loveland Products Canada ( Lagon… | PCP#25651, PCP#35268, PCP#9382, PCP#34413 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Canola, Flax, Field Peas, Dry Beans (+5 more) | Listed targets: 9 insects | Reference: 2026 SK Guide to Crop Protection (p. 772) & Health Canada PMRA label lookup."
+      "excerpt": "Dimethoate (Insecticide) | Insecticide Group 1B | FMC of Canada — see official PMRA label for registrants & rates. | PCP#25651, PCP#35268, PCP#9382, PCP#34413 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Rye, Canola, Flax, Field Peas, Dry Beans (+5 more) | Listed targets: 9 insects | Reference: 2026 SK Guide to Crop Protection (p. 772) & Health Canada PMRA label lookup."
     },
     {
       "name": "Dipel 2X DF",
@@ -19947,7 +19947,7 @@
       "name": "Lambda-cyhalothrin",
       "section": "Insecticide",
       "group": "Insecticide Group 3A",
-      "company": "ADAMA Agricultural Solutions Canada ( Silencer 120 EC – PCP#29052, Zivata – PCP#32427) Sharda Cropchem Limited ( Labamba – PCP#33576) Syngenta Canada ( Matador – PCP#24984)",
+      "company": "ADAMA Agricultural Solutions Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#29052",
         "PCP#32427",
@@ -20014,7 +20014,7 @@
       "discontinuedNote": "",
       "page": 781,
       "pdfPage": 782,
-      "excerpt": "Lambda-cyhalothrin (Insecticide) | Insecticide Group 3A | ADAMA Agricultural Solutions Canada ( Silencer 120 EC – PCP#29052, Zivata – PCP#32427) Sharda… | PCP#29052, PCP#32427, PCP#33576, PCP#24984 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Canola, Flax, Mustard, Field Peas, Lentils (+10 more) | Listed targets: 14 insects | Reference: 2026 SK Guide to Crop Protection (p. 781) & Health Canada PMRA label lookup."
+      "excerpt": "Lambda-cyhalothrin (Insecticide) | Insecticide Group 3A | ADAMA Agricultural Solutions Canada — see official PMRA label for registrants & rates. | PCP#29052, PCP#32427, PCP#33576, PCP#24984 | Registered crops: Wheat (Spring / Durum), Barley, Oats, Canola, Flax, Mustard, Field Peas, Lentils (+10 more) | Listed targets: 14 insects | Reference: 2026 SK Guide to Crop Protection (p. 781) & Health Canada PMRA label lookup."
     },
     {
       "name": "Malathion",
@@ -20255,7 +20255,7 @@
       "name": "Permethrin",
       "section": "Insecticide",
       "group": "Insecticide Group 3A",
-      "company": "FMC of Canada ( Pounce 384 EC – PCP#16688) UPL AgroSolutions Canada Inc. ( Perm-UP – PCP#28877) AMVAC ( Ambush 500 EC – PCP#14882) Interprovincial Cooperative Limited ( IPCO Syncro – PCP#33838)",
+      "company": "FMC of Canada — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#16688",
         "PCP#28877",
@@ -20307,7 +20307,7 @@
       "discontinuedNote": "",
       "page": 789,
       "pdfPage": 790,
-      "excerpt": "Permethrin (Insecticide) | Insecticide Group 3A | FMC of Canada ( Pounce 384 EC – PCP#16688) UPL AgroSolutions Canada Inc. ( Perm-UP – PCP#28877)… | PCP#16688, PCP#28877, PCP#14882, PCP#33838 | Registered crops: Canola, Flax, Field Peas, Lentils, Corn, Potatoes, Sunflowers, Spring Wheat (+4 more) | Listed targets: 6 insects | Reference: 2026 SK Guide to Crop Protection (p. 789) & Health Canada PMRA label lookup."
+      "excerpt": "Permethrin (Insecticide) | Insecticide Group 3A | FMC of Canada — see official PMRA label for registrants & rates. | PCP#16688, PCP#28877, PCP#14882, PCP#33838 | Registered crops: Canola, Flax, Field Peas, Lentils, Corn, Potatoes, Sunflowers, Spring Wheat (+4 more) | Listed targets: 6 insects | Reference: 2026 SK Guide to Crop Protection (p. 789) & Health Canada PMRA label lookup."
     },
     {
       "name": "Plutex",
@@ -20807,7 +20807,7 @@
       "name": "Thimet 20G",
       "section": "Insecticide",
       "group": "Insecticide Group 1B",
-      "company": "AMVAC Chemical Corporation (PCP#29000) This product is ONLY for retail sale to and use by individuals holding an appropriate provincial pesticide applicator certificate or license.",
+      "company": "AMVAC Chemical Corporation — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#29000"
       ],
@@ -20839,13 +20839,13 @@
       "discontinuedNote": "",
       "page": 803,
       "pdfPage": 804,
-      "excerpt": "Thimet 20G (Insecticide) | Insecticide Group 1B | AMVAC Chemical Corporation (PCP#29000) This product is ONLY for retail sale to and use by… | PCP#29000 | Registered crops: Potatoes | Listed targets: 1 insects | Reference: 2026 SK Guide to Crop Protection (p. 803) & Health Canada PMRA label lookup."
+      "excerpt": "Thimet 20G (Insecticide) | Insecticide Group 1B | AMVAC Chemical Corporation — see official PMRA label for registrants & rates. | PCP#29000 | Registered crops: Potatoes | Listed targets: 1 insects | Reference: 2026 SK Guide to Crop Protection (p. 803) & Health Canada PMRA label lookup."
     },
     {
       "name": "Vayego 200 SC",
       "section": "Insecticide",
       "group": "Insecticide Group 28",
-      "company": "Bayer (PCP#33711) This product is ONLY for retail sale to and use by individuals holding an appropriate provincial pesticide applicator certificate or license.",
+      "company": "Bayer — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#33711"
       ],
@@ -20886,7 +20886,7 @@
       "discontinuedNote": "",
       "page": 804,
       "pdfPage": 805,
-      "excerpt": "Vayego 200 SC (Insecticide) | Insecticide Group 28 | Bayer (PCP#33711) This product is ONLY for retail sale to and use by individuals holding an… | PCP#33711 | Registered crops: Soybeans, Corn, Potatoes | Listed targets: 7 insects | Reference: 2026 SK Guide to Crop Protection (p. 804) & Health Canada PMRA label lookup."
+      "excerpt": "Vayego 200 SC (Insecticide) | Insecticide Group 28 | Bayer — see official PMRA label for registrants & rates. | PCP#33711 | Registered crops: Soybeans, Corn, Potatoes | Listed targets: 7 insects | Reference: 2026 SK Guide to Crop Protection (p. 804) & Health Canada PMRA label lookup."
     },
     {
       "name": "Verimark",
@@ -20996,7 +20996,7 @@
       "name": "Phostoxin / Fumitoxin (Aluminum Phosphide)",
       "section": "Insecticide",
       "group": "Insecticide Group 24A - aluminum phosphide (Stored Grain Fumigant)",
-      "company": "Degesch America Inc. (Phostoxin round tablets – PCP#15736; Phostoxin pellets – PCP#15735; Fumitoxin tablets – PCP#19227; Fumitoxin Pellets – PCP#19226)",
+      "company": "Degesch America Inc. — see official PMRA label for registrants & rates.",
       "pcpNumbers": [
         "PCP#15736",
         "PCP#15735",
@@ -21046,7 +21046,7 @@
       "weatherNotes": "Follow wind, temperature, humidity, and rainfastness conditions listed on the official Health Canada PMRA label.",
       "sprayerCleaning": "Follow sprayer tank-cleanout procedures specified on the official Health Canada PMRA label.",
       "discontinuedNote": "",
-      "excerpt": "Phostoxin / Fumitoxin (Aluminum Phosphide) (Insecticide) | Insecticide Group 24A - aluminum phosphide (Stored Grain Fumigant) | Degesch America Inc. (Phostoxin round tablets – PCP#15736; Phostoxin pellets – PCP#15735; Fumitoxin… | PCP#15736, PCP#15735, PCP#19227, PCP#19226 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Rye, Triticale, Field Peas (+6 more) | Listed targets: 3 insects | Reference: 2026 SK Guide to Crop Protection (p. 750) & Health Canada PMRA label lookup."
+      "excerpt": "Phostoxin / Fumitoxin (Aluminum Phosphide) (Insecticide) | Insecticide Group 24A - aluminum phosphide (Stored Grain Fumigant) | Degesch America Inc. — see official PMRA label for registrants & rates. | PCP#15736, PCP#15735, PCP#19227, PCP#19226 | Registered crops: Spring Wheat, Durum Wheat, Winter Wheat, Barley, Oats, Rye, Triticale, Field Peas (+6 more) | Listed targets: 3 insects | Reference: 2026 SK Guide to Crop Protection (p. 750) & Health Canada PMRA label lookup."
     },
     {
       "name": "Diatomaceous Earth (Protect-It)",

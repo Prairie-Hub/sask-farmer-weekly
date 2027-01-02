@@ -4632,14 +4632,15 @@ table.data-table tbody tr:hover {
 }
 
 .sk-live-radar-map .leaflet-control-attribution {
-  font-size: 9px !important;
-  padding: 1px 5px !important;
-  background: rgba(15, 23, 42, 0.68) !important;
-  color: #CBD5E1 !important;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  background: rgba(10, 18, 28, 0.88) !important;
+  color: #E2E8F0 !important;
 }
 
 .sk-live-radar-map .leaflet-control-attribution a {
-  color: #E2E8F0 !important;
+  color: #F8FAFC !important;
+  text-decoration: underline;
 }
 
 .radar-hud-top {
@@ -4649,9 +4650,10 @@ table.data-table tbody tr:hover {
   right: 8px;
   z-index: 500;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 5px;
   pointer-events: none;
 }
 
@@ -4660,18 +4662,18 @@ table.data-table tbody tr:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 8px;
+  padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(10, 18, 28, 0.94);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  color: #F8FAFC;
-  font-size: 0.7rem;
+  color: #FFFFFF;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.01em;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  max-width: calc(100% - 116px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  max-width: 100%;
   min-width: 0;
 }
 
@@ -4691,8 +4693,8 @@ table.data-table tbody tr:hover {
 }
 
 .radar-hud-pill.is-future {
-  border-color: rgba(56, 189, 248, 0.52);
-  background: rgba(12, 34, 58, 0.9);
+  border-color: rgba(56, 189, 248, 0.56);
+  background: rgba(10, 28, 48, 0.95);
 }
 
 .radar-hud-pill.is-future .radar-hud-dot {
@@ -4704,12 +4706,12 @@ table.data-table tbody tr:hover {
 }
 
 .radar-hd-tag {
-  font-size: 0.59rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  padding: 1px 4px;
+  padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(240, 85, 20, 0.94);
+  background: rgba(240, 85, 20, 0.96);
   color: #FFFFFF;
   flex: 0 0 auto;
 }
@@ -4728,15 +4730,15 @@ table.data-table tbody tr:hover {
 
 .radar-tool-btn {
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(10, 18, 28, 0.92);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  color: #F8FAFC;
+  color: #FFFFFF;
   font-family: var(--font-sans);
-  font-size: 0.67rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 3px 6px;
+  padding: 4px 7px;
   border-radius: 6px;
   cursor: pointer;
   line-height: 1.1;
@@ -4745,27 +4747,27 @@ table.data-table tbody tr:hover {
 }
 
 .radar-tool-btn:hover {
-  background: rgba(30, 41, 59, 0.96);
-  border-color: rgba(255, 255, 255, 0.36);
+  background: rgba(22, 34, 49, 0.98);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .radar-hud-legend {
   position: absolute;
   left: 8px;
-  bottom: 22px;
+  bottom: 42px;
   z-index: 500;
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 7px;
-  padding: 3px 7px;
+  padding: 4px 8px;
   border-radius: 7px;
-  background: rgba(15, 23, 42, 0.84);
+  background: rgba(10, 18, 28, 0.93);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #E2E8F0;
-  font-size: 0.63rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #F8FAFC;
+  font-size: 0.69rem;
   font-weight: 600;
   pointer-events: none;
 }
@@ -4796,26 +4798,33 @@ table.data-table tbody tr:hover {
 }
 
 .radar-leg-src {
-  color: #94A3B8;
-  font-size: 0.6rem;
-  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  color: #CBD5E1;
+  font-size: 0.66rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
   padding-left: 6px;
 }
 
 .radar-city-dot {
-  background: transparent;
-  border: 0;
-  color: #F8FAFC;
+  width: max-content !important;
+  height: auto !important;
+  background: rgba(10, 18, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 999px;
+  padding: 2px 7px;
+  color: #FFFFFF;
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
+  line-height: 1.15;
   white-space: nowrap;
-  text-shadow: 0 1px 3px rgba(2, 6, 23, 0.95), 0 0 4px rgba(2, 6, 23, 0.9);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
 .sk-radar-stage.is-light-basemap .radar-city-dot {
-  color: #16221B;
-  text-shadow: 0 0 3px #FFFFFF, 0 0 5px #FFFFFF;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 29, 21, 0.24);
+  color: #0F1D15;
+  box-shadow: 0 1px 4px rgba(15, 29, 21, 0.22);
 }
 
 /* Integrated AccuWeather / Weather Network Timeline Dock */
@@ -13091,4 +13100,212 @@ body[data-active-page="inputs"] .bai-global-peek-edge-tab.is-open {
   outline: 3px solid #F59E0B;
   outline-offset: 2px;
 }
+
+/* Dashboard Satellite / Map Toggle (top-left pill cluster) */
+.sk-map-top-controls {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 32px);
+}
+
+.sk-map-top-controls .sk-map-live-badge {
+  position: static;
+  top: auto;
+  left: auto;
+}
+
+.sk-map-layer-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(15, 22, 18, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.sk-map-layer-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(232, 240, 234, 0.82);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sk-map-layer-btn:hover {
+  color: #FFFFFF;
+}
+
+.sk-map-layer-btn.is-active {
+  background: #22C55E;
+  color: #0B1911;
+}
+
+@media (max-width: 899px) {
+  .sk-map-top-controls {
+    top: 10px;
+    left: 10px;
+    gap: 6px;
+  }
+  .sk-map-layer-btn {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+}
+
+/* Collapsible OCR Gemini Privacy Notice Micro-Bar */
+.bt-ocr-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(20, 61, 40, 0.22));
+  background: var(--surface-alt, rgba(20, 61, 40, 0.06));
+  color: var(--muted, #4A5A50);
+  font-family: Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bt-ocr-info-btn:hover,
+.bt-ocr-info-btn:focus-visible {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: #16A34A;
+  color: var(--pine, #143D28);
+  outline: none;
+}
+
+.bt-ocr-privacy-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -2px 0 8px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(22, 163, 74, 0.28);
+  background: rgba(20, 61, 40, 0.07);
+  color: var(--ink, #1D2922);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.bt-ocr-privacy-notice.hidden {
+  display: none !important;
+}
+
+[data-theme="dark"] .bt-ocr-info-btn {
+  border-color: rgba(134, 239, 172, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #C8E6D4;
+}
+
+[data-theme="dark"] .bt-ocr-info-btn:hover,
+[data-theme="dark"] .bt-ocr-info-btn:focus-visible {
+  background: rgba(34, 197, 94, 0.2);
+  border-color: #4ADE80;
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .bt-ocr-privacy-notice {
+  border-color: rgba(74, 222, 128, 0.34);
+  background: rgba(20, 44, 31, 0.88);
+  color: #E8F3EC;
+}
+
+.bt-ocr-privacy-dismiss {
+  flex-shrink: 0;
+  appearance: none;
+  border: 1px solid rgba(22, 163, 74, 0.38);
+  background: transparent;
+  color: var(--pine, #143D28);
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.bt-ocr-privacy-dismiss:hover {
+  background: rgba(22, 163, 74, 0.14);
+}
+
+[data-theme="dark"] .bt-ocr-privacy-dismiss {
+  border-color: rgba(134, 239, 172, 0.4);
+  color: #86EFAC;
+}
+
+[data-theme="dark"] .bt-ocr-privacy-dismiss:hover {
+  background: rgba(74, 222, 128, 0.18);
+}
+
+/* Improved contrast & multi-line wrapping for live cursor & pin tooltips */
+.sk-map-tooltip,
+.sk-pin-popup-tooltip {
+  min-width: 190px;
+  max-width: 260px;
+  white-space: normal;
+}
+
+.sk-tooltip-coords {
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #86EFAC;
+  letter-spacing: 0.01em;
+}
+
+.sk-tooltip-town {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-top: 2px;
+}
+
+.sk-tooltip-rm {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #FDE68A;
+  margin-top: 1px;
+}
+
+.sk-tooltip-zone {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #C8E6D4;
+  margin-top: 2px;
+}
+
+.sk-tooltip-hint {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.68);
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+}
+
 

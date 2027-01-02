@@ -141,6 +141,9 @@ function buildSoilTestProposal(extracted) {
     patch.residualNLbAc = Math.max(0, Math.min(250, Math.round(extracted.nLbAc)));
     parts.push(`Residual N: ${patch.residualNLbAc} lb/ac`);
   }
+  const depthStr = String(extracted.sampleDepth || '').trim();
+  const isPTopsoilDepth = !depthStr || /\b0\s*[-–]\s*(?:6\s*(?:\\?"|in(?:ch(?:es)?)?)|15\s*cm)(?=\s|$|[,;.)])/i.test(depthStr);
+  const isSFullDepth = !depthStr || /\b0\s*[-–]\s*(?:24\s*(?:\\?"|in(?:ch(?:es)?)?)|60\s*cm)(?=\s|$|[,;.)])/i.test(depthStr);
   let phosphorusMethodWarning = null;
   if (extracted.pPpm != null) {
     const pMethStr = String(extracted.pMethod || '').trim();
@@ -148,27 +151,44 @@ function buildSoilTestProposal(extracted) {
       patch.phosphorusLevel = 'verify_non_olsen';
       phosphorusMethodWarning = `Non-Olsen P extraction method detected (${pMethStr}) — confirm low/medium/high rating directly on your lab sheet with a licensed SK P.Ag.`;
       parts.push(`P: ${extracted.pPpm} ppm (${pMethStr} — verify rating on lab sheet)`);
+    } else if (!pMethStr) {
+      patch.phosphorusLevel = 'verify_method';
+      phosphorusMethodWarning = 'Phosphorus extraction method not detected on lab sheet — confirm Olsen-P vs. Bray/Mehlich/Kelowna before using low/medium/high ratings.';
+      parts.push(`P: ${extracted.pPpm} ppm (method not detected — verify Olsen-P)`);
+    } else if (!isPTopsoilDepth) {
+      patch.phosphorusLevel = 'verify_depth';
+      phosphorusMethodWarning = `Phosphorus sample depth (${depthStr}) is not a standard 0–6" / 0–15 cm topsoil sample — verify low/medium/high rating with a licensed SK P.Ag.`;
+      parts.push(`P: ${extracted.pPpm} ppm (depth ${depthStr} — verify rating)`);
     } else {
       patch.phosphorusLevel = extracted.pPpm < 10 ? 'low' : (extracted.pPpm < 20 ? 'medium' : 'high');
       parts.push(`P: ${extracted.pPpm} ppm (${patch.phosphorusLevel})`);
     }
   }
+  let sulphurDepthWarning = null;
   if (extracted.sLbAc != null) {
-    patch.sulphurLevel = extracted.sLbAc < 15 ? 'low' : (extracted.sLbAc < 30 ? 'medium' : 'high');
-    parts.push(`S: ${extracted.sLbAc} lb/ac (${patch.sulphurLevel})`);
+    if (!isSFullDepth) {
+      patch.sulphurLevel = 'verify_depth';
+      sulphurDepthWarning = `Sulphur sample depth (${depthStr}) is not a standard 0–24" / 0–60 cm profile sample — verify low/medium/high SO4-S rating with a licensed SK P.Ag.`;
+      parts.push(`S: ${extracted.sLbAc} lb/ac (depth ${depthStr} — verify rating)`);
+    } else {
+      patch.sulphurLevel = extracted.sLbAc < 15 ? 'low' : (extracted.sLbAc < 30 ? 'medium' : 'high');
+      parts.push(`S: ${extracted.sLbAc} lb/ac (${patch.sulphurLevel})`);
+    }
   }
   if (extracted.ph != null) parts.push(`pH: ${extracted.ph}`);
   if (extracted.omPct != null) parts.push(`OM: ${extracted.omPct}%`);
   if (extracted.pMethod) parts.push(`P method: ${extracted.pMethod}`);
   if (extracted.sampleDepth) parts.push(`Depth: ${extracted.sampleDepth}`);
-  const methodNote = phosphorusMethodWarning
-    ? `${phosphorusMethodWarning} Standard low/medium/high ratings assume 0–6" Olsen-P and 0–24" SO4-S.`
+  const warningParts = [phosphorusMethodWarning, sulphurDepthWarning].filter(Boolean);
+  const methodNote = warningParts.length
+    ? `${warningParts.join(' ')} Standard low/medium/high ratings assume 0–6" Olsen-P and 0–24" SO4-S.`
     : 'Note: low/medium/high P and S classifications assume 0–6" Olsen-P and 0–24" SO4-S. Verify extraction method and sampling depth on the lab report with a licensed SK P.Ag.';
   return {
     target: 'soilTest',
     consentRequired: true,
     methodNote,
     ...(phosphorusMethodWarning ? { phosphorusMethodWarning } : {}),
+    ...(sulphurDepthWarning ? { sulphurDepthWarning } : {}),
     summary: parts.length
       ? `Update Soil Test Profile (Review & Confirm) — ${parts.join(' · ')}`
       : 'No numeric soil test fields detected to propose for profile update.',
@@ -260,7 +280,7 @@ function parseSoilTestText(text) {
   const omM = src.match(/\b(?:organic\s*matter|o\.?m\.?)\s*[:=\-]?\s*(\d+(?:\.\d+)?)\s*%?/i);
   const ecM = src.match(/\b(?:salinity|e\.?c\.?|soluble\s*salts?)\s*[:=\-]?\s*(\d+(?:\.\d+)?)\s*(?:ms\/cm|ds\/m)?/i);
   const pMethodM = src.match(/\b(Olsen|Bray(?:-1|-2)?|Mehlich-?3|Kelowna)\b/i);
-  const depthM = src.match(/\b((?:0|6|15)\s*[-–]\s*(?:6|12|15|24|30|60)\s*(?:\\?"|in(?:ch(?:es)?)?|cm))\b/i);
+  const depthM = src.match(/\b((?:0|6|15)\s*[-–]\s*(?:6|12|15|24|30|60)\s*(?:\\?"|in(?:ch(?:es)?)?|cm))(?=\s|$|[,;.)])/i);
 
   return {
     lab: labM ? cleanStr(labM[0], 80) : null,
@@ -457,6 +477,25 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Forbidden: cross-origin OCR extraction requests are not allowed.' }, 403);
   }
 
+  // 2. Route-level verified session check (no guest fallback when SUBSCRIBERS_KV is bound)
+  let hasVerifiedSession = false;
+  try {
+    if (
+      globalThis.BalerSession &&
+      typeof globalThis.BalerSession.extractSessionToken === 'function' &&
+      typeof globalThis.BalerSession.verifySessionToken === 'function'
+    ) {
+      const tok = globalThis.BalerSession.extractSessionToken(request);
+      if (tok) {
+        const verified = await globalThis.BalerSession.verifySessionToken(tok, env);
+        hasVerifiedSession = Boolean(verified && verified.ok && verified.email);
+      }
+    }
+  } catch (_) { /* non-fatal */ }
+  if (env && env.SUBSCRIBERS_KV && !hasVerifiedSession) {
+    return jsonResponse({ ok: false, authRequired: true, error: 'Please sign in to scan documents.' }, 401);
+  }
+
   let body;
   try {
     body = await request.json();
@@ -480,23 +519,7 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Unsupported file MIME type or file exceeds size limit.' }, 400);
   }
 
-  // 2. Per-IP daily rate limit (30/day authenticated, 10/day unauthenticated; never writes OCR content to KV!)
-  let hasVerifiedSession = false;
-  try {
-    if (
-      globalThis.BalerSession &&
-      typeof globalThis.BalerSession.extractSessionToken === 'function' &&
-      typeof globalThis.BalerSession.verifySessionToken === 'function'
-    ) {
-      const tok = globalThis.BalerSession.extractSessionToken(request);
-      if (tok) {
-        const verified = await globalThis.BalerSession.verifySessionToken(tok, env);
-        hasVerifiedSession = Boolean(verified && verified.ok && verified.email);
-      }
-    }
-  } catch (_) { /* non-fatal */ }
-  const effectiveDailyLimit = hasVerifiedSession ? DAILY_IP_LIMIT : 10;
-
+  // 3. Per-IP daily rate limit (30/day authenticated; never writes OCR content to KV!)
   if (env && env.SUBSCRIBERS_KV) {
     const clientIp = (globalThis.BalerSession && typeof globalThis.BalerSession.getClientIp === 'function')
       ? globalThis.BalerSession.getClientIp(request)
@@ -505,12 +528,10 @@ export async function onRequestPost(context) {
       const day = new Date().toISOString().slice(0, 10);
       const rlKey = `ratelimit:ocr_ip:${clientIp}:${day}`;
       const count = Number(await env.SUBSCRIBERS_KV.get(rlKey)) || 0;
-      if (count >= effectiveDailyLimit) {
+      if (count >= DAILY_IP_LIMIT) {
         return jsonResponse({
           ok: false,
-          error: hasVerifiedSession
-            ? 'Daily OCR extraction limit (30/day) reached. Please try again tomorrow.'
-            : 'Daily guest OCR limit (10/day) reached. Sign in for higher quota or try again tomorrow.',
+          error: 'Daily OCR extraction limit (30/day) reached. Please try again tomorrow.',
         }, 429);
       }
       try {

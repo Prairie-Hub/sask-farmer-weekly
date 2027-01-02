@@ -3006,6 +3006,182 @@ console.log(JSON.stringify({
         self.assertTrue(data["authLoginRedir"]["loc"].endswith("/"))
 
 
+class TestP0CaslCompliance(unittest.TestCase):
+    """Verify P0 #1 (CASL express consent & audit trail) and P0 #2 (mailing address, RFC 8058, no Reply STOP)."""
+
+    def test_casl_checkboxes_unchecked_and_no_hardcoded_consent_true(self) -> None:
+        import re
+        html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+        login_html = (SITE_DIR / "login.html").read_text(encoding="utf-8")
+        app_js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+        for cid in ("sub-consent", "sub-price-alerts", "sub-agro-alerts", "modal-consent", "mkt-alert-consent"):
+            m = re.search(rf'<input[^>]*id="{cid}"[^>]*>', html)
+            self.assertIsNotNone(m, f"Missing checkbox #{cid}")
+            self.assertNotIn("checked", m.group(0).lower(), f"#{cid} must NOT be pre-checked")
+        for cid in ("gate-newsletter-optin", "setup-newsletter-optin"):
+            m = re.search(rf'<input[^>]*id="{cid}"[^>]*>', login_html)
+            self.assertIsNotNone(m, f"Missing checkbox #{cid}")
+            self.assertNotIn("checked", m.group(0).lower(), f"#{cid} must NOT be pre-checked")
+        self.assertNotIn("updateOnly: true, consent: true", app_js)
+        self.assertNotIn("newsletterOptIn: false,", login_html)
+        self.assertIn("consentTextVersion", app_js)
+
+    def test_casl_email_sms_helpers_and_no_reply_stop(self) -> None:
+        import casl_config
+        import send_weekly_emails as swe
+        import check_price_alerts as cpa
+        import check_agro_alerts as caa
+
+        # No broken "Reply STOP" anywhere in alert scripts
+        for p in ("scripts/check_price_alerts.py", "scripts/check_agro_alerts.py"):
+            src = (SITE_DIR / p).read_text(encoding="utf-8")
+            self.assertNotIn("Reply STOP", src)
+
+        url = casl_config.build_unsubscribe_url("farmer@test.ca", "tok123", scope="price_alerts", compact=True)
+        self.assertIn("/api/unsubscribe?e=", url)
+        self.assertIn("&s=p", url)
+        sms = casl_config.build_sms_casl_message("A" * 200, url, max_len=160)
+        self.assertIn(url, sms)
+        self.assertNotIn("Reply STOP", sms)
+
+        hdrs = casl_config.build_rfc8058_headers("https://balertwine.ca/api/unsubscribe?email=a%40b.ca&token=xyz")
+        self.assertEqual(hdrs.get("List-Unsubscribe-Post"), "List-Unsubscribe=One-Click")
+
+        subs = [
+            {"email": "a@example.com", "status": "active", "newsletterOptIn": True},
+            {"email": "b@example.com", "status": "active", "newsletterOptIn": False},
+            {"email": "c@example.com", "status": "account_only", "newsletterOptIn": False},
+            {"email": "d@example.com", "status": "unsubscribed", "newsletterOptIn": True},
+        ]
+        cust, _ = swe.partition_recipients(subs, [])
+        self.assertEqual(cust, ["a@example.com"])
+
+        ed = json.loads((SITE_DIR / "data" / "editions.json").read_text(encoding="utf-8"))[0]
+        sc = json.loads((SITE_DIR / "data" / "history" / "statcan_5yr_prices.json").read_text(encoding="utf-8"))
+        _, html = swe.build_customer_email(ed, sc, recipient_email="a@example.com", unsubscribe_token="tok999")
+        self.assertIn("Unsubscribe in one click", html)
+        self.assertIn("tok999", html)
+        self.assertIn("Mailing Address", html)
+
+    def test_subscribe_auth_bypass_blocked_and_rfc8058_unsubscribe(self) -> None:
+        worker_code = deploy_cloudflare._build_worker_js()
+        js_script = r"""
+import { pathToFileURL } from 'node:url';
+const [workerPath] = process.argv.slice(2);
+const mod = await import(pathToFileURL(workerPath).href);
+const worker = mod.default || mod;
+const kv = new Map();
+const env = {
+  SESSION_SECRET: 'casl-test-secret-2027',
+  SUBSCRIBERS_KV: {
+    async get(k) { return kv.has(k) ? kv.get(k) : null; },
+    async put(k, v) { kv.set(k, String(v)); },
+    async delete(k) { kv.delete(k); },
+    async list({ prefix = '' } = {}) {
+      const keys = Array.from(kv.keys()).filter((k) => k.startsWith(prefix)).map((name) => ({ name }));
+      return { keys, list_complete: true };
+    },
+  },
+  ASSETS: { async fetch() { return new Response('Not found', { status: 404 }); } },
+};
+async function hit(p, opts = {}) {
+  const res = await worker.fetch(new Request('https://balertwine.ca' + p, opts), env, { waitUntil() {} });
+  return { status: res.status, text: await res.text(), cookie: res.headers.get('set-cookie') || '' };
+}
+// 1. Passwordless authMethod omitted / 'gmail' MUST be rejected with 400
+const bypass = await hit('/api/subscribe', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'attacker@evil.ca' }),
+});
+// 2. Valid signup with strict consent=false -> account_only
+const okSignup = await hit('/api/subscribe', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'legit@sask.ca', password: 'strongpassword99', authMethod: 'account', newsletterOptIn: false }),
+});
+// 3. Unauthenticated overwrite of account_only record MUST be 409
+const takeover = await hit('/api/subscribe', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'legit@sask.ca', password: 'otherpassword99', authMethod: 'account' }),
+});
+// 4. RFC 8058 One-Click POST unsubscribe clears newsletterOptIn
+const rec = JSON.parse(await env.SUBSCRIBERS_KV.get('sub:legit@sask.ca'));
+rec.status = 'active'; rec.newsletterOptIn = true; rec.unsubscribeToken = 'unsubtok42';
+await env.SUBSCRIBERS_KV.put('sub:legit@sask.ca', JSON.stringify(rec));
+const rfc8058 = await hit('/api/unsubscribe?email=legit%40sask.ca&token=unsubtok42', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  body: 'List-Unsubscribe=One-Click',
+});
+const afterRec = JSON.parse(await env.SUBSCRIBERS_KV.get('sub:legit@sask.ca'));
+console.log(JSON.stringify({
+  bypassStatus: bypass.status,
+  bypassCookie: bypass.cookie,
+  okStatus: okSignup.status,
+  takeoverStatus: takeover.status,
+  rfcStatus: rfc8058.status,
+  afterStatus: afterRec.status,
+  afterNl: afterRec.newsletterOptIn,
+}));
+"""
+        with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as wf, \
+             tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as sf:
+            wf.write(worker_code)
+            sf.write(js_script)
+            w_path, s_path = wf.name, sf.name
+        try:
+            proc = subprocess.run(["node", s_path, w_path], capture_output=True, text=True, check=True)
+            data = json.loads(proc.stdout.strip())
+        finally:
+            Path(w_path).unlink(missing_ok=True)
+            Path(s_path).unlink(missing_ok=True)
+        self.assertEqual(data["bypassStatus"], 400)
+        self.assertEqual(data["bypassCookie"], "")
+        self.assertEqual(data["okStatus"], 200)
+        self.assertEqual(data["takeoverStatus"], 409)
+        self.assertEqual(data["rfcStatus"], 200)
+        self.assertEqual(data["afterStatus"], "unsubscribed")
+        self.assertFalse(data["afterNl"])
+
+
+class TestP1P3RemediationRegression(unittest.TestCase):
+    """Regression checks for key P1–P3 remediation fixes, open-gov satellite map, and decluttered OCR notice."""
+
+    def test_crop_protection_catalogs_free_of_leaked_rates_and_long_company(self) -> None:
+        for fname in ("sk_crop_protection_catalog.json", "sk_extended_crop_protection.json"):
+            data = json.loads((SITE_DIR / "data" / fname).read_text(encoding="utf-8"))
+            for p in data.get("products") or []:
+                self.assertLessEqual(len(str(p.get("company") or "")), 120, f"{fname} long company: {p.get('name')}")
+                blob = json.dumps(p)
+                self.assertNotIn("190 to 380 L/acre", blob)
+                self.assertNotIn("2.2 kg/acre", blob)
+
+    def test_equipment_npv_defaults_to_half_year_and_nasa_satellite_map(self) -> None:
+        npv_js = (SITE_DIR / "assets" / "js" / "equipment_npv.js").read_text(encoding="utf-8")
+        self.assertNotIn("ccaFirstYearRule: 'aiip_rii'", npv_js)
+        self.assertIn("ccaFirstYearRule: 'half_year'", npv_js)
+
+        app_js = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+        self.assertIn("gibs.earthdata.nasa.gov", app_js)
+        self.assertIn("basemap.nationalmap.gov", app_js)
+        self.assertIn("findNearestSkTownRm", app_js)
+        self.assertNotIn("server.arcgisonline.com", app_js)
+
+        html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="bt-ocr-privacy-info-btn"', html)
+        self.assertIn('id="bt-ocr-privacy-notice"', html)
+        self.assertIn('id="sub-export-data-btn"', html)
+        self.assertIn('id="sub-delete-account-btn"', html)
+        self.assertNotIn("[Insert Registered Business Name", (SITE_DIR / "terms" / "index.html").read_text(encoding="utf-8"))
+
+        login_html = (SITE_DIR / "login.html").read_text(encoding="utf-8")
+        self.assertIn('class="skip-link"', login_html)
+        self.assertNotIn("100% Free Producer Access", login_html)
+        self.assertNotIn("__btPreviewGoogleSetup", login_html)
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
     runner = unittest.TextTestRunner(verbosity=2)

@@ -53,7 +53,7 @@ const SEEDED_OBSERVATIONS = [
     priceCad: dtnCadTonne(634),
     unit: 'CAD/tonne',
     currency: 'CAD',
-    location: 'Saskatchewan Baseline',
+    location: 'U.S. DTN Retail (FX Est.)',
     quoteDate: '2026-12-25',
     retrievedAt: '2026-12-31',
     freshnessStatus: 'ESTIMATED',
@@ -71,7 +71,7 @@ const SEEDED_OBSERVATIONS = [
     priceCad: dtnCadTonne(1003),
     unit: 'CAD/tonne',
     currency: 'CAD',
-    location: 'Saskatchewan Baseline',
+    location: 'U.S. DTN Retail (FX Est.)',
     quoteDate: '2026-12-25',
     retrievedAt: '2026-12-31',
     freshnessStatus: 'ESTIMATED',
@@ -89,7 +89,7 @@ const SEEDED_OBSERVATIONS = [
     priceCad: dtnCadTonne(1003),
     unit: 'CAD/tonne',
     currency: 'CAD',
-    location: 'Saskatchewan Baseline',
+    location: 'U.S. DTN Retail (FX Est.)',
     quoteDate: '2026-12-25',
     retrievedAt: '2026-12-31',
     freshnessStatus: 'ESTIMATED',
@@ -107,7 +107,7 @@ const SEEDED_OBSERVATIONS = [
     priceCad: dtnCadTonne(937),
     unit: 'CAD/tonne',
     currency: 'CAD',
-    location: 'Saskatchewan Baseline',
+    location: 'U.S. DTN Retail (FX Est.)',
     quoteDate: '2026-12-25',
     retrievedAt: '2026-12-31',
     freshnessStatus: 'ESTIMATED',
@@ -125,7 +125,7 @@ const SEEDED_OBSERVATIONS = [
     priceCad: dtnCadTonne(507),
     unit: 'CAD/tonne',
     currency: 'CAD',
-    location: 'Saskatchewan Baseline',
+    location: 'U.S. DTN Retail (FX Est.)',
     quoteDate: '2026-12-25',
     retrievedAt: '2026-12-31',
     freshnessStatus: 'ESTIMATED',
@@ -143,7 +143,7 @@ const SEEDED_OBSERVATIONS = [
     priceCad: dtnCadTonne(429),
     unit: 'CAD/tonne',
     currency: 'CAD',
-    location: 'Saskatchewan Baseline',
+    location: 'U.S. DTN Retail (FX Est.)',
     quoteDate: '2026-12-25',
     retrievedAt: '2026-12-31',
     freshnessStatus: 'ESTIMATED',
@@ -351,7 +351,7 @@ function computeFairPriceGauge({ category, productName, priceCad, unit }, fxAdju
   const absPct = Math.abs(deltaPct).toFixed(1);
   const absDelta = Math.abs(deltaCad).toFixed(benchmarkCad < 20 ? 2 : 0);
   const unitLabel = cleanStr(unit || seededMatch.unit || 'CAD', 32);
-  const refPhrase = seededMatch.verificationTier === 'estimated_index'
+  const refPhrase = (seededMatch.verificationTier === 'estimated_index' && seededMatch.category === 'fertilizer')
     ? `estimated FX-converted U.S. DTN retail reference of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}; excludes local SK freight, rebates & terms — not a verified SK dealer price index)`
     : `estimated SK reference of $${benchmarkCad.toFixed(benchmarkCad < 20 ? 2 : 0)} (${seededMatch.productName}; indicative only — excludes local freight, rebates & terms)`;
   const summaryText = verdict === 'below_benchmark'
@@ -460,6 +460,9 @@ export async function onRequestPost(context) {
   const quoteDate = cleanStr(body.quoteDate || new Date().toISOString().slice(0, 10), 20);
   const supplierName = cleanStr(body.supplierName || 'Local SK Retailer', 100);
 
+  if (body.attestation === false || (body.source === 'modal' && body.attestation !== true)) {
+    return jsonResponse({ ok: false, error: 'Please confirm your quote is a good-faith recent quote before submitting.' }, 400);
+  }
   if (!VALID_CATEGORIES.has(category)) {
     return jsonResponse({ ok: false, error: 'Invalid input category.' }, 400);
   }

@@ -13,7 +13,9 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
+import urllib.robotparser
 
 SITE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_EDITIONS = SITE_DIR / "data" / "editions.json"
@@ -36,10 +38,7 @@ CROP_BUDGET_BOUNDS = {
     "barley": (2.5, 12.0),
 }
 
-USER_AGENT = (
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-)
+USER_AGENT = "BalerTwine-MarketVerifier/1.0 (+https://balertwine.ca/)"
 
 
 def _is_https_url(val: object) -> bool:
@@ -86,6 +85,19 @@ def fetch_sls_market_report(timeout: int = 15) -> dict:
     """Fetch and parse Saskatoon Livestock Sales public GravityView market report."""
     url = "https://www.saskatoonlivestocksales.com/market-report/"
     try:
+        parsed = urllib.parse.urlparse(url)
+        robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
+        rp = urllib.robotparser.RobotFileParser()
+        try:
+            r_req = urllib.request.Request(robots_url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(r_req, timeout=min(timeout, 8)) as r_resp:
+                r_body = r_resp.read(65536).decode("utf-8", errors="ignore")
+                rp.parse(r_body.splitlines())
+        except Exception as r_exc:
+            return {"ok": False, "url": url, "error": f"Fail-closed: unable to verify robots.txt ({r_exc})"}
+        if not rp.can_fetch(USER_AGENT, url):
+            return {"ok": False, "url": url, "error": f"Fail-closed: disallowed by robots.txt for {USER_AGENT}"}
+
         req = urllib.request.Request(
             url,
             headers={

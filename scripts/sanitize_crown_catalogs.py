@@ -21,19 +21,34 @@ DATA = ROOT / "data"
 RATE_RE = re.compile(
     r"\b\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*"
     r"(?:mL|ml|L|g|kg|grams?|fl\.?\s*oz|oz|lbs?|pounds?|pt|pints?|qt|quarts?|gal(?:lons?)?)"
-    r"\s*(?:(?:a\.?[ei]\.?|active|product|formulated)\s+)?"
-    r"(?:per\s+(?:acre|ac|ha|hectare|100\s*L|1000\s*L|100\s*kg|bushel|bu|tonne|t|seed)|/(?:ac|acre|ha|100\s*L|1000\s*L|100\s*kg|bu|t))\b",
+    r"\s*(?:(?:a\.?[ei]\.?|active|product|formulated)\s*)?"
+    r"(?:per\s*(?:acre|ac|ha|hectare|100\s*L|1000\s*L|100\s*kg|bushel|bu|tonne|t|seed)|"
+    r"\s*/\s*(?:ac|acre|ha|100\s*L|1000\s*L|100\s*kg|bu|t))\b"
+    r"|\b\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*(?:acres?\s*/\s*jug|ac\s*/\s*case|gpa)\b",
     re.IGNORECASE,
 )
 PCT_VV_RE = re.compile(r"\b\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*%\s*(?:v/v|w/v|w/w)\b", re.IGNORECASE)
 HEADER_RATE_RE = re.compile(
-    r"(?:Maximum\s+Safe\s+Rate|Application\s+Rate|Use\s+Rate|Rate)\s*\([^)]*(?:per\s+acre|/ac|/ha|g\s*a\.?[ei]\.?)[^)]*\)",
+    r"(?:Maximum\s+Safe\s+Rate|Application\s+Rate|Use\s+Rate|Rate)(?:\s+[A-Za-z][A-Za-z0-9\s/-]{0,20})?\s*"
+    r"\([^)]*(?:per\s+acre|/ac|/ha|g\s*a\.?[ei]\.?)[^)]*\)(?:\s+\d+(?:\.\d+)?)?",
     re.IGNORECASE,
 )
+PRODUCT_RATE_ROW_RE = re.compile(
+    r"\brate\s+\d+(?:\.\d+)?\s*(?:mL|ml|L|g|kg|oz|fl\.?\s*oz|lbs?)(?:\s*(?:up\s+to|to|–|-)\s*\d+(?:\.\d+)?\s*(?:mL|ml|L|g|kg|oz|fl\.?\s*oz|lbs?))*",
+    re.IGNORECASE,
+)
+COMPANY_PROSE_RE = re.compile(
+    r"formulations,\s*crops|crops,\s*(?:diseases|insects|rates)|rates\s+and\s+timing|"
+    r"apply\s+(?:at|prior|before|early|late)|early\s+blight|tuber\s+blight|per\s+acre|\b(?:kg|g|mL|ml|L)\s*/\s*(?:ac|acre|ha)|"
+    r"\b(?:acres?\s*/\s*jug|ac\s*/\s*case|gpa)\b",
+    re.IGNORECASE,
+)
+FALLBACK_COMPANY_MSG = "See official Health Canada PMRA label for registrant & rate details."
 
 
 def redact_rates(text: str) -> str:
     s = str(text or "")
+    s = PRODUCT_RATE_ROW_RE.sub("[see PMRA label]", s)
     s = RATE_RE.sub("[see PMRA label]", s)
     s = PCT_VV_RE.sub("[see PMRA label]", s)
     s = HEADER_RATE_RE.sub("Rate [see PMRA label]", s)
@@ -50,11 +65,38 @@ def clean_short(text: str, max_len: int = 160) -> str:
     return f"{cut}…"
 
 
+def sanitize_company(company: str) -> str:
+    raw = re.sub(r"\s+", " ", str(company or "")).strip()
+    if not raw:
+        return ""
+    if len(raw) <= 120 and not COMPANY_PROSE_RE.search(raw) and not RATE_RE.search(raw):
+        return redact_rates(raw)
+    # Try cutting cleanly before a prose/table heading if present
+    cut = re.split(
+        r"\b(?:Formulations,\s*Crops|Crops,\s*(?:Diseases|Insects|Rates)|Rates\s+and\s+Timing|Application\s+Information)\b",
+        raw,
+        maxsplit=1,
+        flags=re.I,
+    )[0].strip(" ,;:-")
+    if cut and len(cut) <= 120 and not COMPANY_PROSE_RE.search(cut) and not RATE_RE.search(cut):
+        return redact_rates(cut)
+    # Otherwise extract a clean leading registrant prefix (up to first parenthetical list) if short and clean
+    m = re.match(r"^([A-Za-z0-9&.,'\-\s/]+?)(?:\s*\(|;|\s{2,}|$)", cut or raw)
+    if m:
+        lead = m.group(1).strip(" ,;:-")
+        if 3 <= len(lead) <= 80 and not COMPANY_PROSE_RE.search(lead) and not RATE_RE.search(lead):
+            if "multiple registrants" in raw.lower():
+                return f"{lead} (see official PMRA label for full registrant list)"[:120]
+            return f"{lead} — see official PMRA label for registrants & rates."[:120]
+    return FALLBACK_COMPANY_MSG
+
+
 def sanitize_product(p: dict) -> dict:
     name = str(p.get("name") or "Product").strip()
     section = str(p.get("section") or "Crop Protection").strip()
     group = str(p.get("group") or "").strip()
-    company = str(p.get("company") or "").strip()
+    company = sanitize_company(str(p.get("company") or ""))
+    p["company"] = company
     page = p.get("page")
     page_ref = f"2026 SK Guide to Crop Protection (p. {page})" if page else "2026 SK Guide to Crop Protection"
 
@@ -138,6 +180,18 @@ def sanitize_recropping(path: Path) -> None:
         "Always verify official crop rotation intervals and bioassay guidance in the Saskatchewan Ministry of Agriculture "
         "2026 Guide to Crop Protection (pp. 70–73) and on the registered Health Canada PMRA product label."
     )
+    # Fix known product label typos in recropping rows
+    typo_fixes = {
+        "Flextstar GT": "Flexstar GT",
+        "Metsulfuron (pH less than 7, Brown and Dark Brown": "Metsulfuron (pH less than 7, Brown and Dark Brown soils)",
+    }
+    for key in ("herbicides", "products", "rows"):
+        items = data.get(key)
+        if isinstance(items, list):
+            for row in items:
+                if isinstance(row, dict) and isinstance(row.get("product"), str):
+                    if row["product"] in typo_fixes:
+                        row["product"] = typo_fixes[row["product"]]
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 

@@ -574,9 +574,27 @@ def strip_raw_dosage(text: str) -> str:
         return ""
     s = re.sub(
         r"\b(?:applied|apply|at|from|up\s+to|of)\s+(?:a\s+)?(?:rates?\s+(?:of|from)\s+)?"
-        r"\d+(?:\.\d+)?(?:\s*(?:to|-|–)\s*\d+(?:\.\d+)?)?\s*(?:mL|ml|L|g|kg|grams?)\s*(?:per\s*(?:acre|ha)|/ac|/ha)\b",
+        r"\d+(?:\.\d+)?(?:\s*(?:to|-|–)\s*\d+(?:\.\d+)?)?\s*"
+        r"(?:mL|ml|L|g|kg|grams?|fl\.?\s*oz|oz|lbs?|pounds?|pt|pints?|qt|quarts?|gal(?:lons?)?)"
+        r"\s*(?:(?:a\.?[ei]\.?|active|product|formulated)\s*)?"
+        r"(?:per\s*(?:acre|ac|ha|hectare|100\s*L|1000\s*L|100\s*kg|bushel|bu|tonne|t|seed)|"
+        r"\s*/\s*(?:ac|acre|ha|100\s*L|1000\s*L|100\s*kg|bu|t))\b",
         "",
         text,
+        flags=re.I,
+    )
+    # Catch standalone rates, g a.e./ac, g a.i./ac, acres/jug, ac/case, GPA, and rate rows
+    s = re.sub(
+        r"\b\d+(?:\.\d+)?(?:\s*(?:to|-|–)\s*\d+(?:\.\d+)?)?\s*"
+        r"(?:mL|ml|L|g|kg|grams?|fl\.?\s*oz|oz|lbs?|pounds?|pt|pints?|qt|quarts?|gal(?:lons?)?)"
+        r"\s*(?:(?:a\.?[ei]\.?|active|product|formulated)\s*)?"
+        r"(?:per\s*(?:acre|ac|ha|hectare|100\s*L|1000\s*L|100\s*kg|bushel|bu|tonne|t|seed)|"
+        r"\s*/\s*(?:ac|acre|ha|100\s*L|1000\s*L|100\s*kg|bu|t))\b"
+        r"|\b\d+(?:\.\d+)?(?:\s*(?:to|-|–)\s*\d+(?:\.\d+)?)?\s*(?:acres?\s*/\s*jug|ac\s*/\s*case|gpa)\b"
+        r"|\brate\s+\d+(?:\.\d+)?\s*(?:mL|ml|L|g|kg|oz|fl\.?\s*oz|lbs?)(?:\s*(?:up\s+to|to|–|-)\s*\d+(?:\.\d+)?\s*(?:mL|ml|L|g|kg|oz|fl\.?\s*oz|lbs?))*"
+        r"|(?:Maximum\s+Safe\s+Rate|Application\s+Rate|Use\s+Rate|Rate)(?:\s+[A-Za-z][A-Za-z0-9\s/-]{0,20})?\s*\([^)]*(?:per\s+acre|/ac|/ha|g\s*a\.?[ei]\.?)[^)]*\)(?:\s+\d+(?:\.\d+)?)?",
+        "[see PMRA label]",
+        s,
         flags=re.I,
     )
     # Remove Container size bullet/notes WITHOUT stopping inside decimal numbers like 3.2 L!
@@ -1315,9 +1333,9 @@ def main() -> int:
             crop_trait_note = "PMRA Advisory: Do not use malathion products >1 year old; observe 6-month bin hold before export canola."
 
         restr_full = strip_raw_dosage(secs.get("restrictions", ""))
-        env_hazards = norm_ws(secs.get("env_hazards", ""))
-        hazards_main = norm_ws(secs.get("hazards", ""))
-        combined_hazards = norm_ws(" ".join(x for x in (hazards_main, env_hazards) if x))
+        env_hazards = strip_raw_dosage(norm_ws(secs.get("env_hazards", "")))
+        hazards_main = strip_raw_dosage(norm_ws(secs.get("hazards", "")))
+        combined_hazards = strip_raw_dosage(norm_ws(" ".join(x for x in (hazards_main, env_hazards) if x)))
         key_restr = extract_key_restrictions(restr_full, env_hazards, secs.get("application", ""))
 
         # Insecticides defer many crop PHIs to Insect Management Charts (pp. 703–748, typo in PDF p.752 says pp.638-677)
@@ -1329,15 +1347,16 @@ def main() -> int:
         staging_raw = strip_raw_dosage(secs.get("crops") or secs.get("crops_and_targets") or "")
         targets_text = strip_raw_dosage(secs.get("targets") or secs.get("crops_and_targets") or "")
         tank_mixes = strip_raw_dosage(secs.get("tank_mixes", ""))
-        how_it_works = norm_ws(secs.get("how_it_works", ""))
-        weather_notes = norm_ws(secs.get("weather", ""))
-        cleaning = norm_ws(secs.get("cleaning", ""))
+        how_it_works = strip_raw_dosage(norm_ws(secs.get("how_it_works", "")))
+        weather_notes = strip_raw_dosage(norm_ws(secs.get("weather", "")))
+        cleaning = strip_raw_dosage(norm_ws(secs.get("cleaning", "")))
+        company_san = strip_raw_dosage(company_raw)
 
         item: dict[str, Any] = {
             "name": title,
             "section": section,
             "group": group_str,
-            "company": company_raw,
+            "company": company_san,
             "pcpNumbers": pcp_nums,
             "formulation": form_raw,
             "registeredCrops": reg_crops,
@@ -1633,6 +1652,10 @@ def main() -> int:
 
     BASE_OUT.write_text(json.dumps(base_out_obj, indent=2, ensure_ascii=False), encoding="utf-8")
     EXT_OUT.write_text(json.dumps(ext_out_obj, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    # Always run Crown catalog sanitizer so rebuilds cannot reintroduce bulk prose or raw rates
+    import sanitize_crown_catalogs
+    sanitize_crown_catalogs.main()
 
     print(f"Base monographs written: {len(base_products)}")
     print("Base by section:", dict(Counter(p["section"] for p in base_products)))
