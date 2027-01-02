@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2026-12-28-70b6c3aa" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-28-971a29ce" />
   <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-ee18a94a" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -175,6 +175,7 @@
             <span id="bai-notif-count" class="bai-notif-dot">3</span>
           </button>
           <button id="print-brief-btn" type="button" class="btn btn-print desktop-only" data-print-brief title="Export or print brief">Export</button>
+          <button type="button" id="bai-topbar-quote-btn" class="btn btn-sm desktop-only" data-open-quote-modal title="Share a local fertilizer, seed, chemical, or fuel quote anonymously (15 sec)">Share Quote</button>
           <a href="#ask-ai" class="bai-cta-mint">+ Ask Baler AI</a>
           <a href="#subscribe" id="bai-user-pill" class="bai-user-pill"><span class="bai-avatar">BT</span><span class="bai-user-label">Sign In</span></a>
           <a href="#websites" id="nav-websites-btn" class="btn btn-primary" style="display:none;">Main Websites</a>
@@ -186,6 +187,7 @@
     <div id="mobile-drawer" class="mobile-drawer">
       <div class="mobile-drawer-links">
         <a href="#summary" class="active" aria-current="page">Dashboard</a>
+        <button type="button" class="btn btn-sm" data-open-quote-modal style="margin-top:6px;">Share Local Quote (15 sec)</button>
         <a href="#ask-ai">Ask Baler AI</a>
         <a href="#economics">Farm Economics</a>
         <a href="#markets">Markets</a>
@@ -3902,7 +3904,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Jan 12–14, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-error">11 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-error">10 days</span></td>
             <td data-label="Program">
               <strong>Sask Crops Forum (FREE Producers) &amp; Crop Production Show</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskcrops.com/" target="_blank" rel="noopener noreferrer">SaskCrops &amp; CPS ↗</a></div>
@@ -3912,7 +3914,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Jan 26, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-error">25 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-error">24 days</span></td>
             <td data-label="Program">
               <strong>Saskatchewan Cattle Association AGM &amp; Beef Tech Breakfast</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskbeef.com/" target="_blank" rel="noopener noreferrer">SCA Events ↗</a></div>
@@ -3922,7 +3924,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Feb 3, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">33 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">32 days</span></td>
             <td data-label="Program">
               <strong>SWEAP / OFCAF Intake Reopens (SK Watersheds)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://saskwatersheds.ca/programs/" target="_blank" rel="noopener noreferrer">SWEAP Portal ↗</a></div>
@@ -3932,7 +3934,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Feb – mid-June 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">45 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">44 days</span></td>
             <td data-label="Program">
               <strong>SCIC <abbr class="bai-abbr" title="Livestock Price Insurance (SCIC / Western LPI) — government-backed CAD price floor protection for SK calves, feeders, and fed cattle.">LPI</abbr> Calf Seasonal Window</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/livestock-price-insurance" target="_blank" rel="noopener noreferrer">SCIC LPI ↗</a></div>
@@ -3942,7 +3944,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Mar 5, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">63 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">62 days</span></td>
             <td data-label="Program">
               <strong>BrettYoung Canola Early Book Bonus 2</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://brettyoung.ca/2027canola/" target="_blank" rel="noopener noreferrer">BrettYoung ↗</a></div>
@@ -3952,7 +3954,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Mar 12, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">70 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">69 days</span></td>
             <td data-label="Program">
               <strong>BayerValue West Early Book Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.cropscience.bayer.ca/rewards/bayervalue" target="_blank" rel="noopener noreferrer">BayerValue ↗</a></div>
@@ -3962,7 +3964,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Mar 31, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">89 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">88 days</span></td>
             <td data-label="Program">
               <strong>SCIC Crop Insurance Contract Change Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Crop Ins. ↗</a></div>
@@ -3972,7 +3974,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Apr 1, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">90 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-warning">89 days</span></td>
             <td data-label="Program">
               <strong>Federal Fuel Excise Relief Expiry &amp; 2027 APP Opening</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.ccga.ca/cash-advance/dates-and-deadlines" target="_blank" rel="noopener noreferrer">CCGA APP · SK Tax ↗</a></div>
@@ -3982,7 +3984,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Apr 30, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">119 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">118 days</span></td>
             <td data-label="Program">
               <strong>2027 AgriStability Enrolment + FRWIP Dam Pre-Approval</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC / FRWIP ↗</a></div>
@@ -3992,7 +3994,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">May 15–31, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">150 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">149 days</span></td>
             <td data-label="Program">
               <strong>SCIC Bee (15), Camelina/Chickpea (21), Corn (30), Contract Price Option (31)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Contracts ↗</a></div>
@@ -4002,7 +4004,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Jun 20 &amp; Jun 25, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">175 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">174 days</span></td>
             <td data-label="Program">
               <strong>SCIC Final Seeding (Jun 20) &amp; Seeded Acreage Report (Jun 25)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Acreage ↗</a></div>
@@ -4012,7 +4014,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Jun 30, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">180 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">179 days</span></td>
             <td data-label="Program">
               <strong>2026 AgriStability &amp; AgriInvest Statement A (No Penalty)</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://agriculture.canada.ca/en/programs/agristability" target="_blank" rel="noopener noreferrer">AAFC AgriStability ↗</a></div>
@@ -4022,7 +4024,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Sep 30, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">272 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">271 days</span></td>
             <td data-label="Program">
               <strong>SCIC Forage Report + Final 2026 AgriStability + Syngenta Reg</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC · Syngenta ↗</a></div>
@@ -4032,7 +4034,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Nov 15, 2027</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">318 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">317 days</span></td>
             <td data-label="Program">
               <strong>SCIC Harvest Production Declaration &amp; Fall Seeded Report</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.scic.ca/calendar/calendars/crop-insurance" target="_blank" rel="noopener noreferrer">SCIC Harvest ↗</a></div>
@@ -4042,7 +4044,7 @@
         
           <tr class="">
             <td class="mono" style="white-space:nowrap;" data-label="Date">Feb 1, 2028</td>
-            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">396 days</span></td>
+            <td style="white-space:nowrap;" data-label="Countdown"><span class="badge badge-neutral">395 days</span></td>
             <td data-label="Program">
               <strong>Sustainable CAP Final Rebate Claim Deadline</strong>
               <div style="margin-top:3px;"><a class="source-link" href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers" target="_blank" rel="noopener noreferrer">SK CAP Programs ↗</a></div>
@@ -6451,7 +6453,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
   <script src="./app.js?v=2026-12-28-560cd0bd"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-8c91e456"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-894e02cb"></script>
   <script src="./modern-prairie.js?v=2026-12-28-30568d10" defer></script>
 </body>
 </html>
