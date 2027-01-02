@@ -3397,7 +3397,7 @@
     const targetLatLng = Array.isArray(profile.pinLatLng) && profile.pinLatLng.length === 2 ? profile.pinLatLng : reg.center;
     if (skFarmPin && targetLatLng) {
       skFarmPin.setLatLng(targetLatLng);
-      const pinHtml = `<div style="font-size:10px;opacity:.75;margin-bottom:2px;">Dropped Pin</div><div><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-right:5px;"></span>${escHtml(reg.label)} &middot; ${escHtml(reg.zoneTitle)}</div>`;
+      const pinHtml = `<div style="font-size:9.5px;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;color:#C8E6D4;margin-bottom:2px;">Dropped Pin</div><div><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-right:5px;"></span>${escHtml(reg.label)} &middot; ${escHtml(reg.zoneTitle)}</div>`;
       if (skFarmPin.getTooltip()) {
         skFarmPin.setTooltipContent(pinHtml);
       } else {
@@ -3405,6 +3405,7 @@
           className: 'sk-pin-popup-tooltip',
           direction: 'top',
           offset: [0, -10],
+          opacity: 1,
           permanent: true
         });
       }
@@ -3531,7 +3532,8 @@
         sticky: true,
         className: 'sk-map-tooltip',
         direction: 'top',
-        opacity: 0.96
+        offset: [0, -14],
+        opacity: 1
       });
 
       poly.on('click', (e) => {
@@ -3560,11 +3562,12 @@
     }).addTo(skMap);
 
     skFarmPin.bindTooltip(
-      `<div style="font-size:10px;opacity:.75;margin-bottom:2px;">Dropped Pin</div><div><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-right:5px;"></span>${escHtml(initialReg.label)} &middot; ${escHtml(initialReg.zoneTitle)}</div>`,
+      `<div style="font-size:9.5px;font-weight:700;letter-spacing:0.03em;text-transform:uppercase;color:#C8E6D4;margin-bottom:2px;">Dropped Pin</div><div><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-right:5px;"></span>${escHtml(initialReg.label)} &middot; ${escHtml(initialReg.zoneTitle)}</div>`,
       {
         className: 'sk-pin-popup-tooltip',
         direction: 'top',
         offset: [0, -10],
+        opacity: 1,
         permanent: true
       }
     );
