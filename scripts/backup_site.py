@@ -107,16 +107,17 @@ def _gdrive_bin() -> str:
 
 _TRANSIENT_DRIVE_MARKERS = (
     "RATE_LIMIT_EXCEEDED",
+    "rateLimitExceeded",
     "userRateLimitExceeded",
     "429",
     "503",
     "backendError",
     "internalError",
 )
-_RETRY_BACKOFFS = (2, 5, 12)
+_RETRY_BACKOFFS = (5, 12, 20, 35, 50)
 
 
-def _run_gdrive(args: list[str], *, check: bool = True, max_retries: int = 4) -> str:
+def _run_gdrive(args: list[str], *, check: bool = True, max_retries: int = 6) -> str:
     cmd = [_gdrive_bin(), *args]
     last_proc: subprocess.CompletedProcess[str] | None = None
     for attempt in range(max(1, max_retries)):
@@ -356,6 +357,8 @@ def run_backup(
     skip_archive: bool = False,
     auto_rollback: bool = False,
     health_only: bool = False,
+    folder_label: str = "Live_Rolling",
+    release_version: str = "",
 ) -> dict:
     cf_health = check_cloudflare_health(auto_rollback=auto_rollback)
     if health_only:
@@ -417,8 +420,9 @@ def run_backup(
         manifest = {
             "backedUpAtUtc": now.isoformat(),
             "siteUrl": "https://balertwine.ca/",
-            "driveFolder": "G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\Live_Rolling",
+            "driveFolder": f"G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\{folder_label.replace('/', '\\')}",
             "driveFolderId": folder_id,
+            "releaseVersion": release_version or None,
             "git": _git_meta(),
             "latestEdition": {
                 "id": latest_meta.get("id"),
@@ -491,7 +495,7 @@ def run_backup(
             "uploadedArchive": uploaded_archive,
         }
         print(
-            f"DRIVE BACKUP COMPLETE -> G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\Live_Rolling ({folder_id}) | "
+            f"DRIVE BACKUP COMPLETE -> G:\\My Drive\\My Stuff\\Projects\\Bailertwine\\Website backup\\{folder_label.replace('/', '\\')} ({folder_id}) | "
             f"archive={summary['archiveSizeMB']} MB ({archived_files} files) | "
             f"KV={len(kv_records)} keys ({len(active_subs)} active subs) | "
             f"Cloudflare live healthy={cf_health.get('healthy')}"
@@ -544,7 +548,7 @@ def _resolve_versioned_folder(
     nested_children_by_group: dict[str, dict] = {}
 
     for name, info in root_children.items():
-        if re.match(r"^[Vv](\d+)$", name.strip()) and info.get("mimeType") == "application/vnd.google-apps.folder":
+        if re.match(r"^[Vv](\d+)$", name.strip()) and "folder" in str(info.get("mimeType") or "").lower():
             major_group_folders[name.strip().upper()] = info
             sub = _list_drive_children(info["id"])
             nested_children_by_group[name.strip().upper()] = sub
@@ -584,6 +588,8 @@ def main() -> int:
     args = parser.parse_args()
 
     target_folder_id = args.folder_id
+    folder_label = "Live_Rolling"
+    release_version = ""
     if args.major_bump or args.minor_bump or args.version_bump or args.version_label:
         bump_mode = "major" if args.major_bump else ("minor" if args.minor_bump else "patch")
         target_folder_id, label = _resolve_versioned_folder(
@@ -591,6 +597,8 @@ def main() -> int:
             explicit_label=args.version_label,
             bump_mode=bump_mode,
         )
+        folder_label = label
+        release_version = label.split("/")[-1]
         print(f"VERSIONED BACKUP TARGET -> Website backup/{label} ({target_folder_id})")
 
     run_backup(
@@ -598,6 +606,8 @@ def main() -> int:
         skip_archive=args.skip_archive,
         auto_rollback=args.auto_rollback,
         health_only=args.health_only,
+        folder_label=folder_label,
+        release_version=release_version,
     )
     return 0
 

@@ -69,12 +69,12 @@
      - **Weekly Sunday Auto-Update:** Run `python3 scripts/send_weekly_emails.py --send-all --deploy-id <id> --qa-summary "<summary>"` so customers receive **ONLY** the business-formatted, chart-illustrated **Customer Weekly Brief** (BCC, strictly farm-only content — zero internal/admin/traffic/billing info), while site admins (`ruwindafdo@gmail.com`) receive **BOTH** the Customer Weekly Brief AND the separate **Admin Technical & Performance Report**.
      - **Every-2-Day Market Close Automation:** Run `python3 scripts/send_weekly_emails.py --send-admin --deploy-id <id> --qa-summary "<summary>"` (sends **ONLY** the Admin Technical & Performance Report to `ruwindafdo@gmail.com`; never emails customers mid-week).
    - **Mandatory Two-Major-Version / Two-Decimal Backup Policy (`V{major}.{minor:02d}`):**
-     - Only **2 major version groups** exist: **`V1/`** (*Baler Twine Newsletter & Prairie Telemetry Era*: `V1.00`, `V1.10`, `V1.20`) and **`V2/`** (*BALER AI Farm Intelligence Platform Era*: `V2.00`, `V2.10`, `V2.20`, `V2.25`, **`V2.30` current live**, **`V2.40` next planned**).
+     - Only **2 major version groups** exist: **`V1/`** (*Baler Twine Newsletter & Prairie Telemetry Era*: `V1.00`, `V1.10`, `V1.20`) and **`V2/`** (*BALER AI Farm Intelligence Platform Era*: `V2.00`, `V2.10`, `V2.20`, `V2.25`, `V2.30`, **`V2.40` current live**, **`V2.50` next planned**).
      - Legacy-to-current mapping: `V2.0 → V1.10`, `V3.0 → V1.20`, `V4.0 → V2.00`, `V5.0 → V2.10`, `V5.1 → V2.20`, `V5.2 → V2.25`, `V5.3 → V2.30`, `V5.4 → V2.40`.
      - After every major/minor/patch website update, ALWAYS run:
        ```bash
-       python3 scripts/backup_site.py --version-bump   # +0.01 patch (e.g. V2.30 -> V2.31)
-       python3 scripts/backup_site.py --minor-bump     # +0.10 minor (e.g. V2.30 -> V2.40)
+       python3 scripts/backup_site.py --version-bump   # +0.01 patch (e.g. V2.40 -> V2.41)
+       python3 scripts/backup_site.py --minor-bump     # +0.10 minor (e.g. V2.40 -> V2.50)
        python3 scripts/backup_site.py --major-bump     # +1.00 major (generational leaps only)
        ```
        This inspects `Website backup/V1/` and `Website backup/V2/` inside Drive Folder ID `13QKKnFAe4RjUfPeVGxxA3mZC9_YHcsjN`, automatically creates the next `V{major}.{minor:02d}` folder inside the matching `V{major}/` group folder, and uploads a complete immutable snapshot (`01_Latest_Live_Snapshot/`, `02_Daily_Archives/`, `03_Disaster_Recovery/`). Rolling backups from `deploy_cloudflare.py` write cleanly inside `Website backup/Live_Rolling/` (`14aQ1OkHNJlFNa_a_Rna3ACzFz5Kg8MJ-`).
@@ -149,3 +149,10 @@
     - **Tax, Billing, Provenance & Link Hygiene:** Keep CRA `half_year` default in `equipment_npv.js` & `baler-ai.js`, ITA s. 28(1)(b)/(c) distinction, Stripe partial-refund/dispute/customer-deleted fixes, `POST /api/inputs` `attestation` check, secondary media downgraded from `Official`, `licenseUrl` + `nonEndorsement` in StatCan JSONs, and honest UA + `robots.txt` + strict TLS in `verify_links.py` / `verify_markets.py`.
     - **P0 #3 Resolved (`data/guide_images.json` & `assets/guide-images/`):** All 9 copyrighted *Canola Disease Field Guide* plates replaced with verified **Public Domain / CC BY / CC BY-SA** Wikimedia Commons / Colorado State / Bugwood / DLR photos with full `author`, `license`, `licenseUrl`, `sourceUrl`, and Canola Council reference links surfaced in AI chat image cards and lightbox. Never re-add non-open / `NC` / `ND` / copyrighted guide plates.
     - **Regression Tests:** Keep `TestMandatoryAuthGate`, `TestP0CaslCompliance`, and `TestP1P3RemediationRegression` passing in `tests/test_baler_ai.py` (**52/52**).
+
+11. **V2.40 Release (2027-01-02) — Full-Site P0–P3 Bug Remediation, Mobile Ask Baler AI & Tab E Grain Delivery / StatCan Optimizer (NEVER REVERT):**
+    - **Full-Site P0–P3 Bug Remediation (`26ed4f0`, 194 files):** Auth/cookie/ms-precision revocation/IDOR/PII/PIPEDA fixes, all 7 `BalerEconomics` AI tool adapters, continuing CCA pool / CRA Tax / 0%-down equity NPV / ITA s. 28(1)(b) math fixes, ECCC radar/weather/alerts, SEO/data hygiene, and 4 audit regression fixes.
+    - **Mobile Ask Baler AI Cab UX Redesign (`a9716ab`):** Docked composer above mobile tabbar, collapsible Scan tray, header Profile trigger, keyboard sync, and dark-mode contrast.
+    - **Tab E Custom Grain Delivery Schedule + StatCan Seasonal & LOC Optimizer (`a36ffc3`):** `src/economics/cashflow/index.js` + bundled `lib/economics.js`, 5 SK presets (`sk_seasonal`, `harvest_heavy`, `bin_and_hold`, `deferred_jan_feb`, `even_monthly`), live Statistics Canada Table `32-10-0077-01` detrended crop seasonality, Tab G open Grain Contract Book floor lock-in, fast `<40ms` multi-goal optimizer (`min_loc`, `balanced`, `max_profit`) with SK road-ban/old-crop/bin-carry/APP guardrails, plain-English Farmer Action Plan, crop-by-crop historical selling windows strip, Current vs. Recommended monthly bars, dashed amber SVG overlay curve, farm profile & saved scenario persistence, and Statistics Canada Open Licence attribution & non-advisory disclaimer.
+    - **Service Worker & Test Gates:** `sw.js` cache version `baler-twine-cab-v7`; `tests/test_economics.mjs` (**29/29**), `tests/test_baler_ai.py` (**61/61**), `scripts/qa_layout.py` (**19/19**).
+
