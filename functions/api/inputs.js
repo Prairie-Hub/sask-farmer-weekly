@@ -474,7 +474,9 @@ export async function onRequestPost(context) {
     verificationLabel: 'User-Submitted Quotation (Unverified)',
     sourceName: `User Quote · ${supplierName}`,
     sourceUrl: '',
-    submittedBy: cleanStr(request.headers.get('X-Baler-User') || body.submittedBy || 'anonymous', 120),
+    submittedBy: body.anonymous === false
+      ? cleanStr(request.headers.get('X-Baler-User') || body.submittedBy || 'anonymous', 120)
+      : 'anonymous',
     submittedAt: new Date().toISOString(),
     moderationStatus: 'pending_review',
   };

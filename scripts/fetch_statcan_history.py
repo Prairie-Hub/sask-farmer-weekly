@@ -755,6 +755,7 @@ def main() -> int:
         "sourceUrl": STATCAN_SOURCE_URL,
         "region": "Saskatchewan, Canada",
         "license": "Statistics Canada Open Licence",
+        "licenseUrl": "https://www.statcan.gc.ca/en/reference/licence",
         "retrievedAt": fetched_at,
         "asOfMonth": target_as_of,
         "statcanLagMonths": max_lag,

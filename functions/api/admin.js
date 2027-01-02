@@ -14,7 +14,7 @@ function jsonResponse(data, status = 200) {
 }
 
 function getAllowedAdmins(env) {
-  const raw = String(env.ADMIN_EMAILS || 'ruwindafdo@gmail.com,ruwindfdo@gmail.com,balertwineweekly@gmail.com');
+  const raw = String(env.ADMIN_EMAILS || 'ruwindafdo@gmail.com,balertwineweekly@gmail.com');
   return new Set(
     raw
       .split(',')

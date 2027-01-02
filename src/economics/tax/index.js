@@ -132,10 +132,10 @@
       strategiesSummary.push(`Deferred grain tickets: $${round2(deferredGrainTickets).toLocaleString('en-CA')} shifted to next tax year.`);
     }
     if (inputPrepayAmount > 0) {
-      strategiesSummary.push(`Input prepayment: $${round2(inputPrepayAmount).toLocaleString('en-CA')} deducted in current year (ensure CRA qualifying supply agreement).`);
+      strategiesSummary.push(`Input prepayment: $${round2(inputPrepayAmount).toLocaleString('en-CA')} deducted in current year (ensure CRA qualifying supply agreement under ITA s. 18(9) — general-stock deposits may be disallowed).`);
     }
     if (optionalInventoryAdjustment > 0) {
-      strategiesSummary.push(`Optional inventory adjustment: $${round2(optionalInventoryAdjustment).toLocaleString('en-CA')} deducted under cash-basis farm rules.`);
+      strategiesSummary.push(`Optional inventory adjustment: $${round2(optionalInventoryAdjustment).toLocaleString('en-CA')} deducted under cash-basis farm rules (note: ITA s. 28(1)(b) mandatory inventory adjustment applies if farm shows a cash loss while holding inventory).`);
     }
     if (rrspContribution > 0) {
       strategiesSummary.push(`RRSP contribution: $${round2(rrspContribution).toLocaleString('en-CA')} permanent tax-bracket reduction (sole prop / personal).`);
@@ -159,7 +159,7 @@
       nextYearTaxReversalNote,
       strategiesSummary,
       disclaimer:
-        'Educational estimate only — NOT tax advice. Uses illustrative 2026/2027 Federal & Saskatchewan cash-basis tax brackets and simplified basic personal amount credits. Verify eligibility for deferred cash purchase tickets, input prepayments, optional/mandatory inventory adjustments (ITA s. 28), and corporate SBD rules with a qualified CPA before filing with CRA.',
+        'Educational estimate only — NOT tax advice. Uses illustrative 2026/2027 Federal & Saskatchewan cash-basis tax brackets and simplified basic personal amount credits. Verify eligibility for deferred cash purchase tickets, input prepayments (ITA s. 18(9)), optional/mandatory inventory adjustments & loss-creation caps (ITA s. 28(1)(b)), and corporate SBD rules with a qualified CPA before filing with CRA.',
     };
   }
 

@@ -3738,6 +3738,8 @@ export async function onRequestPost(context) {
 
   // Detect application-rate / crop-protection queries (do NOT block — pass to Gemini with professional verification reminder & official citations)
   const isApplicationRateQuery = CHEMICAL_RATE_RE.test(message);
+  const LIVESTOCK_VET_RE = /\b(scours|brd|bovine respiratory|blackleg|anthrax|bvd|johne|footrot|ergot|polio|pem|sulphate|sulfate|vaccine|antibiotic|dosing|dosage|sick calf|sick cow|scouring|bloat|calving|lambing|vet|veterinar|parasite|wormer|ivermectin|barber pole)\b/i;
+  const isLivestockVetQuery = LIVESTOCK_VET_RE.test(message);
 
   const farmCtx = sanitizeFarmContext(body.farmProfile, body.sharingPermissions);
   const history = sanitizeHistory(body.history);
@@ -4019,6 +4021,7 @@ export async function onRequestPost(context) {
           ? `REFERENCE IMAGES AUTOMATICALLY DISPLAYED IN THIS CHAT REPLY (${resolvedImages.length} photo(s) rendered right inside your message bubble): ${resolvedImages.map((im) => `"${im.title}" (${im.source})`).join('; ')}. NEVER say you cannot display or show images — these verified reference images are already attached to your answer! Describe the key diagnostic visual markers clearly so the farmer can match them against the photos.`
           : 'IN-CHAT IMAGE CAPABILITY: Baler AI automatically displays verified official 2026 Saskatchewan guide diagrams and field reference photos whenever a specific pest, weed, disease, or crop is named. Never claim you are incapable of displaying images; if the farmer asks to see a photo without specifying a subject, briefly invite them to name the specific pest, weed, disease, or crop.',
         isApplicationRateQuery ? 'IMPORTANT REMINDER FOR THIS TURN: Answer the farmer\'s application-rate question directly and helpfully (starting with their saved Farm Portfolio plot rates if relevant), and end with a clear **Verify with a Professional** note reminding them to confirm exact rates and directions with a licensed Saskatchewan Professional Agrologist (P.Ag.) / agronomist and the registered Canadian product label before applying.' : '',
+        isLivestockVetQuery ? 'VETERINARY SCOPE REMINDER FOR THIS TURN: Do NOT diagnose individual animals or prescribe veterinary drug, antibiotic, wormer, or vaccine dosages. Provide general Saskatchewan herd-management context only, and clearly advise consulting a licensed Saskatchewan veterinarian (SVMA) — or reporting suspected reportable diseases (e.g., anthrax, BSE) immediately to CFIA.' : '',
         fiveYearPriceBlock,
         drainageRes.block,
         chemCatalogBlock,

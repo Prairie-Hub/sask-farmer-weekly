@@ -31,7 +31,7 @@
   }
 
   function resolveSecret(env) {
-    const s = String((env && (env.SESSION_SECRET || env.ADMIN_API_KEY)) || '').trim();
+    const s = String((env && env.SESSION_SECRET) || '').trim();
     return s.length >= 16 ? s : '';
   }
 

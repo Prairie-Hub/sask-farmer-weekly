@@ -52,6 +52,7 @@ ALLOW_DIRS = {
     "tools",
     "carryover",
     "varieties",
+    "accessibility",
 }
 
 SKIP_FILENAMES = {

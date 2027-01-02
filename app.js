@@ -246,7 +246,7 @@
         "action": "Finalize Dec 31 Cutoffs",
         "tone": "error",
         "trigger": "Dec 31 Year-End Close · Prime 4.95% · BoC FX 1.4394",
-        "why": "Dec 31 closes the 2026 calendar year. Confirm SCIC premiums without interest, clear 2026 AgriStability fees with penalty, review APP 0% advances, and verify CCA equipment invoices dated on or before Dec 31.",
+        "why": "Dec 31 closes the 2026 calendar year. Confirm SCIC premiums without interest, clear 2026 AgriStability fees with penalty, review APP 0% advances, and confirm eligible equipment is available-for-use by Dec 31 (ITA s. 13(26)–(27)) with your CPA.",
         "sourceLabel": "SCIC Portal",
         "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
@@ -1222,7 +1222,7 @@
         "day": "Thu",
         "category": "Year-End",
         "title": "Dec 31 Deadline: File Tax Prepays, CCA Invoices & APP Check",
-        "detail": "Ensure all calendar-year farm expenses, input prepays, and 2026 equipment delivery receipts are dated Dec 31 or earlier.",
+        "detail": "Ensure all calendar-year farm expenses, input prepays, and 2026 equipment available-for-use status (ITA s. 13(26)–(27)) with your CPA.",
         "actionLabel": "SCIC Calendar",
         "actionUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
       },
@@ -1392,7 +1392,7 @@
       "iceFutures": {
         "asOf": "Dec 31, 2026 (Official Close)",
         "sourceLabel": "ICE Futures / Western Producer",
-        "sourceTier": "Official Exchange",
+        "sourceTier": "Reported Close (ICE / WP)",
         "sourceUrl": "https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/",
         "contracts": [
           {
@@ -1530,7 +1530,7 @@
       "sourceGuide": [
         {
           "title": "ICE Futures U.S. — Canola (RS)",
-          "tier": "Official Exchange",
+          "tier": "Reported Close (ICE / WP)",
           "tierTone": "success",
           "cadence": "Daily / 15-min delayed",
           "covers": "Global canola price discovery (Jan '27 – Mar '28 contracts, CAD/tonne).",
@@ -9390,6 +9390,11 @@
         renderState();
         try {
           fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+          if (window.BalerCabOffline && typeof window.BalerCabOffline.clear === 'function') {
+            window.BalerCabOffline.clear();
+          }
+          localStorage.removeItem('bt_grain_contracts_v1');
+          localStorage.removeItem('bt_bin_probe_log_v1');
         } catch { /* ignore */ }
         window.dispatchEvent(new CustomEvent('baler:authchange'));
       });
@@ -9903,7 +9908,7 @@
           maxZoom: 12,
           opacity: 0,
           zIndex: 6,
-          attribution: 'Radar &copy; RainViewer (ECCC GeoMet fallback)',
+          attribution: 'Radar &copy; <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a> (ECCC GeoMet fallback)',
         }).addTo(radarMap);
         layerCache.set(cacheKey, layer);
         return { key: cacheKey, layer };
@@ -10074,7 +10079,7 @@
         switchedToFallback = true;
         if (baseLayer) radarMap.removeLayer(baseLayer);
         baseLayer = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap',
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
           maxZoom: 12,
           opacity: 1,
           zIndex: 1,

@@ -219,6 +219,51 @@ export async function onRequestPost(context) {
       handled = true;
       syncedEmail = email;
     }
+  } else if (eventType === 'charge.refunded') {
+    const customerId = extractId(obj.customer);
+    const email = await stripe.resolveEmailForStripeCustomer(env, customerId, (obj.billing_details && obj.billing_details.email) || '');
+    if (email) {
+      const fullyRefunded = Boolean(obj.refunded) || (typeof obj.amount_refunded === 'number' && typeof obj.amount === 'number' && obj.amount > 0 && obj.amount_refunded >= obj.amount);
+      await stripe.syncSubscriptionRecordToKv(env, email, {
+        status: fullyRefunded ? 'refunded' : 'active',
+        planId: fullyRefunded ? 'free' : undefined,
+        lastRefundAt: new Date().toISOString(),
+        lastRefundAmountCad: typeof obj.amount_refunded === 'number' ? Number((obj.amount_refunded / 100).toFixed(2)) : null,
+        lastEventId: eventId,
+        lastEventType: eventType,
+      });
+      handled = true;
+      syncedEmail = email;
+    }
+  } else if (eventType === 'charge.dispute.created') {
+    const customerId = extractId(obj.customer);
+    const email = await stripe.resolveEmailForStripeCustomer(env, customerId, '');
+    if (email) {
+      await stripe.syncSubscriptionRecordToKv(env, email, {
+        status: 'disputed',
+        planId: 'free',
+        disputeId: extractId(obj.id) || null,
+        lastEventId: eventId,
+        lastEventType: eventType,
+      });
+      handled = true;
+      syncedEmail = email;
+    }
+  } else if (eventType === 'customer.deleted') {
+    const customerId = extractId(obj.id);
+    const email = await stripe.resolveEmailForStripeCustomer(env, customerId, obj.email || '');
+    if (email) {
+      await stripe.syncSubscriptionRecordToKv(env, email, {
+        status: 'cancelled',
+        planId: 'free',
+        stripeCustomerId: null,
+        stripeSubscriptionId: null,
+        lastEventId: eventId,
+        lastEventType: eventType,
+      });
+      handled = true;
+      syncedEmail = email;
+    }
   }
 
   if (env.SUBSCRIBERS_KV) {

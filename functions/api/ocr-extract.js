@@ -151,9 +151,13 @@ function buildSoilTestProposal(extracted) {
   }
   if (extracted.ph != null) parts.push(`pH: ${extracted.ph}`);
   if (extracted.omPct != null) parts.push(`OM: ${extracted.omPct}%`);
+  if (extracted.pMethod) parts.push(`P method: ${extracted.pMethod}`);
+  if (extracted.sampleDepth) parts.push(`Depth: ${extracted.sampleDepth}`);
+  const methodNote = 'Note: low/medium/high P and S classifications assume 0–6" Olsen-P and 0–24" SO4-S. Verify extraction method and sampling depth on the lab report with a licensed SK P.Ag.';
   return {
     target: 'soilTest',
     consentRequired: true,
+    methodNote,
     summary: parts.length
       ? `Update Soil Test Profile (Review & Confirm) — ${parts.join(' · ')}`
       : 'No numeric soil test fields detected to propose for profile update.',
@@ -241,10 +245,14 @@ function parseSoilTestText(text) {
   const phM = src.match(/\bpH\s*[:=\-]?\s*(\d(?:\.\d{1,2})?)/i);
   const omM = src.match(/\b(?:organic\s*matter|o\.?m\.?)\s*[:=\-]?\s*(\d+(?:\.\d+)?)\s*%?/i);
   const ecM = src.match(/\b(?:salinity|e\.?c\.?|soluble\s*salts?)\s*[:=\-]?\s*(\d+(?:\.\d+)?)\s*(?:ms\/cm|ds\/m)?/i);
+  const pMethodM = src.match(/\b(Olsen|Bray(?:-1|-2)?|Mehlich-?3|Kelowna)\b/i);
+  const depthM = src.match(/\b((?:0|6)\s*[-–]\s*(?:6|12|24)\s*(?:"|in(?:ch(?:es)?)?|cm))\b/i);
 
   return {
     lab: labM ? cleanStr(labM[0], 80) : null,
     sampleDate: dateM ? cleanStr(dateM[1], 24) : null,
+    pMethod: pMethodM ? cleanStr(pMethodM[1], 24) : null,
+    sampleDepth: depthM ? cleanStr(depthM[1], 24) : null,
     nLbAc: nM ? round2(toNum(nM[1])) : null,
     pPpm: pM ? round2(toNum(pM[1])) : null,
     kPpm: kM ? round2(toNum(kM[1])) : null,
@@ -346,7 +354,7 @@ function parseDealerQuoteText(text, liveFx) {
 
 function getGeminiPromptForDocType(docType) {
   if (docType === 'soil_test') {
-    return 'Extract this soil test lab report into STRICT JSON with keys: lab (string|null), sampleDate (string|null), nLbAc (number|null), pPpm (number|null), kPpm (number|null), sLbAc (number|null), ph (number|null), omPct (number|null), salinityMsCm (number|null). Use null for any unreadable or missing value. Do NOT invent values.';
+    return 'Extract this soil test lab report into STRICT JSON with keys: lab (string|null), sampleDate (string|null), pMethod (string|null, e.g. "Olsen", "Bray", "Mehlich-3", "Kelowna"), sampleDepth (string|null, e.g. "0-6\\"", "0-24\\""), nLbAc (number|null), pPpm (number|null), kPpm (number|null), sLbAc (number|null), ph (number|null), omPct (number|null), salinityMsCm (number|null). Use null for any unreadable or missing value. Do NOT invent values.';
   }
   if (docType === 'grain_ticket') {
     return 'Extract this Canadian grain elevator scale ticket into STRICT JSON with keys: elevator (string|null), crop (string|null), grade (string|null), netTonnes (number|null), netBushels (number|null), moisturePct (number|null), dockagePct (number|null), proteinPct (number|null), pricePerBu (number|null), ticketDate (string|null). Use null for any unreadable or missing value. Do NOT invent values.';
@@ -357,7 +365,7 @@ function getGeminiPromptForDocType(docType) {
 async function callGeminiStructuredExtraction(env, docType, mimeType, base64Data, textHint) {
   const apiKey = String(env.GEMINI_API_KEY || '').trim();
   const model = String(env.GEMINI_OCR_MODEL || 'gemini-2.5-flash').trim();
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const parts = [{ text: getGeminiPromptForDocType(docType) }];
   if (textHint) parts.push({ text: `Additional text hint:\n${textHint}` });
@@ -370,7 +378,10 @@ async function callGeminiStructuredExtraction(env, docType, mimeType, base64Data
   try {
     const resp = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       signal: ctrl ? ctrl.signal : undefined,
       body: JSON.stringify({
         contents: [{ role: 'user', parts }],
@@ -455,7 +466,23 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Unsupported file MIME type or file exceeds size limit.' }, 400);
   }
 
-  // 2. Per-IP daily rate limit (30/day in KV; never writes OCR content to KV!)
+  // 2. Per-IP daily rate limit (30/day authenticated, 10/day unauthenticated; never writes OCR content to KV!)
+  let hasVerifiedSession = false;
+  try {
+    if (
+      globalThis.BalerSession &&
+      typeof globalThis.BalerSession.extractSessionToken === 'function' &&
+      typeof globalThis.BalerSession.verifySessionToken === 'function'
+    ) {
+      const tok = globalThis.BalerSession.extractSessionToken(request);
+      if (tok) {
+        const verified = await globalThis.BalerSession.verifySessionToken(tok, env);
+        hasVerifiedSession = Boolean(verified && verified.ok && verified.email);
+      }
+    }
+  } catch (_) { /* non-fatal */ }
+  const effectiveDailyLimit = hasVerifiedSession ? DAILY_IP_LIMIT : 10;
+
   if (env && env.SUBSCRIBERS_KV) {
     const clientIp = (globalThis.BalerSession && typeof globalThis.BalerSession.getClientIp === 'function')
       ? globalThis.BalerSession.getClientIp(request)
@@ -464,8 +491,13 @@ export async function onRequestPost(context) {
       const day = new Date().toISOString().slice(0, 10);
       const rlKey = `ratelimit:ocr_ip:${clientIp}:${day}`;
       const count = Number(await env.SUBSCRIBERS_KV.get(rlKey)) || 0;
-      if (count >= DAILY_IP_LIMIT) {
-        return jsonResponse({ ok: false, error: 'Daily OCR extraction limit (30/day) reached. Please try again tomorrow.' }, 429);
+      if (count >= effectiveDailyLimit) {
+        return jsonResponse({
+          ok: false,
+          error: hasVerifiedSession
+            ? 'Daily OCR extraction limit (30/day) reached. Please try again tomorrow.'
+            : 'Daily guest OCR limit (10/day) reached. Sign in for higher quota or try again tomorrow.',
+        }, 429);
       }
       try {
         await env.SUBSCRIBERS_KV.put(rlKey, String(count + 1), { expirationTtl: 172800 });
@@ -488,6 +520,8 @@ export async function onRequestPost(context) {
         extracted = {
           lab: gemOut.lab ? cleanStr(gemOut.lab, 80) : null,
           sampleDate: gemOut.sampleDate ? cleanStr(gemOut.sampleDate, 24) : null,
+          pMethod: gemOut.pMethod ? cleanStr(gemOut.pMethod, 24) : null,
+          sampleDepth: gemOut.sampleDepth ? cleanStr(gemOut.sampleDepth, 24) : null,
           nLbAc: round2(toNum(gemOut.nLbAc)),
           pPpm: round2(toNum(gemOut.pPpm)),
           kPpm: round2(toNum(gemOut.kPpm)),

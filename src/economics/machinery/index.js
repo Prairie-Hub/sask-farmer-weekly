@@ -161,7 +161,7 @@
     const ccaClass = CCA_CLASS_RATES[rawCcaClass] !== undefined ? rawCcaClass : 10;
     const ccaRatePct = CCA_CLASS_RATES[ccaClass];
     const ccaRate = ccaRatePct / 100;
-    const aiipFirstYear = raw.aiipFirstYear === undefined ? true : Boolean(raw.aiipFirstYear);
+    const aiipFirstYear = raw.aiipFirstYear === true;
     const taxRate = marginalTaxRatePct / 100;
     const discR = discountRatePct / 100;
 

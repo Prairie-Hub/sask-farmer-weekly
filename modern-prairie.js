@@ -410,10 +410,12 @@ function initReferralCapture() {
     } catch { /* ignore storage errors */ }
 
     const payload = JSON.stringify({
-      event: "referral_visit",
-      ref: cleanRef,
-      path: window.location.pathname + window.location.hash,
-      ts: new Date().toISOString(),
+      events: [{
+        type: "referral_visit",
+        target: cleanRef,
+        path: window.location.pathname + window.location.hash,
+        ts: new Date().toISOString(),
+      }],
     });
     if (navigator.sendBeacon) {
       try {

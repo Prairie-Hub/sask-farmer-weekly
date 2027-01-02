@@ -13058,3 +13058,24 @@ body[data-active-page="inputs"] .bai-global-peek-edge-tab.is-open {
   }
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 99999;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #143D28;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13.5px;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.skip-link:focus {
+  left: 12px;
+  outline: 3px solid #F59E0B;
+  outline-offset: 2px;
+}
+

@@ -131,8 +131,8 @@ export async function onRequestPost(context) {
   }
 
   if (!isPrefsUpdate && authMethod === 'account') {
-    if (!existing && password.length < 6) {
-      return jsonResponse({ ok: false, error: 'Please choose a password of at least 6 characters for your Baler Twine account.' }, 400);
+    if (!existing && password.length < 8) {
+      return jsonResponse({ ok: false, error: 'Password must be at least 8 characters.' }, 400);
     }
   }
 

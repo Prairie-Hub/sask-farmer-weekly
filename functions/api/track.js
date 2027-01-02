@@ -49,16 +49,13 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: true, recorded: 0 });
   }
 
-  const email = String(body.email || '').trim().toLowerCase();
   const adminEmails = new Set(
-    String(env.ADMIN_EMAILS || 'ruwindafdo@gmail.com,ruwindfdo@gmail.com,balertwineweekly@gmail.com')
+    String(env.ADMIN_EMAILS || 'ruwindafdo@gmail.com,balertwineweekly@gmail.com')
       .split(',')
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean)
   );
-  if (email && adminEmails.has(email)) {
-    return jsonResponse({ ok: true, recorded: 0, skippedAdmin: true });
-  }
+  let verifiedSessEmail = '';
   try {
     if (
       globalThis.BalerSession &&
@@ -68,8 +65,8 @@ export async function onRequestPost(context) {
       const tok = globalThis.BalerSession.extractSessionToken(request);
       if (tok) {
         const verified = await globalThis.BalerSession.verifySessionToken(tok, env);
-        const sessEmail = verified && verified.ok ? String(verified.email || '').trim().toLowerCase() : '';
-        if (sessEmail && adminEmails.has(sessEmail)) {
+        verifiedSessEmail = verified && verified.ok ? String(verified.email || '').trim().toLowerCase() : '';
+        if (verifiedSessEmail && adminEmails.has(verifiedSessEmail)) {
           return jsonResponse({ ok: true, recorded: 0, skippedAdmin: true });
         }
       }
@@ -143,9 +140,9 @@ export async function onRequestPost(context) {
   dayStats.updatedAt = now.toISOString();
   await env.SUBSCRIBERS_KV.put(dayKey, JSON.stringify(dayStats));
 
-  // 2. If signed in, attach compact activity summary to the subscriber's KV profile
-  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(email)) {
-    const subKey = `sub:${email}`;
+  // 2. Only attach activity summary to subscriber KV when caller holds a verified HMAC session
+  if (verifiedSessEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(verifiedSessEmail)) {
+    const subKey = `sub:${verifiedSessEmail}`;
     const subRaw = await env.SUBSCRIBERS_KV.get(subKey);
     if (subRaw) {
       const sub = JSON.parse(subRaw);

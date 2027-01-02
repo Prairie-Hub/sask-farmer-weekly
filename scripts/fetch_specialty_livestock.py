@@ -220,6 +220,20 @@ FALLBACK_SPECIALTY_BENCHMARKS = [
 
 
 def _fetch_text(url: str, timeout: int = 12) -> str:
+    try:
+        from urllib.parse import urlparse
+        from urllib.robotparser import RobotFileParser
+        pu = urlparse(url)
+        if pu.scheme in ("http", "https") and pu.netloc:
+            rp = RobotFileParser()
+            rp.set_url(f"{pu.scheme}://{pu.netloc}/robots.txt")
+            rp.read()
+            if not rp.can_fetch(UA, url):
+                raise PermissionError(f"Disallowed by robots.txt: {url}")
+    except PermissionError:
+        raise
+    except Exception:
+        pass
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="replace")

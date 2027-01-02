@@ -458,8 +458,11 @@ def _html_shell(
 {body_html}
     </main>
     <footer>
+      <div style="width:100%;font-size:.76rem;line-height:1.45;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:6px;">
+        <strong>Informational Only:</strong> AI &amp; calculators can make mistakes. Not professional agronomic (SK P.Ag.), veterinary (SVMA), financial, tax (CPA), or legal advice. Confirm pesticide directions on official Health Canada PMRA labels and verify program rules directly with government agencies. Public federal datasets used under <a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">OGL-Canada</a> / <a href="https://www.statcan.gc.ca/en/reference/licence" target="_blank" rel="noopener noreferrer">StatCan Open Licence</a>.
+      </div>
       <span>&copy; 2026 Baler Twine · Saskatoon, Saskatchewan, Canada · Updated {_esc(lastmod)}</span>
-      <span><a href="/">Home</a> · <a href="/issues/">Issues</a> · <a href="/carryover/">Carryover</a> · <a href="/varieties/">Varieties</a> · <a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></span>
+      <span><a href="/">Home</a> · <a href="/issues/">Issues</a> · <a href="/carryover/">Carryover</a> · <a href="/varieties/">Varieties</a> · <a href="/accessibility/">Accessibility</a> · <a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></span>
     </footer>
   </div>
 </body>
@@ -1576,8 +1579,8 @@ def _build_variety_pages(root: Path, saskseed: dict, extended: dict, lastmod: st
                 est_disp = f"~{ev:,.0f} {base_u}" if ev >= 10 else f"~{ev:.1f} {base_u}"
                 est_sub = f"{int(round(yp))}% of check"
             else:
-                est_disp = f"~{base_y:,.0f} {base_u}" if base_y >= 10 else f"~{base_y:.1f} {base_u}"
-                est_sub = "SK baseline"
+                est_disp = f"SK avg ~{base_y:,.0f} {base_u}" if base_y >= 10 else f"SK avg ~{base_y:.1f} {base_u}"
+                est_sub = "Trial % N/A (SK baseline)"
             rows_html.append(
                 f'<tr data-sub="{_esc(x["sub"])}" data-q="{_esc((x["variety"] + " " + x["sub"] + " " + x["summary"] + " " + stew).lower())}">'
                 f'<td><strong>{_esc(x["variety"])}</strong><div style="font-size:.76rem;color:var(--muted);">{_esc(x["sourceNote"])}{(" · " + _esc(x["page"])) if x["page"] else ""}</div></td>'
@@ -1989,7 +1992,45 @@ def build_all(site_dir: Path | None = None) -> list[str]:
     # 8. 5 SK regional market hub pages
     written.extend(_build_regional_hubs(root, issue, metrics))
 
-    # 9. RSS feed
+    # 9. Accessibility Statement page (/accessibility/)
+    acc_url = f"{SITE_URL}/accessibility/"
+    acc_body = """      <nav class="breadcrumb"><a href="/">Baler Twine</a> / Accessibility Statement</nav>
+      <span class="eyebrow">WCAG 2.1 Level AA Target &middot; Saskatchewan</span>
+      <h1>Accessibility Statement — Baler Twine</h1>
+      <p class="lead">Baler Twine is committed to making Saskatchewan farm intelligence, calculators, and weekly briefings accessible to all producers, including users relying on keyboards, screen readers, high-contrast themes, and mobile devices in the cab.</p>
+      <section class="card">
+        <h2>Accessibility Measures</h2>
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;">
+          <li><strong>Keyboard &amp; Skip Navigation:</strong> Includes a skip-to-main-content link, semantic landmarks, and focus-visible states across forms and modals.</li>
+          <li><strong>Contrast &amp; Display Modes:</strong> Both Warm Ivory Light Mode and Night Cab Dark Mode are tuned for legible text contrast in daylight and night cabs.</li>
+          <li><strong>Mobile &amp; Touch Friendly:</strong> Responsive layouts down to 390px, thumb-zone bottom navigation on phones, and <code>inputmode</code> numeric keypads across calculators.</li>
+          <li><strong>Map Alternatives:</strong> Interactive soil-zone selection on the Saskatchewan Farm Map is mirrored by accessible segmented zone buttons.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>Feedback &amp; Barrier Reporting</h2>
+        <p style="margin:0;color:var(--muted);">Aligned with the principles of <em>The Accessible Saskatchewan Act</em> and WCAG 2.1 Level AA. If you encounter an accessibility barrier or need any report in an alternative format, email <a href="mailto:balertwineweekly@gmail.com"><strong>balertwineweekly@gmail.com</strong></a> with the page URL and issue description.</p>
+      </section>"""
+    acc_target = root / "accessibility" / "index.html"
+    acc_target.parent.mkdir(parents=True, exist_ok=True)
+    acc_target.write_text(
+        _html_shell(
+            title="Accessibility Statement | Baler Twine",
+            desc="Baler Twine accessibility statement, WCAG 2.1 Level AA target, and barrier reporting contact for Saskatchewan producers.",
+            canonical=acc_url,
+            body_html=acc_body,
+            ld_graph=[
+                _breadcrumb_ld([("Baler Twine", f"{SITE_URL}/"), ("Accessibility", acc_url)]),
+            ],
+            lastmod=metrics["lastmod"],
+            cta_href="/#summary",
+            cta_label="Open Live Dashboard →",
+        ),
+        encoding="utf-8",
+    )
+    written.append("/accessibility/")
+
+    # 10. RSS feed
     rss_path = root / "rss.xml"
     rss_path.write_text(_build_rss(editions), encoding="utf-8")
 
