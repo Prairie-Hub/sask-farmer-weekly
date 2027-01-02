@@ -108,11 +108,41 @@
     return `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
   }
 
+  function getClientIp(request) {
+    if (!request || !request.headers) return 'local';
+    const cfIp = String(request.headers.get('CF-Connecting-IP') || '').trim();
+    if (cfIp) return cfIp.slice(0, 64);
+    const xff = String(request.headers.get('X-Forwarded-For') || '').split(',')[0].trim();
+    if (xff) return xff.slice(0, 64);
+    return 'local';
+  }
+
+  function isAllowedOrigin(request) {
+    if (!request || !request.headers) return true;
+    const origin = String(request.headers.get('Origin') || '').trim();
+    if (!origin) return true;
+    try {
+      const u = new URL(origin);
+      const h = u.hostname.toLowerCase();
+      if (u.protocol === 'https:' && (h === 'balertwine.ca' || h === 'www.balertwine.ca' || h.endsWith('.baler-twine.pages.dev') || h === 'baler-twine.pages.dev')) {
+        return true;
+      }
+      if ((u.protocol === 'http:' || u.protocol === 'https:') && (h === 'localhost' || h === '127.0.0.1')) {
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
   root.BalerSession = {
     COOKIE_NAME,
     issueSessionToken,
     verifySessionToken,
     extractSessionToken,
     buildSessionCookie,
+    getClientIp,
+    isAllowedOrigin,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

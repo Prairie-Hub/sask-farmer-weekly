@@ -1336,6 +1336,70 @@ class TestDirectiveSecurityAndAiEngine(unittest.TestCase):
         self.assertTrue(res_dup["body"].get("accountExists"))
         self.assertTrue(res_dup["body"].get("needsGoogleAuth"))
 
+    def test_antibot_safeguards_origin_bruteforce_and_ai_caps(self) -> None:
+        now_utc = datetime.now(timezone.utc)
+        day = now_utc.strftime("%Y-%m-%d")
+        hour = now_utc.strftime("%Y-%m-%dT%H")
+        out_anon = run_api_steps(
+            [
+                {
+                    "handler": "ai-chat",
+                    "method": "POST",
+                    "headers": {"CF-Connecting-IP": "198.51.100.7"},
+                    "body": {"planTier": "business", "message": "What is canola price?"},
+                    "unauthenticated": True,
+                },
+            ],
+            kv_initial={f"ratelimit:ai:anon:198.51.100.7:{day}": "10"},
+        )
+        out = run_api_steps(
+            [
+                # 0: Foreign Origin on /api/ai-chat -> 403
+                {
+                    "handler": "ai-chat",
+                    "method": "POST",
+                    "headers": {"Origin": "https://evil-bot.example"},
+                    "body": {"message": "Hi"},
+                    "unauthenticated": True,
+                },
+                # 1: Foreign Origin on /api/login -> 403
+                {
+                    "handler": "login",
+                    "method": "POST",
+                    "headers": {"Origin": "https://evil-bot.example"},
+                    "body": {"email": "victim@saskfarm.ca", "password": "pw"},
+                    "unauthenticated": True,
+                },
+                # 2: Global daily AI cap reached -> 429
+                {
+                    "handler": "ai-chat",
+                    "method": "POST",
+                    "headers": {"CF-Connecting-IP": "198.51.100.8"},
+                    "body": {"message": "What is wheat price?"},
+                    "unauthenticated": True,
+                },
+                # 3: Login brute-force lockout (10 fails already recorded) -> 429
+                {
+                    "handler": "login",
+                    "method": "POST",
+                    "headers": {"CF-Connecting-IP": "198.51.100.9"},
+                    "body": {"email": "locked@saskfarm.ca", "password": "guess"},
+                    "unauthenticated": True,
+                },
+            ],
+            kv_initial={
+                f"ratelimit:ai:global:{day}": "600",
+                f"ratelimit:login_acct:locked@saskfarm.ca:{hour}": "10",
+            },
+        )
+        self.assertEqual(out_anon["results"][0]["status"], 429)
+        self.assertEqual(out_anon["results"][0]["body"]["usage"]["limit"], 10)
+        self.assertEqual(out["results"][0]["status"], 403)
+        self.assertEqual(out["results"][1]["status"], 403)
+        self.assertEqual(out["results"][2]["status"], 429)
+        self.assertEqual(out["results"][2]["body"]["usage"]["reason"], "global")
+        self.assertEqual(out["results"][3]["status"], 429)
+
     def test_farms_privacy_export_and_full_erasure(self) -> None:
         out = run_api_steps(
             [

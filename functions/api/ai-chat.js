@@ -18,6 +18,7 @@ const INJECTION_PATTERNS = [
 const CHEMICAL_RATE_RE = /(mix(?:ing)?\s+rate|tank\s*mix|application\s+rate|spray\s+rate|ml\/ac|l\/ac|g\/ac|oz\/ac|herbicide\s+rate|fungicide\s+rate|insecticide\s+rate|glyphosate\s+rate|liberty\s+rate|heat\s+lq|roundup\s+rate)/i;
 
 const PLAN_DAILY_LIMITS = {
+  anon: 10,
   open_access: 250,
   free: 15,
   pro: 250,
@@ -2774,18 +2775,54 @@ async function callExternalProvider(env, systemPrompt, history, userPrompt, opts
   return null;
 }
 
-async function checkRateLimitAndUsage(env, userKey, planTier) {
+async function checkRateLimitAndUsage(env, userKey, planTier, clientIp = 'local') {
   const day = new Date().toISOString().slice(0, 10);
   const limit = PLAN_DAILY_LIMITS[planTier] || PLAN_DAILY_LIMITS.free;
   if (!env.SUBSCRIBERS_KV) {
     return { allowed: true, used: 1, limit, day };
   }
+
+  // 1. Per-IP burst throttle (6 req/min; skipped on local unit tests)
+  if (clientIp && clientIp !== 'local') {
+    const minuteKey = new Date().toISOString().slice(0, 16);
+    const burstKey = `ratelimit:ai_burst:${clientIp}:${minuteKey}`;
+    const burstCount = Number(await env.SUBSCRIBERS_KV.get(burstKey)) || 0;
+    if (burstCount >= 6) {
+      return {
+        allowed: false,
+        used: burstCount,
+        limit: 6,
+        day,
+        reason: 'burst',
+        error: 'Too many requests — please wait a minute before asking again.',
+      };
+    }
+    await env.SUBSCRIBERS_KV.put(burstKey, String(burstCount + 1), { expirationTtl: 180 });
+  }
+
+  // 2. Global site-wide daily budget cap (mathematically caps Vertex AI spend)
+  const globalLimit = Math.max(10, Number(env.AI_GLOBAL_DAILY_LIMIT) || 600);
+  const globalKey = `ratelimit:ai:global:${day}`;
+  const globalCount = Number(await env.SUBSCRIBERS_KV.get(globalKey)) || 0;
+  if (globalCount >= globalLimit) {
+    return {
+      allowed: false,
+      used: globalCount,
+      limit: globalLimit,
+      day,
+      reason: 'global',
+      error: 'Baler AI has reached today’s community capacity limit. Please try again tomorrow.',
+    };
+  }
+
+  // 3. Per-user / per-anon-IP daily quota
   const rlKey = `ratelimit:ai:${userKey}:${day}`;
   const current = Number(await env.SUBSCRIBERS_KV.get(rlKey)) || 0;
   if (current >= limit) {
     return { allowed: false, used: current, limit, day };
   }
   await env.SUBSCRIBERS_KV.put(rlKey, String(current + 1), { expirationTtl: 172800 });
+  await env.SUBSCRIBERS_KV.put(globalKey, String(globalCount + 1), { expirationTtl: 172800 });
   return { allowed: true, used: current + 1, limit, day };
 }
 
@@ -3537,16 +3574,24 @@ export async function onRequestPost(context) {
   const email = verifiedEmail;
   const userName = cleanText(body.userName || '', 80);
 
-  const userKey = EMAIL_RE.test(email) ? email : `anon:${cleanText(request.headers.get('CF-Connecting-IP') || 'local', 64)}`;
-  const planTier = ['open_access', 'free', 'pro', 'business'].includes(body.planTier) ? body.planTier : 'free';
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin AI requests are not allowed.' }, 403);
+  }
+  const clientIp = (globalThis.BalerSession && typeof globalThis.BalerSession.getClientIp === 'function')
+    ? globalThis.BalerSession.getClientIp(request)
+    : cleanText(request.headers.get('CF-Connecting-IP') || 'local', 64);
+
+  const userKey = EMAIL_RE.test(email) ? email : `anon:${clientIp}`;
+  const requestedTier = ['open_access', 'free', 'pro', 'business'].includes(body.planTier) ? body.planTier : 'free';
+  const planTier = verifiedEmail ? requestedTier : 'anon';
   const conversationId = cleanText(body.conversationId || `conv_${Date.now()}`, 80);
 
-  // Rate limit & quota check
-  const quota = await checkRateLimitAndUsage(env, userKey, planTier);
+  // Rate limit & quota check (burst + global cap + per-user)
+  const quota = await checkRateLimitAndUsage(env, userKey, planTier, clientIp);
   if (!quota.allowed) {
     return jsonResponse({
       ok: false,
-      error: `Daily AI quota reached (${quota.used}/${quota.limit} requests). Please try again tomorrow.`,
+      error: quota.error || `Daily AI quota reached (${quota.used}/${quota.limit} requests). Please try again tomorrow.`,
       usage: quota,
     }, 429);
   }

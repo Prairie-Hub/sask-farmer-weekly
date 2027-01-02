@@ -42,6 +42,9 @@ async function hashPassword(password, saltHex) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin sign-in requests are not allowed.' }, 403);
+  }
   if (!env.SUBSCRIBERS_KV) {
     return jsonResponse({ ok: false, error: 'Subscriber storage is not configured.' }, 503);
   }
@@ -58,6 +61,21 @@ export async function onRequestPost(context) {
 
   if (!email || email.length > 160 || !EMAIL_RE.test(email)) {
     return jsonResponse({ ok: false, error: 'Please enter a valid email address.' }, 400);
+  }
+
+  const clientIp = (globalThis.BalerSession && typeof globalThis.BalerSession.getClientIp === 'function')
+    ? globalThis.BalerSession.getClientIp(request)
+    : String(request.headers.get('CF-Connecting-IP') || 'local').trim().slice(0, 64);
+  const hourKey = new Date().toISOString().slice(0, 13);
+  const acctRlKey = `ratelimit:login_acct:${email}:${hourKey}`;
+  const ipRlKey = `ratelimit:login_ip:${clientIp}:${hourKey}`;
+  const acctFails = Number(await env.SUBSCRIBERS_KV.get(acctRlKey)) || 0;
+  const ipFails = clientIp !== 'local' ? (Number(await env.SUBSCRIBERS_KV.get(ipRlKey)) || 0) : 0;
+  if (acctFails >= 10 || ipFails >= 20) {
+    return jsonResponse({
+      ok: false,
+      error: 'Too many failed sign-in attempts. Please wait an hour and try again.',
+    }, 429);
   }
 
   const raw = await env.SUBSCRIBERS_KV.get(`sub:${email}`);
@@ -100,10 +118,20 @@ export async function onRequestPost(context) {
   }
   const candidateHash = await hashPassword(password, record.passwordSalt);
   if (!constantTimeEqual(candidateHash, String(record.passwordHash))) {
+    try {
+      await env.SUBSCRIBERS_KV.put(acctRlKey, String(acctFails + 1), { expirationTtl: 7200 });
+      if (clientIp !== 'local') {
+        await env.SUBSCRIBERS_KV.put(ipRlKey, String(ipFails + 1), { expirationTtl: 7200 });
+      }
+    } catch { /* non-fatal */ }
     return jsonResponse({
       ok: false,
       error: 'Incorrect password. Please try again.',
     }, 401);
+  }
+
+  if (acctFails > 0) {
+    try { await env.SUBSCRIBERS_KV.delete(acctRlKey); } catch { /* non-fatal */ }
   }
 
   const now = new Date().toISOString();

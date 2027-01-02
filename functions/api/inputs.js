@@ -276,11 +276,36 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin submissions are not allowed.' }, 403);
+  }
   let body;
   try {
     body = await request.json();
   } catch {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+
+  // Silent honeypot trap for automated spam bots
+  if (body && body.website && String(body.website).trim()) {
+    return jsonResponse({ ok: true, note: 'Accepted.' }, 201);
+  }
+
+  if (env.SUBSCRIBERS_KV) {
+    const clientIp = (globalThis.BalerSession && typeof globalThis.BalerSession.getClientIp === 'function')
+      ? globalThis.BalerSession.getClientIp(request)
+      : String(request.headers.get('CF-Connecting-IP') || 'local').trim().slice(0, 64);
+    if (clientIp !== 'local') {
+      const day = new Date().toISOString().slice(0, 10);
+      const qKey = `ratelimit:inputs_ip:${clientIp}:${day}`;
+      const qCount = Number(await env.SUBSCRIBERS_KV.get(qKey)) || 0;
+      if (qCount >= 15) {
+        return jsonResponse({ ok: false, error: 'Daily local quote submission limit reached. Please try again tomorrow.' }, 429);
+      }
+      try {
+        await env.SUBSCRIBERS_KV.put(qKey, String(qCount + 1), { expirationTtl: 172800 });
+      } catch { /* non-fatal */ }
+    }
   }
 
   const category = cleanStr(body.category || '', 40).toLowerCase();

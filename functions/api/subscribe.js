@@ -44,6 +44,9 @@ async function hashPassword(password, saltHex) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin signup requests are not allowed.' }, 403);
+  }
   if (!env.SUBSCRIBERS_KV) {
     return jsonResponse({ ok: false, error: 'Subscriber storage is not configured.' }, 503);
   }
@@ -100,6 +103,22 @@ export async function onRequestPost(context) {
             : 'An account already exists for that email. Please switch to Sign In.',
         }, 409);
       }
+    }
+  } else {
+    // Per-IP daily cap for brand-new account signups (skipped on local unit tests)
+    const clientIp = (globalThis.BalerSession && typeof globalThis.BalerSession.getClientIp === 'function')
+      ? globalThis.BalerSession.getClientIp(request)
+      : String(request.headers.get('CF-Connecting-IP') || 'local').trim().slice(0, 64);
+    if (clientIp !== 'local') {
+      const day = new Date().toISOString().slice(0, 10);
+      const signupKey = `ratelimit:signup_ip:${clientIp}:${day}`;
+      const signupCount = Number(await env.SUBSCRIBERS_KV.get(signupKey)) || 0;
+      if (signupCount >= 10) {
+        return jsonResponse({ ok: false, error: 'Too many account signups from this network today. Please try again tomorrow.' }, 429);
+      }
+      try {
+        await env.SUBSCRIBERS_KV.put(signupKey, String(signupCount + 1), { expirationTtl: 172800 });
+      } catch { /* non-fatal */ }
     }
   }
 
