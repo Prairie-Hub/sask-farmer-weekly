@@ -4,86 +4,1373 @@
   "ratingKey": "Yield is % of check variety benchmark. Est. seed cost ($/ac) reflects 2026 SK commercial certified/hybrid retail benchmarks; enter your exact dealer quote in Tab E (Seeding Rate Calc).",
   "totalVarieties": 75,
   "varieties": [
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "InVigor L340PC", "page": "BASF", "sourceNote": "BASF / WCC-RRC Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=107; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (99 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "InVigor L356PC", "page": "BASF", "sourceNote": "BASF / WCC-RRC Benchmark", "summary": "Yield Area 1&2 (%)=108; Yield Area 3&4 (%)=109; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid-Late (101 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "InVigor L345PC", "page": "BASF", "sourceNote": "BASF / WCC-RRC Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=106; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (98 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "InVigor L350PC", "page": "BASF", "sourceNote": "BASF / WCC-RRC Benchmark", "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (100 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "InVigor L343PC", "page": "BASF", "sourceNote": "BASF / WCC-RRC Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (99 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "InVigor L330PC", "page": "BASF", "sourceNote": "BASF / WCC-RRC Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=104; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Early (95 d); Lodging=G" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "InVigor L233P", "page": "BASF", "sourceNote": "BASF / WCC-RRC Benchmark", "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=103; Herbicide Tol=LL; Blackleg=R; Pod Shatter=8/9; Maturity=Early (94 d); Lodging=G" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "InVigor L255PC", "page": "BASF", "sourceNote": "BASF / WCC-RRC Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=105; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (97 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "B3010M", "page": "Brevant", "sourceNote": "Corteva Brevant Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=105; Herbicide Tol=LL; Blackleg=R; Pod Shatter=7/9; Maturity=Mid (98 d); Lodging=G" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "B3012M", "page": "Brevant", "sourceNote": "Corteva Brevant Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (99 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "DKLL 84 CRSC", "page": "DEKALB", "sourceNote": "Bayer DEKALB Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (98 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "DKLL 83 SC", "page": "DEKALB", "sourceNote": "Bayer DEKALB Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=104; Herbicide Tol=LL; Blackleg=R; Pod Shatter=8/9; Maturity=Early (95 d); Lodging=G" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "CS4000 LL", "page": "CANTERRA", "sourceNote": "CANTERRA SEEDS Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Pod Shatter=7/9; Maturity=Mid (98 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "P509L", "page": "Pioneer", "sourceNote": "Corteva Pioneer Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=105; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Maturity=Early (95 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "TruFlex", "variety": "DKTF 99 SC", "page": "DEKALB", "sourceNote": "Bayer DEKALB Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=106; Herbicide Tol=TF; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (98 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "TruFlex", "variety": "DKTF 93 SC", "page": "DEKALB", "sourceNote": "Bayer DEKALB Benchmark", "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=103; Herbicide Tol=TF; Blackleg=R; Pod Shatter=8/9; Maturity=Early (93 d); Lodging=G" },
-    { "crop": "Canola (Hybrid)", "subCategory": "TruFlex + LL", "variety": "DKTFLL 22 CRSC", "page": "DEKALB", "sourceNote": "Bayer DEKALB Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Herbicide Tol=TF+LL; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (99 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "TruFlex", "variety": "CS3000 TF", "page": "CANTERRA", "sourceNote": "CANTERRA SEEDS Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=106; Herbicide Tol=TF; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (97 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "TruFlex", "variety": "CS3100 TF", "page": "CANTERRA", "sourceNote": "CANTERRA SEEDS Benchmark", "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; Herbicide Tol=TF; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (98 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "TruFlex", "variety": "BY 6211TF", "page": "BrettYoung", "sourceNote": "BrettYoung Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=105; Herbicide Tol=TF; Clubroot=R; Blackleg=R; Maturity=Mid (97 d); Lodging=G" },
-    { "crop": "Canola (Hybrid)", "subCategory": "TruFlex", "variety": "BY 6217TF", "page": "BrettYoung", "sourceNote": "BrettYoung Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Herbicide Tol=TF; Clubroot=R; Blackleg=R; Pod Shatter=8/9; Maturity=Mid (98 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "LibertyLink", "variety": "PV 661 LCM", "page": "Proven", "sourceNote": "Nutrien Proven Seed Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Herbicide Tol=LL; Clubroot=R; Blackleg=R; Maturity=Mid (98 d); Lodging=VG" },
-    { "crop": "Canola (Hybrid)", "subCategory": "Clearfield", "variety": "P508MCL", "page": "Pioneer", "sourceNote": "Corteva Pioneer Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Herbicide Tol=CL; Clubroot=R; Blackleg=R; Maturity=Mid (97 d); Lodging=G" },
-    { "crop": "Canola (Hybrid)", "subCategory": "Clearfield", "variety": "BY 5125CL", "page": "BrettYoung", "sourceNote": "BrettYoung Benchmark", "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Herbicide Tol=CL; Clubroot=R; Blackleg=R; Maturity=Early (95 d); Lodging=G" },
-
-    { "crop": "Potatoes (Seed)", "subCategory": "Processing / Baking", "variety": "Russet Burbank", "page": "CFIA / SK", "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Scab=R; Use=Processing/Baking; Maturity=Late (115–125 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Processing", "variety": "Ranger Russet (Amisk)", "page": "CFIA / SK", "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=108; Yield Area 3&4 (%)=108; Use=Processing; Maturity=Mid-Late (105–115 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Fresh Baking", "variety": "Russet Norkotah", "page": "CFIA / SK", "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Scab=R; Use=Fresh Baking; Maturity=Early-Mid (90–100 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Processing", "variety": "Umatilla Russet", "page": "CFIA / SK", "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Processing; Maturity=Late (110–120 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Fresh / Processing", "variety": "GemStar Russet", "page": "CFIA / SK", "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Fresh/Processing; Maturity=Mid-Late (105–110 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Fresh Russet", "variety": "Goldrush", "page": "CFIA / SK", "sourceNote": "CFIA / USask Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Scab=R; Use=Fresh Russet; Maturity=Mid (95–105 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "French Fry / Boiling", "variety": "Shepody", "page": "CFIA / SK", "sourceNote": "CFIA / USask Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Use=French Fry/Boiling; Maturity=Mid (95–105 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Chipping", "variety": "Atlantic", "page": "CFIA / SK", "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Chipping; Maturity=Mid (95–105 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Yellow Table", "variety": "Yukon Gold", "page": "CFIA / SK", "sourceNote": "CFIA / USask Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=98; Yield Area 3&4 (%)=98; Use=Yellow Table; Maturity=Early-Mid (85–95 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Red Fresh", "variety": "Dark Red Norland", "page": "CFIA / SK", "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Scab=R; Use=Red Fresh; Maturity=Early (75–85 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Red Fresh", "variety": "Wisconsin Norland", "page": "CFIA / SK", "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Scab=R; Use=Red Fresh; Maturity=Early (75–85 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "Red Fresh / Storage", "variety": "Sangre", "page": "CFIA / SK", "sourceNote": "CFIA / SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; Use=Red Fresh/Storage; Maturity=Mid (95–105 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "White All-Purpose", "variety": "Kennebec", "page": "CFIA / SK", "sourceNote": "CFIA / SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=White All-Purpose; Maturity=Mid-Late (105–115 d)" },
-    { "crop": "Potatoes (Seed)", "subCategory": "White Chipping", "variety": "Dakota Pearl", "page": "CFIA / SK", "sourceNote": "CFIA / SK Certified Seed Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=White Chipping; Maturity=Mid (95–105 d)" },
-
-    { "crop": "Corn (Grain & Silage)", "subCategory": "2050 CHU", "variety": "P7202AM", "page": "Pioneer", "sourceNote": "Ultra-Early SK Corn Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; CHU=2050; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2050 CHU)" },
-    { "crop": "Corn (Grain & Silage)", "subCategory": "2150 CHU", "variety": "P7527AM", "page": "Pioneer", "sourceNote": "Ultra-Early SK Corn Benchmark", "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; CHU=2150; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Mid (2150 CHU)" },
-    { "crop": "Corn (Grain & Silage)", "subCategory": "2100 CHU", "variety": "DKC24-06RIB", "page": "DEKALB", "sourceNote": "Ultra-Early SK Corn Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; CHU=2100; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2100 CHU)" },
-    { "crop": "Corn (Grain & Silage)", "subCategory": "2175 CHU", "variety": "DKC26-40RIB", "page": "DEKALB", "sourceNote": "Ultra-Early SK Corn Benchmark", "summary": "Yield Area 1&2 (%)=108; Yield Area 3&4 (%)=108; CHU=2175; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Mid (2175 CHU)" },
-    { "crop": "Corn (Grain & Silage)", "subCategory": "2050 CHU", "variety": "A3993G2 RIB", "page": "Brevant", "sourceNote": "Ultra-Early SK Corn Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; CHU=2050; Use=Silage/Grazing; Herbicide Tol=RR; Maturity=Early (2050 CHU)" },
-    { "crop": "Corn (Grain & Silage)", "subCategory": "2050 CHU", "variety": "MZ 1200DBR", "page": "Maizex", "sourceNote": "Ultra-Early SK Corn Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; CHU=2050; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2050 CHU)" },
-    { "crop": "Corn (Grain & Silage)", "subCategory": "2075 CHU", "variety": "TH6172 VT2P", "page": "Thunder", "sourceNote": "Ultra-Early SK Corn Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; CHU=2075; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2075 CHU)" },
-
-    { "crop": "Sunflowers", "subCategory": "Oilseed", "variety": "P63HE60", "page": "Pioneer", "sourceNote": "SK/MB Sunflower Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Herbicide Tol=ExpressSun; Use=Oilseed; Maturity=Mid (100 d)" },
-    { "crop": "Sunflowers", "subCategory": "Oilseed", "variety": "N4H161 CL", "page": "Syngenta", "sourceNote": "SK/MB Sunflower Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Herbicide Tol=CL; Use=Oilseed; Maturity=Early-Mid (98 d)" },
-    { "crop": "Sunflowers", "subCategory": "Oilseed", "variety": "Falcon", "page": "Nuseed", "sourceNote": "SK/MB Sunflower Benchmark", "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Oilseed; Maturity=Early (95 d)" },
-    { "crop": "Sunflowers", "subCategory": "Oilseed", "variety": "Camaro II", "page": "Nuseed", "sourceNote": "SK/MB Sunflower Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Herbicide Tol=CL; Use=Oilseed; Maturity=Mid (101 d)" },
-    { "crop": "Sunflowers", "subCategory": "Oilseed", "variety": "Cobalt II", "page": "Nuseed", "sourceNote": "SK/MB Sunflower Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Herbicide Tol=CL; Use=Oilseed; Maturity=Early-Mid (97 d)" },
-    { "crop": "Sunflowers", "subCategory": "Confection", "variety": "6946 DMR", "page": "Red River", "sourceNote": "SK/MB Sunflower Benchmark", "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Use=Confection; Maturity=Mid (102 d)" },
-
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Alfalfa", "variety": "AC Grazeland Br", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Bloat-Reduced Alfalfa; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Alfalfa", "variety": "Algonquin", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Use=Winter-Hardy Alfalfa; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Alfalfa", "variety": "Beaver", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=99; Yield Area 3&4 (%)=99; Use=Winter-Hardy Alfalfa; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Alfalfa", "variety": "Halo 2", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Saline-Tolerant Alfalfa; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Alfalfa", "variety": "Rangelander", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=97; Yield Area 3&4 (%)=97; Use=Creeping Pasture Alfalfa; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Meadow Brome", "variety": "Fleet", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Grazing Meadow Bromegrass; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Meadow Brome", "variety": "AC Armada", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Grazing Meadow Bromegrass; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Smooth Brome", "variety": "Carlton", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Use=Hay/Pasture Smooth Bromegrass; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Crested Wheatgrass", "variety": "Kirk", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Dryland/Brown Pasture Grass; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Sainfoin", "variety": "AC Mountainview", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Non-Bloating Legume; Maturity=Perennial" },
-    { "crop": "Perennial Forages & Pasture", "subCategory": "Cicer Milkvetch", "variety": "Oxley II", "page": "SK Forage", "sourceNote": "SK Forage Council Benchmark", "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Use=Non-Bloating Legume; Maturity=Perennial" },
-
-    { "crop": "Industrial Hemp", "subCategory": "Grain", "variety": "Finola", "page": "Health Canada", "sourceNote": "Health Canada Approved SK Cultivar", "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Use=Grain; Maturity=Early (100 d)" },
-    { "crop": "Industrial Hemp", "subCategory": "Grain", "variety": "Katani", "page": "Health Canada", "sourceNote": "Health Canada Approved SK Cultivar", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Grain (Short Stature); Maturity=Early-Mid (105 d)" },
-    { "crop": "Industrial Hemp", "subCategory": "Dual-Purpose", "variety": "CRS-1", "page": "Health Canada", "sourceNote": "Health Canada Approved SK Cultivar", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Grain/Fibre; Maturity=Mid (110 d)" },
-    { "crop": "Industrial Hemp", "subCategory": "Grain", "variety": "CFX-2", "page": "Health Canada", "sourceNote": "Health Canada Approved SK Cultivar", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Grain; Maturity=Early (102 d)" },
-    { "crop": "Industrial Hemp", "subCategory": "Grain", "variety": "X-59 (Hemp Nut)", "page": "Health Canada", "sourceNote": "Health Canada Approved SK Cultivar", "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; Use=Grain; Maturity=Mid (108 d)" },
-    { "crop": "Industrial Hemp", "subCategory": "Grain", "variety": "Grandí", "page": "Health Canada", "sourceNote": "Health Canada Approved SK Cultivar", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Grain (High Oil); Maturity=Mid (106 d)" },
-
-    { "crop": "Dry Beans & Specialty", "subCategory": "Black Bean", "variety": "CDC Blackstrap", "page": "CDC / SK", "sourceNote": "SK Pulse / CDC Specialty Benchmark", "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Black Bean; Maturity=Early (95 d)" },
-    { "crop": "Dry Beans & Specialty", "subCategory": "Pinto Bean", "variety": "CDC WM-3", "page": "CDC / SK", "sourceNote": "SK Pulse / CDC Specialty Benchmark", "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Pinto Bean; Maturity=Mid (99 d)" },
-    { "crop": "Dry Beans & Specialty", "subCategory": "Yellow Bean", "variety": "CDC Sol", "page": "CDC / SK", "sourceNote": "SK Pulse / CDC Specialty Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Yellow Bean; Maturity=Mid (100 d)" },
-    { "crop": "Dry Beans & Specialty", "subCategory": "Camelina", "variety": "Midas", "page": "SK Specialty", "sourceNote": "SK Dryland Oilseed Benchmark", "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Dryland Oilseed; Maturity=Early (90 d)" },
-    { "crop": "Dry Beans & Specialty", "subCategory": "Camelina", "variety": "CDC Cypress", "page": "CDC / SK", "sourceNote": "SK Dryland Oilseed Benchmark", "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Dryland Oilseed; Maturity=Early (91 d)" },
-    { "crop": "Dry Beans & Specialty", "subCategory": "Buckwheat", "variety": "Koto", "page": "SK Specialty", "sourceNote": "SK Specialty Crop Benchmark", "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Short Season; Maturity=Early (80 d)" },
-    { "crop": "Dry Beans & Specialty", "subCategory": "Coriander", "variety": "CDC Major", "page": "CDC / SK", "sourceNote": "SK Spice Crop Benchmark", "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Spice; Maturity=Mid (96 d)" }
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L330PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L333PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Early; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L340PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L341PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L342PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L343PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L345PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L346PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L350PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid-Full; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L355PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid-Full; Lodging=VG; Verticillium=Strong"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L356PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid-Full; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor Health L358HPC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid-Full; Lodging=VG; Use=High-Oleic Specialty"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex + LL",
+      "variety": "InVigor Choice LR347PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF+LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex + LL",
+      "variety": "InVigor Choice LR354PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF+LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid-Full; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L233P",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Early; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "InVigor L255PC",
+      "page": "BASF",
+      "sourceNote": "BASF 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=PSR (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex + LL",
+      "variety": "DK400TL",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF+LL; Clubroot=R (CR+ 2nd Gen); Blackleg=R (E2); Pod Shatter=7.2/9 (SC+); Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex + LL",
+      "variety": "DK401TL",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF+LL; Clubroot=R (1st Gen); Blackleg=R (A, E2); Pod Shatter=7.1/9 (SC+); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "DK800LL",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R (A, E2); Pod Shatter=7.3/9 (SC+); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "DK801LL",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R (A, G); Pod Shatter=7.3/9 (SC+); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "DK900TF",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R (A, E2); Pod Shatter=7.0/9 (SC+); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "DK901TF",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (CR+ 2nd Gen); Blackleg=R (A, G); Pod Shatter=5.4/9 (SC); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "DK902TF",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (CR+ 2nd Gen); Blackleg=R (A); Pod Shatter=5.6/9 (SC); Maturity=Ultra Early; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "DK903TF",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R (A, C); Maturity=Mid; Lodging=VG; Use=High-Oleic Specialty"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "DK904TF",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (CR+ 2nd Gen); Blackleg=R (E2, G); Pod Shatter=7.2/9 (SC+); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "DK905TF",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R (E2); Pod Shatter=SC+; Maturity=Mid; Lodging=VG; Use=High-Oleic Specialty"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "DKLL 84 CRSC",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=SC; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "DKLL 83 SC",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Blackleg=R; Pod Shatter=SC+; Maturity=Early; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "DKTF 99 SC",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Blackleg=R; Pod Shatter=SC; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "DKTF 93 SC",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Blackleg=R; Pod Shatter=SC; Maturity=Ultra Early; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex + LL",
+      "variety": "DKTFLL 22 CRSC",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF+LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=SC; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P1444L",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR 1,2,5 2nd Gen); Blackleg=R; Pod Shatter=PSP (Straight-Cut); Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P1540L",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR 5 2nd Gen); Blackleg=R; Pod Shatter=PSP (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P1541SL",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR 3 2nd Gen); Blackleg=MR; Pod Shatter=PSP (Straight-Cut); Sclerotinia=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P1590L",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R; Pod Shatter=PSP; Maturity=Mid; Lodging=VG; Use=IP Specialty Oil"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P516L",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR 4+,5 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P519L",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR 1,2,4,5 2nd Gen); Blackleg=R; Maturity=Early-Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P520L",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR 3,4,5 2nd Gen); Blackleg=R; Pod Shatter=PSP (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P612L",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR 1,4 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P617SL",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR 3,4,5 2nd Gen); Blackleg=R; Sclerotinia=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P691L",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG; Use=IP Specialty Oil"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "P509L",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR1); Blackleg=R; Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "P1530G",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (CR 4,5 2nd Gen); Blackleg=MR; Pod Shatter=PSP (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "P510G",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (CR3 2nd Gen); Blackleg=R; Sclerotinia=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "P511G",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (CR3 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "P515G",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (CR1); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "P524G",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (CR 4,5 2nd Gen); Blackleg=R; Pod Shatter=PSP (Straight-Cut); Maturity=Early-Mid; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "P526G",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (CR 4,5 2nd Gen); Blackleg=R; Pod Shatter=PSP (Straight-Cut); Maturity=Early-Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "P592G",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG; Use=IP Specialty Oil"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Clearfield",
+      "variety": "P525CL",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=CL; Clubroot=R (CR 1,4+,5 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Clearfield",
+      "variety": "P508MCL",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=CL; Clubroot=R (CR1); Blackleg=R; Maturity=Mid; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Roundup Ready",
+      "variety": "44H44",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2026/2027 Guide",
+      "summary": "Herbicide Tol=RR; Clubroot=R (CR1); Blackleg=R; Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "B3010M",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Blackleg=R; Pod Shatter=HarvestMax; Maturity=Mid; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "B3012",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR1); Blackleg=R; Maturity=Early-Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "B3016",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR6+ 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "B3017N",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR7 2nd Gen); Blackleg=R; Maturity=Early-Mid; Lodging=VG; Use=Nexera Omega-9"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "B3018N",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR8 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG; Use=Nexera Omega-9"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "B3019",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR6+ 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "B3020",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR6 2nd Gen); Blackleg=R; Pod Shatter=PSP (Straight-Cut); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "B3060",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R; Pod Shatter=PSP (Straight-Cut); Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "B3901N",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (CR7 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG; Use=Nexera Omega-9"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "B4015",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (CR3 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "B4021",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (CR6 2nd Gen); Blackleg=R; Pod Shatter=PSP (Straight-Cut); Maturity=Early-Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "B4970N",
+      "page": "Brevant",
+      "sourceNote": "Brevant 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (CR12 2nd Gen); Blackleg=R; Maturity=Early-Mid; Lodging=VG; Use=Nexera Omega-9"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "BY 7202LL",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R (C); Pod Shatter=7.0/9 (Pod DefendR); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "BY 7203LL",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R (E2); Pod Shatter=7.4/9 (Pod DefendR); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "BY 7204LL",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R (E2); Pod Shatter=7.5/9 (Pod DefendR); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "BY 7206LL",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R (A, E2, G); Pod Shatter=7.3/9 (Pod DefendR); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "BY 6211TF",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Blackleg=R (C, G); Pod Shatter=7.2/9 (Pod DefendR); Maturity=Mid; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "BY 6214TF",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (2nd Gen); Blackleg=R (A, G); Pod Shatter=5.0/9; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "BY 6216TF",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (2nd Gen); Blackleg=R (E2); Pod Shatter=5.1/9; Maturity=Full; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "BY 6217TF",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (2nd Gen); Blackleg=R (C, E2); Pod Shatter=8.0/9 (Pod DefendR); Maturity=Mid-Full; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "BY 6219TF",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (2nd Gen); Blackleg=R (E2); Pod Shatter=Pod DefendR; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "BY 6222TF",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (2nd Gen); Blackleg=R (C, G); Pod Shatter=7.0/9 (Pod DefendR); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "BY 6223TF",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (2nd Gen); Blackleg=R (E2, G); Pod Shatter=7.1/9 (Pod DefendR); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Clearfield",
+      "variety": "BY 5125CL",
+      "page": "BrettYoung",
+      "sourceNote": "BrettYoung 2026/2027 Guide",
+      "summary": "Herbicide Tol=CL; Clubroot=R (1st Gen); Blackleg=R (C); Pod Shatter=4.2/9; Maturity=Mid; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "CS4000 LL",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=6.0/9; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "CS4100 LL",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st+2nd Gen); Blackleg=R (E2, G); Pod Shatter=7.0/9 (PodProtect); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "CS4200 LL",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R (F); Pod Shatter=8.0/9 (PodProtect); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "CS2600 CR-T",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st+2nd Gen); Blackleg=R (C); Pod Shatter=5.0/9; Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "CS3000 TF",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (2nd Gen); Blackleg=R (A, G); Pod Shatter=5.0/9; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "CS3100 TF",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st+2nd Gen); Blackleg=R (A, E2); Pod Shatter=7.0/9 (PodProtect); Maturity=Full; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "CS3200 TF",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st+2nd Gen); Blackleg=R (C); Pod Shatter=7.0/9 (PodProtect); Maturity=Mid-Full; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "CS3300 TF",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R (A, E2); Pod Shatter=7.0/9 (PodProtect); Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "CS3400 TF",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st+2nd Gen); Blackleg=R (A, E2); Pod Shatter=7.0/9 (PodProtect); Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Clearfield",
+      "variety": "CS2700 CL",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=CL; Clubroot=R (2nd Gen); Blackleg=R (A, E2); Pod Shatter=4.0/9; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Clearfield",
+      "variety": "CS2800 CL",
+      "page": "CANTERRA",
+      "sourceNote": "CANTERRA 2026/2027 Guide",
+      "summary": "Herbicide Tol=CL; Clubroot=R (1st+2nd Gen); Blackleg=R (A, F, G); Pod Shatter=4.0/9; Maturity=Full; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "PV 660 LCM",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (Multigenic); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "PV 661 LCM",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (Multigenic 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "PV 663 LCN",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (Multigenic); Blackleg=R; Pod Shatter=NTACT; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "PV 664 LCN",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (Multigenic); Blackleg=R; Pod Shatter=NTACT; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "PV 681 LC",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "PV 760 TM",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "PV 761 TM",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "PV 780 TC",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "PV 781 TCM",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (Multigenic 2nd Gen); Blackleg=R; Maturity=Early-Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "PV 782 TCN",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (Multigenic); Blackleg=R; Pod Shatter=NTACT; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "PV 783 TCN",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=NTACT; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "PV 784 TCN",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (Multigenic); Blackleg=R; Pod Shatter=NTACT; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "PV 785 TCN",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (Multigenic); Blackleg=R; Pod Shatter=NTACT; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "PV 881 OCM",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (Multigenic 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Clearfield",
+      "variety": "PV 280 CLC",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=CL; Clubroot=R (Multigenic 2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Clearfield",
+      "variety": "PV 281 CLCM",
+      "page": "Proven",
+      "sourceNote": "Proven 2026/2027 Guide",
+      "summary": "Herbicide Tol=CL; Clubroot=R (Multigenic); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "CP21L3C",
+      "page": "CROPLAN",
+      "sourceNote": "CROPLAN 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=5.4/9; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "CP23L3C",
+      "page": "CROPLAN",
+      "sourceNote": "CROPLAN 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "CP24L3C",
+      "page": "CROPLAN",
+      "sourceNote": "CROPLAN 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st+2nd Gen); Blackleg=R; Pod Shatter=7.0/9; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "CP25L3C",
+      "page": "CROPLAN",
+      "sourceNote": "CROPLAN 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "CP26L2P",
+      "page": "CROPLAN",
+      "sourceNote": "CROPLAN 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Blackleg=R; Pod Shatter=Straight-Cut; Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "CP21T3P",
+      "page": "CROPLAN",
+      "sourceNote": "CROPLAN 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Blackleg=R (A, G); Pod Shatter=7.8/9; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "CP22T1C",
+      "page": "CROPLAN",
+      "sourceNote": "CROPLAN 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st+2nd Gen); Blackleg=R; Pod Shatter=7.4/9; Maturity=Early; Lodging=G"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "CP26T3C",
+      "page": "CROPLAN",
+      "sourceNote": "CROPLAN 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "CP26O3C",
+      "page": "CROPLAN",
+      "sourceNote": "CROPLAN 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "V25-3T",
+      "page": "Cargill VICTORY",
+      "sourceNote": "Cargill VICTORY 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R (B, C, E1); Maturity=Mid; Lodging=VG; Use=High-Oleic Specialty"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "V25-5T",
+      "page": "Cargill VICTORY",
+      "sourceNote": "Cargill VICTORY 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R; Maturity=Mid; Lodging=VG; Use=High-Oleic Specialty"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "V25-6T",
+      "page": "Cargill VICTORY",
+      "sourceNote": "Cargill VICTORY 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R (E1); Maturity=Mid; Lodging=VG; Use=High-Oleic Specialty"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "Optimum GLY",
+      "variety": "V27-1G",
+      "page": "Cargill VICTORY",
+      "sourceNote": "Cargill VICTORY 2026/2027 Guide",
+      "summary": "Herbicide Tol=GLY; Clubroot=R (2nd Gen); Blackleg=R (D); Pod Shatter=Enhanced; Maturity=Mid; Lodging=VG; Use=High-Oleic Specialty"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "MC 5126LL",
+      "page": "Maizex",
+      "sourceNote": "Maizex 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (2nd Gen); Blackleg=R; Pod Shatter=6.0/9; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "LibertyLink",
+      "variety": "MC 5172LL",
+      "page": "Maizex",
+      "sourceNote": "Maizex 2026/2027 Guide",
+      "summary": "Herbicide Tol=LL; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=Straight-Cut; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "MC 4227TF",
+      "page": "Maizex",
+      "sourceNote": "Maizex 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (2nd Gen); Blackleg=R; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Canola (Hybrid)",
+      "subCategory": "TruFlex",
+      "variety": "MC 5230TF",
+      "page": "Maizex",
+      "sourceNote": "Maizex 2026/2027 Guide",
+      "summary": "Herbicide Tol=TF; Clubroot=R (1st Gen); Blackleg=R; Pod Shatter=7.6/9; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Processing / Baking",
+      "variety": "Russet Burbank",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Scab=R; Use=Processing/Baking; Maturity=Late (115–125 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Processing",
+      "variety": "Ranger Russet (Amisk)",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=108; Yield Area 3&4 (%)=108; Use=Processing; Maturity=Mid-Late (105–115 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Fresh Baking",
+      "variety": "Russet Norkotah",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Scab=R; Use=Fresh Baking; Maturity=Early-Mid (90–100 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Processing",
+      "variety": "Umatilla Russet",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Processing; Maturity=Late (110–120 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Fresh / Processing",
+      "variety": "GemStar Russet",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Fresh/Processing; Maturity=Mid-Late (105–110 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Fresh Russet",
+      "variety": "Goldrush",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / USask Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Scab=R; Use=Fresh Russet; Maturity=Mid (95–105 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "French Fry / Boiling",
+      "variety": "Shepody",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / USask Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Use=French Fry/Boiling; Maturity=Mid (95–105 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Chipping",
+      "variety": "Atlantic",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Chipping; Maturity=Mid (95–105 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow Table",
+      "variety": "Yukon Gold",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / USask Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=98; Yield Area 3&4 (%)=98; Use=Yellow Table; Maturity=Early-Mid (85–95 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red Fresh",
+      "variety": "Dark Red Norland",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Scab=R; Use=Red Fresh; Maturity=Early (75–85 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red Fresh",
+      "variety": "Wisconsin Norland",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Scab=R; Use=Red Fresh; Maturity=Early (75–85 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red Fresh / Storage",
+      "variety": "Sangre",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; Use=Red Fresh/Storage; Maturity=Mid (95–105 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "White All-Purpose",
+      "variety": "Kennebec",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=White All-Purpose; Maturity=Mid-Late (105–115 d)"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "White Chipping",
+      "variety": "Dakota Pearl",
+      "page": "CFIA / SK",
+      "sourceNote": "CFIA / SK Certified Seed Benchmark",
+      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=White Chipping; Maturity=Mid (95–105 d)"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "2050 CHU",
+      "variety": "P7202AM",
+      "page": "Pioneer",
+      "sourceNote": "Ultra-Early SK Corn Benchmark",
+      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; CHU=2050; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2050 CHU)"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "2150 CHU",
+      "variety": "P7527AM",
+      "page": "Pioneer",
+      "sourceNote": "Ultra-Early SK Corn Benchmark",
+      "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; CHU=2150; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Mid (2150 CHU)"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "2100 CHU",
+      "variety": "DKC24-06RIB",
+      "page": "DEKALB",
+      "sourceNote": "Ultra-Early SK Corn Benchmark",
+      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; CHU=2100; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2100 CHU)"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "2175 CHU",
+      "variety": "DKC26-40RIB",
+      "page": "DEKALB",
+      "sourceNote": "Ultra-Early SK Corn Benchmark",
+      "summary": "Yield Area 1&2 (%)=108; Yield Area 3&4 (%)=108; CHU=2175; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Mid (2175 CHU)"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "2050 CHU",
+      "variety": "A3993G2 RIB",
+      "page": "Brevant",
+      "sourceNote": "Ultra-Early SK Corn Benchmark",
+      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; CHU=2050; Use=Silage/Grazing; Herbicide Tol=RR; Maturity=Early (2050 CHU)"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "2050 CHU",
+      "variety": "MZ 1200DBR",
+      "page": "Maizex",
+      "sourceNote": "Ultra-Early SK Corn Benchmark",
+      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; CHU=2050; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2050 CHU)"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "2075 CHU",
+      "variety": "TH6172 VT2P",
+      "page": "Thunder",
+      "sourceNote": "Ultra-Early SK Corn Benchmark",
+      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; CHU=2075; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2075 CHU)"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed",
+      "variety": "P63HE60",
+      "page": "Pioneer",
+      "sourceNote": "SK/MB Sunflower Benchmark",
+      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Herbicide Tol=ExpressSun; Use=Oilseed; Maturity=Mid (100 d)"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed",
+      "variety": "N4H161 CL",
+      "page": "Syngenta",
+      "sourceNote": "SK/MB Sunflower Benchmark",
+      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Herbicide Tol=CL; Use=Oilseed; Maturity=Early-Mid (98 d)"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed",
+      "variety": "Falcon",
+      "page": "Nuseed",
+      "sourceNote": "SK/MB Sunflower Benchmark",
+      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Oilseed; Maturity=Early (95 d)"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed",
+      "variety": "Camaro II",
+      "page": "Nuseed",
+      "sourceNote": "SK/MB Sunflower Benchmark",
+      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Herbicide Tol=CL; Use=Oilseed; Maturity=Mid (101 d)"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed",
+      "variety": "Cobalt II",
+      "page": "Nuseed",
+      "sourceNote": "SK/MB Sunflower Benchmark",
+      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Herbicide Tol=CL; Use=Oilseed; Maturity=Early-Mid (97 d)"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Confection",
+      "variety": "6946 DMR",
+      "page": "Red River",
+      "sourceNote": "SK/MB Sunflower Benchmark",
+      "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Use=Confection; Maturity=Mid (102 d)"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa",
+      "variety": "AC Grazeland Br",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Bloat-Reduced Alfalfa; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa",
+      "variety": "Algonquin",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Use=Winter-Hardy Alfalfa; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa",
+      "variety": "Beaver",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=99; Yield Area 3&4 (%)=99; Use=Winter-Hardy Alfalfa; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa",
+      "variety": "Halo 2",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Saline-Tolerant Alfalfa; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa",
+      "variety": "Rangelander",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=97; Yield Area 3&4 (%)=97; Use=Creeping Pasture Alfalfa; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Meadow Brome",
+      "variety": "Fleet",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Grazing Meadow Bromegrass; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Meadow Brome",
+      "variety": "AC Armada",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Grazing Meadow Bromegrass; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Smooth Brome",
+      "variety": "Carlton",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Use=Hay/Pasture Smooth Bromegrass; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Crested Wheatgrass",
+      "variety": "Kirk",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Dryland/Brown Pasture Grass; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Sainfoin",
+      "variety": "AC Mountainview",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Non-Bloating Legume; Maturity=Perennial"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Cicer Milkvetch",
+      "variety": "Oxley II",
+      "page": "SK Forage",
+      "sourceNote": "SK Forage Council Benchmark",
+      "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Use=Non-Bloating Legume; Maturity=Perennial"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Finola",
+      "page": "Health Canada",
+      "sourceNote": "Health Canada Approved SK Cultivar",
+      "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Use=Grain; Maturity=Early (100 d)"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Katani",
+      "page": "Health Canada",
+      "sourceNote": "Health Canada Approved SK Cultivar",
+      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Grain (Short Stature); Maturity=Early-Mid (105 d)"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Dual-Purpose",
+      "variety": "CRS-1",
+      "page": "Health Canada",
+      "sourceNote": "Health Canada Approved SK Cultivar",
+      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Grain/Fibre; Maturity=Mid (110 d)"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "CFX-2",
+      "page": "Health Canada",
+      "sourceNote": "Health Canada Approved SK Cultivar",
+      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Grain; Maturity=Early (102 d)"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "X-59 (Hemp Nut)",
+      "page": "Health Canada",
+      "sourceNote": "Health Canada Approved SK Cultivar",
+      "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; Use=Grain; Maturity=Mid (108 d)"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Grandí",
+      "page": "Health Canada",
+      "sourceNote": "Health Canada Approved SK Cultivar",
+      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Grain (High Oil); Maturity=Mid (106 d)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Black Bean",
+      "variety": "CDC Blackstrap",
+      "page": "CDC / SK",
+      "sourceNote": "SK Pulse / CDC Specialty Benchmark",
+      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Black Bean; Maturity=Early (95 d)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Pinto Bean",
+      "variety": "CDC WM-3",
+      "page": "CDC / SK",
+      "sourceNote": "SK Pulse / CDC Specialty Benchmark",
+      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Pinto Bean; Maturity=Mid (99 d)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Yellow Bean",
+      "variety": "CDC Sol",
+      "page": "CDC / SK",
+      "sourceNote": "SK Pulse / CDC Specialty Benchmark",
+      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Yellow Bean; Maturity=Mid (100 d)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Camelina",
+      "variety": "Midas",
+      "page": "SK Specialty",
+      "sourceNote": "SK Dryland Oilseed Benchmark",
+      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Dryland Oilseed; Maturity=Early (90 d)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Camelina",
+      "variety": "CDC Cypress",
+      "page": "CDC / SK",
+      "sourceNote": "SK Dryland Oilseed Benchmark",
+      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Dryland Oilseed; Maturity=Early (91 d)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Buckwheat",
+      "variety": "Koto",
+      "page": "SK Specialty",
+      "sourceNote": "SK Specialty Crop Benchmark",
+      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Short Season; Maturity=Early (80 d)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Coriander",
+      "variety": "CDC Major",
+      "page": "CDC / SK",
+      "sourceNote": "SK Spice Crop Benchmark",
+      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Spice; Maturity=Mid (96 d)"
+    }
   ]
 }
