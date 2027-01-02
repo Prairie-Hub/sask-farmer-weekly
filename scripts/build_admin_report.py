@@ -235,7 +235,7 @@ def build_report_html(
         <table class="data-tbl">
           <thead><tr><th>Metric / Control</th><th>Prior Baseline</th><th>Current ({esc(period_label)})</th><th>Delta / Status</th></tr></thead>
           <tbody>
-            <tr><td>Public / BALER AI Views</td><td>18 views (11+7)</td><td>18 views (11+7)</td><td><span class="tag ok">Retained</span></td></tr>
+            <tr><td>Public / BALER AI Views</td><td>19 views (11+7)</td><td>19 views (11+7)</td><td><span class="tag ok">Retained</span></td></tr>
             <tr><td>Static No-JS SEO Containers</td><td>53 containers</td><td>53 containers</td><td><span class="tag ok">Verified</span></td></tr>
             <tr><td>Default Website Theme</td><td>Light (pre-V4)</td><td>{esc(ui['defaultTheme'])} (Night Cab)</td><td><span class="tag ok">Upgraded</span></td></tr>
             <tr><td>Markets Price Graph Default</td><td>3M / 6M</td><td>1Y (StatCan + 2m Fan)</td><td><span class="tag ok">Upgraded</span></td></tr>
@@ -318,7 +318,7 @@ def build_report_html(
         <table class="data-tbl">
           <thead><tr><th>Layer</th><th>Technology / Runtime</th><th>Primary Responsibility</th><th>Security / Reliability Boundary</th></tr></thead>
           <tbody>
-            <tr><td>Presentation</td><td>Vanilla HTML5 / CSS3 / JS + Leaflet</td><td>18 views, Esri SK RM map, 4-hr radar, Night Cab UI</td><td>Zero-FOUC theme, CSP/headers, No-JS fallback</td></tr>
+            <tr><td>Presentation</td><td>Vanilla HTML5 / CSS3 / JS + Leaflet</td><td>19 views, Esri SK RM map, 4-hr radar, Night Cab UI</td><td>Zero-FOUC theme, CSP/headers, No-JS fallback</td></tr>
             <tr><td>Edge Compute</td><td>Cloudflare Pages <code>_worker.js</code></td><td>REST APIs (<code>/api/*</code>), auth middleware, SSR routing</td><td>HMAC-SHA256 cookies, allowlisted static files</td></tr>
             <tr><td>AI &amp; Storage</td><td>Workers AI (Llama 3.3 70B) + KV</td><td>Grounded agronomy chat, farm profiles, telemetry</td><td>PMRA refusals, injection guards, consent cards</td></tr>
             <tr><td>Data ETL</td><td>Python 3.12 + SQLite</td><td>StatCan 32-10-0077 &amp; FIPI, MAD outlier filtering</td><td>Immutable archive index 1+, preserve-on-fail</td></tr>
@@ -337,7 +337,7 @@ def build_report_html(
         <table class="data-tbl">
           <thead><tr><th>Route</th><th>Source Module</th><th>Access Level</th><th>Core Function</th></tr></thead>
           <tbody>
-            <tr><td><code>/api/ai-chat</code></td><td><code>functions/api/ai-chat.js</code></td><td>Public / Signed Auth</td><td>Vertex AI Gemini (3.5 Flash-Lite / 3.8 Flash, Smart Auto-Web, 370-product 2026 SK Guide catalog, in-chat photos/charts) + Llama 3.3 fallback</td></tr>
+            <tr><td><code>/api/ai-chat</code></td><td><code>functions/api/ai-chat.js</code></td><td>Public / Signed Auth</td><td>Vertex AI Gemini (3.5 Flash-Lite / 3.8 Flash, Smart Auto-Web, 1,076-product 2026 SK Guide catalog, in-chat photos/charts) + Llama 3.3 fallback</td></tr>
             <tr><td><code>/api/agro-climate</code></td><td><code>functions/api/agro-climate.js</code></td><td>Public</td><td>ERA5-Land + ECCC GEM 100% SK coverage + 10-yr High/Low/Avg</td></tr>
             <tr><td><code>/api/farms</code></td><td><code>functions/api/farms.js</code></td><td>Signed Session</td><td>Strict HMAC-SHA256 <code>BalerSession</code>; Farm CRUD, <code>plots[]</code>, soil tests, <code>?export=1</code>, erasure</td></tr>
             <tr><td><code>/api/inputs</code></td><td><code>functions/api/inputs.js</code></td><td>Public / Admin</td><td>4-tier input pricing separating proxy vs. verified SK quotes</td></tr>
@@ -383,7 +383,7 @@ def build_report_html(
           <thead><tr><th>Asset</th><th>Cache-Busting Strategy</th><th>Integrity Role</th></tr></thead>
           <tbody>
             <tr><td><code>index.html</code></td><td>Re-synced by <code>sync_static_html.py</code></td><td>53 populated No-JS containers for crawlers &amp; instant paint</td></tr>
-            <tr><td><code>app.js</code></td><td>SHA-256 query hash (<code>?v=YYYY-MM-DD-hash</code>)</td><td>Reactive client rendering across all 18 views &amp; calculators</td></tr>
+            <tr><td><code>app.js</code></td><td>SHA-256 query hash (<code>?v=YYYY-MM-DD-hash</code>)</td><td>Reactive client rendering across all 19 views &amp; calculators</td></tr>
             <tr><td><code>styles.css</code> &amp; <code>modern-prairie.css</code></td><td>SHA-256 query hash</td><td>Responsive grid, tabular numerals, Night Cab &amp; forced-colors support</td></tr>
           </tbody>
         </table>
@@ -434,7 +434,7 @@ def build_report_html(
             <h4>Baler AI Safety &amp; Grounding Guardrails</h4>
             <p><code>functions/api/ai-chat.js</code> runs Google Cloud Vertex AI Gemini (3.5 Flash-Lite / 3.8 Flash, zero training on farm data, Llama 3.3 70B backup) with deterministic checks:</p>
             <ul>
-              <li><strong>Citation Grounding &amp; 2026 SK Guides:</strong> Vancouver superscript citations, 370-product 2026 SK Crop Protection catalog, Auto Live Web, and clickable official guide &amp; field ID photos.</li>
+              <li><strong>Citation Grounding &amp; 2026 SK Guides:</strong> Vancouver superscript citations, 1,076-product 2026 SK Crop Protection catalog, Auto Live Web, and clickable official guide &amp; field ID photos.</li>
               <li><strong>PMRA &amp; P.Ag. Verification Reminder:</strong> Answers crop-protection &amp; application-rate questions using Canadian SK guidance while attaching Health Canada PMRA + 2026 SK Guide links and requiring licensed P.Ag. / physical label verification.</li>
               <li><strong>Prompt Injection &amp; Auth Guards:</strong> Blocks override attempts, enforces fail-closed HMAC <code>BalerSession</code> on private farms/chats, and attaches HSTS/nosniff/X-Frame-Options headers.</li>
               <li><strong>Consent-Gated Updates:</strong> Chat-parsed plot/blend AND <code>equipmentPatch</code> edits require explicit user click on <code>.bai-consent-card</code>.</li>
@@ -448,7 +448,7 @@ def build_report_html(
             <tr><td><code>tests/test_economics.mjs</code></td><td>Crop margin, fertilizer, wage, cashflow, SCIC/CGC units &amp; Equipment NPV</td><td>15/15 deterministic suites</td></tr>
             <tr><td><code>tests/test_baler_ai.py</code></td><td>AI chat, Tool 4 NPV, <code>equipmentPatch</code>, fail-closed HMAC auth, Stripe safe-mode, RAG, dual emails, worker build</td><td>36/36 unittest cases</td></tr>
             <tr><td><code>audit_consistency.py</code></td><td>Single-calculator consolidation, zero stale contradictory prices, canonical resolver</td><td>Strict cross-page gate</td></tr>
-            <tr><td><code>scripts/qa_layout.py</code></td><td>18 views × Desktop/Mobile/No-JS, X-axis non-overlap, badge wrap, unit switcher, 4 NPV presets</td><td>0 overlaps, 0 overflows, 0 console errors</td></tr>
+            <tr><td><code>scripts/qa_layout.py</code></td><td>19 views × Desktop/Mobile/No-JS, X-axis non-overlap, badge wrap, unit switcher, 4 NPV presets</td><td>0 overlaps, 0 overflows, 0 console errors</td></tr>
           </tbody>
         </table>
         """,
@@ -933,7 +933,7 @@ def build_report_html(
             <tr><td><code>audit_consistency.py</code></td><td>Cross-file numeric &amp; price reference consistency</td><td><span class="tag ok">{esc(qa['consistencyStatus'])}</span></td></tr>
             <tr><td><code>node tests/test_economics.mjs</code></td><td>Farm Economics deterministic suite</td><td><span class="tag ok">12/12 PASS</span></td></tr>
             <tr><td><code>python3 tests/test_baler_ai.py</code></td><td>AI chat, HMAC admin, inputs tiers, RAG, dual emails, financial model</td><td><span class="tag ok">PASS</span></td></tr>
-            <tr><td><code>scripts/qa_layout.py</code></td><td>18 views desktop/mobile/No-JS, 11 banners, zero console errors</td><td><span class="tag ok">18/18 PASS</span></td></tr>
+            <tr><td><code>scripts/qa_layout.py</code></td><td>19 views desktop/mobile/No-JS, 11 banners, zero console errors</td><td><span class="tag ok">18/18 PASS</span></td></tr>
           </tbody>
         </table>
         <div class="note-card"><strong>No-Deploy-on-Fail Rule:</strong> Production deploys via <code>scripts/deploy_cloudflare.py</code> execute only after all automated gates above exit <code>0</code>.</div>

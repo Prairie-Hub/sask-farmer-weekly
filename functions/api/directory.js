@@ -75,6 +75,8 @@ export async function onRequestGet(context) {
 
   const nowDate = new Date().toISOString().slice(0, 10);
   const active = [...listings, ...DEMO_LISTINGS].filter((item) => {
+    const isDemo = String(item.id || '').startsWith('demo-');
+    if (!isDemo && item.moderationStatus && item.moderationStatus !== 'approved') return false;
     if (item.moderationStatus === 'rejected' || item.moderationStatus === 'removed') return false;
     if (item.expiresAt && item.expiresAt < nowDate) return false;
     if (category && category !== 'all' && item.category !== category) return false;
@@ -82,10 +84,14 @@ export async function onRequestGet(context) {
     return true;
   });
 
+  const publicBusinesses = businesses
+    .filter((b) => b && b.approvalStatus === 'approved')
+    .map(({ contactEmail, phone, ...pub }) => pub);
+
   return jsonResponse({
     ok: true,
     listings: active,
-    businesses,
+    businesses: publicBusinesses,
     paymentsEnabled: false,
     categories: Array.from(VALID_CATEGORIES),
   });

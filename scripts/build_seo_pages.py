@@ -55,8 +55,18 @@ def _extract_metrics(issue: dict) -> dict:
     for f in ferts:
         if not isinstance(f, dict):
             continue
-        nm = str(f.get("name") or f.get("product") or "").lower()
-        val = f.get("cadTonne") or f.get("priceCadTonne") or f.get("price")
+        nm = str(f.get("nutrient") or f.get("name") or f.get("product") or "").lower()
+        raw_val = f.get("estCadTonne") or f.get("cadTonne") or f.get("priceCadTonne") or f.get("price")
+        val = None
+        if isinstance(raw_val, (int, float)):
+            val = float(raw_val)
+        elif isinstance(raw_val, str):
+            m_val = re.search(r"\$?([\d,]+(?:\.\d+)?)", raw_val)
+            if m_val:
+                try:
+                    val = float(m_val.group(1).replace(",", ""))
+                except ValueError:
+                    val = None
         if val is None:
             continue
         if "urea" in nm and urea_cad is None:
@@ -97,9 +107,13 @@ def _extract_metrics(issue: dict) -> dict:
 def _page_specs(m: dict) -> list[dict]:
     grant_bullets = []
     for g in m["grants"][:5]:
-        if isinstance(g, dict) and g.get("title"):
-            sub = g.get("window") or g.get("deadline") or g.get("summary") or ""
-            grant_bullets.append(f"<strong>{_esc(g['title'])}</strong>" + (f" — {_esc(str(sub)[:140])}" if sub else ""))
+        if isinstance(g, dict):
+            title = g.get("program") or g.get("title")
+            if title:
+                sub = g.get("status") or g.get("window") or g.get("deadline") or ""
+                benefit = g.get("benefit") or g.get("summary") or ""
+                desc_txt = " · ".join(x for x in (str(sub).strip(), str(benefit).strip()) if x)[:160]
+                grant_bullets.append(f"<strong>{_esc(title)}</strong>" + (f" — {_esc(desc_txt)}" if desc_txt else ""))
     if not grant_bullets:
         grant_bullets = [
             "<strong>Sustainable CAP (SCAP)</strong> — Resilient Agricultural Landscapes, Farm &amp; Ranch Water Infrastructure, and climate-smart adoption.",
@@ -171,15 +185,15 @@ def _page_specs(m: dict) -> list[dict]:
             "path": "/tools/saskatchewan-seed-varieties/",
             "nav_label": "SaskSeed Variety Guide",
             "title": "Saskatchewan Seed Varieties &amp; Seeding Rate Calculator | Baler Twine",
-            "desc": "Search 392+ Saskatchewan seed varieties — canola hybrids, CWRS wheat, durum, peas, lentils, barley, oats, seed potatoes, corn, and forages — plus an interactive seeding rate calculator.",
+            "desc": "Search 748 audited Saskatchewan seed varieties (404 official 2026 SaskSeed + 344 commercial) — canola hybrids, CWRS wheat, durum, peas, lentils, barley, oats, seed potatoes, corn, and forages — plus an interactive seeding rate calculator.",
             "h1": "Saskatchewan Seed Varieties &amp; Seeding Rate Calculator",
-            "eyebrow": "Crop Intelligence · Tabs B &amp; E",
-            "lead": "Compare Saskatchewan commercial seed varieties with farmer-friendly quick picks, sortable yield/profit columns, disease resistance pills, and an instant seeding rate &amp; total farm seed bill calculator.",
-            "cta_href": "/#crop-intelligence",
+            "eyebrow": "Inputs &amp; Crop Intelligence",
+            "lead": "Compare 748 audited Saskatchewan seed varieties (404 official 2026 SaskSeed Guide + 344 commercial hybrids/forages/potatoes/corn/hemp) with sortable yield/maturity columns, disease ratings, stewardship notices, and an instant seeding rate &amp; total farm seed bill calculator.",
+            "cta_href": "/#inputs",
             "cta_label": "Open Seed Varieties &amp; Calc →",
             "stats": [
-                ("Variety Database", "392+ SK Varieties"),
-                ("Canola Hybrids", "24 Commercial Hybrids"),
+                ("Variety Database", "748 Audited SK Varieties"),
+                ("Canola Hybrids", "120+ Commercial Hybrids"),
                 ("Extended Crops", "Potatoes, Corn &amp; Forages"),
                 ("Seeding Math", "Live lb/ac &amp; Seed Bill"),
             ],

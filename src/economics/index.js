@@ -81,7 +81,7 @@
   function calculateSeedingRate(raw = {}) {
     const preset = resolveSeedingPreset(raw.crop || 'Canola');
     const acres = Math.max(0, V.num(raw.acres, 640));
-    const targetPlantsSqFt = Math.max(0.5, V.num(raw.targetPlantsSqFt, preset.targetPlantsSqFt));
+    const targetPlantsSqFt = Math.max(0.1, V.num(raw.targetPlantsSqFt, preset.targetPlantsSqFt));
     const tkwG = Math.max(0.5, V.num(raw.tkwG, preset.tkwG));
     const germPct = Math.max(10, Math.min(100, V.num(raw.germPct, preset.germPct)));
     const mortPct = Math.max(0, Math.min(80, V.num(raw.mortPct, preset.mortPct)));

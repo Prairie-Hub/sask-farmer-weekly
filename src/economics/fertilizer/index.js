@@ -299,8 +299,10 @@
       const code = String(inp.productCode || 'urea').toLowerCase();
       const base = FERTILIZER_CATALOG[code] || FERTILIZER_CATALOG.custom;
       const pct =
-        nut === 'P' || nut === 'P2O5' ? nonNeg(inp.pPct !== undefined ? inp.pPct : base.pPct, 0) :
-        nut === 'K' || nut === 'K2O' ? nonNeg(inp.kPct !== undefined ? inp.kPct : base.kPct, 0) :
+        nut === 'P' ? nonNeg(inp.pPct !== undefined ? inp.pPct : base.pPct, 0) * P2O5_TO_ELEMENTAL_P :
+        nut === 'P2O5' ? nonNeg(inp.pPct !== undefined ? inp.pPct : base.pPct, 0) :
+        nut === 'K' ? nonNeg(inp.kPct !== undefined ? inp.kPct : base.kPct, 0) * K2O_TO_ELEMENTAL_K :
+        nut === 'K2O' ? nonNeg(inp.kPct !== undefined ? inp.kPct : base.kPct, 0) :
         nut === 'S' ? nonNeg(inp.sPct !== undefined ? inp.sPct : base.sPct, 0) :
         nonNeg(inp.nPct !== undefined ? inp.nPct : base.nPct, 0);
       if (pct <= 0) return null;

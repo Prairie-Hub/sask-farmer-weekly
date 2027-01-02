@@ -1,6 +1,8 @@
 // © 2026 Baler AI (Baler Twine — Saskatchewan Farm Weekly). All Rights Reserved.
 // GET/POST /api/admin — Role-based authenticated administration API with immutable audit logging.
 
+import './_session.js';
+
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -47,7 +49,10 @@ async function authenticateAdmin(request, env) {
   const requiredKey = String(env.ADMIN_API_KEY || '').trim();
   if (requiredKey) {
     const provided = String(request.headers.get('X-Admin-Key') || '').trim();
-    if (provided !== requiredKey) {
+    let diff = provided.length ^ requiredKey.length;
+    const len = Math.max(provided.length, requiredKey.length);
+    for (let i = 0; i < len; i++) diff |= (provided.charCodeAt(i) || 0) ^ (requiredKey.charCodeAt(i) || 0);
+    if (!provided || diff !== 0) {
       return { ok: false, status: 401, error: 'Unauthorized: valid administrator key required.' };
     }
   }
@@ -116,9 +121,15 @@ async function buildSiteAnalytics(kv) {
   let subscribers = [];
   if (typeof kv.list === 'function') {
     try {
-      const listed = await kv.list({ prefix: 'sub:' });
-      const keys = (listed && Array.isArray(listed.keys) ? listed.keys : []).slice(0, 200);
-      const rawSubs = await Promise.all(keys.map((k) => kv.get(k.name).catch(() => null)));
+      const keys = [];
+      let cursor = undefined;
+      for (let page = 0; page < 5; page += 1) {
+        const listed = await kv.list(cursor ? { prefix: 'sub:', cursor } : { prefix: 'sub:' });
+        if (listed && Array.isArray(listed.keys)) keys.push(...listed.keys);
+        if (!listed || listed.list_complete !== false || !listed.cursor || keys.length >= 1000) break;
+        cursor = listed.cursor;
+      }
+      const rawSubs = await Promise.all(keys.slice(0, 1000).map((k) => kv.get(k.name).catch(() => null)));
       subscribers = rawSubs
         .map((r) => {
           if (!r) return null;

@@ -735,5 +735,36 @@ const editionsData = require('../data/editions.json');
   assert.equal(healthyAudit.score, 100, 'Expected 100 score for healthy rotation');
 }
 
-console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (17/17 suites).');
+// 18. Regression tests from 2027-01-02 Full-Website Multi-Agent Audit
+{
+  // (a) Cull cows must NOT receive phantom Calf LPI indemnity payouts
+  const cullRes = econ.calculateHerdGroup({
+    id: 'cull-reg', name: 'Cull Cows', animalClass: 'cull_cow', headCount: 10,
+    weightLb: 1350, role: 'market', pricePerLb: 2.05, lpiEnabled: true,
+  }, econ.deriveLiveCattleBenchmarks(null), { applyLpiFloor: true });
+  assert.equal(cullRes.lpiIndemnityPayout || 0, 0, 'Cull cows must not receive Calf LPI indemnity');
+  assert.equal(cullRes.grossReceipts, 27675, `Expected $27,675 cull cow receipts, got ${cullRes.grossReceipts}`);
+
+  // (b) Elemental P vs oxide P2O5 in compareAtEqualNutrientTarget
+  const pElem = econ.compareAtEqualNutrientTarget({ productCode: 'map', costPerTonne: 1591 }, { productCode: 'dap', costPerTonne: 1487 }, 'P', 30);
+  const pOxide = econ.compareAtEqualNutrientTarget({ productCode: 'map', costPerTonne: 1591 }, { productCode: 'dap', costPerTonne: 1487 }, 'P2O5', 30);
+  assert.ok(pElem.optionA.applicationRateLbAc > pOxide.optionA.applicationRateLbAc * 2, 'Elemental P target must apply ~2.29x product vs P2O5 target');
+
+  // (c) tightCanolaPenaltyPct clamped to 100%
+  const rotClamp = econ.calculateMultiYearRotation({
+    horizonYears: 2, acres: 640, tightCanolaPenaltyPct: 120,
+    sequence: [
+      { cropType: 'Canola', expectedYield: 40, expectedPrice: 16, variablePerAc: 250, fixedPerAc: 100 },
+      { cropType: 'Canola', expectedYield: 40, expectedPrice: 16, variablePerAc: 250, fixedPerAc: 100 },
+    ],
+  });
+  const y2Yield = rotClamp.years[1].adjustedYield ?? rotClamp.years[1].expectedYield ?? rotClamp.years[1].yield ?? 0;
+  assert.ok(y2Yield >= 0 && rotClamp.years[1].grossRevenuePerAc >= 0, `Year 2 yield & revenue must never go negative, got ${JSON.stringify(rotClamp.years[1])}`);
+
+  // (d) Seed Potatoes targetPlantsSqFt 0.45 must not clamp up to 0.5
+  const potSeed = econ.calculateSeedingRate({ crop: 'Potatoes (Seed)', acres: 100, targetPlantsSqFt: 0.45, tkwG: 57000 });
+  assert.equal(potSeed.targetPlantsSqFt, 0.45, `Expected 0.45 plants/sq ft preserved, got ${potSeed.targetPlantsSqFt}`);
+}
+
+console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (18/18 suites).');
 

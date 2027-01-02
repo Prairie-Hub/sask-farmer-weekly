@@ -4495,7 +4495,7 @@ table.data-table tbody tr:hover {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: #F05514;
+  background: #C2410C;
   box-shadow: 0 0 0 3px rgba(240, 85, 20, 0.22);
   flex: 0 0 auto;
 }
@@ -4558,8 +4558,8 @@ table.data-table tbody tr:hover {
 
 :root[data-theme="dark"] .radar-step-btn[data-radar-offset="0"].is-active,
 :root[data-theme="dark"] .radar-step-btn[data-radar-offset="0"][aria-pressed="true"] {
-  background: #F05514;
-  border-color: #F05514;
+  background: #C2410C;
+  border-color: #C2410C;
   color: #FFFFFF;
 }
 
@@ -4676,7 +4676,7 @@ table.data-table tbody tr:hover {
   height: 7px;
   border-radius: 999px;
   flex: 0 0 auto;
-  background: #F05514;
+  background: #C2410C;
 }
 
 .radar-hud-pill.is-future {
@@ -4824,7 +4824,7 @@ table.data-table tbody tr:hover {
   height: 32px;
   border-radius: 999px;
   border: 0;
-  background: #F05514;
+  background: #C2410C;
   color: #FFFFFF;
   font-size: 0.8rem;
   font-weight: 700;
@@ -4870,7 +4870,7 @@ table.data-table tbody tr:hover {
   position: absolute;
   left: 28.5%;
   transform: translateX(-50%);
-  color: #F05514;
+  color: #C2410C;
 }
 
 .radar-scrubber-fut {
@@ -4881,7 +4881,7 @@ table.data-table tbody tr:hover {
   width: 100%;
   margin: 0;
   height: 6px;
-  accent-color: #F05514;
+  accent-color: #C2410C;
   cursor: pointer;
 }
 
@@ -4921,8 +4921,8 @@ table.data-table tbody tr:hover {
 
 .radar-step-btn[data-radar-offset="0"].is-active,
 .radar-step-btn[data-radar-offset="0"][aria-pressed="true"] {
-  background: #F05514;
-  border-color: #F05514;
+  background: #C2410C;
+  border-color: #C2410C;
   color: #FFFFFF;
 }
 
@@ -5142,7 +5142,7 @@ body.bai-app {
 
 .bai-brand-text span {
   font-size: 10.5px;
-  color: #637067;
+  color: var(--muted);
   white-space: nowrap;
   overflow: visible;
   text-overflow: clip;
@@ -5623,7 +5623,7 @@ body.bai-app .header-inner {
 
 .bai-gauge-wrap { display: flex; flex-direction: column; align-items: center; padding: 4px 0 6px; }
 .bai-gauge-svg { width: 100%; max-width: 148px; height: auto; display: block; }
-.bai-gauge-caption { margin-top: 6px; font-size: 12px; font-weight: 600; color: #5D6B62; text-align: center; line-height: 1.25; }
+.bai-gauge-caption { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.25; }
 
 .bai-mini-stats {
   display: grid;
@@ -5655,7 +5655,7 @@ body.bai-app .header-inner {
 }
 
 .bai-list-row strong { display: block; font-size: 13px; color: var(--bai-forest); }
-.bai-list-row span { display: block; font-size: 11.5px; color: #637067; }
+.bai-list-row span { display: block; font-size: 11.5px; color: var(--muted); }
 
 .bai-empty-card {
   background: #F8FAF7;
@@ -5667,7 +5667,7 @@ body.bai-app .header-inner {
 }
 
 .bai-empty-card p { margin: 0 0 4px; font-weight: 700; color: var(--bai-forest); }
-.bai-empty-mini { font-size: 13px; color: #637067; padding: 10px 4px; }
+.bai-empty-mini { font-size: 13px; color: var(--muted); padding: 10px 4px; }
 
 /* Pills */
 .bai-pill {
@@ -5728,7 +5728,7 @@ body.bai-app .header-inner {
 }
 
 .bai-ai-farm-badge strong { display: block; font-size: 13.5px; color: var(--bai-forest); }
-.bai-ai-farm-badge span { font-size: 11.5px; color: #5D6B62; }
+.bai-ai-farm-badge span { font-size: 11.5px; color: var(--muted); }
 
 .bai-ai-memory-card {
   background: var(--bai-forest-deep);
@@ -5983,7 +5983,7 @@ body.bai-app .header-inner {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #5D6B62;
+  color: var(--muted);
 }
 .bai-agro-tile strong {
   font-size: 17px;
@@ -5992,7 +5992,7 @@ body.bai-app .header-inner {
 }
 .bai-agro-tile small {
   font-size: 11px;
-  color: #5D6B62;
+  color: var(--muted);
   line-height: 1.35;
 }
 .bai-agro-foot {
@@ -6003,7 +6003,7 @@ body.bai-app .header-inner {
   justify-content: space-between;
   gap: 8px;
   font-size: 11px;
-  color: #5D6B62;
+  color: var(--muted);
 }
 .bai-agro-badge {
   display: block;
@@ -6091,7 +6091,7 @@ body.bai-app .header-inner {
 .bai-timeline-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--bai-emerald); margin-top: 5px; flex-shrink: 0; }
 .bai-timeline-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-size: 11px; color: #6C7970; }
 .bai-timeline-item strong { display: block; color: var(--bai-forest); }
-.bai-timeline-item p { margin: 2px 0 0; color: #5D6B62; }
+.bai-timeline-item p { margin: 2px 0 0; color: var(--muted); }
 
 /* =========================================================================
    FARM ECONOMICS ENGINE (Matches Mockup 3)
@@ -6183,7 +6183,7 @@ body.bai-app .header-inner {
 }
 
 .bai-m3-val { font-size: 17px; font-weight: 800; color: var(--bai-forest); line-height: 1.15; }
-.bai-m3-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: #6E7B73; }
+.bai-m3-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: var(--muted); }
 
 .bai-eco-charts-grid {
   display: grid;
@@ -6299,7 +6299,7 @@ body.bai-app .header-inner {
   border-radius: 10px;
   padding: 12px;
 }
-.bai-stat-box span { display: block; font-size: 11.5px; color: #637067; }
+.bai-stat-box span { display: block; font-size: 11.5px; color: var(--muted); }
 .bai-stat-box strong { display: block; font-size: 18px; color: var(--bai-forest); margin: 2px 0; }
 .bai-stat-box small { font-size: 11px; color: #6E7B72; }
 
@@ -6503,7 +6503,7 @@ body.bai-app .header-inner {
 .bai-search-hit { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 10px; text-decoration: none; color: inherit; }
 .bai-search-hit:hover { background: #F3F7F2; }
 .bai-search-hit strong { display: block; font-size: 13.5px; color: var(--bai-forest); }
-.bai-search-hit span { display: block; font-size: 12px; color: #637067; }
+.bai-search-hit span { display: block; font-size: 12px; color: var(--muted); }
 
 .bai-notif-drawer {
   position: fixed;
@@ -8043,7 +8043,7 @@ body.bai-app .header-inner {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #5D6B62;
+  color: var(--muted);
   font-weight: 700;
 }
 
@@ -8069,7 +8069,7 @@ body.bai-app .header-inner {
 
 .bai-eco-extra-head span {
   font-size: 12px;
-  color: #5D6B62;
+  color: var(--muted);
 }
 
 @media (max-width: 960px) {
@@ -8223,7 +8223,7 @@ body.bai-app .issue-select:focus,
 .sticky-filter-label {
   font-size: 10.5px;
   letter-spacing: 0.07em;
-  color: #637067;
+  color: var(--muted);
 }
 
 /* Refined Slide-Over Left Drawer */
@@ -9812,7 +9812,7 @@ abbr.bai-abbr {
   color: var(--success, #16a34a);
 }
 .zc-mbar-val.is-neg {
-  color: #f59e0b;
+  color: #9A5B00;
 }
 [data-theme="dark"] .zc-mbar-val.is-pos {
   color: #4ade80;
@@ -12370,7 +12370,8 @@ abbr.bai-abbr {
 }
 body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab:not(.bai-global-peek-edge-tab),
 body[data-active-page="economics"] .bai-global-peek-edge-tab,
-body[data-active-page="markets"] .bai-global-peek-edge-tab {
+body[data-active-page="markets"] .bai-global-peek-edge-tab,
+body[data-active-page="inputs"] .bai-global-peek-edge-tab {
   position: fixed;
   right: 0;
   top: 50%;
@@ -12395,7 +12396,8 @@ body[data-active-page="markets"] .bai-global-peek-edge-tab {
 }
 body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab:not(.bai-global-peek-edge-tab):hover,
 body[data-active-page="economics"] .bai-global-peek-edge-tab:hover,
-body[data-active-page="markets"] .bai-global-peek-edge-tab:hover {
+body[data-active-page="markets"] .bai-global-peek-edge-tab:hover,
+body[data-active-page="inputs"] .bai-global-peek-edge-tab:hover {
   padding-right: 13px;
   background: rgba(236, 253, 245, 0.96);
   border-color: rgba(34, 197, 94, 0.5);
@@ -12403,12 +12405,14 @@ body[data-active-page="markets"] .bai-global-peek-edge-tab:hover {
 }
 body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab:not(.bai-global-peek-edge-tab):hover .bai-edge-chev-svg,
 body[data-active-page="economics"] .bai-global-peek-edge-tab:hover .bai-edge-chev-svg,
-body[data-active-page="markets"] .bai-global-peek-edge-tab:hover .bai-edge-chev-svg {
+body[data-active-page="markets"] .bai-global-peek-edge-tab:hover .bai-edge-chev-svg,
+body[data-active-page="inputs"] .bai-global-peek-edge-tab:hover .bai-edge-chev-svg {
   transform: translateX(-2px);
 }
 body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab:not(.bai-global-peek-edge-tab).is-open,
 body[data-active-page="economics"] .bai-global-peek-edge-tab.is-open,
-body[data-active-page="markets"] .bai-global-peek-edge-tab.is-open {
+body[data-active-page="markets"] .bai-global-peek-edge-tab.is-open,
+body[data-active-page="inputs"] .bai-global-peek-edge-tab.is-open {
   opacity: 0;
   pointer-events: none;
   transform: translate(110%, -50%);
@@ -12433,6 +12437,7 @@ body[data-active-page="markets"] .bai-global-peek-edge-tab.is-open {
 [data-theme="dark"] body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab:not(.bai-global-peek-edge-tab),
 [data-theme="dark"] body[data-active-page="economics"] .bai-global-peek-edge-tab,
 [data-theme="dark"] body[data-active-page="markets"] .bai-global-peek-edge-tab,
+[data-theme="dark"] body[data-active-page="inputs"] .bai-global-peek-edge-tab,
 [data-theme="dark"] .bai-ai-peek-edge-tab {
   background: rgba(24, 22, 20, 0.88);
   border-color: rgba(74, 222, 128, 0.32);
@@ -12442,6 +12447,7 @@ body[data-active-page="markets"] .bai-global-peek-edge-tab.is-open {
 [data-theme="dark"] body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab:not(.bai-global-peek-edge-tab):hover,
 [data-theme="dark"] body[data-active-page="economics"] .bai-global-peek-edge-tab:hover,
 [data-theme="dark"] body[data-active-page="markets"] .bai-global-peek-edge-tab:hover,
+[data-theme="dark"] body[data-active-page="inputs"] .bai-global-peek-edge-tab:hover,
 [data-theme="dark"] .bai-ai-peek-edge-tab:hover {
   background: rgba(22, 46, 33, 0.94);
   border-color: rgba(74, 222, 128, 0.65);
@@ -12471,7 +12477,8 @@ body[data-active-page="markets"] .bai-global-peek-edge-tab.is-open {
 @media (max-width: 760px) {
   body[data-active-page="ask-ai"] .bai-ai-peek-edge-tab:not(.bai-global-peek-edge-tab),
   body[data-active-page="economics"] .bai-global-peek-edge-tab,
-  body[data-active-page="markets"] .bai-global-peek-edge-tab {
+  body[data-active-page="markets"] .bai-global-peek-edge-tab,
+  body[data-active-page="inputs"] .bai-global-peek-edge-tab {
     padding: 12px 7px 12px 8px;
     gap: 7px;
     top: 46%;

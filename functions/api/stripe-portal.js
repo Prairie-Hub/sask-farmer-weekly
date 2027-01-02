@@ -3,6 +3,8 @@
 // for self-serve invoice PDF downloads, payment method updates, tax ID edits & cancellation.
 // Strictly gated behind LIVE_PAYMENTS_ENABLED=true and verified HMAC BalerSession auth.
 
+import './_stripe.js';
+
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,

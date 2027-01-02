@@ -688,8 +688,8 @@
           }
         }
       ],
-      "benchmarkAsOf": "2026-12-18",
-      "benchmarkNote": "2026 SK Crop Planning Guide base costs paired with Dec 14–18, 2026 DTN FX-converted fertilizer baselines (Urea ~$1,009 CAD/t, MAP ~$1,595 CAD/t at Dec 29 BoC FX 1.4394)."
+      "benchmarkAsOf": "2026-12-25",
+      "benchmarkNote": "2026 SK Crop Planning Guide base costs paired with Dec 21–25, 2026 DTN FX-converted fertilizer baselines (Urea ~$1,006 CAD/t, MAP ~$1,591 CAD/t at Dec 29 BoC FX 1.4394)."
     },
     "rentalRates": {
       "note": "Cultivated cash rent ranges synthesized from 750+ transacted SK leases across 92 RMs (ExtrAcre 2025/26), FCC 2025/26 SK rent-to-price ratio (2.90%; land +9.4% in 2025, +6.7% YoY H1 2026), and 2026 SK Crop Planning Guide. Machinery custom & bare rental rates from SK Ministry of Agriculture 2026–2027 Farm Machinery Custom and Rental Rate Guide ($28/hr labour, $1.257/L farm diesel, 6.25% interest, 15% margin).",
@@ -1212,8 +1212,8 @@
         "id": "w1",
         "day": "Wed",
         "category": "Inputs",
-        "title": "Quote Bulk Purple Diesel (-$1.44 Rack) & Plan 0–24\" Wet-Zone Soil Tests",
-        "detail": "Petro-Can SK rack hit $1.436–$1.452/L ex-tax & Kalibrate Regina pump $1.823/L; sample flooded 2026 zones 0–24\" separately for 2027 N/P rates.",
+        "title": "Quote Bulk Purple Diesel (~$1.39–$1.40 Rack) & Plan 0–24\" Wet-Zone Soil Tests",
+        "detail": "Petro-Can SK rack hit $1.386–$1.402/L ex-tax & Kalibrate Regina pump $1.819/L; sample flooded 2026 zones 0–24\" separately for 2027 N/P rates.",
         "actionLabel": "Kalibrate Dec 29",
         "actionUrl": "https://charting.kalibrate.com/WPPS_Public/DPPS_Public.htm"
       },
@@ -1987,14 +1987,6 @@
     },
     "deadlines": [
       {
-        "date": "2026-12-31",
-        "label": "Dec 31, 2026",
-        "program": "SCIC Crop Insurance Premiums & Claims + Tax Year-End",
-        "action": "DEC 31 YEAR-END CLOSE — Pay 2026 SCIC premiums (no interest) & AgriStability fees (with penalty, verified scic.ca); complete calendar-year tax prepays & CCA purchases.",
-        "sourceLabel": "SCIC Portal",
-        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance"
-      },
-      {
         "date": "2027-01-12",
         "label": "Jan 12–14, 2027",
         "program": "Sask Crops Forum (FREE Producers) & Crop Production Show",
@@ -2113,6 +2105,15 @@
         "action": "Submit final paid claims for 2023–2028 FRWIP, RALP & Biosecurity projects.",
         "sourceLabel": "SK CAP Programs",
         "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sustainable-canadian-agricultural-partnership/programs-for-farmers-and-ranchers"
+      },
+      {
+        "date": "2026-12-31",
+        "label": "Dec 31, 2026",
+        "program": "SCIC Crop Insurance Premiums & Claims + Tax Year-End",
+        "action": "DEC 31 YEAR-END CLOSE — Pay 2026 SCIC premiums (no interest) & AgriStability fees (with penalty, verified scic.ca); complete calendar-year tax prepays & CCA purchases.",
+        "sourceLabel": "SCIC Portal",
+        "sourceUrl": "https://www.scic.ca/calendar/calendars/crop-insurance",
+        "status": "CLOSED (Dec 31, 2026)"
       }
     ],
     "grants": [
@@ -4836,7 +4837,7 @@
           </div>
           <div class="zc-mini-tile">
             <span>Cash Basis vs ICE</span>
-            <strong style="color:#f59e0b;">${basisDiff != null ? escHtml(fmtSignedUnit(basisDiff)) : 'Check Elev.'}</strong>
+            <strong style="color:#9A5B00;">${basisDiff != null ? escHtml(fmtSignedUnit(basisDiff)) : 'Check Elev.'}</strong>
             <small>${iceJan ? `vs ICE ${escHtml(iceJan.month || 'Mar')}` : 'ICE Canola'}</small>
           </div>
         </div>
@@ -4901,7 +4902,7 @@
           <div class="zc-mini-tiles" aria-label="Fertilizer barter ratio and marked farm diesel">
             <div class="zc-mini-tile">
               <span>1 t Urea Barter</span>
-              <strong style="color:#f59e0b;">${escHtml(fmtBarterShort(ureaBarterQty))} Canola</strong>
+              <strong style="color:#9A5B00;">${escHtml(fmtBarterShort(ureaBarterQty))} Canola</strong>
               <small>MAP: ${escHtml(fmtBarterShort(mapBarterQty))} Canola</small>
             </div>
             <div class="zc-mini-tile">

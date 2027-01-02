@@ -561,7 +561,8 @@ class TestAiChatApi(unittest.TestCase):
                     },
                 }
             ],
-            kv_initial={rl_key: "15"},
+            # Server ignores client-supplied body.planTier; signed-in users receive open_access (250/day) when live payments are off.
+            kv_initial={rl_key: "250"},
         )
         res = out["results"][0]
         self.assertEqual(res["status"], 429)

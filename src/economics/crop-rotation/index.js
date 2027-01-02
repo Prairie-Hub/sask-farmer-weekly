@@ -101,7 +101,7 @@
 
     // Transparent, user-opt-in agronomic adjustments (default = 0 — never arbitrarily injected)
     const pulseNCreditSavingsPerAc = nonNeg(raw.pulseNCreditSavingsPerAc, 0);
-    const tightCanolaPenaltyPct = nonNeg(raw.tightCanolaPenaltyPct, 0);
+    const tightCanolaPenaltyPct = Math.min(100, nonNeg(raw.tightCanolaPenaltyPct, 0));
 
     const years = [];
     let cumulativeNetPerAc = 0;

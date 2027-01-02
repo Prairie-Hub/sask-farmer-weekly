@@ -2,6 +2,8 @@
 // GET/POST /api/inputs — Input price intelligence with strict separation of
 // verified supplier quotes, user-submitted quotes, historical observations & estimated indices.
 
+import './_session.js';
+
 const VALID_CATEGORIES = new Set(['fertilizer', 'seed', 'crop_protection', 'fuel', 'lubricants', 'supplies']);
 const ACTIVE_BOC_FX_USDCAD = 1.4394;
 const SHORT_TON_TO_METRIC_TONNE = 1.10231;
@@ -253,9 +255,12 @@ export async function onRequestGet(context) {
   }
 
   // Strictly preserve verificationTier — user quotes are NEVER upgraded to verified_supplier automatically
+  const publicUserQuotes = userQuotes
+    .filter((q) => q && q.moderationStatus === 'approved')
+    .map(({ submittedBy, ...pub }) => pub);
   const combined = [
     ...SEEDED_OBSERVATIONS,
-    ...userQuotes.filter((q) => q.moderationStatus !== 'rejected'),
+    ...publicUserQuotes,
   ].filter((item) => {
     if (category && category !== 'all' && item.category !== category) return false;
     if (tier && tier !== 'all' && item.verificationTier !== tier) return false;

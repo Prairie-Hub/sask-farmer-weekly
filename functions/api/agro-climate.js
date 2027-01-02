@@ -1,3 +1,5 @@
+import './_session.js';
+
 /**
  * BALER TWINE — Live Prairie Agro-Climate API (/api/agro-climate)
  * Covers ALL of Saskatchewan & Alberta (built-in 65+ SK/AB agricultural towns + Open-Meteo CA Geocoding).
@@ -466,7 +468,8 @@ async function compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndM
 
   const startYr = growYear - 10;
   const endYr = growYear - 1;
-  const normUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${startYr}-04-01&end_date=${endYr}-12-31&daily=temperature_2m_max,temperature_2m_min,rain_sum,snowfall_sum&timezone=${encodeURIComponent(tz)}`;
+  const normEndDate = Number(winterEndMmDd.slice(0, 2)) <= 3 ? `${endYr + 1}-03-31` : `${endYr}-12-31`;
+  const normUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${startYr}-04-01&end_date=${normEndDate}&daily=temperature_2m_max,temperature_2m_min,rain_sum,snowfall_sum&timezone=${encodeURIComponent(tz)}`;
   const raw = await fetch(normUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
@@ -648,8 +651,9 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
     const growSummary = summarizeDaily(growRows);
     const winterSummary = summarizeDaily(winterRows);
     const sprayWindow7d = buildSprayWindow7d(futureRows);
-    const allDormant = sprayWindow7d.length > 0 && sprayWindow7d.every((d) => d.tmax != null && d.tmax <= 4);
-    const seasonMode = ((curMonth >= 11 || curMonth <= 3) && allDormant) ? 'winter' : 'growing';
+    const mostlyDormant = sprayWindow7d.length > 0 && (sprayWindow7d.filter((d) => d.tmax != null && d.tmax <= 4).length / sprayWindow7d.length) >= 0.7;
+    const isCoreWinter = curMonth === 12 || curMonth === 1 || curMonth === 2;
+    const seasonMode = (isCoreWinter || ((curMonth === 11 || curMonth === 3) && mostlyDormant)) ? 'winter' : 'growing';
     const growingSeasonSeries = buildGrowingSeasonSeries(growRows);
 
     const rainVs10Yr = classifyVs10YrNormal(growSummary.rainMm, normals10Yr ? normals10Yr.growRain10YrMm : null);
@@ -846,16 +850,11 @@ export async function onRequest(context) {
       }
     }
   } catch (_) {}
-  if (!customerEmail) {
-    const cand = String(request.headers.get('X-Baler-User') || url.searchParams.get('email') || '').trim().toLowerCase();
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(cand)) {
-      customerEmail = cand;
-    }
-  }
+  // Only authenticated sessions may read or persist customer climate history in KV.
 
   if (url.searchParams.get('history') === '1') {
     if (!customerEmail) {
-      return jsonRes({ ok: false, error: 'Customer email or signed session required for climate history.' }, 401);
+      return jsonRes({ ok: false, error: 'Signed-in session required for climate history.' }, 401);
     }
     try {
       const kv = env && env.SUBSCRIBERS_KV;

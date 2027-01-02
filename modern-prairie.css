@@ -3708,7 +3708,7 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
 .bai-fert-roi-note {
   margin: 8px 0 0;
   font-size: 11.5px;
-  color: #4B5B51;
+  color: var(--muted);
 }
 :root[data-theme="dark"] .bai-fert-roi-card {
   background: #181614;

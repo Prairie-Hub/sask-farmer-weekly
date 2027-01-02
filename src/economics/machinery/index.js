@@ -48,7 +48,7 @@
       : round2(purchaseCost * (downPaymentPct / 100));
     const financedPrincipal = round2(Math.max(0, purchaseCost - downPayment));
     const loanTermYears = Math.max(1, nonNeg(raw.loanTermYears, Math.min(5, usefulLifeYears)));
-    const interestRatePct = nonNeg(raw.interestRatePct, 6.5);
+    const interestRatePct = nonNeg(raw.interestRatePct, 6.45);
     const discountRatePct = nonNeg(raw.discountRatePct !== undefined ? raw.discountRatePct : interestRatePct, interestRatePct);
 
     const annualMaintenance = nonNeg(raw.annualMaintenance, 12500);

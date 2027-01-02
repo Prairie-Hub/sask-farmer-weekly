@@ -1,6 +1,8 @@
 // © 2026 Baler Twine — Saskatchewan Farm Weekly. All Rights Reserved.
 // POST /api/track — Lightweight first-party reader behavior analytics stored in Cloudflare KV.
 
+import './_session.js';
+
 const VALID_TYPES = new Set([
   'tab_view',
   'filter_change',

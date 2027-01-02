@@ -84,7 +84,7 @@
     const landRent = nonNeg(raw.landRentPerAc, 0);
     const ownedOpp = nonNeg(raw.ownedLandOppCostPerAc, 0);
     const ownedPct = raw.ownedPct !== undefined ? Math.min(100, Math.max(0, num(raw.ownedPct, 0))) : null;
-    if (landRent > 0 && ownedOpp > 0 && (ownedPct === null || ownedPct === 0 || ownedPct === 100)) {
+    if (landRent > 0 && ownedOpp > 0 && !raw.applyTenureSplit && (ownedPct === null || ownedPct >= 0)) {
       warnings.push('Both cash land rent and owned-land opportunity cost are entered on 100% of acres — verify land split (ownedPct) to avoid double-counting land.');
     }
     const mach = nonNeg(raw.machineryPerAc, 0);

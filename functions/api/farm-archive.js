@@ -5,6 +5,8 @@
 // automatic previous-version snapshots (1-click Undo), 30-day Recoverable Trash, and typed-year
 // permanent purge gate.
 
+import './_session.js';
+
 const ARCHIVE_KV_PREFIX = 'farm_archive:';
 const TRASH_RETENTION_DAYS = 30;
 const MAX_ARCHIVE_YEARS = 15;

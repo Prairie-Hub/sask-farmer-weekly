@@ -2,6 +2,9 @@
 // GET/POST /api/subscriptions — Configurable freemium tiers (FREE / PRO / BUSINESS),
 // usage limits, feature access control & payment-provider scaffold (livePaymentsEnabled=false).
 
+import './_session.js';
+import './_stripe.js';
+
 const DEFAULT_PLANS = [
   {
     id: 'free',

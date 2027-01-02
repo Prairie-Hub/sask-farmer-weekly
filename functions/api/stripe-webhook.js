@@ -3,6 +3,8 @@
 // Verifies HMAC-SHA256 Stripe-Signature against STRIPE_WEBHOOK_SECRET, deduplicates event IDs
 // in SUBSCRIBERS_KV, and syncs plan:<email> entitlements & latest invoice links.
 
+import './_stripe.js';
+
 const EVENT_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days idempotency retention
 
 function jsonResponse(data, status = 200) {

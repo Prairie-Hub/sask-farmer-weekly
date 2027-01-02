@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""12-scenario practical Saskatchewan farmer evaluation harness for BALER AI.
+"""15-scenario practical Saskatchewan farmer evaluation harness for BALER AI.
 
 Compiles the real Cloudflare Pages `_worker.js` via `scripts/deploy_cloudflare.py`
 and executes `/api/ai-chat` in Node.js against a mock in-memory `SUBSCRIBERS_KV`
@@ -112,10 +112,12 @@ const fullFarm = {
   },
 };
 
+let _evalIpSeq = 1;
 async function callChat(payload) {
+  const synthIp = `10.99.0.${(_evalIpSeq++ % 240) + 1}`;
   const req = new Request('https://balertwine.ca/api/ai-chat', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': synthIp },
     body: JSON.stringify(payload),
   });
   const res = await worker.fetch(req, env, { waitUntil() {} });

@@ -1,19 +1,19 @@
 quote_id,quote_date,soil_zone,rm_code,item_id,spec_grade,pricing_tier,source_type,unit_raw,list_price,rebate_amt,volume_discount,freight_cost,fx_usdcad,package_litres,spool_feet,source_name
-63e52396492a82c3,2026-12-18,Provincial,NA,fert_urea_46_0_0,46-0-0_Urea,InSeason_Spot,DTN_US_Proxy,USD_short_ton,636,0,0,0,1.4339,1,0,DTN Dec 23 Retail Fertilizer Index (Dec 14-18 survey)
-7301a1470d1f7cea,2026-12-18,Provincial,NA,fert_nh3_82_0_0,82-0-0_NH3,InSeason_Spot,DTN_US_Proxy,USD_short_ton,1010,0,0,0,1.4339,1,0,DTN Dec 23 Retail Fertilizer Index (Dec 14-18 survey)
-da4115453bc4dc87,2026-12-18,Provincial,NA,fert_map_11_52_0,11-52-0_MAP,InSeason_Spot,DTN_US_Proxy,USD_short_ton,1005,0,0,0,1.4339,1,0,DTN Dec 23 Retail Fertilizer Index (Dec 14-18 survey)
-da5d663605d1afb0,2026-12-18,Provincial,NA,fert_dap_18_46_0,18-46-0_DAP,InSeason_Spot,DTN_US_Proxy,USD_short_ton,942,0,0,0,1.4339,1,0,DTN Dec 23 Retail Fertilizer Index (Dec 14-18 survey)
-774bbdd443da5177,2026-12-18,Provincial,NA,fert_potash_0_0_60,0-0-60_MOP,InSeason_Spot,DTN_US_Proxy,USD_short_ton,508,0,0,0,1.4339,1,0,DTN Dec 23 Retail Fertilizer Index (Dec 14-18 survey)
-a7dc500f8eddf593,2026-12-18,Provincial,NA,fert_uan28,28-0-0_UAN,InSeason_Spot,DTN_US_Proxy,USD_short_ton,429,0,0,0,1.4339,1,0,DTN Dec 23 Retail Fertilizer Index (Dec 14-18 survey)
+63e52396492a82c3,2026-12-25,Provincial,NA,fert_urea_46_0_0,46-0-0_Urea,InSeason_Spot,DTN_US_Proxy,USD_short_ton,634,0,0,0,1.4394,1,0,DTN Dec 30 Retail Fertilizer Index (Dec 21-25 survey)
+7301a1470d1f7cea,2026-12-25,Provincial,NA,fert_nh3_82_0_0,82-0-0_NH3,InSeason_Spot,DTN_US_Proxy,USD_short_ton,1003,0,0,0,1.4394,1,0,DTN Dec 30 Retail Fertilizer Index (Dec 21-25 survey)
+da4115453bc4dc87,2026-12-25,Provincial,NA,fert_map_11_52_0,11-52-0_MAP,InSeason_Spot,DTN_US_Proxy,USD_short_ton,1003,0,0,0,1.4394,1,0,DTN Dec 30 Retail Fertilizer Index (Dec 21-25 survey)
+da5d663605d1afb0,2026-12-25,Provincial,NA,fert_dap_18_46_0,18-46-0_DAP,InSeason_Spot,DTN_US_Proxy,USD_short_ton,937,0,0,0,1.4394,1,0,DTN Dec 30 Retail Fertilizer Index (Dec 21-25 survey)
+774bbdd443da5177,2026-12-25,Provincial,NA,fert_potash_0_0_60,0-0-60_MOP,InSeason_Spot,DTN_US_Proxy,USD_short_ton,507,0,0,0,1.4394,1,0,DTN Dec 30 Retail Fertilizer Index (Dec 21-25 survey)
+a7dc500f8eddf593,2026-12-25,Provincial,NA,fert_uan28,28-0-0_UAN,InSeason_Spot,DTN_US_Proxy,USD_short_ton,429,0,0,0,1.4394,1,0,DTN Dec 30 Retail Fertilizer Index (Dec 21-25 survey)
 ef8b7101aa6f203d,2026-12-18,Provincial,NA,fert_uan32,32-0-0_UAN,InSeason_Spot,DTN_US_Proxy,USD_short_ton,487,0,0,0,1.4339,1,0,DTN Dec 23 Retail Fertilizer Index (Dec 14-18 survey)
 3db815555e4f6baa,2026-12-28,Dark_Brown,NA,seed_canola_hybrid,Hybrid_Treated_2026_Guide,PreBuy_Pallet,Guide_Baseline,CAD_per_acre,85.0,0,0,0,1.0,1,0,SK Ministry of Agriculture 2026 Crop Planning Guide
 1a5c5f77665cbf70,2026-12-28,Dark_Brown,NA,seed_cereal_pulse_flax,CWRS_Wheat_2026_Guide,WalkIn_Retail,Guide_Baseline,CAD_per_acre,24.0,0,0,0,1.0,1,0,SK Ministry of Agriculture 2026 Crop Planning Guide
 917861c10a8f7407,2026-12-28,Dark_Brown,NA,chem_crop_protection,PMRA_Registered_2026_Guide,WalkIn_Retail,Guide_Baseline,CAD_per_acre,75.0,0,0,0,1.0,1,0,SK Ministry of Agriculture 2026 Crop Planning Guide
 b451f664c1f3c400,2026-12-28,Provincial,NA,ins_hail_scic,Hail_400_at_3.5pct,InSeason_Spot,Guide_Baseline,CAD_per_acre,14.0,0,0,0,1.0,1,0,SCIC 2026 Multi-Peril & Hail Reference
-f2f40d0a5210b29b,2026-12-24,Dark_Brown,NA,fuel_diesel_marked,Dyed_ULS_Bulk_Est_Excl15cTax,Bulk_Delivered,Guide_Baseline,CAD_per_litre,1.691,0,0,0,1.0,1,0,Kalibrate Regina Dec 24 minus 15c/L SK Farm Exemption
-e81541f0ec4bd6ba,2026-12-24,Dark_Brown,NA,fuel_diesel_marked,Dyed_ULS_Bulk_Est_Excl15cTax,Bulk_Delivered,Guide_Baseline,CAD_per_litre,1.828,0,0,0,1.0,1,0,Kalibrate Saskatoon Dec 24 minus 15c/L SK Farm Exemption
-edfa26437da36d3f,2026-12-24,Dark_Brown,NA,fuel_diesel_clear,Clear_ULS_Pump_Regina,WalkIn_Retail,SK_Rack_Bulk,CAD_per_litre,1.841,0,0,0,1.0,1,0,Kalibrate Daily Pump Survey Regina (S4P 0A1)
-7735fbcd4615fe5f,2026-12-24,Dark_Brown,NA,fuel_diesel_clear,Clear_ULS_Pump_Saskatoon,WalkIn_Retail,SK_Rack_Bulk,CAD_per_litre,1.978,0,0,0,1.0,1,0,Kalibrate Daily Pump Survey Saskatoon (S7H 0A1)
+f2f40d0a5210b29b,2026-12-30,Dark_Brown,NA,fuel_diesel_marked,Dyed_ULS_Bulk_Est_Excl15cTax,Bulk_Delivered,Guide_Baseline,CAD_per_litre,1.669,0,0,0,1.0,1,0,Kalibrate Regina Dec 30 minus 15c/L SK Farm Exemption
+e81541f0ec4bd6ba,2026-12-30,Dark_Brown,NA,fuel_diesel_marked,Dyed_ULS_Bulk_Est_Excl15cTax,Bulk_Delivered,Guide_Baseline,CAD_per_litre,1.779,0,0,0,1.0,1,0,Kalibrate Saskatoon Dec 30 minus 15c/L SK Farm Exemption
+edfa26437da36d3f,2026-12-30,Dark_Brown,NA,fuel_diesel_clear,Clear_ULS_Pump_Regina,WalkIn_Retail,SK_Rack_Bulk,CAD_per_litre,1.819,0,0,0,1.0,1,0,Kalibrate Daily Pump Survey Regina (S4P 0A1)
+7735fbcd4615fe5f,2026-12-30,Dark_Brown,NA,fuel_diesel_clear,Clear_ULS_Pump_Saskatoon,WalkIn_Retail,SK_Rack_Bulk,CAD_per_litre,1.929,0,0,0,1.0,1,0,Kalibrate Daily Pump Survey Saskatoon (S7H 0A1)
 fab3076d95de434e,2026-12-24,Brown,NA,fuel_diesel_clear,Clear_ULS_Pump_MooseJaw,WalkIn_Retail,SK_Rack_Bulk,CAD_per_litre,2.026,0,0,0,1.0,1,0,Kalibrate Daily Pump Survey Moose Jaw (S6H)
 4cde9da310ce9aff,2026-12-24,Black,NA,fuel_diesel_clear,Clear_ULS_Pump_PrinceAlbert,WalkIn_Retail,SK_Rack_Bulk,CAD_per_litre,2.047,0,0,0,1.0,1,0,Kalibrate Daily Pump Survey Prince Albert (S6V)
 49649fa7610a8766,2026-12-28,Provincial,NA,fin_operating_prime,BigBank_Prime_CAD,WalkIn_Retail,Guide_Baseline,PCT_APR,4.95,0,0,0,1.0,1,0,Bank of Canada Chartered Bank Prime

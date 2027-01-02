@@ -20,41 +20,41 @@
     },
     {
       "name": "Saskatchewan Ministry of Agriculture — Crop Planning Guide",
-      "url": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/crop-planning-guide",
+      "url": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner",
       "tier": "verified_official"
     }
   ],
   "westernCanadaInputTrends": [
     {
       "category": "Nitrogen Fertilizer (Urea 46-0-0 / NH3 82-0-0)",
-      "benchmark": "DTN Dec 14–18 survey (pub. Dec 23) at Dec 24 BoC FX (1.4394): Urea ~$1,005 CAD/t ($636 USD/st, $0.69 USD / ~$0.99 CAD per lb N), NH3 ~$1,596 CAD/t ($1,010 USD/st, $0.62 USD / ~$0.88 CAD per lb N), UAN28 ~$678 CAD/t (~$1.10 CAD/lb N).",
+      "benchmark": "DTN Dec 21–25 survey (pub. Dec 30) at Dec 29 BoC FX (1.4394): Urea ~$1,006 CAD/t ($634 USD/st, $0.69 USD / ~$0.99 CAD per lb N), NH3 ~$1,591 CAD/t ($1,003 USD/st, $0.61 USD / ~$0.88 CAD per lb N), UAN28 ~$681 CAD/t (~$1.10 CAD/lb N).",
       "costDriver": "Natural gas feedstock (AECO), global export restrictions (China urea moratorium), and Strait of Hormuz ocean freight/insurance.",
       "sourceName": "DTN Fertilizer Index / Alberta Farm Input Prices / StatCan FIPI",
-      "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly",
-      "asOf": "2026-12-18"
+      "sourceUrl": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/30/fertilizer-prices-mostly-lower-uan28",
+      "asOf": "2026-12-25"
     },
     {
       "category": "Phosphate (MAP 11-52-0 / DAP 18-46-0) & Potash (0-0-60)",
-      "benchmark": "DTN Dec 14–18 survey (pub. Dec 23) at Dec 24 BoC FX (1.4394): MAP ~$1,589 CAD/t ($1,005 USD/st), DAP ~$1,489 CAD/t ($942 USD/st), Potash ~$803 CAD/t ($508 USD/st; local SK mines reduce freight vs U.S. parity).",
+      "benchmark": "DTN Dec 21–25 survey (pub. Dec 30) at Dec 29 BoC FX (1.4394): MAP ~$1,591 CAD/t ($1,003 USD/st), DAP ~$1,487 CAD/t ($937 USD/st), Potash ~$804 CAD/t ($507 USD/st; local SK mines reduce freight vs U.S. parity).",
       "costDriver": "Global phosphate export curbs vs easing sulphur costs; SK potash mines cushion local K freight.",
       "sourceName": "DTN Fertilizer Index / StatCan FIPI Table 18-10-0258-01",
       "sourceUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801",
-      "asOf": "2026-12-18"
+      "asOf": "2026-12-25"
     },
     {
       "category": "Farm Diesel & Energy (Saskatchewan)",
-      "benchmark": "Kalibrate Dec 24 clear retail: Regina $1.841/L, Saskatoon $1.978/L; Est. SK marked/dyed farm diesel ~$1.69–$1.83/L after 15¢/L provincial farm fuel tax exemption. NRCan Dec 15 wholesale $1.61/L; SK Crop Planning Guide baseline $1.257/L.",
+      "benchmark": "Kalibrate Dec 30 clear retail: Regina $1.819/L, Saskatoon $1.929/L; Est. SK marked/dyed farm diesel ~$1.67–$1.78/L after 15¢/L provincial farm fuel tax exemption (Petro-Can Dec 31 rack $1.386–$1.402/L ex-tax). SK Crop Planning Guide baseline $1.257/L.",
       "costDriver": "WTI/Brent crude swings minus Saskatchewan provincial farm fuel tax exemption.",
       "sourceName": "NRCan / Kalibrate / SK Fuel Tax Exemptions",
       "sourceUrl": "https://sets.saskatchewan.ca/rptp/portal/footer/taxinformation/fuel_tax_exemptions",
-      "asOf": "2026-12-24"
+      "asOf": "2026-12-30"
     },
     {
       "category": "Crop Protection & Seed Cost Baseline (SK Crop Planning Guide)",
       "benchmark": "Typical SK total direct cash inputs run $260–$360/ac on canola (seed $75–$90, fertilizer $115–$165, chemical $45–$75) and $175–$245/ac on CWRS wheat depending on Brown vs Dark Brown vs Black soil zone.",
       "costDriver": "Hybrid canola trait/seed-treatment packages, fungicide pass decisions (Sclerotinia/FHB), and layered Group 14/15 kochia/wild-oat programs.",
       "sourceName": "Saskatchewan Crop Planning Guide",
-      "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/crop-planning-guide",
+      "sourceUrl": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/farm-business-management/crop-planning-guide-and-crop-planner",
       "asOf": "2026"
     }
   ],

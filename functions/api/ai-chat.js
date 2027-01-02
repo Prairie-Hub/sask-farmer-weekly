@@ -1170,18 +1170,24 @@ async function loadStaticJson(request, env, path) {
   return null;
 }
 
-function buildFullSiteDataContext(editions, marketsHistory, weatherHistory) {
+function buildFullSiteDataContext(editions, marketsHistory, weatherHistory, statcanFipiSk = null) {
   const edList = Array.isArray(editions) ? editions : [];
   const ed0 = edList[0] || null;
   const sections = [];
 
   if (ed0) {
     const meta = ed0.meta || {};
-    sections.push(`=== CURRENT VERIFIED EDITION: Issue #${meta.issueNumber || 3} (${meta.weekLabel || meta.id}) ===`);
+    sections.push(`=== CURRENT VERIFIED EDITION: Issue #${meta.issueNumber || 4} (${meta.weekLabel || meta.id}) ===`);
     sections.push(`HEADLINE: ${meta.headline || ''}`);
     if (ed0.boc_policy_rate || ed0.prime_rate || ed0.cad_usd) {
       sections.push(
         `MACRO & RATES: BoC Policy ${ed0.boc_policy_rate?.rate ?? 'N/A'}% (as of ${ed0.boc_policy_rate?.asOf ?? 'N/A'}, next ${ed0.boc_policy_rate?.nextDecision ?? 'N/A'}); Prime ${ed0.prime_rate?.rate ?? 'N/A'}% (LOC ~${ed0.prime_rate?.locRate ?? 'N/A'}%, as of ${ed0.prime_rate?.asOf ?? 'N/A'}); CAD/USD ${ed0.cad_usd?.usdPerCad ?? 'N/A'} (${ed0.cad_usd?.cadPerUsd ?? 'N/A'} CAD/USD, BoC ${ed0.cad_usd?.asOf ?? 'N/A'}).`
+      );
+    }
+    if (ed0.sk_diesel) {
+      const d = ed0.sk_diesel;
+      sections.push(
+        `SK DIESEL & FUEL: Clear Retail ${d.retailDisplay || `$${d.retailCadLitre ?? 'N/A'}/L`}; Marked/Dyed Farm Est. ${d.markedEstDisplay || 'N/A'}; Petro-Can Rack ${d.rackDisplay || 'N/A'}; SK Crop Planning Guide Farm Ref $${d.guideFarmCadLitre ?? 'N/A'}/L (as of ${d.asOf || 'current'}).`
       );
     }
     if (ed0.crops && Array.isArray(ed0.crops.rows)) {
@@ -1189,6 +1195,13 @@ function buildFullSiteDataContext(editions, marketsHistory, weatherHistory) {
         .map((r) => `${r.crop || r.commodity}: ${r.cashBid || r.bid || 'N/A'} (${r.signal || r.trend || r.note || ''})`)
         .join(' | ');
       sections.push(`CURRENT SK GRAIN & PULSE BIDS: ${cRows}`);
+    }
+    if (ed0.crops && ed0.crops.pdqRegional && typeof ed0.crops.pdqRegional === 'object') {
+      const pdqStr = Object.entries(ed0.crops.pdqRegional)
+        .filter(([, v]) => v && typeof v === 'object')
+        .map(([q, v]) => `${q.toUpperCase()}: ${Object.entries(v).filter(([k]) => !/label|date|asof/i.test(k)).map(([k, val]) => `${k}=${val}`).join(', ')}`)
+        .join(' | ');
+      if (pdqStr) sections.push(`PDQ 4-QUADRANT SK REGIONAL CASH BIDS: ${pdqStr}`);
     }
     const ferts = ed0.inputBaselines?.fertilizers || [];
     if (ferts.length) {
@@ -1222,7 +1235,7 @@ function buildFullSiteDataContext(editions, marketsHistory, weatherHistory) {
       }
     }
     if (ed0.livestock?.benchmarks) {
-      const lStr = ed0.livestock.benchmarks.slice(0, 4).map((b) => `${b.label}: ${b.value}`).join(' | ');
+      const lStr = ed0.livestock.benchmarks.slice(0, 6).map((b) => `${b.label}: ${b.value}`).join(' | ');
       sections.push(`CURRENT LIVESTOCK (Canfax/SLS): ${lStr}`);
     }
     if (Array.isArray(ed0.livestock?.specialtyBenchmarks) && ed0.livestock.specialtyBenchmarks.length) {
@@ -1231,8 +1244,26 @@ function buildFullSiteDataContext(editions, marketsHistory, weatherHistory) {
         .join(' | ');
       sections.push(`SHEEP, GOATS & SPECIALTY LIVESTOCK BENCHMARKS (${ed0.livestock.specialtySummaryDate || 'Prairie Ref'}): ${spStr}`);
     }
+    if (Array.isArray(ed0.grants) && ed0.grants.length) {
+      const gStr = ed0.grants.map((g) => `${g.program || g.title}: ${g.status || ''} — ${cleanText(g.benefit || g.summary || '', 140)}`).join(' | ');
+      sections.push(`SK GRANTS & PROGRAMS: ${gStr}`);
+    }
+    if (Array.isArray(ed0.events) && ed0.events.length) {
+      const evStr = ed0.events.slice(0, 8).map((ev) => `${ev.title || ev.name} (${ev.date || ''}${ev.location ? `, ${ev.location}` : ''})`).join(' | ');
+      sections.push(`UPCOMING 2027 SK FARM EVENTS: ${evStr}`);
+    }
     if (Array.isArray(ed0.deadlines) && ed0.deadlines.length) {
       sections.push(`UPCOMING SK DEADLINES: ${ed0.deadlines.slice(0, 5).map((d) => `${d.label || d.title} (${d.date})`).join('; ')}`);
+    }
+  }
+
+  // Official StatCan SK Farm Input Price Index (Table 18-10-0258-01)
+  if (statcanFipiSk && typeof statcanFipiSk === 'object') {
+    const fipiRows = Array.isArray(statcanFipiSk.series) ? statcanFipiSk.series
+      : (Array.isArray(statcanFipiSk.categories) ? statcanFipiSk.categories : []);
+    if (fipiRows.length) {
+      const fipiStr = fipiRows.slice(0, 8).map((r) => `${r.label || r.name || r.category}: index=${r.latest ?? r.index ?? 'N/A'}${r.yoyPct != null ? ` (${r.yoyPct >= 0 ? '+' : ''}${r.yoyPct}% YoY)` : ''}`).join(' | ');
+      sections.push(`STATCAN SK FARM INPUT PRICE INDEX (18-10-0258-01): ${fipiStr}`);
     }
   }
 
@@ -1976,22 +2007,44 @@ function buildGeminiRequestPayload(systemPrompt, history, userPrompt, opts = {})
 
 const CHEM_FERT_TRIGGER_RE = /\b(herbicide|fungicide|insecticide|pesticide|seed\s*treatment|chemical|spray|tank\s*mix|burn[\s-]?off|pre[\s-]?seed|desicc|reglone|diquat|glyphosate|roundup|glufosinate|liberty|interline|saflufenacil|heat|authority|pyroxasulfone|fluroxypyr|bromoxynil|mcpa|2,4-d|dicamba|express|tribenuron|thifensulfuron|imazamox|ares|odyssey|solo|viper|axial|pinoxaden|clethodim|select|centurion|quizalofop|assure|infinity|tundra|velocity|prosaro|delaro|miravis|caramba|cotegra|cottreo|proline|priaxor|elatus|nexicor|trivapro|revysol|headline|lance|acanto|coragen|chlorantraniliprole|matador|decis|pyrinex|lagon|cygon|sivanto|vayego|voliam|helix|lumiderm|prosper|cruiser|insure|rancona|raxil|vibrance|bayer|basf|corteva|syngenta|fmc|nufarm|adama|upl|gowan|sharda|fertilizer|urea|map|dap|potash|sulphate|sulfur|sulphur|nh3|anhydrous|uan|28-0-0|esn|nutrien|mosaic|microessentials|mesz|s15|aspire|koch|agrotain|superu|centuro|anvol|yara|amidas|alpine|tiger\s*90|bio[\s-]?sul|compass|seed[\s-]?placed|safe\s+rate|sbu|re[\s-]?crop|phi|pcp|group\s*\d+|weed|kochia|wild\s*oat|cleaver|thistle|sclerotinia|black\s*leg|club\s*root|fusarium|fhb|verticillium|ascochyta|aphanomyces|anthracnose|army\s*worm|flea\s*beetle|midge|grass\s*hopper|cut\s*worm|wire\s*worm|weevil|aphid)\b/i;
 
-function searchChemFertCatalog(message, catalog) {
-  if (!catalog || typeof catalog !== 'object') return '';
-  if (!CHEM_FERT_TRIGGER_RE.test(message)) return '';
+function redactPmraRates(str) {
+  return String(str || '')
+    .replace(/\b\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*(?:mL|ml|L|g|kg|grams?|oz)\s*(?:per\s+(?:acre|ac|ha|hectare|100\s*L|100\s*kg)|\/(?:ac|acre|ha|100\s*L|100\s*kg))\b/gi, '[see PMRA label]');
+}
+
+function searchChemFertCatalog(message, catalog, extCatalog = null) {
+  if ((!catalog || typeof catalog !== 'object') && (!extCatalog || typeof extCatalog !== 'object')) return '';
+  const hasChemTrigger = CHEM_FERT_TRIGGER_RE.test(message);
   const qLower = cleanText(message, 600).toLowerCase();
   const terms = Array.from(new Set(
-    qLower.split(/[^a-z0-9-]+/).filter((t) => t.length >= 3 && !['the', 'and', 'for', 'with', 'can', 'what', 'how', 'use', 'best', 'from', 'that', 'this', 'rate', 'rates', 'crop', 'crops', 'plot', 'farm', 'show', 'image', 'photo', 'identify'].includes(t))
+    qLower.split(/[^a-z0-9-]+/).filter((t) => t.length >= 3 && !['the', 'and', 'for', 'with', 'can', 'what', 'how', 'use', 'best', 'from', 'that', 'this', 'rate', 'rates', 'crop', 'crops', 'plot', 'farm', 'show', 'image', 'photo', 'identify', 'tell', 'about', 'give', 'details'].includes(t))
   ));
 
   const blocks = [];
-  const prods = Array.isArray(catalog.products) ? catalog.products : [];
+  const rawProds = [
+    ...(catalog && Array.isArray(catalog.products) ? catalog.products : []),
+    ...(extCatalog && Array.isArray(extCatalog.products) ? extCatalog.products : []),
+  ];
+  const seenProdKeys = new Set();
+  const prods = [];
+  for (const p of rawProds) {
+    if (!p || !p.name) continue;
+    const pk = String(p.id || p.name).trim().toLowerCase();
+    if (seenProdKeys.has(pk)) continue;
+    seenProdKeys.add(pk);
+    prods.push(p);
+  }
+  const minScore = hasChemTrigger ? 4 : 14;
   if (prods.length && terms.length) {
     const scored = [];
     for (const p of prods) {
       const nameL = (p.name || '').toLowerCase();
+      const activeL = (p.active || '').toLowerCase();
       const compL = (p.company || '').toLowerCase();
       const grpL = (p.group || '').toLowerCase();
+      const pcpArr = Array.isArray(p.pcpNumbers) ? p.pcpNumbers : (p.pcp ? [p.pcp] : []);
+      const pcpStr = pcpArr.join(', ');
+      const pcpL = pcpStr.toLowerCase();
       const cropsStr = Array.isArray(p.registeredCrops) ? p.registeredCrops.join(', ') : '';
       const tObj = p.targets && typeof p.targets === 'object' ? p.targets : {};
       const targetsStr = [
@@ -2002,40 +2055,68 @@ function searchChemFertCatalog(message, catalog) {
       ].join(', ');
       const cropsL = cropsStr.toLowerCase();
       const targetsL = targetsStr.toLowerCase();
+      const tankL = String(p.tankMixes || '').toLowerCase();
+      const restL = String(p.restrictions || '').toLowerCase();
       const excL = (p.excerpt || '').toLowerCase();
       let score = 0;
+      if (nameL.length >= 4 && qLower.includes(nameL)) score += 24;
+      if (activeL.length >= 4 && qLower.includes(activeL)) score += 14;
+      for (const pcpRaw of pcpArr) {
+        const digits = String(pcpRaw).replace(/[^0-9]/g, '');
+        if (digits.length >= 4 && qLower.includes(digits)) score += 20;
+      }
       for (const t of terms) {
         if (nameL.includes(t)) score += 10;
+        if (activeL && activeL.includes(t)) score += 6;
+        if (pcpL && pcpL.includes(t)) score += 8;
         if (compL.includes(t)) score += 5;
         if (grpL.includes(t)) score += 4;
         if (targetsL.includes(t)) score += 4;
         if (cropsL.includes(t)) score += 3;
+        if (tankL.includes(t)) score += 2;
+        if (restL.includes(t)) score += 1;
         if (excL.includes(t)) score += 2;
       }
-      if (score >= 4) scored.push({ p, score, cropsStr, targetsStr });
+      if (score >= minScore) scored.push({ p, score, cropsStr, targetsStr, pcpStr });
     }
     scored.sort((a, b) => b.score - a.score);
-    const top = scored.slice(0, 5);
+    const top = scored.slice(0, 6);
     if (top.length) {
       blocks.push(
-        'OFFICIAL 2026 SASKATCHEWAN GUIDE TO CROP PROTECTION (MATCHED REGISTERED PRODUCTS — SK MINISTRY OF AGRICULTURE):\n' +
-        top.map(({ p, cropsStr, targetsStr }) => {
-          const warn = p.provinceWarning ? ` REGIONAL WARNING: ${p.provinceWarning}.` : '';
-          const disc = p.discontinuedNote ? ` MANUFACTURING STATUS: ${p.discontinuedNote}.` : '';
-          const trait = p.cropTraitNote ? ` CROP TRAIT: ${p.cropTraitNote}.` : '';
-          const cropBit = cropsStr ? ` Registered Crops: ${cropsStr}.` : '';
-          const tgtBit = targetsStr ? ` Targets: ${targetsStr}.` : '';
-          const safeExc = String(p.excerpt || '')
-            .replace(/\b\d+(?:\.\d+)?(?:\s*(?:to|–|-)\s*\d+(?:\.\d+)?)?\s*(?:mL|ml|L|g|kg|grams?|oz)\s*(?:per\s+(?:acre|ac|ha|hectare|100\s*L|100\s*kg)|\/(?:ac|acre|ha|100\s*L|100\s*kg))\b/gi, '[see PMRA label]')
-            .slice(0, 950);
-          return `[${p.section.toUpperCase()} | ${p.name} | p.${p.page}] ${p.group}. Company/PCP: ${p.company}.${warn}${disc}${trait}${cropBit}${tgtBit} ${p.formulation ? `Formulation: ${p.formulation}. ` : ''}Details: ${safeExc}`;
+        'AUDITED SASKATCHEWAN CROP PROTECTION CATALOG (1,076 UNIQUE / 1,085 ENTRIES — 2026 SK GUIDE + EXTENDED COMMERCIAL/ADJUVANT/STORED-GRAIN):\n' +
+        top.map(({ p, cropsStr, targetsStr, pcpStr }) => {
+          const parts = [
+            `[${String(p.section || 'PRODUCT').toUpperCase()} | ${p.name} | p.${p.page || 'N/A'}] ${p.group || ''}`,
+            p.active ? `Active: ${p.active}` : '',
+            `Company/PCP: ${p.company || 'N/A'}${pcpStr && !String(p.company || '').includes(pcpStr) ? ` (${pcpStr})` : ''}`,
+            p.provinceWarning ? `REGIONAL WARNING: ${p.provinceWarning}` : '',
+            p.discontinuedNote ? `STATUS: ${p.discontinuedNote}` : '',
+            p.cropTraitNote ? `CROP TRAIT: ${p.cropTraitNote}` : '',
+            cropsStr ? `Registered Crops: ${cropsStr}` : '',
+            targetsStr ? `Targets: ${targetsStr}` : '',
+            p.formulation ? `Formulation: ${cleanText(p.formulation, 220)}` : '',
+            p.staging ? `Staging: ${redactPmraRates(cleanText(p.staging, 260))}` : '',
+            p.targetsNotes ? `Target Notes: ${redactPmraRates(cleanText(p.targetsNotes, 260))}` : '',
+            p.tankMixes ? `Tank-Mixes: ${redactPmraRates(cleanText(p.tankMixes, 260))}` : '',
+            (p.keyRestrictions && typeof p.keyRestrictions === 'object' && Object.keys(p.keyRestrictions).length)
+              ? `Key Restrictions: ${JSON.stringify(p.keyRestrictions)}` : '',
+            p.restrictions ? `Restrictions: ${redactPmraRates(cleanText(p.restrictions, 260))}` : '',
+            p.weatherNotes ? `Weather Notes: ${cleanText(p.weatherNotes, 200)}` : '',
+            p.sprayerCleaning ? `Sprayer Cleaning: ${cleanText(p.sprayerCleaning, 160)}` : '',
+            p.hazardRating ? `Hazard: ${cleanText(p.hazardRating, 140)}` : '',
+            p.environmentalHazards ? `Environmental: ${cleanText(p.environmentalHazards, 160)}` : '',
+          ].filter(Boolean);
+          if (!p.staging && !p.restrictions && p.excerpt) {
+            parts.push(`Details: ${redactPmraRates(cleanText(p.excerpt, 650))}`);
+          }
+          return parts.join('. ');
         }).join('\n')
       );
     }
   }
 
   // Inject SK Safe Seed-Placed Fertilizer Guidelines & Major Fertilizer Brands whenever fertility/fertilizer is mentioned
-  if (/\b(fertilizer|urea|map|dap|potash|sulphur|sulfur|nitrogen|phosphorus|phosphate|nh3|anhydrous|uan|28-0-0|esn|nutrien|mosaic|microessentials|mesz|s15|aspire|koch|agrotain|superu|centuro|anvol|yara|amidas|alpine|tiger|bio[\s-]?sul|compass|seed[\s-]?placed|safe\s+rate|sbu|blend|npks|starter)\b/i.test(qLower)) {
+  if (catalog && /\b(fertilizer|urea|map|dap|potash|sulphur|sulfur|nitrogen|phosphorus|phosphate|nh3|anhydrous|uan|28-0-0|esn|nutrien|mosaic|microessentials|mesz|s15|aspire|koch|agrotain|superu|centuro|anvol|yara|amidas|alpine|tiger|bio[\s-]?sul|compass|seed[\s-]?placed|safe\s+rate|sbu|blend|npks|starter)\b/i.test(qLower)) {
     const fr = catalog.fertilizerReference;
     if (fr) {
       const brandLines = (fr.majorBrands || []).map((b) => `- ${b.brand} — ${b.product} (${b.analysis}): ${b.use}`).join('\n');
@@ -2056,7 +2137,7 @@ const RECROP_TRIGGER_RE = /\b(re[\s-]?crop\w*|carry[\s-]?over|residual|rotationa
 
 function searchRecroppingTable(message, recropDb) {
   if (!recropDb || typeof recropDb !== 'object') return '';
-  if (!RECROP_TRIGGER_RE.test(message)) return '';
+  const hasRecropTrigger = RECROP_TRIGGER_RE.test(message);
   const qLower = cleanText(message, 600).toLowerCase();
   const terms = Array.from(new Set(
     qLower.split(/[^a-z0-9,-]+/).filter((t) => t.length >= 3 && !['the', 'and', 'for', 'with', 'can', 'what', 'how', 'next', 'year', 'seed', 'plant', 'grow', 'after', 'soil', 'dark', 'brown', 'black', 'grey', 'saskatchewan', 'crop', 'crops', 'long', 'need', 'does', 'before', 'rain', 'shower'].includes(t))
@@ -2065,6 +2146,7 @@ function searchRecroppingTable(message, recropDb) {
   const blocks = [];
   const wantsRecrop = /\b(re[\s-]?crop\w*|carry[\s-]?over|residual|rotational|next\s+year|after|lentil|pea|canola|flax|wheat|barley|oat|mustard|chickpea|soybean|fababean|canary|alfalfa)\b/i.test(qLower);
   const wantsRainfast = /\b(rain[\s-]?fast\w*|rain\s+after|before\s+(?:a\s+)?(?:rain|shower)|shower|wash[\s-]?off)\b/i.test(qLower);
+  const minScore = hasRecropTrigger ? 8 : 16;
 
   const herbicides = Array.isArray(recropDb.herbicides) ? recropDb.herbicides : [];
   if (herbicides.length && terms.length && (wantsRecrop || !wantsRainfast)) {
@@ -2077,7 +2159,7 @@ function searchRecroppingTable(message, recropDb) {
       for (const t of terms) {
         if (prodL.includes(t)) score += 8;
       }
-      if (score >= 8) scored.push({ h, score });
+      if (score >= minScore) scored.push({ h, score });
     }
     scored.sort((a, b) => b.score - a.score);
     const top = scored.slice(0, 4);
@@ -2118,7 +2200,8 @@ function searchSaskSeedVarieties(message, saskSeedDb, extSeedDb) {
     ...(extSeedDb && Array.isArray(extSeedDb.varieties) ? extSeedDb.varieties : []),
   ];
   if (!allVars.length) return '';
-  if (!VARIETY_TRIGGER_RE.test(message)) return '';
+  const hasVarTrigger = VARIETY_TRIGGER_RE.test(message);
+  const minScore = hasVarTrigger ? 5 : 16;
   const qLower = cleanText(message, 600).toLowerCase();
   const stop = new Set(['the', 'and', 'for', 'with', 'can', 'what', 'how', 'best', 'good', 'compare', 'versus', 'variety', 'varieties', 'saskseed', 'seed', 'guide', 'saskatchewan', 'area', 'zone', 'soil', 'crop', 'crops', 'wheat', 'barley', 'oats', 'oat', 'peas', 'pea', 'lentils', 'lentil', 'durum', 'flax', 'soybeans', 'soybean', 'chickpeas', 'chickpea', 'fababeans', 'mustard', 'canary', 'triticale', 'silage', 'spring', 'winter', 'red', 'green', 'yellow', 'malt', 'malting', 'feed', 'aac', 'cdc', 'rating', 'yield', 'vs']);
   const specificTerms = Array.from(new Set(
@@ -2183,7 +2266,7 @@ function searchSaskSeedVarieties(message, saskSeedDb, extSeedDb) {
       }
     }
 
-    if (score >= 5) {
+    if (score >= minScore) {
       const mY = String(v.summary || '').match(/Yield[^=]*=\s*(\d{2,3})/);
       const yBonus = mY ? (Number(mY[1]) - 95) * 0.05 : 0;
       scored.push({ v, score: score + yBonus });
@@ -2191,15 +2274,16 @@ function searchSaskSeedVarieties(message, saskSeedDb, extSeedDb) {
   }
 
   scored.sort((a, b) => b.score - a.score);
-  const top = scored.slice(0, 8);
+  const top = scored.slice(0, 10);
   if (!top.length) return '';
 
   const lines = top.map(({ v }) => {
     const stew = v.stewardshipNote ? ` | STEWARDSHIP: ${v.stewardshipNote}` : '';
-    return `[${v.crop} | ${v.variety} | ${v.page || v.sourceNote || ''}] (${v.check || v.subCategory || ''}) ${v.summary || v.rawSummary || ''}${stew}`;
+    const binRun = v.binRunBlocked ? ' | BIN-RUN RESTRICTED (Certified seed only)' : '';
+    return `[${v.crop} | ${v.variety} | ${v.page || ''}${v.pdfPage ? ` (PDF p.${v.pdfPage})` : ''}${v.sourceNote ? ` · ${v.sourceNote}` : ''}] (${v.check || v.subCategory || ''}) ${v.summary || v.rawSummary || ''}${stew}${binRun}`;
   });
   return (
-    `AUDITED 2026 SASKATCHEWAN SEED VARIETIES (SASKSEED GUIDE + COMMERCIAL BENCHMARKS):\n` +
+    `AUDITED 2026 SASKATCHEWAN SEED VARIETIES (748 VARIETIES — 404 SASKSEED GUIDE + 344 COMMERCIAL BENCHMARKS):\n` +
     `Key: ${(saskSeedDb && saskSeedDb.ratingKey) || ''}\n` +
     lines.join('\n')
   );
@@ -3612,8 +3696,15 @@ export async function onRequestPost(context) {
     : cleanText(request.headers.get('CF-Connecting-IP') || 'local', 64);
 
   const userKey = EMAIL_RE.test(email) ? email : `anon:${clientIp}`;
-  const requestedTier = ['open_access', 'free', 'pro', 'business'].includes(body.planTier) ? body.planTier : 'free';
-  const planTier = verifiedEmail ? requestedTier : 'anon';
+  let planTier = 'anon';
+  if (verifiedEmail) {
+    if (String(env.LIVE_PAYMENTS_ENABLED || '').toLowerCase() === 'true' && env.SUBSCRIBERS_KV) {
+      const storedPlan = String(await env.SUBSCRIBERS_KV.get(`plan:${verifiedEmail}`) || 'free').trim().toLowerCase();
+      planTier = ['free', 'pro', 'business', 'open_access'].includes(storedPlan) ? storedPlan : 'free';
+    } else {
+      planTier = 'open_access';
+    }
+  }
   const conversationId = cleanText(body.conversationId || `conv_${Date.now()}`, 80);
 
   // Rate limit & quota check (burst + global cap + per-user)
@@ -3650,23 +3741,23 @@ export async function onRequestPost(context) {
 
   const farmCtx = sanitizeFarmContext(body.farmProfile, body.sharingPermissions);
   const history = sanitizeHistory(body.history);
-  const wantsRecropDb = !isSimpleGreeting && RECROP_TRIGGER_RE.test(message);
-  const wantsSaskSeedDb = !isSimpleGreeting && VARIETY_TRIGGER_RE.test(message);
   const wantsFiveYearPrices = !isSimpleGreeting && PRICE_HISTORY_TRIGGER_RE.test(message);
-  const [ragIndex, editions, marketsHistory, weatherHistory, pestDb, inputDb, chemCatalog, guideImagesJson, recropDb, saskSeedDb, extSeedDb, statcan5Yr] = isSimpleGreeting
-    ? [null, null, null, null, null, null, null, null, null, null, null, null]
+  const [ragIndex, editions, marketsHistory, weatherHistory, statcanFipiSk, pestDb, inputDb, chemCatalog, extChemCatalog, guideImagesJson, recropDb, saskSeedDb, extSeedDb, statcan5Yr] = isSimpleGreeting
+    ? [null, null, null, null, null, null, null, null, null, null, null, null, null, null]
     : await Promise.all([
         loadStaticJson(request, env, '/data/rag_index.json'),
         loadStaticJson(request, env, '/data/editions.json'),
         loadStaticJson(request, env, '/data/history/markets_history.json'),
         loadStaticJson(request, env, '/data/history/weather_history.json'),
+        loadStaticJson(request, env, '/data/history/statcan_fipi_sk.json'),
         loadStaticJson(request, env, '/data/sk_crop_protection_pests.json'),
         loadStaticJson(request, env, '/data/sk_input_benchmarks.json'),
         loadStaticJson(request, env, '/data/sk_crop_protection_catalog.json'),
+        loadStaticJson(request, env, '/data/sk_extended_crop_protection.json'),
         loadStaticJson(request, env, '/data/guide_images.json'),
-        wantsRecropDb ? loadStaticJson(request, env, '/data/sk_recropping_restrictions.json') : Promise.resolve(null),
-        wantsSaskSeedDb ? loadStaticJson(request, env, '/data/saskseed_2026_varieties.json') : Promise.resolve(null),
-        wantsSaskSeedDb ? loadStaticJson(request, env, '/data/sk_extended_seed_varieties.json') : Promise.resolve(null),
+        loadStaticJson(request, env, '/data/sk_recropping_restrictions.json'),
+        loadStaticJson(request, env, '/data/saskseed_2026_varieties.json'),
+        loadStaticJson(request, env, '/data/sk_extended_seed_varieties.json'),
         wantsFiveYearPrices ? loadStaticJson(request, env, '/data/history/statcan_5yr_prices.json') : Promise.resolve(null),
       ]);
   const currentEdition = Array.isArray(editions) && editions.length ? editions[0] : (editions || null);
@@ -3676,10 +3767,10 @@ export async function onRequestPost(context) {
   const toolRun = isSimpleGreeting
     ? { toolResults: [], tables: [] }
     : runDeterministicTools(message, farmCtx, chunks, equipCtx, currentEdition, liveCostOpts);
-  const fullDataContext = isSimpleGreeting ? '' : buildFullSiteDataContext(editions, marketsHistory, weatherHistory);
-  const chemCatalogBlock = isSimpleGreeting ? '' : searchChemFertCatalog(message, chemCatalog);
-  const recropBlock = wantsRecropDb ? searchRecroppingTable(message, recropDb) : '';
-  const saskSeedBlock = wantsSaskSeedDb ? searchSaskSeedVarieties(message, saskSeedDb, extSeedDb) : '';
+  const fullDataContext = isSimpleGreeting ? '' : buildFullSiteDataContext(editions, marketsHistory, weatherHistory, statcanFipiSk);
+  const chemCatalogBlock = isSimpleGreeting ? '' : searchChemFertCatalog(message, chemCatalog, extChemCatalog);
+  const recropBlock = isSimpleGreeting ? '' : searchRecroppingTable(message, recropDb);
+  const saskSeedBlock = isSimpleGreeting ? '' : searchSaskSeedVarieties(message, saskSeedDb, extSeedDb);
   const fiveYearPriceBlock = wantsFiveYearPrices ? searchFiveYearPriceHistory(message, statcan5Yr) : '';
   const drainageRes = isSimpleGreeting ? { block: '', actionLinks: [], citations: [] } : buildDrainageApprovalResources(message, retrievedAt);
   const actionLinks = drainageRes.actionLinks || [];
@@ -3905,7 +3996,7 @@ export async function onRequestPost(context) {
         '- **Livestock Break-Even, Feed & Cost of Gain:** `Cash Feed = ((Hd × Hay lb/d × Days ÷ 2204.62) × Hay $/t + (Hd × Barley lb/d × Days ÷ 48) × Barley $/bu) × (1 − Home-Grown %)`; `Cash BE $/cwt = Total Cash Outflows ÷ (Head Marketed × Weight lb ÷ 100)`; `Cost of Gain $/lb = Extra Hold Costs ÷ Weight Gain (lb)`; `LPI Payout = max(0, Floor − Settlement) × Cwt`.',
         '- **Equipment Own vs. Custom / NPV:** `CRF = (Purchase − Salvage) × [r(1+r)^n ÷ ((1+r)^n − 1)] + Salvage × r`; `BE Units = Annual Fixed Cost ÷ (Custom Rate − Variable Cost/Unit)`; CRA CCA Classes 10/8/16.',
         '- **12-Month Cash Flow & Balance Sheet:** `Peak LOC = max(0, −min(Cumulative Cash))`; `Net Equity = Total Assets − Term Debt`; `Debt-to-Asset % = (Term Debt ÷ Total Assets) × 100`.',
-        '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices (including full 5-year monthly StatCan farm-gate series for all 11 major SK crop & cattle commodities), weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, LIVE historical daily snow/rain/Growing Degree Days (GDD Base 5°C & 0°C) + 14-day future trends for ANY Saskatchewan or Prairie town via ERA5-Land & ECCC GEM, the full 2026 Saskatchewan Guide to Crop Protection (370 registered products, 64-herbicide Re-cropping Restrictions table & Rainfastness intervals pp. 70–74, plus Safe Seed-Placed Fertilizer Guidelines), the full 392-variety **2026 SaskSeed Guide**, AND the verified Saskatchewan Pest & Crop Protection database.',
+        '- You have FULL access to the site\'s CURRENT and HISTORICAL Saskatchewan grain/livestock/fertilizer prices (including full 5-year monthly StatCan farm-gate series for all 11 major SK crop & cattle commodities), weather alerts, regional forecasts, topsoil moisture carry-in, ENSO outlook, SK Crop Planning Guide soil-zone budgets, LIVE historical daily snow/rain/Growing Degree Days (GDD Base 5°C & 0°C) + 14-day future trends for ANY Saskatchewan or Prairie town via ERA5-Land & ECCC GEM, the full audited Saskatchewan Crop Protection catalog (1,076 unique / 1,085 entries: 390 primary 2026 SK Guide to Crop Protection + 695 extended commercial/adjuvant/stored-grain products, 64-herbicide Re-cropping Restrictions table & Rainfastness intervals pp. 70–74, plus Safe Seed-Placed Fertilizer Guidelines), the full audited **748-variety Saskatchewan seed catalog** (404 official **2026 SaskSeed Guide** + 344 commercial Prairie hybrids/forages/potatoes/corn/hemp/sunflowers), AND the verified Saskatchewan Pest & Crop Protection database.',
         '- When asked about application rates (fertilizer blends, seeding rates, or crop protection), FIRST check the farmer\'s shared Farm Portfolio plots and report their exact saved rates if applicable. For crop-protection / chemical / spraying questions, provide helpful, structured Saskatchewan guidance (scouting thresholds, registered Canadian mode-of-action groups, typical published Canadian reference ranges where known, water-volume/timing/re-cropping/resistance watchouts, and genetic/cultural options from SaskSeed 2026), AND ALWAYS include a friendly, clear **Verify with a Professional** reminder noting that they should confirm exact rates, tank-mix directions, and field-specific decisions against the registered Health Canada PMRA product label and with a licensed Saskatchewan Professional Agrologist (P.Ag.) or qualified professional before applying.',
         '- You operate on multi-enterprise **Saskatchewan Farm Portfolios** combining multiple crop plots, livestock & cattle enterprises (cow-calf, backgrounding, feedlot), and off-farm income streams (salary, custom work, oil/gas surface lease, land rent received, pension/investment). Reference every active enterprise specifically in cash-flow, risk, and break-even analysis.',
         '- When the farmer shares per-plot field data (crop, acres, fertilizer blend % or N-P-K-S rates), reference each field by its plain name in your reasoning and fertilizer/break-even advice.',

@@ -14,11 +14,11 @@ export async function onRequest(context) {
 
   const response = await context.next();
   const headers = new Headers(response.headers);
-  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('X-Frame-Options', 'DENY');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  headers.set('Permissions-Policy', 'camera=(), geolocation=(), payment=(), microphone=(self)');
+  headers.set('Permissions-Policy', 'camera=(), geolocation=(), payment=(), microphone=()');
 
   if (url.hostname.endsWith('.pages.dev')) {
     headers.set('X-Robots-Tag', 'noindex, nofollow');

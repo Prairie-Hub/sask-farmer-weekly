@@ -1,6 +1,8 @@
 // © 2026 Baler AI (Baler Twine — Saskatchewan Farm Weekly). All Rights Reserved.
 // GET/POST /api/feedback — Farmer feedback, bug reports & feature ideas stored in KV.
 
+import './_session.js';
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ALLOWED_CATEGORIES = new Set([
   'feature_idea',

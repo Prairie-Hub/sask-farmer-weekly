@@ -289,6 +289,14 @@ REQUIRED_DEPLOY_FILES = (
     "data/history/statcan_fipi_sk.json",
     "data/sk_crop_protection_pests.json",
     "data/sk_input_benchmarks.json",
+    "data/sk_crop_protection_catalog.json",
+    "data/sk_extended_crop_protection.json",
+    "data/saskseed_2026_varieties.json",
+    "data/sk_extended_seed_varieties.json",
+    "data/sk_recropping_restrictions.json",
+    "assets/js/crop_units.js",
+    "assets/js/equipment_npv.js",
+    "src/economics/livestock/index.js",
     "migrations/002_customer_agro_climate.sql",
 )
 
@@ -303,6 +311,7 @@ REQUIRED_API_ROUTES = (
     "/api/google-auth",
     "/api/inputs",
     "/api/login",
+    "/api/logout",
     "/api/pests",
     "/api/stripe-checkout",
     "/api/stripe-portal",
@@ -356,6 +365,8 @@ def _pre_deploy_safety_gate(worker_js: str) -> None:
             errors.append("index.html missing Notification Centre ('bai-notif-drawer')")
         if "bai-global-legal-disclaimer" not in itxt:
             errors.append("index.html missing global footer disclaimer ('bai-global-legal-disclaimer')")
+        if "livestock-intelligence" not in itxt:
+            errors.append("index.html missing #livestock-intelligence view")
 
     ed_path = SITE_DIR / "data" / "editions.json"
     if ed_path.is_file():

@@ -71,7 +71,7 @@
     }
     const fedLiveBm = findBm(/Official Canfax Avg/i);
     if (fedLiveBm) {
-      const m = String(fedLiveBm.value || '').match(/\$([0-9]{3}(?:\.[0-9]+)?)s?\/cwt/i);
+      const m = String(fedLiveBm.value || '').match(/\$([0-9]{3}(?:\.[0-9]+)?)\s*\/cwt/i);
       if (m) fedLiveCwt = round2(Number(m[1]) + (String(fedLiveBm.value).includes('upper') ? 5 : 0));
     }
 
@@ -1247,7 +1247,8 @@
       ? (overrideTotalValue != null ? overrideTotalValue : round2(headMarketed * weightLb * effPriceLb))
       : 0;
     let lpiIndemnityPayout = 0;
-    if (applyLpi && totalCwtMarketed > 0) {
+    const isLpiEligibleClass = g.animalClass === 'calf' || g.animalClass === 'backgrounder' || g.animalClass === 'fed_cattle';
+    if (applyLpi && totalCwtMarketed > 0 && isLpiEligibleClass) {
       const lpiFloorCwt = g.animalClass === 'fed_cattle'
         ? bm.lpiFedCwt
         : (g.animalClass === 'backgrounder' ? bm.lpiFeederCwt : bm.lpiCalfCwt);
@@ -1291,9 +1292,9 @@
           : nonNeg(g.labourRepairsPerHead, 45));
     const labourRepairsOut = round2(headCount * labourPerHd);
     const truckingOverride = optNum(opts.truckingOverridePerSold);
-    const truckingPerSold = truckingOverride != null ? nonNeg(truckingOverride, 0) : (spFeed ? spFeed.truckingPerSold : (g.animalClass === 'fed_cattle' ? 52 : 42));
+    const truckingPerSold = truckingOverride != null ? nonNeg(truckingOverride, 0) : (spFeed ? spFeed.truckingPerSold : (g.animalClass === 'fed_cattle' ? 55 : 48));
     const mktTruckOut = role === 'market' ? round2(headMarketed * truckingPerSold) : 0;
-    const lpiPremOut = (role === 'market' && g.lpiEnabled) ? round2(headMarketed * 28) : 0;
+    const lpiPremOut = (role === 'market' && g.lpiEnabled && isLpiEligibleClass) ? round2(headMarketed * 28) : 0;
 
     // Feeder purchase cost for backgrounder / feedlot market lots
     let feederPurchaseOut = 0;

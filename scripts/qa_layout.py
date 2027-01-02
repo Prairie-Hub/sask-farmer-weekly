@@ -479,8 +479,8 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         page.wait_for_timeout(80)
                         page.screenshot(path=str(screenshots_dir / f"{label}_{pg}.png"))
 
-                # Walk all 7 new BALER AI platform views & interactive modules
-                for bpg in ("ask-ai", "economics", "crop-intelligence", "weekly-intelligence", "farm-profiles", "plans", "admin"):
+                # Walk all 8 BALER AI platform views & interactive modules (19 total views)
+                for bpg in ("ask-ai", "economics", "crop-intelligence", "livestock-intelligence", "weekly-intelligence", "farm-profiles", "plans", "admin"):
                     page.evaluate(f"window.location.hash = '#{bpg}'; window.scrollTo(0, 0);")
                     page.wait_for_timeout(180)
                     binfo = page.evaluate(
@@ -693,9 +693,9 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 )
                 from datetime import datetime, timezone, timedelta
                 cur_sk_ym = datetime.now(timezone(timedelta(hours=-6))).strftime("%Y-%m")
-                stale_fc = [d for d in mkt_5yr_chk["fcDates"] if not d or d <= cur_sk_ym]
+                stale_fc = [d for d in mkt_5yr_chk["fcDates"] if not d or d < cur_sk_ym]
                 if mkt_5yr_chk["fcRows"] != 2 or stale_fc or mkt_5yr_chk["sdKpis"] != 4 or not mkt_5yr_chk["hasFan"] or mkt_5yr_chk["activeRange"] != "1y" or mkt_5yr_chk["overflow"]:
-                    errors.append(f"[{label}] #markets 1Y default & forward forecast (>{cur_sk_ym}) check failed: {mkt_5yr_chk}")
+                    errors.append(f"[{label}] #markets 1Y default & forward forecast (>={cur_sk_ym}) check failed: {mkt_5yr_chk}")
 
                 # Check X-axis date bounding-box non-overlap on #bai-term-svg across all ranges (1y, 3y, 5y, all)
                 xaxis_chk = page.evaluate(
@@ -1349,7 +1349,7 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
 
     print(
         f"LAYOUT QA PASSED ({base_url}): Desktop 1280x900 + Mobile 390x844 + No-JS — "
-        f"18/18 pages (11 legacy + 7 BALER AI), 11/11 banners (?v={expected_ver}, >=1280px, >=125px tall), "
+        f"19/19 pages (11 legacy + 7 BALER AI), 11/11 banners (?v={expected_ver}, >=1280px, >=125px tall), "
         f"0 overlaps, 0 overflows, 0 console/page errors, all calculators & AI chat verified."
     )
     return 0

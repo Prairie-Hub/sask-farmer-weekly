@@ -576,6 +576,72 @@ def build_rag_index() -> dict:
                 ],
             )
 
+    # Audited Crop Protection (v4), Seed Varieties (v2), and Recropping summary chunks
+    chem_base_p = SITE_DIR / "data" / "sk_crop_protection_catalog.json"
+    chem_ext_p = SITE_DIR / "data" / "sk_extended_crop_protection.json"
+    seed_base_p = SITE_DIR / "data" / "saskseed_2026_varieties.json"
+    seed_ext_p = SITE_DIR / "data" / "sk_extended_seed_varieties.json"
+    recrop_p = SITE_DIR / "data" / "sk_recropping_restrictions.json"
+    if chem_base_p.exists() and chem_ext_p.exists():
+        cb = json.loads(chem_base_p.read_text(encoding="utf-8")).get("products", [])
+        ce = json.loads(chem_ext_p.read_text(encoding="utf-8")).get("products", [])
+        uniq_names = {str(p.get("name", "")).strip().lower() for p in (cb + ce) if p.get("name")}
+        add_doc(
+            title="Audited SK Crop Protection & Pesticide Catalog Summary",
+            body=(
+                f"Baler Twine hosts {len(uniq_names):,} unique ({len(cb) + len(ce):,} catalog entries) audited Saskatchewan "
+                f"crop protection products: {len(cb):,} primary 2026 SK Guide to Crop Protection products plus "
+                f"{len(ce):,} extended commercial, adjuvant, stored-grain, and inoculant entries. Always verify final "
+                "application rates, staging, and tank-mixes against the official Health Canada PMRA registered label."
+            ),
+            source_name="2026 Saskatchewan Guide to Crop Protection (Audited v4)",
+            url="https://publications.saskatchewan.ca/#/products/76527",
+            published_date="2027-01-01",
+            doc_type="guide_summary",
+            validity_period="2026–2027",
+            is_current=True,
+            tags=["pesticide", "herbicide", "fungicide", "insecticide", "adjuvant", "crop protection", "pmra", "inputs"],
+        )
+    if seed_base_p.exists() and seed_ext_p.exists():
+        sb = json.loads(seed_base_p.read_text(encoding="utf-8")).get("varieties", [])
+        se = json.loads(seed_ext_p.read_text(encoding="utf-8")).get("varieties", [])
+        add_doc(
+            title="Audited SK Seed & Varieties Catalog Summary",
+            body=(
+                f"Baler Twine indexes {len(sb) + len(se):,} audited Saskatchewan seed varieties: "
+                f"{len(sb):,} official 2026 SaskSeed Guide varieties plus {len(se):,} extended commercial Prairie "
+                "canola hybrids, corn, perennial forages, seed potatoes, hemp, and sunflowers. Includes PBR '91, "
+                "TUA, midge-tolerant VB refuge, Health Canada pedigreed-seed-only hemp, and CFIA seed potato notices. "
+                "Prices use uniform SK Crop Planning Guide class ranges plus farmer-entered dealer quotes."
+            ),
+            source_name="2026 SaskSeed Guide & Commercial Prairie Catalog (Audited v2)",
+            url="https://saskseed.ca/wp-content/uploads/2020/12/2026-Varieties-of-Grain-Crops.pdf",
+            published_date="2027-01-01",
+            doc_type="guide_summary",
+            validity_period="2026–2027",
+            is_current=True,
+            tags=["seed", "varieties", "saskseed", "canola", "wheat", "durum", "peas", "lentils", "barley", "oats", "forage", "potatoes"],
+        )
+    if recrop_p.exists():
+        rc = json.loads(recrop_p.read_text(encoding="utf-8"))
+        herbs = rc.get("herbicides", [])
+        crops = rc.get("crops", [])
+        add_doc(
+            title="Saskatchewan Herbicide Recropping & Carryover Restrictions",
+            body=(
+                f"Covers {len(herbs)} common Saskatchewan residual herbicides across {len(crops)} follow crops "
+                "including Group 2, 4, 14, and 27 actives with dry-soil, pH, and organic-matter carryover flags "
+                "plus rainfastness intervals. Available in Crop Intelligence Tab C."
+            ),
+            source_name="2026 Saskatchewan Guide to Crop Protection (pp. 70–74)",
+            url="https://publications.saskatchewan.ca/#/products/76527",
+            published_date="2026-12-31",
+            doc_type="guide_summary",
+            validity_period="2026–2027",
+            is_current=True,
+            tags=["recropping", "carryover", "herbicide", "residual", "rainfastness", "group 2", "group 4", "rotation"],
+        )
+
     # Compute IDF weights for deterministic BM25/TF-IDF retrieval
     total_docs = max(1, len(documents))
     df: Counter = Counter()
