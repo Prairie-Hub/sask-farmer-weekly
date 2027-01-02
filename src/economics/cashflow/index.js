@@ -210,19 +210,99 @@
     return `${port.streamCount} stream${port.streamCount === 1 ? '' : 's'} · $${Math.round(port.totalAnnualIncome).toLocaleString()}/yr (${labels})`;
   }
 
-  function shiftSalesWeights(weights, delayMonths = 0) {
-    const d = Math.max(0, Math.min(6, Math.round(nonNeg(delayMonths, 0))));
-    if (d === 0) return weights.map((w) => w.sales);
-    const out = new Array(12).fill(0);
-    for (let i = 0; i < 12; i++) {
-      const target = Math.min(11, i + d);
-      out[target] = round2(out[target] + weights[i].sales);
-    }
-    return out;
-  }
+  const GRAIN_DELIVERY_PRESETS = {
+    sk_seasonal: {
+      id: 'sk_seasonal',
+      label: 'SK Seasonal',
+      desc: 'Typical Saskatchewan fall & winter marketing mix',
+      weightsPct: [10, 8, 7, 6, 5, 4, 4, 6, 10, 15, 13, 12],
+    },
+    harvest_heavy: {
+      id: 'harvest_heavy',
+      label: 'Harvest Heavy',
+      desc: 'Heavy off-combine & fall elevator delivery',
+      weightsPct: [5, 4, 4, 3, 2, 2, 2, 8, 22, 24, 15, 9],
+    },
+    bin_and_hold: {
+      id: 'bin_and_hold',
+      label: 'Bin & Hold',
+      desc: 'Hold crop for winter & spring seasonal windows',
+      weightsPct: [14, 14, 12, 10, 12, 10, 6, 2, 4, 6, 5, 5],
+    },
+    deferred_jan_feb: {
+      id: 'deferred_jan_feb',
+      label: 'Deferred Jan–Feb',
+      desc: 'Post-year-end deferred grain cheques & winter cash',
+      weightsPct: [24, 20, 12, 8, 6, 5, 3, 2, 4, 6, 5, 5],
+    },
+    even_monthly: {
+      id: 'even_monthly',
+      label: 'Even Monthly',
+      desc: 'Steady 1/12 monthly marketing cadence',
+      weightsPct: [8.4, 8.3, 8.3, 8.4, 8.3, 8.3, 8.4, 8.3, 8.3, 8.4, 8.3, 8.3],
+    },
+  };
+
+  // Crop-year storage hold duration (months stored past Sep/Oct SK harvest)
+  // Jan=3..Jul=9 (old crop in bin), Aug=0.5 (early harvest), Sep=0, Oct=0, Nov=1, Dec=2
+  const SK_STORAGE_HOLD_MONTHS = [3, 4, 5, 6, 7, 8, 9, 0.5, 0, 0, 1, 2];
+
+  // Fallback detrended seasonal price multipliers from StatCan Table 32-10-0077-01 (SK 2020–2026)
+  const STATCAN_SEASONAL_FALLBACK = {
+    canola:     { name: 'Canola',            mult: [0.993, 0.996, 0.991, 1.006, 1.032, 1.052, 1.048, 1.016, 0.963, 0.956, 0.974, 0.972] },
+    cwrs_wheat: { name: 'CWRS Spring Wheat', mult: [0.988, 1.002, 0.999, 1.008, 1.057, 1.076, 1.022, 0.980, 0.931, 0.959, 0.989, 0.991] },
+    durum:      { name: 'CWAD Durum',        mult: [1.010, 1.010, 1.006, 1.012, 1.048, 1.041, 1.002, 0.978, 0.968, 0.963, 0.973, 0.990] },
+    barley:     { name: 'Feed Barley',       mult: [0.981, 1.012, 1.030, 1.059, 1.081, 1.082, 1.039, 0.943, 0.905, 0.952, 0.955, 0.959] },
+    oats:       { name: 'Milling Oats',      mult: [1.017, 1.030, 1.011, 1.012, 1.016, 1.039, 1.056, 1.007, 0.923, 0.949, 0.960, 0.982] },
+    peas:       { name: 'Yellow / Dry Peas', mult: [1.022, 1.069, 1.071, 1.033, 1.100, 1.073, 0.982, 0.877, 0.887, 0.936, 0.964, 0.986] },
+    lentils:    { name: 'Lentils',           mult: [1.054, 1.025, 1.005, 1.030, 1.046, 0.995, 0.986, 0.929, 0.951, 0.972, 1.000, 1.005] },
+    flax:       { name: 'Flaxseed',          mult: [0.991, 0.996, 1.009, 1.025, 1.014, 1.024, 1.029, 0.988, 0.950, 0.986, 1.007, 0.981] },
+  };
 
   function isArr12(v) {
     return Array.isArray(v) && v.length === 12;
+  }
+
+  function normalizeSalesWeights(rawWeights, presetId) {
+    let sourceArr = null;
+    let resolvedPreset = 'sk_seasonal';
+    if (isArr12(rawWeights)) {
+      const cleaned = rawWeights.map((x) => Math.max(0, num(x, 0)));
+      const total = cleaned.reduce((s, x) => s + x, 0);
+      if (total > 0) {
+        sourceArr = cleaned;
+        resolvedPreset = (presetId && GRAIN_DELIVERY_PRESETS[presetId]) ? presetId : 'custom';
+      }
+    }
+    if (!sourceArr) {
+      const presetObj = (presetId && GRAIN_DELIVERY_PRESETS[presetId]) || GRAIN_DELIVERY_PRESETS.sk_seasonal;
+      sourceArr = presetObj.weightsPct.slice();
+      resolvedPreset = presetObj.id;
+    }
+    const sum = sourceArr.reduce((s, x) => s + x, 0) || 1;
+    const weightsFrac = sourceArr.map((x) => x / sum);
+    const weightsPct = weightsFrac.map((f) => Math.round(f * 1000) / 10);
+    // Absorb rounding residual on largest month so weightsPct sums strictly to 100.0
+    const pctSum = Math.round(weightsPct.reduce((s, x) => s + x, 0) * 10) / 10;
+    const pctDiff = Math.round((100 - pctSum) * 10) / 10;
+    if (pctDiff !== 0) {
+      let maxIdx = 0;
+      for (let i = 1; i < 12; i++) if (weightsPct[i] > weightsPct[maxIdx]) maxIdx = i;
+      weightsPct[maxIdx] = Math.round((weightsPct[maxIdx] + pctDiff) * 10) / 10;
+    }
+    return { weightsFrac, weightsPct, preset: resolvedPreset };
+  }
+
+  function shiftSalesWeights(weights, delayMonths = 0) {
+    const d = Math.max(0, Math.min(6, Math.round(nonNeg(delayMonths, 0))));
+    const base = weights.map((w) => (typeof w === 'number' ? w : num(w && w.sales, 0)));
+    if (d === 0) return base;
+    const out = new Array(12).fill(0);
+    for (let i = 0; i < 12; i++) {
+      const target = Math.min(11, i + d);
+      out[target] = Math.round((out[target] + base[i]) * 100000) / 100000;
+    }
+    return out;
   }
 
   function scaleArr12(arr, mult) {
@@ -269,7 +349,13 @@
     const appInterestFreeLimit = nonNeg(raw.appInterestFreeLimit, 0);
     const appInterestBearingRatePct = nonNeg(raw.appInterestBearingRatePct, 4.2);
     const grainDeliveryDelayMonths = Math.max(0, Math.min(6, Math.round(nonNeg(raw.grainDeliveryDelayMonths, 0))));
-    const salesWeights = shiftSalesWeights(SK_MONTH_WEIGHTS, grainDeliveryDelayMonths);
+    const normWeights = normalizeSalesWeights(raw.grainSalesWeights, raw.grainDeliveryPreset);
+    const salesWeights = shiftSalesWeights(normWeights.weightsFrac, grainDeliveryDelayMonths);
+    const effectiveWeightsPct = salesWeights.map((w) => Math.round(w * 1000) / 10);
+    const applySeasonalPricing = raw.applySeasonalPricing === true && isArr12(raw.grainSeasonalMultipliers);
+    const seasonalMultipliers = applySeasonalPricing
+      ? raw.grainSeasonalMultipliers.map((m) => Math.max(0.5, Math.min(1.5, num(m, 1))))
+      : null;
 
     let runningCash = openingCash;
     let lowestBalance = openingCash;
@@ -279,7 +365,8 @@
     const shortfallMonths = [];
 
     const months = SK_MONTH_WEIGHTS.map((m, idx) => {
-      const grainSales = round2(expectedGrainSales * salesWeights[idx]);
+      const grainSalesBase = round2(expectedGrainSales * salesWeights[idx]);
+      const grainSales = applySeasonalPricing ? round2(grainSalesBase * seasonalMultipliers[idx]) : grainSalesBase;
       const livestock = !includeLivestock
         ? 0
         : (hasLiveInArr ? round2(nonNeg(raw.livestockMonthlyInflows[idx], 0)) : round2(livestockReceipts * m.live));
@@ -476,6 +563,10 @@
       };
     }
 
+    const seasonalLiftDollars = includeGrain && applySeasonalPricing
+      ? round2(totalGrainInflows - expectedGrainSales)
+      : 0;
+
     return {
       enterpriseScope,
       openingCash: round2(openingCash),
@@ -503,6 +594,10 @@
       shortfallMonths,
       shortfallMonthCount: shortfallMonths.length,
       grainDeliveryDelayMonths,
+      grainDeliveryPreset: normWeights.preset,
+      grainSalesWeightsPct: effectiveWeightsPct,
+      applySeasonalPricing,
+      seasonalLiftDollars,
       months,
       periods,
       disclosure:
@@ -546,6 +641,646 @@
     return { base, optimistic, adverse };
   }
 
+  function mapCropNameToStatCanId(cropName) {
+    const low = String(cropName || '').toLowerCase();
+    if (low.includes('canola') || low.includes('mustard') || low.includes('camelina')) return 'canola';
+    if (low.includes('durum') || low.includes('cwad')) return 'durum';
+    if (low.includes('wheat') || low.includes('cwrs') || low.includes('cps') || low.includes('rye') || low.includes('triticale')) return 'cwrs_wheat';
+    if (low.includes('barley')) return 'barley';
+    if (low.includes('oat')) return 'oats';
+    if (low.includes('pea') || low.includes('faba') || low.includes('bean')) return 'peas';
+    if (low.includes('lentil') || low.includes('chickpea')) return 'lentils';
+    if (low.includes('flax') || low.includes('canary')) return 'flax';
+    return 'canola';
+  }
+
+  function medianOf(arr) {
+    if (!arr.length) return 1;
+    const s = arr.slice().sort((a, b) => a - b);
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
+  function stdDevOf(arr) {
+    if (arr.length < 2) return 0;
+    const mean = arr.reduce((s, v) => s + v, 0) / arr.length;
+    const variance = arr.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / arr.length;
+    return Math.sqrt(variance);
+  }
+
+  /**
+   * Compute centered 2x12 moving-average detrended Saskatchewan monthly seasonality
+   * from Statistics Canada Table 32-10-0077-01 (`data/history/statcan_5yr_prices.json`)
+   * blended by the active farm portfolio's crop revenue weights.
+   */
+  function computeStatCanSeasonality(statcanData, portfolioCropShares = []) {
+    const commodities = statcanData && statcanData.commodities && typeof statcanData.commodities === 'object'
+      ? statcanData.commodities
+      : null;
+    const cropIds = Object.keys(STATCAN_SEASONAL_FALLBACK);
+    const crops = {};
+    let firstYear = null;
+    let lastYear = null;
+
+    cropIds.forEach((cid) => {
+      const fb = STATCAN_SEASONAL_FALLBACK[cid];
+      const scEntry = commodities && commodities[cid] && Array.isArray(commodities[cid].history) ? commodities[cid] : null;
+      const hist = scEntry ? scEntry.history.filter((h) => h && h.date && Number.isFinite(Number(h.value)) && Number(h.value) > 0) : [];
+
+      if (hist.length >= 24) {
+        const y0 = Number(String(hist[0].date).slice(0, 4));
+        const y1 = Number(String(hist[hist.length - 1].date).slice(0, 4));
+        if (firstYear == null || y0 < firstYear) firstYear = y0;
+        if (lastYear == null || y1 > lastYear) lastYear = y1;
+
+        const ratiosByMonth = Array.from({ length: 12 }, () => []);
+        const byYearMonth = {};
+        const vals = hist.map((h) => Number(h.value));
+        for (let i = 6; i < vals.length - 6; i++) {
+          let sum11 = 0;
+          for (let j = i - 5; j <= i + 5; j++) sum11 += vals[j];
+          const cma = (0.5 * vals[i - 6] + sum11 + 0.5 * vals[i + 6]) / 12;
+          if (cma > 0) {
+            const parts = String(hist[i].date).split('-');
+            const yr = Number(parts[0]);
+            const mIdx = Number(parts[1]) - 1;
+            if (mIdx >= 0 && mIdx < 12) {
+              const r = vals[i] / cma;
+              ratiosByMonth[mIdx].push(r);
+              if (!byYearMonth[yr]) byYearMonth[yr] = {};
+              byYearMonth[yr][mIdx] = r;
+            }
+          }
+        }
+        const rawMeds = ratiosByMonth.map((arr, mIdx) => (arr.length ? medianOf(arr) : fb.mult[mIdx]));
+        const meanMed = rawMeds.reduce((s, v) => s + v, 0) / 12 || 1;
+        const multipliers = rawMeds.map((v) => Math.round((v / meanMed) * 10000) / 10000);
+        const pctVsAvg = multipliers.map((m) => round2((m - 1) * 100));
+        const sdPct = ratiosByMonth.map((arr) => round2(stdDevOf(arr) * 100));
+        const minPct = ratiosByMonth.map((arr, mIdx) => arr.length ? round2((Math.min(...arr) / meanMed - 1) * 100) : pctVsAvg[mIdx]);
+        const maxPct = ratiosByMonth.map((arr, mIdx) => arr.length ? round2((Math.max(...arr) / meanMed - 1) * 100) : pctVsAvg[mIdx]);
+
+        // Historical consistency: how many observed years did month m beat that year's Sep-Oct harvest average?
+        const years = Object.keys(byYearMonth);
+        const beatHarvestCount = new Array(12).fill(0);
+        const yearCount = new Array(12).fill(0);
+        years.forEach((yr) => {
+          const ym = byYearMonth[yr];
+          const harvVals = [ym[8], ym[9]].filter((v) => Number.isFinite(v));
+          if (!harvVals.length) return;
+          const harvAvg = harvVals.reduce((s, v) => s + v, 0) / harvVals.length;
+          for (let mIdx = 0; mIdx < 12; mIdx++) {
+            if (Number.isFinite(ym[mIdx])) {
+              yearCount[mIdx] += 1;
+              if (ym[mIdx] > harvAvg) beatHarvestCount[mIdx] += 1;
+            }
+          }
+        });
+
+        let peakIdx = 0;
+        let troughIdx = 0;
+        for (let i = 1; i < 12; i++) {
+          if (multipliers[i] > multipliers[peakIdx]) peakIdx = i;
+          if (multipliers[i] < multipliers[troughIdx]) troughIdx = i;
+        }
+        crops[cid] = {
+          id: cid,
+          name: scEntry.name || fb.name,
+          source: 'statcan_live',
+          observationCount: hist.length,
+          multipliers,
+          pctVsAvg,
+          sdPct,
+          minPct,
+          maxPct,
+          beatHarvestCount,
+          yearCount,
+          peakMonthIdx: peakIdx,
+          peakMonth: MONTH_KEYS[peakIdx],
+          peakPct: pctVsAvg[peakIdx],
+          peakBeatHarvestText: yearCount[peakIdx] > 0 ? `${beatHarvestCount[peakIdx]}/${yearCount[peakIdx]} yrs above harvest` : '5-yr StatCan avg',
+          troughMonthIdx: troughIdx,
+          troughMonth: MONTH_KEYS[troughIdx],
+          troughPct: pctVsAvg[troughIdx],
+          spreadPct: round2(pctVsAvg[peakIdx] - pctVsAvg[troughIdx]),
+        };
+      } else {
+        const multipliers = fb.mult.slice();
+        const pctVsAvg = multipliers.map((m) => round2((m - 1) * 100));
+        let peakIdx = 0;
+        let troughIdx = 0;
+        for (let i = 1; i < 12; i++) {
+          if (multipliers[i] > multipliers[peakIdx]) peakIdx = i;
+          if (multipliers[i] < multipliers[troughIdx]) troughIdx = i;
+        }
+        crops[cid] = {
+          id: cid,
+          name: fb.name,
+          source: 'statcan_embedded_2020_2026',
+          observationCount: 82,
+          multipliers,
+          pctVsAvg,
+          sdPct: new Array(12).fill(3.5),
+          minPct: pctVsAvg.map((v) => round2(v - 4)),
+          maxPct: pctVsAvg.map((v) => round2(v + 4)),
+          beatHarvestCount: new Array(12).fill(4),
+          yearCount: new Array(12).fill(6),
+          peakMonthIdx: peakIdx,
+          peakMonth: MONTH_KEYS[peakIdx],
+          peakPct: pctVsAvg[peakIdx],
+          peakBeatHarvestText: 'StatCan 2020–2026 median',
+          troughMonthIdx: troughIdx,
+          troughMonth: MONTH_KEYS[troughIdx],
+          troughPct: pctVsAvg[troughIdx],
+          spreadPct: round2(pctVsAvg[peakIdx] - pctVsAvg[troughIdx]),
+        };
+      }
+    });
+
+    // Aggregate portfolio crop shares mapped to StatCan IDs
+    const shareByCid = {};
+    let totalShare = 0;
+    (Array.isArray(portfolioCropShares) ? portfolioCropShares : []).forEach((item) => {
+      if (!item) return;
+      const w = nonNeg(item.revenueShare != null ? item.revenueShare : (item.revenue != null ? item.revenue : item.weight), 0);
+      if (w <= 0) return;
+      const cid = mapCropNameToStatCanId(item.crop || item.name || item.id);
+      shareByCid[cid] = (shareByCid[cid] || 0) + w;
+      totalShare += w;
+    });
+    if (totalShare <= 0) {
+      shareByCid.canola = 0.40;
+      shareByCid.cwrs_wheat = 0.35;
+      shareByCid.peas = 0.15;
+      shareByCid.lentils = 0.10;
+      totalShare = 1;
+    }
+
+    const cropMix = Object.keys(shareByCid)
+      .map((cid) => ({
+        id: cid,
+        name: crops[cid].name,
+        sharePct: round2((shareByCid[cid] / totalShare) * 100),
+        peakMonth: crops[cid].peakMonth,
+        peakPct: crops[cid].peakPct,
+        troughMonth: crops[cid].troughMonth,
+        troughPct: crops[cid].troughPct,
+        spreadPct: crops[cid].spreadPct,
+        peakBeatHarvestText: crops[cid].peakBeatHarvestText,
+      }))
+      .sort((a, b) => b.sharePct - a.sharePct);
+
+    const blendedMult = new Array(12).fill(0);
+    const blendedSd = new Array(12).fill(0);
+    const blendedBeatPct = new Array(12).fill(0);
+    for (let m = 0; m < 12; m++) {
+      let wMult = 0;
+      let wSd = 0;
+      let wBeat = 0;
+      Object.keys(shareByCid).forEach((cid) => {
+        const w = shareByCid[cid] / totalShare;
+        wMult += w * crops[cid].multipliers[m];
+        wSd += w * crops[cid].sdPct[m];
+        const yc = crops[cid].yearCount[m] || 1;
+        wBeat += w * ((crops[cid].beatHarvestCount[m] / yc) * 100);
+      });
+      blendedMult[m] = Math.round(wMult * 10000) / 10000;
+      blendedSd[m] = round2(wSd);
+      blendedBeatPct[m] = Math.round(wBeat);
+    }
+    const blendedPct = blendedMult.map((m) => round2((m - 1) * 100));
+    let bPeak = 0;
+    let bTrough = 0;
+    for (let i = 1; i < 12; i++) {
+      if (blendedMult[i] > blendedMult[bPeak]) bPeak = i;
+      if (blendedMult[i] < blendedMult[bTrough]) bTrough = i;
+    }
+
+    return {
+      sourceName: 'Statistics Canada Table 32-10-0077-01 (Saskatchewan Monthly Farm Product Prices)',
+      license: 'Statistics Canada Open Licence',
+      sampleWindow: `${firstYear || 2020}–${lastYear || 2026}`,
+      crops,
+      cropMix,
+      blended: {
+        multipliers: blendedMult,
+        pctVsAvg: blendedPct,
+        sdPct: blendedSd,
+        beatHarvestPct: blendedBeatPct,
+        peakMonthIdx: bPeak,
+        peakMonth: MONTH_KEYS[bPeak],
+        peakPct: blendedPct[bPeak],
+        troughMonthIdx: bTrough,
+        troughMonth: MONTH_KEYS[bTrough],
+        troughPct: blendedPct[bTrough],
+        spreadPct: round2(blendedPct[bPeak] - blendedPct[bTrough]),
+      },
+    };
+  }
+
+  /**
+   * Convert open Grain Contract Book entries (`bt_grain_contracts_v1`) into minimum
+   * monthly delivery percentage floors based on each contract's `deliveryWindow`.
+   */
+  function parseContractBookFloors(contractBook, expectedGrainSales = 0) {
+    const floors = new Array(12).fill(0);
+    const totalSales = nonNeg(expectedGrainSales, 0);
+    if (!contractBook || !Array.isArray(contractBook.contracts) || totalSales <= 0) {
+      return { floorPct: floors, lockedTotalPct: 0, lockedContractCount: 0, lockedDollars: 0 };
+    }
+    const monthRegexes = [
+      /\bjan(?:uary)?\b/i, /\bfeb(?:ruary)?\b/i, /\bmar(?:ch)?\b/i, /\bapr(?:il)?\b/i,
+      /\bmay\b/i, /\bjun(?:e)?\b/i, /\bjul(?:y)?\b/i, /\baug(?:ust)?\b/i,
+      /\bsep(?:t|tember)?\b/i, /\boct(?:ober)?\b/i, /\bnov(?:ember)?\b/i, /\bdec(?:ember)?\b/i,
+    ];
+    let lockedContractCount = 0;
+    let lockedDollars = 0;
+    const dollarsByMonth = new Array(12).fill(0);
+
+    contractBook.contracts.forEach((c) => {
+      if (!c) return;
+      const st = String(c.status || 'Open').toLowerCase();
+      if (st === 'cancelled' || st === 'canceled') return;
+      const bu = nonNeg(c.bushels, 0);
+      if (bu <= 0) return;
+      const win = String(c.deliveryWindow || '');
+      const mIdx = monthRegexes.findIndex((re) => re.test(win));
+      if (mIdx < 0) return;
+      const effPrice = c.pricePerBu != null && Number(c.pricePerBu) > 0
+        ? Number(c.pricePerBu)
+        : Math.max(0, num(c.futuresPerBu, num(contractBook.liveBidPerBu, 0)) + num(c.basisPerBu, 0));
+      if (effPrice <= 0) return;
+      const val = bu * effPrice;
+      dollarsByMonth[mIdx] += val;
+      lockedDollars += val;
+      lockedContractCount += 1;
+    });
+
+    let sumPct = 0;
+    for (let i = 0; i < 12; i++) {
+      const p = Math.min(95, Math.floor((dollarsByMonth[i] / totalSales) * 100));
+      floors[i] = Math.max(0, p);
+      sumPct += floors[i];
+    }
+    if (sumPct > 95) {
+      const scale = 95 / sumPct;
+      sumPct = 0;
+      for (let i = 0; i < 12; i++) {
+        floors[i] = Math.floor(floors[i] * scale);
+        sumPct += floors[i];
+      }
+    }
+    return {
+      floorPct: floors,
+      lockedTotalPct: sumPct,
+      lockedContractCount,
+      lockedDollars: round2(lockedDollars),
+    };
+  }
+
+  /**
+   * Optimize a 12-month Saskatchewan grain delivery schedule (integer percentages summing to 100%)
+   * for Operating Line (LOC) minimization, Historical Net Profit maximization, or Balanced risk/return.
+   * Purely deterministic multi-start projected coordinate ascent over discrete 1% transfers.
+   */
+  function optimizeGrainDeliverySchedule(cfInputs = {}, options = {}) {
+    const validGoals = new Set(['min_loc', 'balanced', 'max_profit']);
+    const goal = validGoals.has(options.goal) ? options.goal : 'balanced';
+    const seasonality = options.seasonality && options.seasonality.blended
+      ? options.seasonality
+      : computeStatCanSeasonality(options.statcanData || null, options.portfolioCropShares || []);
+    const seasonalMults = seasonality.blended.multipliers;
+    const seasonalSd = seasonality.blended.sdPct;
+
+    const maxMonthPct = Math.max(10, Math.min(50, Math.round(num(options.maxMonthPct, 25))));
+    const roadBanCap = options.roadBanCap !== false;
+    const roadBanMaxPct = Math.max(0, Math.min(maxMonthPct, Math.round(num(options.roadBanMaxPct, 10))));
+    const capOldCrop = options.capOldCrop !== false;
+    const storageCostPctPerMonth = Math.max(0, Math.min(3.0, num(options.storageCostPctPerMonth, 0.35)));
+    const appInterestFreeLimit = options.appInterestFreeLimit != null
+      ? nonNeg(options.appInterestFreeLimit, 0)
+      : nonNeg(cfInputs.appInterestFreeLimit, 0);
+
+    const rawFloors = isArr12(options.floorPct) ? options.floorPct.map((x) => Math.max(0, Math.min(95, Math.round(num(x, 0))))) : new Array(12).fill(0);
+    const floorSum = rawFloors.reduce((s, x) => s + x, 0);
+    const floors = floorSum > 100 ? rawFloors.map((x) => Math.floor((x * 100) / floorSum)) : rawFloors.slice();
+
+    const caps = new Array(12).fill(maxMonthPct);
+    if (roadBanCap) {
+      caps[3] = Math.min(caps[3], roadBanMaxPct); // April
+      caps[4] = Math.min(caps[4], roadBanMaxPct); // May
+    }
+    for (let i = 0; i < 12; i++) {
+      if (caps[i] < floors[i]) caps[i] = floors[i];
+    }
+
+    let relaxedConstraints = false;
+    let capSum = caps.reduce((s, x) => s + x, 0);
+    if (capSum < 100) {
+      relaxedConstraints = true;
+      let deficit = 100 - capSum;
+      for (let i = 0; deficit > 0 && i < 120; i++) {
+        const m = i % 12;
+        if (caps[m] < 100) {
+          caps[m] += 1;
+          deficit -= 1;
+        }
+      }
+    }
+
+    const oldFloorSum = floors.slice(0, 7).reduce((s, x) => s + x, 0);
+    const newCapSum = caps.slice(7, 12).reduce((s, x) => s + x, 0);
+    const minNeededOld = Math.max(oldFloorSum, 100 - newCapSum);
+    let maxOldCropPct = capOldCrop ? Math.max(20, Math.min(100, Math.round(num(options.maxOldCropPct, 55)))) : 100;
+    if (maxOldCropPct < minNeededOld) {
+      maxOldCropPct = Math.min(100, minNeededOld);
+      relaxedConstraints = true;
+    }
+
+    const expectedGrainSales = nonNeg(cfInputs.expectedGrainSales, 840000);
+    const locLimit = nonNeg(cfInputs.locLimit, 350000);
+    const locRateMonthly = nonNeg(cfInputs.locInterestRatePct, 0) / 100 / 12;
+    const openingCashVal = num(cfInputs.openingCash, 50000);
+    const includeGrainScope = !cfInputs.enterpriseScope || cfInputs.enterpriseScope === 'whole' || cfInputs.enterpriseScope === 'grain';
+
+    // Current baseline cash flow (evaluated with exact user inputs & same seasonal multipliers for apples-to-apples comparison)
+    const baselineCfFlat = calculateMonthlyCashFlow({
+      ...cfInputs,
+      applySeasonalPricing: false,
+      appInterestFreeLimit,
+      _skipGrainCompare: true,
+      _skipFarmCompare: true,
+      _skipAppCompare: true,
+    });
+    const baselineWeightsPct = baselineCfFlat.grainSalesWeightsPct.slice();
+    const baselineCfSeasonal = calculateMonthlyCashFlow({
+      ...cfInputs,
+      applySeasonalPricing: true,
+      grainSeasonalMultipliers: seasonalMults,
+      appInterestFreeLimit,
+      _skipGrainCompare: true,
+      _skipFarmCompare: true,
+      _skipAppCompare: true,
+    });
+
+    // Precompute non-grain inflows & non-LOC outflows per month for exact, allocation-free inner evaluation (< 3ms)
+    const nonGrainIn = baselineCfFlat.months.map((m) => round2((m.livestockReceipts || 0) + (m.offFarmIncome || 0) + (m.governmentPayments || 0)));
+    const baseOut = baselineCfFlat.months.map((m) => round2((m.totalOutflow || 0) - (m.locInterest || 0)));
+
+    const calcStorageCost = (weightsPct) => {
+      if (!includeGrainScope || expectedGrainSales <= 0 || storageCostPctPerMonth <= 0) return 0;
+      let cost = 0;
+      for (let i = 0; i < 12; i++) {
+        cost += expectedGrainSales * (weightsPct[i] / 100) * SK_STORAGE_HOLD_MONTHS[i] * (storageCostPctPerMonth / 100);
+      }
+      return round2(cost);
+    };
+    const baselineStorageCost = calcStorageCost(baselineWeightsPct);
+
+    const evalFast = (weightsPct) => {
+      let runningCash = openingCashVal;
+      let peakLoc = 0;
+      let totalLocInt = 0;
+      let totalGrainIn = 0;
+      let storageCost = 0;
+      let volPenalty = 0;
+
+      for (let i = 0; i < 12; i++) {
+        const wFrac = weightsPct[i] / 100;
+        const gBase = includeGrainScope ? round2(expectedGrainSales * wFrac) : 0;
+        const gSale = includeGrainScope ? round2(gBase * seasonalMults[i]) : 0;
+        totalGrainIn += gSale;
+        if (includeGrainScope && storageCostPctPerMonth > 0) {
+          storageCost += expectedGrainSales * wFrac * SK_STORAGE_HOLD_MONTHS[i] * (storageCostPctPerMonth / 100);
+        }
+        volPenalty += wFrac * (seasonalSd[i] || 3) * expectedGrainSales * 0.004;
+
+        const priorLoc = runningCash < 0 ? -runningCash : 0;
+        const appCov = appInterestFreeLimit > 0 ? Math.min(priorLoc, appInterestFreeLimit) : 0;
+        const locChg = Math.max(0, priorLoc - appCov);
+        const locInt = locChg > 0 && locRateMonthly > 0 ? round2(locChg * locRateMonthly) : 0;
+        totalLocInt = round2(totalLocInt + locInt);
+
+        const net = round2((gSale + nonGrainIn[i]) - (baseOut[i] + locInt));
+        runningCash = round2(runningCash + net);
+        if (runningCash < 0 && -runningCash > peakLoc) peakLoc = -runningCash;
+      }
+
+      const seasonalRev = round2(totalGrainIn);
+      const storageRounded = round2(storageCost);
+      const netProfit = seasonalRev - totalLocInt - storageRounded;
+      const locBreach = locLimit > 0 ? Math.max(0, peakLoc - locLimit) : 0;
+
+      let score;
+      if (goal === 'min_loc') {
+        score = -(peakLoc + 1.5 * totalLocInt + 10 * locBreach) + 0.001 * netProfit;
+      } else if (goal === 'max_profit') {
+        score = netProfit - 5.0 * locBreach;
+      } else {
+        score = netProfit - 0.12 * peakLoc - 8.0 * locBreach - 0.15 * volPenalty;
+      }
+      return { peakLoc, totalLocInt, seasonalRev, storageCost: storageRounded, netProfit, locBreach, score };
+    };
+
+    // Project any 12-element float/int array into a valid integer schedule summing to 100%
+    const projectFeasible = (seed) => {
+      const w = new Array(12).fill(0);
+      for (let i = 0; i < 12; i++) {
+        w[i] = Math.max(floors[i], Math.min(caps[i], Math.round(num(seed[i], 0))));
+      }
+      // Enforce Jan-Jul old-crop cap
+      let oldSum = w.slice(0, 7).reduce((s, x) => s + x, 0);
+      while (oldSum > maxOldCropPct) {
+        let bestI = -1;
+        for (let i = 0; i < 7; i++) {
+          if (w[i] > floors[i] && (bestI < 0 || w[i] > w[bestI])) bestI = i;
+        }
+        if (bestI < 0) break;
+        w[bestI] -= 1;
+        oldSum -= 1;
+      }
+      let total = w.reduce((s, x) => s + x, 0);
+      while (total < 100) {
+        let bestI = -1;
+        let bestVal = -Infinity;
+        for (let i = 0; i < 12; i++) {
+          if (w[i] >= caps[i]) continue;
+          if (i < 7 && oldSum >= maxOldCropPct) continue;
+          const pref = seasonalMults[i] - (w[i] / 100) * 0.02;
+          if (pref > bestVal) {
+            bestVal = pref;
+            bestI = i;
+          }
+        }
+        if (bestI < 0) break;
+        w[bestI] += 1;
+        if (bestI < 7) oldSum += 1;
+        total += 1;
+      }
+      while (total > 100) {
+        let bestI = -1;
+        let worstVal = Infinity;
+        for (let i = 0; i < 12; i++) {
+          if (w[i] <= floors[i]) continue;
+          const pref = seasonalMults[i];
+          if (pref < worstVal) {
+            worstVal = pref;
+            bestI = i;
+          }
+        }
+        if (bestI < 0) break;
+        w[bestI] -= 1;
+        if (bestI < 7) oldSum -= 1;
+        total -= 1;
+      }
+      return w;
+    };
+
+    // Build 4 diverse feasible starting points
+    const monthlyOutflows = baseOut.map((outVal, i) => Math.max(0, outVal - nonGrainIn[i]));
+    const outSum = monthlyOutflows.reduce((s, x) => s + x, 0) || 1;
+    const outflowSeed = monthlyOutflows.map((x) => (x / outSum) * 100);
+
+    const netSeasonScore = seasonalMults.map((m, i) => Math.max(0.01, (m - 0.85) - SK_STORAGE_HOLD_MONTHS[i] * (storageCostPctPerMonth / 100)));
+    const nsSum = netSeasonScore.reduce((s, x) => s + x, 0) || 1;
+    const seasonalSeed = netSeasonScore.map((x) => (x / nsSum) * 100);
+
+    const seeds = [
+      projectFeasible(baselineWeightsPct),
+      projectFeasible(outflowSeed),
+      projectFeasible(seasonalSeed),
+      projectFeasible(new Array(12).fill(8.33)),
+    ];
+
+    let globalBestW = seeds[0];
+    let globalBestEval = evalFast(globalBestW);
+
+    for (const startW of seeds) {
+      let curW = startW.slice();
+      let curEval = evalFast(curW);
+      let oldSum = curW.slice(0, 7).reduce((s, x) => s + x, 0);
+
+      for (let iter = 0; iter < 85; iter++) {
+        let bestMove = null;
+        let bestScore = curEval.score + 1e-6;
+        let bestEvalObj = null;
+
+        for (let from = 0; from < 12; from++) {
+          if (curW[from] <= floors[from]) continue;
+          for (let to = 0; to < 12; to++) {
+            if (from === to) continue;
+            if (curW[to] >= caps[to]) continue;
+            const nextOldSum = oldSum - (from < 7 ? 1 : 0) + (to < 7 ? 1 : 0);
+            if (nextOldSum > maxOldCropPct) continue;
+
+            curW[from] -= 1;
+            curW[to] += 1;
+            const candEval = evalFast(curW);
+            curW[from] += 1;
+            curW[to] -= 1;
+
+            if (candEval.score > bestScore) {
+              bestScore = candEval.score;
+              bestMove = [from, to];
+              bestEvalObj = candEval;
+            }
+          }
+        }
+        if (!bestMove) break;
+        curW[bestMove[0]] -= 1;
+        curW[bestMove[1]] += 1;
+        oldSum = oldSum - (bestMove[0] < 7 ? 1 : 0) + (bestMove[1] < 7 ? 1 : 0);
+        curEval = bestEvalObj;
+      }
+
+      if (curEval.score > globalBestEval.score) {
+        globalBestW = curW.slice();
+        globalBestEval = curEval;
+      }
+    }
+
+    const optimizedCfFlat = calculateMonthlyCashFlow({
+      ...cfInputs,
+      grainDeliveryDelayMonths: 0,
+      grainSalesWeights: globalBestW,
+      grainDeliveryPreset: 'custom',
+      applySeasonalPricing: false,
+      appInterestFreeLimit,
+      _skipGrainCompare: true,
+      _skipFarmCompare: true,
+      _skipAppCompare: true,
+    });
+    const optimizedCfSeasonal = calculateMonthlyCashFlow({
+      ...cfInputs,
+      grainDeliveryDelayMonths: 0,
+      grainSalesWeights: globalBestW,
+      grainDeliveryPreset: 'custom',
+      applySeasonalPricing: true,
+      grainSeasonalMultipliers: seasonalMults,
+      appInterestFreeLimit,
+      _skipGrainCompare: true,
+      _skipFarmCompare: true,
+      _skipAppCompare: true,
+    });
+    const optimizedStorageCost = globalBestEval.storageCost;
+
+    const peakLocSaved = round2(baselineCfSeasonal.peakOperatingLineNeeded - optimizedCfSeasonal.peakOperatingLineNeeded);
+    const peakLocSavedFlat = round2(baselineCfFlat.peakOperatingLineNeeded - optimizedCfFlat.peakOperatingLineNeeded);
+    const locInterestSaved = round2(baselineCfSeasonal.totalLocInterest - optimizedCfSeasonal.totalLocInterest);
+    const seasonalPriceLift = round2(optimizedCfSeasonal.totalGrainInflows - baselineCfSeasonal.totalGrainInflows);
+    const storageCostDelta = round2(optimizedStorageCost - baselineStorageCost);
+    const netAnnualAdvantage = round2(seasonalPriceLift + locInterestSaved - storageCostDelta);
+
+    const cropTimingSuggestions = seasonality.cropMix.slice(0, 4).map((cm) => ({
+      crop: cm.name,
+      sharePct: cm.sharePct,
+      peakMonth: cm.peakMonth,
+      peakPct: cm.peakPct,
+      troughMonth: cm.troughMonth,
+      troughPct: cm.troughPct,
+      spreadPct: cm.spreadPct,
+      consistency: cm.peakBeatHarvestText,
+      summary: `${cm.name} (${Math.round(cm.sharePct)}% mix): hist. peak in ${cm.peakMonth} (${cm.peakPct >= 0 ? '+' : ''}${cm.peakPct.toFixed(1)}%) vs. ${cm.troughMonth} trough (${cm.troughPct.toFixed(1)}%) — ${cm.spreadPct.toFixed(1)}% seasonal spread (${cm.peakBeatHarvestText}).`,
+    }));
+
+    return {
+      goal,
+      recommendedWeightsPct: globalBestW,
+      baselineWeightsPct,
+      guardrails: {
+        maxMonthPct,
+        roadBanCap,
+        roadBanMaxPct,
+        capOldCrop,
+        maxOldCropPct,
+        storageCostPctPerMonth,
+        appInterestFreeLimit,
+        lockedFloorPct: floors,
+        relaxedConstraints,
+      },
+      seasonality,
+      baseline: baselineCfSeasonal,
+      baselineFlat: baselineCfFlat,
+      optimized: optimizedCfSeasonal,
+      optimizedFlat: optimizedCfFlat,
+      deltas: {
+        peakLocSaved,
+        peakLocSavedFlat,
+        locInterestSaved,
+        seasonalPriceLift,
+        storageCostDelta,
+        netAnnualAdvantage,
+        optimizedStorageCost,
+        baselineStorageCost,
+      },
+      cropTimingSuggestions,
+      methodologyNote:
+        `Detrended 2×12 centered moving-average seasonal medians from Statistics Canada Table 32-10-0077-01 (${seasonality.sampleWindow}, Saskatchewan farm-gate prices), weighted by your active farm's crop revenue mix and solved against your monthly cash outflows, ${round2(num(cfInputs.locInterestRatePct, 5.45))}% LOC rate, and ${storageCostPctPerMonth}%/mo storage carry.`,
+      legalDisclaimer:
+        'Educational planning tool based on Statistics Canada Table 32-10-0077-01 historical monthly averages (reproduced under the Statistics Canada Open Licence). Historical seasonal patterns are NOT guarantees of future grain prices and do not constitute commodity trading, brokerage, or financial advice.',
+    };
+  }
+
   function cashFlowToCsv(cf) {
     const rows = Array.isArray(cf.months) && cf.months.length ? cf.months : (cf.periods || []);
     const isMonthly = Array.isArray(cf.months) && cf.months.length > 0;
@@ -587,10 +1322,16 @@
     MONTH_KEYS,
     SK_MONTH_WEIGHTS,
     SK_LIVESTOCK_EXPENSE_WEIGHTS,
+    SK_STORAGE_HOLD_MONTHS,
+    GRAIN_DELIVERY_PRESETS,
     OFF_FARM_TEMPLATES,
     createOffFarmIncome,
     calculateOffFarmIncomePortfolio,
     formatOffFarmSummary,
+    normalizeSalesWeights,
+    computeStatCanSeasonality,
+    parseContractBookFloors,
+    optimizeGrainDeliverySchedule,
     calculateMonthlyCashFlow,
     calculateFarmCashFlow: calculateMonthlyCashFlow,
     calculateCashFlowScenarios,

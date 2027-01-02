@@ -82,7 +82,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
   <link rel="stylesheet" href="./styles.css?v=2027-01-02-2a09f11c" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2027-01-02-1e3f6db1" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2027-01-02-5a33ba82" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -5634,6 +5634,97 @@
               <div class="bai-field"><label for="eco-cf-loc-rate">Operating Line (LOC) Rate (%)</label><input id="eco-cf-loc-rate" type="number" inputmode="decimal" step="0.05" value="5.45" /></div>
               <div class="bai-field"><label for="eco-cf-delay">Grain Delivery Delay (mo)</label><input id="eco-cf-delay" type="number" inputmode="decimal" min="0" max="6" value="0" /></div>
             </div>
+
+            <!-- Custom Grain Delivery Schedule + StatCan Historical Seasonal & LOC Optimizer -->
+            <div id="eco-cf-delivery-studio" class="bai-cf-opt-studio">
+              <div class="bai-cf-opt-section">
+                <div class="bai-cf-opt-head">
+                  <div>
+                    <h4 style="margin:0;">1. Your Monthly Grain Delivery Schedule</h4>
+                    <p class="bai-cf-opt-sub">Choose a Saskatchewan marketing preset or enter your own Jan–Dec % sales plan. Seasonal badges show historical StatCan SK farm-gate price differences vs. the annual average.</p>
+                  </div>
+                  <div class="bai-cf-opt-head-actions">
+                    <span id="eco-cf-sched-total" class="bai-pill bai-pill-success">Total: 100%</span>
+                    <button type="button" id="eco-cf-sched-norm" class="btn btn-sm">Normalize 100%</button>
+                    <button type="button" id="eco-cf-sched-save" class="btn btn-sm">Save to Profile</button>
+                  </div>
+                </div>
+                <div class="bai-cf-preset-row">
+                  <div id="eco-cf-preset-pills" class="bai-eco-scope-pills" role="group" aria-label="Grain delivery schedule preset">
+                    <button type="button" class="bai-scope-btn is-active" data-cf-preset="sk_seasonal">SK Seasonal</button>
+                    <button type="button" class="bai-scope-btn" data-cf-preset="harvest_heavy">Harvest Heavy</button>
+                    <button type="button" class="bai-scope-btn" data-cf-preset="bin_and_hold">Bin &amp; Hold</button>
+                    <button type="button" class="bai-scope-btn" data-cf-preset="deferred_jan_feb">Deferred Jan–Feb</button>
+                    <button type="button" class="bai-scope-btn" data-cf-preset="even_monthly">Even Monthly</button>
+                    <button type="button" class="bai-scope-btn" data-cf-preset="custom">Custom</button>
+                  </div>
+                  <div class="bai-cf-opt-toggles">
+                    <label class="bai-cf-check-lbl" title="Scale monthly grain sales by your farm's blended StatCan historical seasonal price index">
+                      <input id="eco-cf-apply-seasonal" type="checkbox" /> Apply StatCan Seasonal Prices
+                    </label>
+                    <label class="bai-cf-check-lbl" title="Lock open Grain Contract Book delivery windows as minimum monthly delivery floors">
+                      <input id="eco-cf-lock-contracts" type="checkbox" /> Lock Open Contracts
+                    </label>
+                  </div>
+                </div>
+                <div id="eco-cf-month-grid" class="bai-cf-month-grid" aria-label="Monthly grain delivery percentages"></div>
+              </div>
+
+              <div class="bai-cf-opt-section bai-cf-opt-solver">
+                <div class="bai-cf-opt-head">
+                  <div>
+                    <h4 style="margin:0;">2. Delivery Schedule Optimizer (Cut Operating Line &amp; Capture Historical Rallies)</h4>
+                    <p class="bai-cf-opt-sub">Tests realistic Saskatchewan hauling &amp; bin-carry rules against your monthly bills, LOC rate, and your crops' StatCan seasonal price patterns.</p>
+                  </div>
+                  <div class="bai-cf-opt-head-actions">
+                    <label class="bai-cf-check-lbl" title="Overlay the optimized schedule curve onto the 12-month chart below">
+                      <input id="eco-cf-opt-overlay" type="checkbox" checked /> Show on Chart
+                    </label>
+                    <button type="button" id="eco-cf-opt-apply" class="bai-btn-teal" style="padding:7px 13px;font-size:12.5px;">Apply Recommended Plan</button>
+                    <button type="button" id="eco-cf-opt-reset" class="btn btn-sm">Reset Default</button>
+                  </div>
+                </div>
+                <div class="bai-cf-goal-row">
+                  <div id="eco-cf-opt-goal-pills" class="bai-eco-scope-pills" role="group" aria-label="Delivery optimization goal">
+                    <button type="button" class="bai-scope-btn" data-cf-opt-goal="min_loc">Cut Operating Line (Min LOC)</button>
+                    <button type="button" class="bai-scope-btn is-active" data-cf-opt-goal="balanced">Balanced (Recommended)</button>
+                    <button type="button" class="bai-scope-btn" data-cf-opt-goal="max_profit">Max Historical Net Return</button>
+                  </div>
+                </div>
+                <div class="bai-cf-guardrails-grid">
+                  <div class="bai-field">
+                    <label for="eco-cf-opt-maxmo">Max Delivery / Month (%)</label>
+                    <input id="eco-cf-opt-maxmo" type="number" inputmode="numeric" min="10" max="50" step="5" value="25" />
+                  </div>
+                  <div class="bai-field">
+                    <label for="eco-cf-opt-storage">Bin Carry &amp; Shrink (%/mo)</label>
+                    <input id="eco-cf-opt-storage" type="number" inputmode="decimal" min="0" max="2" step="0.05" value="0.35" />
+                  </div>
+                  <div class="bai-field">
+                    <label for="eco-cf-opt-app">0% Federal APP Advance</label>
+                    <select id="eco-cf-opt-app">
+                      <option value="0">$0 (Operating Line Only)</option>
+                      <option value="100000">$100,000 Interest-Free APP</option>
+                      <option value="250000">$250,000 Interest-Free APP</option>
+                    </select>
+                  </div>
+                  <div class="bai-field">
+                    <label for="eco-cf-opt-oldcrop-pct">Max Jan–Jul Old-Crop (%)</label>
+                    <input id="eco-cf-opt-oldcrop-pct" type="number" inputmode="numeric" min="20" max="100" step="5" value="55" />
+                  </div>
+                  <div class="bai-cf-guardrail-checks">
+                    <label class="bai-cf-check-lbl" title="Limit April and May deliveries to 10% per month for Saskatchewan RM spring road weight bans">
+                      <input id="eco-cf-opt-roadban" type="checkbox" checked /> Spring Road-Ban Cap (Apr–May &le; 10%)
+                    </label>
+                    <label class="bai-cf-check-lbl" title="Prevent scheduling more Jan–Jul grain than your carry-in bin inventory before new harvest">
+                      <input id="eco-cf-opt-oldcrop" type="checkbox" checked /> Enforce Old-Crop Bin Carry Cap
+                    </label>
+                  </div>
+                </div>
+                <div id="eco-cf-opt-results" aria-live="polite"></div>
+              </div>
+            </div>
+
             <div id="eco-cf-output"></div>
           </div>
 
@@ -6681,12 +6772,12 @@
   <aside id="bai-global-profile-peek" class="bai-ai-profile-peek bai-global-profile-peek hidden" aria-label="Live Farm Profile Panel"></aside>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2027-01-02-2b0b4095"></script>
+  <script src="./lib/economics.js?v=2027-01-02-03de5557"></script>
   <script src="./lib/market-adapters.js?v=2027-01-02-fac1641e"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2027-01-02-ef4ab948"></script>
   <script src="./app.js?v=2027-01-02-99987ff4"></script>
-  <script src="./lib/baler-ai.js?v=2027-01-02-e27486fb"></script>
+  <script src="./lib/baler-ai.js?v=2027-01-02-e0d76c0c"></script>
   <script src="./modern-prairie.js?v=2027-01-02-851671b9" defer></script>
 </body>
 </html>

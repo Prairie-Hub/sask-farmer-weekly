@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baler-twine-cab-v6';
+const CACHE_NAME = 'baler-twine-cab-v7';
 
 const PRECACHE_URLS = [
   '/styles.css',

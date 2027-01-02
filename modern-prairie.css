@@ -6343,3 +6343,576 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
 .sk-pin-popup-tooltip.leaflet-tooltip-top::before {
   border-top-color: #101A14 !important;
 }
+
+/* ==========================================================================
+   TAB E — CUSTOM GRAIN DELIVERY SCHEDULE & STATCAN / LOC OPTIMIZER STUDIO
+   ========================================================================== */
+.bai-cf-opt-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 14px 0 18px;
+}
+
+.bai-cf-opt-section {
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-subtle, #d8e3dc);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-card, 0 1px 3px rgba(0, 0, 0, 0.05));
+}
+
+.bai-cf-opt-solver {
+  border-color: rgba(15, 106, 59, 0.34);
+  background: linear-gradient(180deg, rgba(229, 245, 236, 0.36) 0%, #ffffff 34%);
+}
+
+.bai-cf-opt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.bai-cf-opt-head h4 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary, #132219);
+  line-height: 1.3;
+}
+
+.bai-cf-opt-sub {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary, #48594f);
+  line-height: 1.4;
+  max-width: 78ch;
+}
+
+.bai-cf-opt-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bai-pill-warn {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+.bai-cf-preset-row,
+.bai-cf-goal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.bai-cf-opt-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.bai-cf-check-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary, #132219);
+  cursor: pointer;
+  user-select: none;
+}
+
+.bai-cf-check-lbl input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #0f6a3b;
+  cursor: pointer;
+  margin: 0;
+}
+
+/* 12-Month Grain Delivery Grid */
+.bai-cf-month-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bai-cf-mcell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle, #d8e3dc);
+  background: var(--bg-canvas, #f6f8f6);
+  min-width: 0;
+}
+
+.bai-cf-mlbl {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--text-secondary, #48594f);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bai-cf-minp-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-subtle, #c8d6cd);
+  border-radius: 8px;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+
+.bai-cf-minp-wrap:focus-within {
+  border-color: #0f6a3b;
+  box-shadow: 0 0 0 2px rgba(15, 106, 59, 0.18);
+}
+
+.bai-cf-minp-wrap input {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary, #132219);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 3px 1px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.bai-cf-minp-wrap input::-webkit-outer-spin-button,
+.bai-cf-minp-wrap input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.bai-cf-mpct {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary, #48594f);
+  flex-shrink: 0;
+}
+
+.bai-cf-mseason {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bai-cf-mseason.is-peak {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.bai-cf-mseason.is-trough {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.bai-cf-mseason.is-flat {
+  background: #e5ece8;
+  color: #42544a;
+}
+
+.bai-cf-mlock {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 6px;
+  padding: 1px 4px;
+  white-space: nowrap;
+}
+
+/* Optimizer Guardrails Row */
+.bai-cf-guardrails-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(210px, 1.35fr);
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.bai-cf-guardrail-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--bg-canvas, #f6f8f6);
+  border: 1px solid var(--border-subtle, #d8e3dc);
+}
+
+/* Farmer Action Plan Box */
+.bai-cf-action-plan {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-left: 4px solid #0f6a3b;
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+
+.bai-cf-action-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 0.9rem;
+  color: #132219;
+}
+
+.bai-cf-action-text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #1c3125;
+}
+
+/* Crop-by-Crop Historical Selling Windows Strip */
+.bai-cf-crop-strip-wrap {
+  margin-top: 12px;
+}
+
+.bai-cf-strip-lbl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 0.82rem;
+  color: var(--text-primary, #132219);
+  margin-bottom: 7px;
+}
+
+.bai-cf-strip-lbl span {
+  font-size: 0.76rem;
+  color: var(--text-secondary, #48594f);
+}
+
+.bai-cf-crop-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 8px;
+}
+
+.bai-cf-crop-chip {
+  background: var(--bg-canvas, #f6f8f6);
+  border: 1px solid var(--border-subtle, #d8e3dc);
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bai-cf-crop-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--text-primary, #132219);
+}
+
+.bai-cf-crop-share {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary, #48594f);
+}
+
+.bai-cf-crop-win {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bai-cf-crop-sep {
+  font-weight: 500;
+  color: var(--text-secondary, #48594f);
+}
+
+.bai-cf-crop-meta {
+  font-size: 0.72rem;
+  color: var(--text-secondary, #48594f);
+}
+
+/* Current vs Recommended Monthly Comparison Bars */
+.bai-cf-cmp-wrap {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-canvas, #f6f8f6);
+  border: 1px solid var(--border-subtle, #d8e3dc);
+}
+
+.bai-cf-cmp-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.bai-cf-cmp-legend i {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-style: normal;
+}
+
+.bai-cf-cmp-legend b {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.bai-cf-cmp-legend b.is-cur {
+  background: #64748b;
+}
+
+.bai-cf-cmp-legend b.is-opt {
+  background: #d97706;
+}
+
+.bai-cf-cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+}
+
+.bai-cf-cmp-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.bai-cf-cmp-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 48px;
+  width: 100%;
+}
+
+.bai-cf-cmp-bar {
+  width: 10px;
+  max-width: 42%;
+  border-radius: 3px 3px 0 0;
+  transition: height 0.18s ease;
+}
+
+.bai-cf-cmp-bar.is-cur {
+  background: #94a3b8;
+}
+
+.bai-cf-cmp-bar.is-opt {
+  background: #d97706;
+}
+
+.bai-cf-cmp-val {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-primary, #132219);
+  font-variant-numeric: tabular-nums;
+}
+
+.bai-cf-cmp-m {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-secondary, #48594f);
+  text-transform: uppercase;
+}
+
+.bai-cf-opt-disclaimer {
+  margin-top: 10px;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: var(--text-secondary, #48594f);
+  border-top: 1px solid var(--border-subtle, #d8e3dc);
+  padding-top: 8px;
+}
+
+/* Dark Mode Overrides for Tab E Delivery Schedule Studio */
+:root[data-theme="dark"] .bai-cf-opt-section {
+  background: #131f19;
+  border-color: rgba(210, 235, 220, 0.16);
+}
+
+:root[data-theme="dark"] .bai-cf-opt-solver {
+  border-color: rgba(74, 222, 128, 0.3);
+  background: linear-gradient(180deg, rgba(21, 128, 61, 0.18) 0%, #131f19 36%);
+}
+
+:root[data-theme="dark"] .bai-cf-opt-head h4,
+:root[data-theme="dark"] .bai-cf-check-lbl,
+:root[data-theme="dark"] .bai-cf-strip-lbl,
+:root[data-theme="dark"] .bai-cf-crop-top,
+:root[data-theme="dark"] .bai-cf-cmp-val {
+  color: #edf5f0;
+}
+
+:root[data-theme="dark"] .bai-cf-opt-sub,
+:root[data-theme="dark"] .bai-cf-mlbl,
+:root[data-theme="dark"] .bai-cf-mpct,
+:root[data-theme="dark"] .bai-cf-strip-lbl span,
+:root[data-theme="dark"] .bai-cf-crop-share,
+:root[data-theme="dark"] .bai-cf-crop-sep,
+:root[data-theme="dark"] .bai-cf-crop-meta,
+:root[data-theme="dark"] .bai-cf-cmp-m,
+:root[data-theme="dark"] .bai-cf-opt-disclaimer {
+  color: #a8bfb2;
+}
+
+:root[data-theme="dark"] .bai-cf-mcell,
+:root[data-theme="dark"] .bai-cf-guardrail-checks,
+:root[data-theme="dark"] .bai-cf-crop-chip,
+:root[data-theme="dark"] .bai-cf-cmp-wrap {
+  background: #0e1712;
+  border-color: rgba(210, 235, 220, 0.14);
+}
+
+:root[data-theme="dark"] .bai-cf-minp-wrap {
+  background: #17251e;
+  border-color: rgba(210, 235, 220, 0.22);
+}
+
+:root[data-theme="dark"] .bai-cf-minp-wrap:focus-within {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.22);
+}
+
+:root[data-theme="dark"] .bai-cf-minp-wrap input {
+  color: #f3faf6;
+}
+
+:root[data-theme="dark"] .bai-cf-mseason.is-peak {
+  background: rgba(22, 163, 74, 0.26);
+  color: #86efac;
+}
+
+:root[data-theme="dark"] .bai-cf-mseason.is-trough {
+  background: rgba(220, 38, 38, 0.26);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .bai-cf-mseason.is-flat {
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .bai-cf-mlock,
+:root[data-theme="dark"] .bai-pill-warn {
+  background: rgba(217, 119, 6, 0.25);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+:root[data-theme="dark"] .bai-cf-action-plan {
+  background: rgba(21, 128, 61, 0.18);
+  border-color: rgba(74, 222, 128, 0.34);
+  border-left-color: #4ade80;
+}
+
+:root[data-theme="dark"] .bai-cf-action-head {
+  color: #f0fdf4;
+}
+
+:root[data-theme="dark"] .bai-cf-action-text {
+  color: #dbeee2;
+}
+
+:root[data-theme="dark"] .bai-cf-cmp-bar.is-cur,
+:root[data-theme="dark"] .bai-cf-cmp-legend b.is-cur {
+  background: #64748b;
+}
+
+:root[data-theme="dark"] .bai-cf-cmp-bar.is-opt,
+:root[data-theme="dark"] .bai-cf-cmp-legend b.is-opt {
+  background: #f59e0b;
+}
+
+:root[data-theme="dark"] .bai-cf-opt-disclaimer {
+  border-top-color: rgba(210, 235, 220, 0.14);
+}
+
+/* Responsive Breakpoints (Tablet & Mobile — zero horizontal overflow) */
+@media (max-width: 1080px) {
+  .bai-cf-month-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .bai-cf-guardrails-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bai-cf-guardrail-checks {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .bai-cf-opt-section {
+    padding: 12px;
+  }
+  .bai-cf-month-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .bai-cf-minp-wrap input {
+    min-height: 36px;
+    font-size: 0.92rem;
+  }
+  .bai-cf-cmp-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bai-cf-month-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bai-cf-guardrails-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bai-cf-opt-head-actions {
+    width: 100%;
+  }
+  .bai-cf-opt-head-actions .bai-btn-teal {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+

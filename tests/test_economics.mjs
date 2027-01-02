@@ -1175,5 +1175,111 @@ const editionsData = require('../data/editions.json');
   assert.equal(offCheck.monthlyInflows[2], 0, 'March (index 2) must be 0 for February annual lease');
 }
 
-console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (28/28 suites).');
+// 29. Tab E Custom Grain Delivery Schedules, StatCan Seasonality & LOC/Profit Optimizer
+{
+  const statcanData = require('../data/history/statcan_5yr_prices.json');
+
+  // (a) Custom grain weights & presets sum strictly to 100% and alter monthly inflows
+  const customWeights = [20, 20, 10, 5, 5, 5, 5, 5, 5, 10, 5, 5];
+  const cfCustom = econ.calculateFarmCashFlow({
+    enterpriseScope: 'grain',
+    openingCash: 100000,
+    expectedGrainSales: 1000000,
+    grainSalesWeights: customWeights,
+    locInterestRatePct: 5.45,
+  });
+  assert.equal(cfCustom.months[0].grainSales, 200000, 'Jan custom 20% weight should yield $200,000');
+  assert.equal(cfCustom.months[9].grainSales, 100000, 'Oct custom 10% weight should yield $100,000');
+  assert.equal(cfCustom.totalGrainInflows, 1000000);
+
+  const cfHarvest = econ.calculateFarmCashFlow({
+    enterpriseScope: 'grain',
+    openingCash: 100000,
+    expectedGrainSales: 1000000,
+    grainDeliveryPreset: 'harvest_heavy',
+    locInterestRatePct: 5.45,
+  });
+  const cfDeferred = econ.calculateFarmCashFlow({
+    enterpriseScope: 'grain',
+    openingCash: 100000,
+    expectedGrainSales: 1000000,
+    grainDeliveryPreset: 'deferred_jan_feb',
+    locInterestRatePct: 5.45,
+  });
+  assert.ok(cfDeferred.peakOperatingLineNeeded < cfHarvest.peakOperatingLineNeeded, 'Deferred Jan-Feb cash should cut spring LOC draw vs Harvest Heavy');
+
+  // (b) Detrended StatCan seasonality from live 32-10-0077-01 JSON
+  const season = econ.computeStatCanSeasonality(statcanData, [
+    { crop: 'Canola', revenueShare: 0.5 },
+    { crop: 'CWRS Spring Wheat', revenueShare: 0.3 },
+    { crop: 'Red Lentils', revenueShare: 0.2 },
+  ]);
+  assert.equal(season.blended.multipliers.length, 12);
+  assert.equal(season.crops.lentils.peakMonth, 'Jan', 'StatCan SK lentils should peak in Jan');
+  assert.equal(season.crops.canola.peakMonth, 'Jun', 'StatCan SK canola should peak in Jun');
+  assert.ok(season.blended.spreadPct > 6, `Expected meaningful blended seasonal spread, got ${season.blended.spreadPct}`);
+
+  // (c) Contract Book delivery window floor parsing
+  const floors = econ.parseContractBookFloors({
+    liveBidPerBu: 16.5,
+    contracts: [
+      { id: 'c1', type: 'Flat Cash', bushels: 10000, pricePerBu: 16.8, deliveryWindow: 'Oct 2027', status: 'Open' },
+      { id: 'c2', type: 'Basis', bushels: 5000, futuresPerBu: 17.5, basisPerBu: -0.9, deliveryWindow: 'Dec 2027', status: 'Open' },
+      { id: 'c3', type: 'Flat Cash', bushels: 20000, pricePerBu: 17.0, deliveryWindow: 'Nov 2027', status: 'Cancelled' },
+    ],
+  }, 1000000);
+  assert.equal(floors.floorPct[9], 16, 'Oct $168k / $1M should lock 16% floor');
+  assert.equal(floors.floorPct[11], 8, 'Dec $83k / $1M should lock 8% floor');
+  assert.equal(floors.floorPct[10], 0, 'Cancelled Nov contract must not lock floor');
+
+  // (d) Multi-goal optimizer guardrails, LOC reduction & seasonal profit lift
+  const optInputs = {
+    enterpriseScope: 'grain',
+    openingCash: 120000,
+    expectedGrainSales: 1480000,
+    inputPrepayments: 320000,
+    operatingExpenses: 460000,
+    loanPayments: 165000,
+    landRent: 294400,
+    machineryCosts: 115000,
+    locInterestRatePct: 5.45,
+    locLimit: 350000,
+  };
+  const optLoc = econ.optimizeGrainDeliverySchedule(optInputs, {
+    goal: 'min_loc',
+    seasonality: season,
+    maxMonthPct: 25,
+    roadBanCap: true,
+    roadBanMaxPct: 10,
+    capOldCrop: true,
+    maxOldCropPct: 55,
+    storageCostPctPerMonth: 0.35,
+    floorPct: floors.floorPct,
+  });
+  const sumW = optLoc.recommendedWeightsPct.reduce((s, x) => s + x, 0);
+  const oldW = optLoc.recommendedWeightsPct.slice(0, 7).reduce((s, x) => s + x, 0);
+  assert.equal(sumW, 100, 'Optimized weights must sum strictly to 100%');
+  assert.ok(oldW <= 55, `Jan-Jul old-crop share (${oldW}%) must respect 55% cap`);
+  assert.ok(optLoc.recommendedWeightsPct[3] <= 10 && optLoc.recommendedWeightsPct[4] <= 10, 'Apr & May must respect 10% spring road-ban cap');
+  assert.ok(optLoc.recommendedWeightsPct[9] >= 16 && optLoc.recommendedWeightsPct[11] >= 8, 'Contracted Oct/Dec floors must be honored');
+  assert.ok(optLoc.recommendedWeightsPct.every((w) => w <= 25), 'Every month must respect 25% maxMonthPct cap');
+  assert.ok(optLoc.deltas.peakLocSaved > 50000, `min_loc should significantly cut peak LOC, saved ${optLoc.deltas.peakLocSaved}`);
+
+  const optProfit = econ.optimizeGrainDeliverySchedule(optInputs, {
+    goal: 'max_profit',
+    seasonality: season,
+    maxMonthPct: 25,
+    roadBanCap: true,
+    roadBanMaxPct: 10,
+    capOldCrop: true,
+    maxOldCropPct: 55,
+    storageCostPctPerMonth: 0.35,
+  });
+  assert.equal(optProfit.recommendedWeightsPct.reduce((s, x) => s + x, 0), 100);
+  assert.ok(optProfit.deltas.netAnnualAdvantage > 15000, `max_profit should produce positive net annual advantage, got ${optProfit.deltas.netAnnualAdvantage}`);
+  assert.ok(optProfit.deltas.seasonalPriceLift > 15000, `max_profit should capture historical seasonal price lift, got ${optProfit.deltas.seasonalPriceLift}`);
+  assert.ok(/Statistics Canada/i.test(optProfit.legalDisclaimer) && /not/i.test(optProfit.legalDisclaimer), 'Must include StatCan attribution & educational disclaimer');
+}
+
+console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (29/29 suites).');
 
