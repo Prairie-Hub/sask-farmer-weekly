@@ -5277,4 +5277,32 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
 :root[data-theme="dark"] .bai-target-pill.is-disease { background: rgba(239, 68, 68, 0.22); color: #FECACA; }
 :root[data-theme="dark"] .bai-target-pill.is-pgr { background: rgba(14, 165, 233, 0.22); color: #BAE6FD; }
 
+/* Seed Variety Rating & Bin-Run Warning Contrast (WCAG AA light & dark) */
+.bai-binrun-warn {
+  color: #92400E;
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .bai-binrun-warn {
+  color: #FCD34D;
+}
+
+.bai-restrict-val.is-good {
+  font-weight: 700;
+  color: #166534;
+}
+
+.bai-restrict-val.is-bad {
+  font-weight: 700;
+  color: #991B1B;
+}
+
+:root[data-theme="dark"] .bai-restrict-val.is-good {
+  color: #4ADE80;
+}
+
+:root[data-theme="dark"] .bai-restrict-val.is-bad {
+  color: #FCA5A5;
+}
+
 

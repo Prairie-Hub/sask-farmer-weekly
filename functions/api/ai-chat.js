@@ -2110,10 +2110,14 @@ function searchRecroppingTable(message, recropDb) {
   return blocks.join('\n\n');
 }
 
-const VARIETY_TRIGGER_RE = /\b(variet\w*|saskseed|seed\s+guide|cultivar\w*|aac\s+[a-z]+|cdc\s+[a-z]+|sy\s+[a-z]+|cs\s+[a-z]+|\bvb\b|midge\s+tolerant|solid\s+stem|sawfly|yield\s*%|percent\s+of\s+check|best\s+(?:cwrs|cwad|spring\s+wheat|winter\s+wheat|wheat|durum|malt\w*\s+barley|feed\s+barley|barley|oats?|yellow\s+peas?|green\s+peas?|peas?|red\s+lentils?|green\s+lentils?|lentils?|flax|soybeans?|chickpeas?|fababeans?|mustard|canary\s*seed|rye|triticale|silage)|lodging|fhb\s+rating|brandon|starbuck|wheatland|hockley|redberry|alida|synergy|esma|connect|camden|arborg|amarillo|proclaim|nimble|impulse|maxim|glas|schrader|alloy|hazlet|fabelle|austenson|churchill)\b/i;
+const VARIETY_TRIGGER_RE = /\b(variet\w*|saskseed|seed\s+guide|cultivar\w*|aac\s+[a-z]+|cdc\s+[a-z]+|sy\s+[a-z]+|cs\s+[a-z]+|invigor|dekalb|dk\w+|brevant|pioneer|proven|brettyoung|clubroot|pod\s+shatter|straight[\s-]?cut|libertylink|truflex|optimum\s+gly|russet|norland|shepody|finola|hemp|\bchu\b|sainfoin|milkvetch|bloat[\s-]?free|sunflower|dry\s+bean|\bvb\b|midge\s+tolerant|solid\s+stem|sawfly|yield\s*%|percent\s+of\s+check|best\s+(?:cwrs|cwad|spring\s+wheat|winter\s+wheat|wheat|durum|malt\w*\s+barley|feed\s+barley|barley|oats?|yellow\s+peas?|green\s+peas?|peas?|red\s+lentils?|green\s+lentils?|lentils?|flax|soybeans?|chickpeas?|fababeans?|mustard|canary\s*seed|rye|triticale|silage|canola|corn|potato\w*|forage|hemp|sunflower)|lodging|fhb\s+rating|brandon|starbuck|wheatland|hockley|redberry|alida|synergy|esma|connect|camden|arborg|amarillo|proclaim|nimble|impulse|maxim|glas|schrader|alloy|hazlet|fabelle|austenson|churchill|viceroy|greenstar)\b/i;
 
-function searchSaskSeedVarieties(message, saskSeedDb) {
-  if (!saskSeedDb || !Array.isArray(saskSeedDb.varieties)) return '';
+function searchSaskSeedVarieties(message, saskSeedDb, extSeedDb) {
+  const allVars = [
+    ...(saskSeedDb && Array.isArray(saskSeedDb.varieties) ? saskSeedDb.varieties : []),
+    ...(extSeedDb && Array.isArray(extSeedDb.varieties) ? extSeedDb.varieties : []),
+  ];
+  if (!allVars.length) return '';
   if (!VARIETY_TRIGGER_RE.test(message)) return '';
   const qLower = cleanText(message, 600).toLowerCase();
   const stop = new Set(['the', 'and', 'for', 'with', 'can', 'what', 'how', 'best', 'good', 'compare', 'versus', 'variety', 'varieties', 'saskseed', 'seed', 'guide', 'saskatchewan', 'area', 'zone', 'soil', 'crop', 'crops', 'wheat', 'barley', 'oats', 'oat', 'peas', 'pea', 'lentils', 'lentil', 'durum', 'flax', 'soybeans', 'soybean', 'chickpeas', 'chickpea', 'fababeans', 'mustard', 'canary', 'triticale', 'silage', 'spring', 'winter', 'red', 'green', 'yellow', 'malt', 'malting', 'feed', 'aac', 'cdc', 'rating', 'yield', 'vs']);
@@ -2123,6 +2127,12 @@ function searchSaskSeedVarieties(message, saskSeedDb) {
 
   // Detect target crop family if mentioned
   const cropFilters = [];
+  if (/\bcanola\b|invigor|clubroot|pod\s+shatter|truflex|libertylink|optimum\s+gly/i.test(qLower)) cropFilters.push('canola');
+  if (/\bcorn\b|\bchu\b/i.test(qLower)) cropFilters.push('corn');
+  if (/\bpotato\w*|russet|norland|shepody/i.test(qLower)) cropFilters.push('potato');
+  if (/\bhemp\b|finola/i.test(qLower)) cropFilters.push('hemp');
+  if (/\bsunflower\w*/i.test(qLower)) cropFilters.push('sunflower');
+  if (/dry\s+bean|pinto|navy|kidney/i.test(qLower)) cropFilters.push('dry beans');
   if (/\bcwrs\b|spring\s+wheat/i.test(qLower)) cropFilters.push('spring wheat');
   if (/\bcwad\b|\bdurum\b/i.test(qLower)) cropFilters.push('durum');
   if (/winter\s+wheat|\bcwrw\b/i.test(qLower)) cropFilters.push('winter wheat');
@@ -2139,24 +2149,22 @@ function searchSaskSeedVarieties(message, saskSeedDb) {
   if (/\bcanary\b/i.test(qLower)) cropFilters.push('canary seed');
   if (/\brye\b/i.test(qLower)) cropFilters.push('fall rye');
   if (/\btriticale\b/i.test(qLower)) cropFilters.push('triticale');
-  if (/\bsilage|forage\b/i.test(qLower)) cropFilters.push('forage');
+  if (/\bsilage|forage|alfalfa|sainfoin|milkvetch|clover\b/i.test(qLower)) cropFilters.push('forage');
   if (!cropFilters.length && /\bwheat\b/i.test(qLower)) cropFilters.push('wheat');
 
   const scored = [];
-  for (const v of saskSeedDb.varieties) {
+  for (const v of allVars) {
     const vNameL = String(v.variety || '').toLowerCase();
     const cropL = String(v.crop || '').toLowerCase();
     const subL = String(v.subCategory || '').toLowerCase();
     const sumL = String(v.summary || v.rawSummary || '').toLowerCase();
     let score = 0;
 
-    // Exact full variety name mention (e.g. "AAC Brandon", "AAC Wheatland", "CDC Proclaim")
     const vBase = vNameL.replace(/\bvb\b/g, '').trim();
     if (vNameL.length >= 4 && qLower.includes(vNameL)) score += 30;
     else if (vBase.length >= 4 && qLower.includes(vBase)) score += 26;
 
-    // Individual distinctive variety name tokens (e.g. "hockley", "wheatland", "brandon", "synergy")
-    const vToks = vBase.split(/[^a-z0-9]+/).filter((t) => t.length >= 4 && !['aac', 'cdc', 'clearfield'].includes(t));
+    const vToks = vBase.split(/[^a-z0-9]+/).filter((t) => t.length >= 4 && !['aac', 'cdc', 'clearfield', 'invigor'].includes(t));
     for (const vt of vToks) {
       if (qLower.includes(vt)) score += 16;
     }
@@ -2176,7 +2184,6 @@ function searchSaskSeedVarieties(message, saskSeedDb) {
     }
 
     if (score >= 5) {
-      // Tie-break slightly toward higher Area 1&2 yield % for general "best variety" questions
       const mY = String(v.summary || '').match(/Yield[^=]*=\s*(\d{2,3})/);
       const yBonus = mY ? (Number(mY[1]) - 95) * 0.05 : 0;
       scored.push({ v, score: score + yBonus });
@@ -2184,15 +2191,16 @@ function searchSaskSeedVarieties(message, saskSeedDb) {
   }
 
   scored.sort((a, b) => b.score - a.score);
-  const top = scored.slice(0, 6);
+  const top = scored.slice(0, 8);
   if (!top.length) return '';
 
-  const lines = top.map(({ v }) =>
-    `[${v.crop} | ${v.variety} | ${v.page}] (${v.check || v.subCategory}) ${v.summary || v.rawSummary || ''}`
-  );
+  const lines = top.map(({ v }) => {
+    const stew = v.stewardshipNote ? ` | STEWARDSHIP: ${v.stewardshipNote}` : '';
+    return `[${v.crop} | ${v.variety} | ${v.page || v.sourceNote || ''}] (${v.check || v.subCategory || ''}) ${v.summary || v.rawSummary || ''}${stew}`;
+  });
   return (
-    `OFFICIAL 2026 SASKSEED GUIDE — VARIETIES OF GRAIN CROPS (SK ADVISORY COUNCIL ON GRAIN CROPS):\n` +
-    `Key: ${saskSeedDb.ratingKey}\n` +
+    `AUDITED 2026 SASKATCHEWAN SEED VARIETIES (SASKSEED GUIDE + COMMERCIAL BENCHMARKS):\n` +
+    `Key: ${(saskSeedDb && saskSeedDb.ratingKey) || ''}\n` +
     lines.join('\n')
   );
 }
@@ -3645,8 +3653,8 @@ export async function onRequestPost(context) {
   const wantsRecropDb = !isSimpleGreeting && RECROP_TRIGGER_RE.test(message);
   const wantsSaskSeedDb = !isSimpleGreeting && VARIETY_TRIGGER_RE.test(message);
   const wantsFiveYearPrices = !isSimpleGreeting && PRICE_HISTORY_TRIGGER_RE.test(message);
-  const [ragIndex, editions, marketsHistory, weatherHistory, pestDb, inputDb, chemCatalog, guideImagesJson, recropDb, saskSeedDb, statcan5Yr] = isSimpleGreeting
-    ? [null, null, null, null, null, null, null, null, null, null, null]
+  const [ragIndex, editions, marketsHistory, weatherHistory, pestDb, inputDb, chemCatalog, guideImagesJson, recropDb, saskSeedDb, extSeedDb, statcan5Yr] = isSimpleGreeting
+    ? [null, null, null, null, null, null, null, null, null, null, null, null]
     : await Promise.all([
         loadStaticJson(request, env, '/data/rag_index.json'),
         loadStaticJson(request, env, '/data/editions.json'),
@@ -3658,6 +3666,7 @@ export async function onRequestPost(context) {
         loadStaticJson(request, env, '/data/guide_images.json'),
         wantsRecropDb ? loadStaticJson(request, env, '/data/sk_recropping_restrictions.json') : Promise.resolve(null),
         wantsSaskSeedDb ? loadStaticJson(request, env, '/data/saskseed_2026_varieties.json') : Promise.resolve(null),
+        wantsSaskSeedDb ? loadStaticJson(request, env, '/data/sk_extended_seed_varieties.json') : Promise.resolve(null),
         wantsFiveYearPrices ? loadStaticJson(request, env, '/data/history/statcan_5yr_prices.json') : Promise.resolve(null),
       ]);
   const currentEdition = Array.isArray(editions) && editions.length ? editions[0] : (editions || null);
@@ -3670,7 +3679,7 @@ export async function onRequestPost(context) {
   const fullDataContext = isSimpleGreeting ? '' : buildFullSiteDataContext(editions, marketsHistory, weatherHistory);
   const chemCatalogBlock = isSimpleGreeting ? '' : searchChemFertCatalog(message, chemCatalog);
   const recropBlock = wantsRecropDb ? searchRecroppingTable(message, recropDb) : '';
-  const saskSeedBlock = wantsSaskSeedDb ? searchSaskSeedVarieties(message, saskSeedDb) : '';
+  const saskSeedBlock = wantsSaskSeedDb ? searchSaskSeedVarieties(message, saskSeedDb, extSeedDb) : '';
   const fiveYearPriceBlock = wantsFiveYearPrices ? searchFiveYearPriceHistory(message, statcan5Yr) : '';
   const drainageRes = isSimpleGreeting ? { block: '', actionLinks: [], citations: [] } : buildDrainageApprovalResources(message, retrievedAt);
   const actionLinks = drainageRes.actionLinks || [];
