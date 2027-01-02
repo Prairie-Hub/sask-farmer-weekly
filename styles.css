@@ -4025,13 +4025,15 @@ table.data-table tbody tr:hover {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 34px;
-  height: 34px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(30, 48, 38, 0.22);
   background: var(--surface-alt);
   color: var(--ink);
-  font-size: 1.25rem;
+  font-size: 1.4rem;
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
   display: inline-flex;
@@ -4042,6 +4044,11 @@ table.data-table tbody tr:hover {
 .auth-modal-close:hover {
   background: var(--primary-bg);
   color: var(--pine);
+}
+
+:root[data-theme="dark"] .auth-modal-close {
+  border-color: rgba(245, 245, 244, 0.28);
+  color: #e7e5e4;
 }
 
 .auth-modal-head {
