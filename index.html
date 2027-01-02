@@ -2313,6 +2313,15 @@
             </div>
           </div>
 
+          <div class="bai-eco-tabs bai-inputs-tabs" role="tablist" aria-label="Crop inputs tools">
+            <button type="button" class="bai-eco-tab is-active" data-inputs-tab="overview" role="tab" aria-selected="true">A. Fertilizer, Fuel &amp; Prices</button>
+            <button type="button" class="bai-eco-tab" data-inputs-tab="varieties" role="tab" aria-selected="false">B. Seed &amp; Varieties (732)</button>
+            <button type="button" class="bai-eco-tab" data-inputs-tab="chemicals" role="tab" aria-selected="false">C. Pesticides &amp; Chemicals (370)</button>
+          </div>
+
+          <div class="bai-inputs-pane" data-inputs-pane="overview" role="tabpanel">
+            <div style="display:flex;flex-direction:column;gap:22px;">
+
           <!-- Tier 1: Quick Farm Decision — Personalized Canola-to-Urea Barter Ratio -->
           <section id="bai-inputs-barter-card" class="bai-barter-card" aria-label="Personalized Canola to Urea Barter Ratio">
             <div>
@@ -2366,27 +2375,6 @@
                 </thead>
                 <tbody id="bai-inputs-tbody"></tbody>
               </table>
-            </div>
-          </section>
-
-          <!-- 370-Product Saskatchewan Crop Protection & Pesticide Guide (2026 SK Guide to Crop Protection) -->
-          <section id="bai-pesticide-guide-panel" class="panel" aria-label="Saskatchewan Crop Protection and Pesticide Guide">
-            <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:10px;">
-              <div>
-                <span class="bai-tier-pill" style="display:inline-block;margin-bottom:4px;">2026 SK Guide to Crop Protection &middot; 370 Products</span>
-                <h3 style="margin:0;">Saskatchewan Pesticide &amp; Crop Protection Desk</h3>
-                <p class="section-sub" style="margin:2px 0 0;">Search herbicides, fungicides, seed treatments &amp; insecticides by crop, active ingredient, PCP#, or resistance group &mdash; with direct links to the official 2026 SK Guide page and Health Canada PMRA label search.</p>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <a class="source-pill" href="https://pubsaskdev.blob.core.windows.net/pubsask-prod/153662/SK-G2CP-2026.pdf" target="_blank" rel="noopener noreferrer">2026 SK Guide PDF &#8599;</a>
-                <a class="source-pill" href="https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php" target="_blank" rel="noopener noreferrer">Health Canada PMRA Labels &#8599;</a>
-              </div>
-            </div>
-            <div class="bai-note-box" role="note" style="margin-bottom:12px;">
-              <strong>PMRA Safety Notice:</strong> Estimated $/ac figures are Saskatchewan Crop Planning Guide reference ranges for budgeting only (not dealer retail quotes). Always verify exact application rates, tank-mix partners, water volumes, buffer zones, and pre-harvest intervals on the registered <strong>Health Canada PMRA product label</strong> and with a licensed Saskatchewan agronomist (P.Ag.).
-            </div>
-            <div id="bai-pesticide-desk-host" aria-live="polite">
-              <div class="muted" style="font-size:12.5px;padding:12px 0;">Loading 370 products from the 2026 Saskatchewan Guide to Crop Protection&hellip;</div>
             </div>
           </section>
 
@@ -2796,6 +2784,38 @@
       <div><span class="badge badge-success">LOCK CASH PREPAY (Beats Financing Cost)</span></div>
     </div>
             </div>
+          </div>
+            </div>
+          </div>
+
+          <!-- Tab B: Seed & Varieties (732 Saskatchewan Varieties) -->
+          <div class="bai-inputs-pane hidden" data-inputs-pane="varieties" role="tabpanel">
+            <div class="panel">
+              <div id="bai-crop-varieties-host" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Tab C: 370-Product Saskatchewan Crop Protection & Pesticide Guide (2026 SK Guide to Crop Protection) -->
+          <div class="bai-inputs-pane hidden" data-inputs-pane="chemicals" role="tabpanel">
+            <section id="bai-pesticide-guide-panel" class="panel" aria-label="Saskatchewan Crop Protection and Pesticide Guide">
+              <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <span class="bai-tier-pill" style="display:inline-block;margin-bottom:4px;">2026 SK Guide to Crop Protection &middot; 370 Products</span>
+                  <h3 style="margin:0;">Saskatchewan Pesticide &amp; Crop Protection Desk</h3>
+                  <p class="section-sub" style="margin:2px 0 0;">Search herbicides, fungicides, seed treatments &amp; insecticides by crop, active ingredient, PCP#, or resistance group &mdash; with direct links to the official 2026 SK Guide page and Health Canada PMRA label search.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <a class="source-pill" href="https://pubsaskdev.blob.core.windows.net/pubsask-prod/153662/SK-G2CP-2026.pdf" target="_blank" rel="noopener noreferrer">2026 SK Guide PDF &#8599;</a>
+                  <a class="source-pill" href="https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php" target="_blank" rel="noopener noreferrer">Health Canada PMRA Labels &#8599;</a>
+                </div>
+              </div>
+              <div class="bai-note-box" role="note" style="margin-bottom:12px;">
+                <strong>PMRA Safety Notice:</strong> Estimated $/ac figures are Saskatchewan Crop Planning Guide reference ranges for budgeting only (not dealer retail quotes). Always verify exact application rates, tank-mix partners, water volumes, buffer zones, and pre-harvest intervals on the registered <strong>Health Canada PMRA product label</strong> and with a licensed Saskatchewan agronomist (P.Ag.).
+              </div>
+              <div id="bai-pesticide-desk-host" aria-live="polite">
+                <div class="muted" style="font-size:12.5px;padding:12px 0;">Loading 370 products from the 2026 Saskatchewan Guide to Crop Protection&hellip;</div>
+              </div>
+            </section>
           </div>
         </div>
       </section>
@@ -5546,11 +5566,11 @@
             <div id="bai-crop-profile-strip" class="bai-crop-profile-strip" aria-live="polite"></div>
             <div class="bai-eco-tabs bai-crop-tabs" role="tablist" aria-label="Crop intelligence tools" style="margin-top:12px;">
               <button type="button" class="bai-eco-tab is-active" data-crop-tab="climate" role="tab" aria-selected="true">A. Climate, GDD &amp; 7-Day Ops</button>
-              <button type="button" class="bai-eco-tab" data-crop-tab="varieties" role="tab" aria-selected="false">B. Seed &amp; Varieties</button>
-              <button type="button" class="bai-eco-tab" data-crop-tab="recropping" role="tab" aria-selected="false">C. Herbicide Carryover</button>
-              <button type="button" class="bai-eco-tab" data-crop-tab="pests" role="tab" aria-selected="false">D. Pests &amp; Scouting</button>
-              <button type="button" class="bai-eco-tab" data-crop-tab="seeding" role="tab" aria-selected="false">E. Seeding Rate Calc</button>
-              <button type="button" class="bai-eco-tab" data-crop-tab="rotation" role="tab" aria-selected="false">F. Rotation Health</button>
+              <button type="button" class="bai-eco-tab" data-crop-tab="recropping" role="tab" aria-selected="false">B. Herbicide Carryover</button>
+              <button type="button" class="bai-eco-tab" data-crop-tab="pests" role="tab" aria-selected="false">C. Pests &amp; Scouting</button>
+              <button type="button" class="bai-eco-tab" data-crop-tab="seeding" role="tab" aria-selected="false">D. Seeding Rate Calc</button>
+              <button type="button" class="bai-eco-tab" data-crop-tab="rotation" role="tab" aria-selected="false">E. Rotation Health</button>
+              <button type="button" class="btn btn-sm" data-jump-inputs-tab="varieties" style="margin-left:auto;">Seed &amp; Varieties (732) &rarr;</button>
             </div>
           </div>
 
@@ -5583,14 +5603,7 @@
             </div>
           </div>
 
-          <!-- Tab B: SaskSeed 2026 Variety Selector -->
-          <div class="bai-crop-pane hidden" data-crop-pane="varieties" role="tabpanel">
-            <div class="panel">
-              <div id="bai-crop-varieties-host" aria-live="polite"></div>
-            </div>
-          </div>
-
-          <!-- Tab C: Herbicide Recropping & Carryover Checker -->
+          <!-- Tab B: Herbicide Recropping & Carryover Checker -->
           <div class="bai-crop-pane hidden" data-crop-pane="recropping" role="tabpanel">
             <div class="panel">
               <div id="bai-crop-recropping-host" aria-live="polite"></div>
@@ -6485,7 +6498,7 @@
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
   <script src="./app.js?v=2026-12-28-560cd0bd"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-bb00429c"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-c7baf563"></script>
   <script src="./modern-prairie.js?v=2026-12-28-30568d10" defer></script>
 </body>
 </html>
