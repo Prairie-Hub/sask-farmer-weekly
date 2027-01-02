@@ -4810,3 +4810,27 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   font-weight: 700;
 }
 
+/* Sticky Table Header Row inside Scrollable Tables */
+#bai-pesticide-desk-host .table-scroll {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.table-scroll table.data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-scroll table.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #EFECE3;
+  box-shadow: inset 0 -1px 0 rgba(30, 48, 38, 0.16);
+}
+
+:root[data-theme="dark"] .table-scroll table.data-table thead th {
+  background: #24211e !important;
+  box-shadow: inset 0 -1px 0 rgba(245, 245, 244, 0.18);
+}
+

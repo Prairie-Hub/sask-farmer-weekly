@@ -966,411 +966,1763 @@
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Processing / Baking",
+      "subCategory": "Russet / Baking & Fries",
       "variety": "Russet Burbank",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Scab=R; Use=Processing/Baking; Maturity=Late (115–125 d)"
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Late; Scab=R; Lodging=G; Use=Fries / Baking; Skin=Russet; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Processing",
-      "variety": "Ranger Russet (Amisk)",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=108; Yield Area 3&4 (%)=108; Use=Processing; Maturity=Mid-Late (105–115 d)"
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Ranger Russet",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Late; Scab=MR; Lodging=VG; Use=Fries / Baking; Skin=Russet; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Fresh Baking",
-      "variety": "Russet Norkotah",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Scab=R; Use=Fresh Baking; Maturity=Early-Mid (90–100 d)"
-    },
-    {
-      "crop": "Potatoes (Seed)",
-      "subCategory": "Processing",
+      "subCategory": "Russet / Baking & Fries",
       "variety": "Umatilla Russet",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Processing; Maturity=Late (110–120 d)"
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Late; Scab=MR; Lodging=G; Use=Fries / Processing; Skin=Russet; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Fresh / Processing",
-      "variety": "GemStar Russet",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Fresh/Processing; Maturity=Mid-Late (105–110 d)"
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Russet Norkotah",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early-Mid; Scab=MS; Lodging=G; Use=Baking / Fresh Table; Skin=Russet; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Fresh Russet",
-      "variety": "Goldrush",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / USask Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Scab=R; Use=Fresh Russet; Maturity=Mid (95–105 d)"
-    },
-    {
-      "crop": "Potatoes (Seed)",
-      "subCategory": "French Fry / Boiling",
+      "subCategory": "Russet / Baking & Fries",
       "variety": "Shepody",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / USask Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Use=French Fry/Boiling; Maturity=Mid (95–105 d)"
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=MS; Lodging=G; Use=Fries / Processing; Skin=White; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Chipping",
-      "variety": "Atlantic",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Chipping; Maturity=Mid (95–105 d)"
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Bannock Russet",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Late; Scab=R; Lodging=VG; Use=Fries / Baking; Skin=Russet; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Yellow Table",
-      "variety": "Yukon Gold",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / USask Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=98; Yield Area 3&4 (%)=98; Use=Yellow Table; Maturity=Early-Mid (85–95 d)"
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Alturas",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Late; Scab=MR; Lodging=VG; Use=Processing / Baking; Skin=Russet; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Red Fresh",
-      "variety": "Dark Red Norland",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Scab=R; Use=Red Fresh; Maturity=Early (75–85 d)"
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Blazer Russet",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early-Mid; Scab=MR; Lodging=G; Use=Fries / Baking; Skin=Russet; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Red Fresh",
-      "variety": "Wisconsin Norland",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / Outlook SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Scab=R; Use=Red Fresh; Maturity=Early (75–85 d)"
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Clearwater Russet",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid-Late; Scab=MR; Lodging=VG; Use=Fries / Baking; Skin=Russet; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "Red Fresh / Storage",
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Mountain Gem Russet",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid-Late; Scab=MR; Lodging=VG; Use=Fries / Baking; Skin=Russet; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Caribou Russet",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=R; Lodging=VG; Use=Baking / Fries; Skin=Russet; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Goldrush",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=R; Lodging=G; Use=Baking / Fresh Table; Skin=Russet; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Russet / Baking & Fries",
+      "variety": "Norgold Russet",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early; Scab=MR; Lodging=G; Use=Baking / Fresh Table; Skin=Russet; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red / Fresh Table",
+      "variety": "Norland (Dark Red)",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early; Scab=MR; Lodging=G; Use=Fresh Table / Creamer; Skin=Dark Red; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red / Fresh Table",
+      "variety": "Norland",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early; Scab=MR; Lodging=G; Use=Fresh Table; Skin=Red; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red / Fresh Table",
       "variety": "Sangre",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; Use=Red Fresh/Storage; Maturity=Mid (95–105 d)"
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=MS; Lodging=G; Use=Fresh Table / Baking; Skin=Dark Red; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "White All-Purpose",
-      "variety": "Kennebec",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=White All-Purpose; Maturity=Mid-Late (105–115 d)"
+      "subCategory": "Red / Fresh Table",
+      "variety": "Chieftain",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=MR; Lodging=G; Use=Fresh Table; Skin=Red; Flesh=White"
     },
     {
       "crop": "Potatoes (Seed)",
-      "subCategory": "White Chipping",
+      "subCategory": "Red / Fresh Table",
+      "variety": "Red Pontiac",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid-Late; Scab=S; Lodging=G; Use=Fresh Table / Boiling; Skin=Red; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red / Fresh Table",
+      "variety": "Viking",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=MS; Lodging=G; Use=Fresh Table / Baking; Skin=Red; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red / Fresh Table",
+      "variety": "Peregrine Red",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=MR; Lodging=VG; Use=Fresh Table; Skin=Dark Red; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red / Fresh Table",
+      "variety": "Red LaSoda",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=S; Lodging=G; Use=Fresh Table; Skin=Red; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red / Fresh Table",
+      "variety": "NorDonna",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=MR; Lodging=G; Use=Fresh Table; Skin=Red; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Red / Fresh Table",
+      "variety": "Modoc",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early; Scab=MS; Lodging=G; Use=Fresh Table / Creamer; Skin=Dark Red; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow / Creamer",
+      "variety": "Yukon Gold",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early-Mid; Scab=MS; Lodging=G; Use=Fresh Table / Baking; Skin=Yellow; Flesh=Yellow"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow / Creamer",
+      "variety": "Satina",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=MR; Lodging=VG; Use=Fresh Table / Creamer; Skin=Yellow; Flesh=Yellow"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow / Creamer",
+      "variety": "Fabula",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=R; Lodging=VG; Use=Fresh Table; Skin=Yellow; Flesh=Yellow"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow / Creamer",
+      "variety": "Colomba",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early; Scab=MR; Lodging=G; Use=Creamer / Fresh Table; Skin=Yellow; Flesh=Yellow"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow / Creamer",
+      "variety": "Milva",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=R; Lodging=G; Use=Fresh Table / Boiling; Skin=Yellow; Flesh=Yellow"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow / Creamer",
+      "variety": "Bintje",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid-Late; Scab=S; Lodging=G; Use=Fries / Fresh Table; Skin=Yellow; Flesh=Yellow"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow / Creamer",
+      "variety": "Agata",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early; Scab=MS; Lodging=G; Use=Fresh Table; Skin=Yellow; Flesh=Yellow"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow / Creamer",
+      "variety": "Musica",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early-Mid; Scab=MR; Lodging=G; Use=Creamer / Fresh Table; Skin=Yellow; Flesh=Yellow"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "Yellow / Creamer",
+      "variety": "Vivaldi",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early-Mid; Scab=MR; Lodging=G; Use=Fresh Table; Skin=Yellow; Flesh=Pale Yellow"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "White / Chipping",
+      "variety": "Atlantic",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid; Scab=MR; Lodging=G; Use=Chipping / Processing; Skin=White; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "White / Chipping",
+      "variety": "Snowden",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid-Late; Scab=MR; Lodging=G; Use=Chipping / Storage; Skin=White; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "White / Chipping",
       "variety": "Dakota Pearl",
-      "page": "CFIA / SK",
-      "sourceNote": "CFIA / SK Certified Seed Benchmark",
-      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=White Chipping; Maturity=Mid (95–105 d)"
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early-Mid; Scab=MR; Lodging=G; Use=Chipping / Fresh Table; Skin=White; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "White / Chipping",
+      "variety": "Kennebec",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Mid-Late; Scab=MS; Lodging=G; Use=Fresh Table / Fries; Skin=White; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "White / Chipping",
+      "variety": "Superior",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early; Scab=R; Lodging=G; Use=Fresh Table / Chipping; Skin=White; Flesh=White"
+    },
+    {
+      "crop": "Potatoes (Seed)",
+      "subCategory": "White / Chipping",
+      "variety": "Warba",
+      "page": "CFIA Certified",
+      "sourceNote": "CFIA / SK Seed Potato Registry",
+      "summary": "Maturity=Early; Scab=S; Lodging=G; Use=Fresh Table; Skin=White; Flesh=White"
     },
     {
       "crop": "Corn (Grain & Silage)",
-      "subCategory": "2050 CHU",
+      "subCategory": "Grain & Silage (1950 CHU)",
+      "variety": "P6910AM",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=1950 CHU (69 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (1950 CHU)",
+      "variety": "P69155PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=1950 CHU (69 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2000 CHU)",
+      "variety": "P71231PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2000 CHU (71 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2050 CHU)",
       "variety": "P7202AM",
       "page": "Pioneer",
-      "sourceNote": "Ultra-Early SK Corn Benchmark",
-      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; CHU=2050; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2050 CHU)"
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2050 CHU (72 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
     },
     {
       "crop": "Corn (Grain & Silage)",
-      "subCategory": "2150 CHU",
-      "variety": "P7527AM",
+      "subCategory": "Grain & Silage (2050 CHU)",
+      "variety": "P72068AM",
       "page": "Pioneer",
-      "sourceNote": "Ultra-Early SK Corn Benchmark",
-      "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; CHU=2150; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Mid (2150 CHU)"
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2050 CHU (72 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
     },
     {
       "crop": "Corn (Grain & Silage)",
-      "subCategory": "2100 CHU",
+      "subCategory": "Grain & Silage (2050 CHU)",
+      "variety": "P7211AM",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2050 CHU (72 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2075 CHU)",
+      "variety": "P7389AM",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2075 CHU (73 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2100 CHU)",
+      "variety": "P7455R",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2100 CHU (74 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2125 CHU)",
+      "variety": "P74691PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2125 CHU (74 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2150 CHU)",
+      "variety": "P7527AMXT",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2150 CHU (75 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2150 CHU)",
+      "variety": "P75303PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2150 CHU (75 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Silage / Grazing (2150 CHU)",
+      "variety": "P7574AM",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2150 CHU (75 CRM); Herbicide Tol=RR; Use=Silage / Grazing; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2250 CHU)",
+      "variety": "P78052PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2250 CHU (78 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2250 CHU)",
+      "variety": "P78150PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2250 CHU (78 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2250 CHU)",
+      "variety": "P7822AM",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2250 CHU (78 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Silage / Grazing (2275 CHU)",
+      "variety": "P7958AM",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2275 CHU (79 CRM); Herbicide Tol=RR; Use=Silage / Grain; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2300 CHU)",
+      "variety": "P80463PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2300 CHU (80 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2400 CHU)",
+      "variety": "P82288PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2400 CHU (82 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2400 CHU)",
+      "variety": "P8294AM",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2400 CHU (82 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Silage / Grazing (2450 CHU)",
+      "variety": "P8407AM",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2450 CHU (84 CRM); Herbicide Tol=RR; Use=Silage / Grain; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2500 CHU)",
+      "variety": "P85199PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2500 CHU (85 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2575 CHU)",
+      "variety": "P87040PCE",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2575 CHU (87 CRM); Herbicide Tol=Enlist; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2600 CHU)",
+      "variety": "P8859AM",
+      "page": "Pioneer",
+      "sourceNote": "Pioneer 2027 W. Canada Guide",
+      "summary": "Maturity=2600 CHU (88 CRM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (1975 CHU)",
+      "variety": "DKC069-10RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=1975 CHU (69 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2050 CHU)",
+      "variety": "DKC20-23RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2050 CHU (70 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Silage / Grazing (2075 CHU)",
+      "variety": "DKC21-36RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2075 CHU (71 RM); Herbicide Tol=RR; Use=Silage & Grain; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2100 CHU)",
       "variety": "DKC24-06RIB",
       "page": "DEKALB",
-      "sourceNote": "Ultra-Early SK Corn Benchmark",
-      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; CHU=2100; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2100 CHU)"
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2100 CHU (74 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
     },
     {
       "crop": "Corn (Grain & Silage)",
-      "subCategory": "2175 CHU",
+      "subCategory": "Grain & Silage (2125 CHU)",
+      "variety": "DKC074-82RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2125 CHU (74 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2150 CHU)",
       "variety": "DKC26-40RIB",
       "page": "DEKALB",
-      "sourceNote": "Ultra-Early SK Corn Benchmark",
-      "summary": "Yield Area 1&2 (%)=108; Yield Area 3&4 (%)=108; CHU=2175; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Mid (2175 CHU)"
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2150 CHU (76 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
     },
     {
       "crop": "Corn (Grain & Silage)",
-      "subCategory": "2050 CHU",
+      "subCategory": "Grain & Silage (2225 CHU)",
+      "variety": "DKC28-25RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2225 CHU (78 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2275 CHU)",
+      "variety": "DKC29-89RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2275 CHU (79 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Silage / Grain (2350 CHU)",
+      "variety": "DKC31-85RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2350 CHU (81 RM); Herbicide Tol=RR; Use=Silage & Grain; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2375 CHU)",
+      "variety": "DKC32-49RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2375 CHU (82 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Silage / Grain (2425 CHU)",
+      "variety": "DKC33-37RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2425 CHU (83 RM); Herbicide Tol=RR; Use=Silage & Grain; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2500 CHU)",
+      "variety": "DKC35-29RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2500 CHU (85 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Silage / Grain (2550 CHU)",
+      "variety": "DKC36-48RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2550 CHU (86 RM); Herbicide Tol=RR; Use=Silage & Grain; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2350 CHU)",
+      "variety": "DKC081-18RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2350 CHU (81 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2550 CHU)",
+      "variety": "DKC087-08RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2550 CHU (87 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Silage / Grain (2600 CHU)",
+      "variety": "DKC088-04RIB",
+      "page": "DEKALB",
+      "sourceNote": "DEKALB 2026 W. Canada Guide",
+      "summary": "Maturity=2600 CHU (88 RM); Herbicide Tol=RR; Use=Silage & Grain; Lodging=VG"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2025 CHU)",
       "variety": "A3993G2 RIB",
-      "page": "Brevant",
-      "sourceNote": "Ultra-Early SK Corn Benchmark",
-      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; CHU=2050; Use=Silage/Grazing; Herbicide Tol=RR; Maturity=Early (2050 CHU)"
+      "page": "PRIDE Seeds",
+      "sourceNote": "PRIDE W. Canada Guide",
+      "summary": "Maturity=2025 CHU (70 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
     },
     {
       "crop": "Corn (Grain & Silage)",
-      "subCategory": "2050 CHU",
+      "subCategory": "Grain & Silage (2075 CHU)",
+      "variety": "A4199G2 RIB",
+      "page": "PRIDE Seeds",
+      "sourceNote": "PRIDE W. Canada Guide",
+      "summary": "Maturity=2075 CHU (72 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
+    },
+    {
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2050 CHU)",
       "variety": "MZ 1200DBR",
       "page": "Maizex",
-      "sourceNote": "Ultra-Early SK Corn Benchmark",
-      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; CHU=2050; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2050 CHU)"
+      "sourceNote": "Maizex W. Canada Guide",
+      "summary": "Maturity=2050 CHU (71 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
     },
     {
       "crop": "Corn (Grain & Silage)",
-      "subCategory": "2075 CHU",
-      "variety": "TH6172 VT2P",
-      "page": "Thunder",
-      "sourceNote": "Ultra-Early SK Corn Benchmark",
-      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; CHU=2075; Use=Grain/Silage; Herbicide Tol=RR; Maturity=Early (2075 CHU)"
+      "subCategory": "Grain & Silage (2125 CHU)",
+      "variety": "MZ 1340DBR",
+      "page": "Maizex",
+      "sourceNote": "Maizex W. Canada Guide",
+      "summary": "Maturity=2125 CHU (74 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=VG"
     },
     {
-      "crop": "Sunflowers",
-      "subCategory": "Oilseed",
-      "variety": "P63HE60",
-      "page": "Pioneer",
-      "sourceNote": "SK/MB Sunflower Benchmark",
-      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Herbicide Tol=ExpressSun; Use=Oilseed; Maturity=Mid (100 d)"
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2075 CHU)",
+      "variety": "TH4072 VT2P",
+      "page": "Thunder Seed",
+      "sourceNote": "Thunder W. Canada Guide",
+      "summary": "Maturity=2075 CHU (72 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
     },
     {
-      "crop": "Sunflowers",
-      "subCategory": "Oilseed",
-      "variety": "N4H161 CL",
-      "page": "Syngenta",
-      "sourceNote": "SK/MB Sunflower Benchmark",
-      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Herbicide Tol=CL; Use=Oilseed; Maturity=Early-Mid (98 d)"
-    },
-    {
-      "crop": "Sunflowers",
-      "subCategory": "Oilseed",
-      "variety": "Falcon",
-      "page": "Nuseed",
-      "sourceNote": "SK/MB Sunflower Benchmark",
-      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Oilseed; Maturity=Early (95 d)"
-    },
-    {
-      "crop": "Sunflowers",
-      "subCategory": "Oilseed",
-      "variety": "Camaro II",
-      "page": "Nuseed",
-      "sourceNote": "SK/MB Sunflower Benchmark",
-      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Herbicide Tol=CL; Use=Oilseed; Maturity=Mid (101 d)"
-    },
-    {
-      "crop": "Sunflowers",
-      "subCategory": "Oilseed",
-      "variety": "Cobalt II",
-      "page": "Nuseed",
-      "sourceNote": "SK/MB Sunflower Benchmark",
-      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Herbicide Tol=CL; Use=Oilseed; Maturity=Early-Mid (97 d)"
-    },
-    {
-      "crop": "Sunflowers",
-      "subCategory": "Confection",
-      "variety": "6946 DMR",
-      "page": "Red River",
-      "sourceNote": "SK/MB Sunflower Benchmark",
-      "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Use=Confection; Maturity=Mid (102 d)"
+      "crop": "Corn (Grain & Silage)",
+      "subCategory": "Grain & Silage (2125 CHU)",
+      "variety": "TH6174 VT2P",
+      "page": "Thunder Seed",
+      "sourceNote": "Thunder W. Canada Guide",
+      "summary": "Maturity=2125 CHU (74 RM); Herbicide Tol=RR; Use=Grain & Silage; Lodging=G"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Alfalfa",
-      "variety": "AC Grazeland Br",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Bloat-Reduced Alfalfa; Maturity=Perennial"
-    },
-    {
-      "crop": "Perennial Forages & Pasture",
-      "subCategory": "Alfalfa",
+      "subCategory": "Alfalfa (Hay & Pasture)",
       "variety": "Algonquin",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Use=Winter-Hardy Alfalfa; Maturity=Perennial"
+      "page": "Public / AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Hay / Pasture; Maturity=Mid; Lodging=G"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Alfalfa",
+      "subCategory": "Alfalfa (Hay & Pasture)",
       "variety": "Beaver",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=99; Yield Area 3&4 (%)=99; Use=Winter-Hardy Alfalfa; Maturity=Perennial"
+      "page": "Public / AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Hay / Pasture; Maturity=Mid; Lodging=G"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Alfalfa",
-      "variety": "Halo 2",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Saline-Tolerant Alfalfa; Maturity=Perennial"
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "AC Grazeland Br",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Low-Bloat Pasture; Maturity=Mid; Lodging=G"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Alfalfa",
+      "subCategory": "Alfalfa (Hay & Pasture)",
       "variety": "Rangelander",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=97; Yield Area 3&4 (%)=97; Use=Creeping Pasture Alfalfa; Maturity=Perennial"
+      "page": "Public / AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Dryland Pasture; Maturity=Mid; Lodging=G"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Meadow Brome",
-      "variety": "Fleet",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Grazing Meadow Bromegrass; Maturity=Perennial"
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "Spredor 4",
+      "page": "Pickseed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Creeping-Rooted Pasture; Maturity=Mid; Lodging=G"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Meadow Brome",
-      "variety": "AC Armada",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Grazing Meadow Bromegrass; Maturity=Perennial"
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "Spredor 5",
+      "page": "Pickseed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Creeping-Rooted Pasture; Maturity=Mid; Lodging=VG"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Smooth Brome",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "Halo",
+      "page": "BrettYoung",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Salinity-Tolerant Hay; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "Halo 2",
+      "page": "BrettYoung",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Salinity-Tolerant Hay; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "AAC Trueman",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Wet-Soil Pasture / Hay; Maturity=Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "2010",
+      "page": "Pickseed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=High-Yield Hay; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "4020MF",
+      "page": "Pickseed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Multi-Foliolate Hay; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "4030",
+      "page": "Pickseed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Winterhardy Hay; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "PV Ultima",
+      "page": "Proven Seed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Hay / Dairy Forage; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "Dalton",
+      "page": "Proven Seed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Hay / High Winterhardiness; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "Rugged",
+      "page": "BrettYoung",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Traffic-Tolerant Pasture; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "Equinox",
+      "page": "BrettYoung",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=High-Yield Hay; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Alfalfa (Hay & Pasture)",
+      "variety": "Yellowhead",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Yellow-Flowered Dryland Pasture; Maturity=Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bromegrass",
       "variety": "Carlton",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Use=Hay/Pasture Smooth Bromegrass; Maturity=Perennial"
+      "page": "Public / U of S",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Smooth Brome Hay / Pasture; Maturity=Mid; Lodging=G"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Crested Wheatgrass",
+      "subCategory": "Bromegrass",
+      "variety": "Signal",
+      "page": "Public / U of S",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Smooth Brome Hay / Pasture; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bromegrass",
+      "variety": "Fleet",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Meadow Brome Regrowth Pasture; Maturity=Early-Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bromegrass",
+      "variety": "Paddock",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Meadow Brome Pasture; Maturity=Early-Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bromegrass",
+      "variety": "AC Armada",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Meadow Brome Grazing; Maturity=Early-Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bromegrass",
+      "variety": "AC Knowles",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Hybrid Brome Hay / Pasture; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bromegrass",
+      "variety": "AC Success",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Hybrid Brome Hay / Pasture; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bromegrass",
+      "variety": "AC Admiral",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Meadow Brome Pasture; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wheatgrass",
       "variety": "Kirk",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Dryland/Brown Pasture Grass; Maturity=Perennial"
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Crested Wheatgrass Spring Pasture; Maturity=Early; Lodging=G"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Sainfoin",
-      "variety": "AC Mountainview",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Non-Bloating Legume; Maturity=Perennial"
+      "subCategory": "Wheatgrass",
+      "variety": "Fairway",
+      "page": "Public / U of S",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Crested Wheatgrass Dryland; Maturity=Early; Lodging=G"
     },
     {
       "crop": "Perennial Forages & Pasture",
-      "subCategory": "Cicer Milkvetch",
+      "subCategory": "Wheatgrass",
+      "variety": "AC Goliath",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Crested Wheatgrass High Yield; Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wheatgrass",
+      "variety": "Newkirk",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Crested Wheatgrass Hay / Pasture; Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wheatgrass",
+      "variety": "Chief",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Intermediate Wheatgrass Hay; Maturity=Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wheatgrass",
+      "variety": "Clarke",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Intermediate Wheatgrass Hay / Pasture; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wheatgrass",
+      "variety": "Greenleaf",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Pubescent Wheatgrass Dryland; Maturity=Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wheatgrass",
+      "variety": "AC Saltlander",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Salinity-Tolerant Green Wheatgrass; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wheatgrass",
+      "variety": "Revenue",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Slender Wheatgrass Reclamation / Saline; Maturity=Early-Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wildrye / Timothy / Fescue",
+      "variety": "Swift",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Russian Wildrye Fall/Winter Pasture; Maturity=Early; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wildrye / Timothy / Fescue",
+      "variety": "Tetracan",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Russian Wildrye High Yield; Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wildrye / Timothy / Fescue",
+      "variety": "Tom",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Russian Wildrye Late-Season Grazing; Maturity=Early; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wildrye / Timothy / Fescue",
+      "variety": "Arthur",
+      "page": "Pickseed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Tall Fescue Hay / Grazing; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wildrye / Timothy / Fescue",
+      "variety": "Climax",
+      "page": "Public / AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Timothy Hay / Horse Forage; Maturity=Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wildrye / Timothy / Fescue",
+      "variety": "Champ",
+      "page": "Pickseed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Timothy Early Regrowth; Maturity=Early-Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wildrye / Timothy / Fescue",
+      "variety": "Courtney",
+      "page": "Pickseed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Tall Fescue Stockpile Grazing; Maturity=Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Wildrye / Timothy / Fescue",
+      "variety": "Killarney",
+      "page": "Pickseed",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Orchardgrass Hay / Pasture; Maturity=Early-Mid; Lodging=VG"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bloat-Free Legumes & Clovers",
+      "variety": "AAC Mountainview",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Sainfoin Bloat-Free Pasture; Maturity=Early-Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bloat-Free Legumes & Clovers",
+      "variety": "AC Glenview",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Sainfoin Bloat-Free Hay / Pasture; Maturity=Early-Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bloat-Free Legumes & Clovers",
+      "variety": "Melrose",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Sainfoin Dryland Pasture; Maturity=Early-Mid; Lodging=G"
+    },
+    {
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bloat-Free Legumes & Clovers",
       "variety": "Oxley II",
-      "page": "SK Forage",
-      "sourceNote": "SK Forage Council Benchmark",
-      "summary": "Yield Area 1&2 (%)=101; Yield Area 3&4 (%)=101; Use=Non-Bloating Legume; Maturity=Perennial"
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Cicer Milkvetch Non-Bloat Grazing; Maturity=Mid; Lodging=G"
     },
     {
-      "crop": "Industrial Hemp",
-      "subCategory": "Grain",
-      "variety": "Finola",
-      "page": "Health Canada",
-      "sourceNote": "Health Canada Approved SK Cultivar",
-      "summary": "Yield Area 1&2 (%)=100; Yield Area 3&4 (%)=100; Use=Grain; Maturity=Early (100 d)"
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bloat-Free Legumes & Clovers",
+      "variety": "Veldt",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Cicer Milkvetch Pasture; Maturity=Mid; Lodging=G"
     },
     {
-      "crop": "Industrial Hemp",
-      "subCategory": "Grain",
-      "variety": "Katani",
-      "page": "Health Canada",
-      "sourceNote": "Health Canada Approved SK Cultivar",
-      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Grain (Short Stature); Maturity=Early-Mid (105 d)"
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bloat-Free Legumes & Clovers",
+      "variety": "Norgold",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Low-Coumarin Yellow Sweet Clover; Maturity=Mid; Lodging=G"
     },
     {
-      "crop": "Industrial Hemp",
-      "subCategory": "Dual-Purpose",
-      "variety": "CRS-1",
-      "page": "Health Canada",
-      "sourceNote": "Health Canada Approved SK Cultivar",
-      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Grain/Fibre; Maturity=Mid (110 d)"
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bloat-Free Legumes & Clovers",
+      "variety": "Polara",
+      "page": "AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=White Sweet Clover; Maturity=Mid-Late; Lodging=G"
     },
     {
-      "crop": "Industrial Hemp",
-      "subCategory": "Grain",
-      "variety": "CFX-2",
-      "page": "Health Canada",
-      "sourceNote": "Health Canada Approved SK Cultivar",
-      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Grain; Maturity=Early (102 d)"
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bloat-Free Legumes & Clovers",
+      "variety": "Leo",
+      "page": "Public / AAFC",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Birdsfoot Trefoil Non-Bloat Pasture; Maturity=Mid; Lodging=G"
     },
     {
-      "crop": "Industrial Hemp",
-      "subCategory": "Grain",
-      "variety": "X-59 (Hemp Nut)",
-      "page": "Health Canada",
-      "sourceNote": "Health Canada Approved SK Cultivar",
-      "summary": "Yield Area 1&2 (%)=107; Yield Area 3&4 (%)=107; Use=Grain; Maturity=Mid (108 d)"
-    },
-    {
-      "crop": "Industrial Hemp",
-      "subCategory": "Grain",
-      "variety": "Grandí",
-      "page": "Health Canada",
-      "sourceNote": "Health Canada Approved SK Cultivar",
-      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Grain (High Oil); Maturity=Mid (106 d)"
+      "crop": "Perennial Forages & Pasture",
+      "subCategory": "Bloat-Free Legumes & Clovers",
+      "variety": "Altaswede",
+      "page": "Public / U of A",
+      "sourceNote": "SK Forage Council / AAFC",
+      "summary": "Use=Red Clover Cover Crop / Soil Health; Maturity=Mid; Lodging=G"
     },
     {
       "crop": "Dry Beans & Specialty",
-      "subCategory": "Black Bean",
-      "variety": "CDC Blackstrap",
-      "page": "CDC / SK",
-      "sourceNote": "SK Pulse / CDC Specialty Benchmark",
-      "summary": "Yield Area 1&2 (%)=104; Yield Area 3&4 (%)=104; Use=Black Bean; Maturity=Early (95 d)"
+      "subCategory": "Pinto Bean",
+      "variety": "CDC WM-2",
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Slow-Darkening Pinto"
     },
     {
       "crop": "Dry Beans & Specialty",
       "subCategory": "Pinto Bean",
       "variety": "CDC WM-3",
-      "page": "CDC / SK",
-      "sourceNote": "SK Pulse / CDC Specialty Benchmark",
-      "summary": "Yield Area 1&2 (%)=105; Yield Area 3&4 (%)=105; Use=Pinto Bean; Maturity=Mid (99 d)"
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Slow-Darkening Pinto"
     },
     {
       "crop": "Dry Beans & Specialty",
-      "subCategory": "Yellow Bean",
+      "subCategory": "Pinto Bean",
+      "variety": "AAC Burdett",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=VG; Use=Pinto Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Pinto Bean",
+      "variety": "Windbreaker",
+      "page": "Viterra / Public",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Pinto Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Pinto Bean",
+      "variety": "Vibrance",
+      "page": "NDSU",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Slow-Darkening Pinto"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Pinto Bean",
+      "variety": "ND Palomino",
+      "page": "NDSU / CANTERRA",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid-Late; Lodging=G; Use=Slow-Darkening Pinto"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Pinto Bean",
+      "variety": "Medicine Hat",
+      "page": "Seminis / Bayer",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=G; Use=Pinto Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Pinto Bean",
+      "variety": "Island",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=G; Use=Pinto Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Pinto Bean",
+      "variety": "Maverick",
+      "page": "NDSU",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=G; Use=Pinto Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Pinto Bean",
+      "variety": "Othello",
+      "page": "Public",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early; Lodging=G; Use=Pinto Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Black Bean",
+      "variety": "CDC Blackstrap",
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=VG; Use=Black Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Black Bean",
+      "variety": "CDC SuperJet",
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Black Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Black Bean",
+      "variety": "CDC Jet",
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=G; Use=Black Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Black Bean",
+      "variety": "Blackbeard",
+      "page": "MSU / Public",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Black Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Black Bean",
+      "variety": "Eclipse",
+      "page": "NDSU",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Black Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Black Bean",
+      "variety": "Zorro",
+      "page": "MSU",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Black Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Black Bean",
+      "variety": "AAC Black Diamond",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=VG; Use=Black Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Navy / White Pea Bean",
+      "variety": "T9905",
+      "page": "Thompsons",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Navy Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Navy / White Pea Bean",
+      "variety": "Envoy",
+      "page": "Public",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=G; Use=Navy Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Navy / White Pea Bean",
+      "variety": "Portage",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early; Lodging=G; Use=Navy Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Navy / White Pea Bean",
+      "variety": "Lightning",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Navy Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Navy / White Pea Bean",
+      "variety": "AAC Argosy",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Navy Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Navy / White Pea Bean",
+      "variety": "Bolt",
+      "page": "U of Guelph",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Navy Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Great Northern / Red / Specialty",
+      "variety": "AAC Whitehorse",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=G; Use=Great Northern Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Great Northern / Red / Specialty",
+      "variety": "CDC Polar Bear",
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=VG; Use=Great Northern Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Great Northern / Red / Specialty",
+      "variety": "AC Redbond",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=G; Use=Small Red Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Great Northern / Red / Specialty",
+      "variety": "Pink Panther",
+      "page": "Public",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=G; Use=Light Red Kidney Bean"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Great Northern / Red / Specialty",
       "variety": "CDC Sol",
-      "page": "CDC / SK",
-      "sourceNote": "SK Pulse / CDC Specialty Benchmark",
-      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Yellow Bean; Maturity=Mid (100 d)"
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Yellow Bean"
     },
     {
       "crop": "Dry Beans & Specialty",
-      "subCategory": "Camelina",
-      "variety": "Midas",
-      "page": "SK Specialty",
-      "sourceNote": "SK Dryland Oilseed Benchmark",
-      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Dryland Oilseed; Maturity=Early (90 d)"
+      "subCategory": "Great Northern / Red / Specialty",
+      "variety": "AAC Y015",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=VG; Use=Yellow Bean"
     },
     {
       "crop": "Dry Beans & Specialty",
-      "subCategory": "Camelina",
-      "variety": "CDC Cypress",
-      "page": "CDC / SK",
-      "sourceNote": "SK Dryland Oilseed Benchmark",
-      "summary": "Yield Area 1&2 (%)=106; Yield Area 3&4 (%)=106; Use=Dryland Oilseed; Maturity=Early (91 d)"
+      "subCategory": "Buckwheat / Spice / Specialty",
+      "variety": "Mancan",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=G; Use=Buckwheat"
     },
     {
       "crop": "Dry Beans & Specialty",
-      "subCategory": "Buckwheat",
+      "subCategory": "Buckwheat / Spice / Specialty",
       "variety": "Koto",
-      "page": "SK Specialty",
-      "sourceNote": "SK Specialty Crop Benchmark",
-      "summary": "Yield Area 1&2 (%)=103; Yield Area 3&4 (%)=103; Use=Short Season; Maturity=Early (80 d)"
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=G; Use=Buckwheat"
     },
     {
       "crop": "Dry Beans & Specialty",
-      "subCategory": "Coriander",
-      "variety": "CDC Major",
-      "page": "CDC / SK",
-      "sourceNote": "SK Spice Crop Benchmark",
-      "summary": "Yield Area 1&2 (%)=102; Yield Area 3&4 (%)=102; Use=Spice; Maturity=Mid (96 d)"
+      "subCategory": "Buckwheat / Spice / Specialty",
+      "variety": "Koma",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=G; Use=Buckwheat"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Buckwheat / Spice / Specialty",
+      "variety": "Midas",
+      "page": "AAFC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early; Lodging=VG; Use=Camelina (Oilseed)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Buckwheat / Spice / Specialty",
+      "variety": "Cypress",
+      "page": "Smart Earth",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early; Lodging=VG; Use=Camelina (Oilseed)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Buckwheat / Spice / Specialty",
+      "variety": "CDC Melfort",
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=G; Use=Caraway (Spice)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Buckwheat / Spice / Specialty",
+      "variety": "Cruiser",
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Early-Mid; Lodging=G; Use=Coriander (Spice)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Buckwheat / Spice / Specialty",
+      "variety": "NQ94PT",
+      "page": "Northern Quinoa",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=VG; Use=Quinoa (Food Grain)"
+    },
+    {
+      "crop": "Dry Beans & Specialty",
+      "subCategory": "Buckwheat / Spice / Specialty",
+      "variety": "CDC Quatro",
+      "page": "U of S CDC",
+      "sourceNote": "AAFC / U of S CDC / Seed Manitoba",
+      "summary": "Maturity=Mid; Lodging=G; Use=Fenugreek (Spice / Forage)"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Finola",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early (95–105 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Finola2",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early (95–105 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Katani",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early (100–110 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Picolo",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early (100–110 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain / Dual",
+      "variety": "Grandi",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (105–115 d); Use=Grain / Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain / Dual",
+      "variety": "X-59 (Hemp Nut)",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (105–115 d); Use=Grain / Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain / Dual",
+      "variety": "CRS-1",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (105–115 d); Use=Grain / Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "CFX-1",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early (100–110 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "CFX-2",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early (100–110 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain / Dual",
+      "variety": "Joey",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (105–115 d); Use=Grain / Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Dual (Grain & Fibre)",
+      "variety": "Canda",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (110–120 d); Use=Dual (Grain & Fibre); Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Dual (Grain & Fibre)",
+      "variety": "Anka",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid-Late (115–125 d); Use=Dual (Grain & Fibre); Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain / Dual",
+      "variety": "Altair",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (105–115 d); Use=Grain / Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Fibre / Dual",
+      "variety": "Silesia",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid-Late (115–125 d); Use=Fibre / Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Vega",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early-Mid (100–110 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Henola",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early (95–105 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Fibre / Dual",
+      "variety": "Petera",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid-Late (115–125 d); Use=Fibre / Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Dual (Grain & Fibre)",
+      "variety": "Delores",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (110–120 d); Use=Dual (Grain & Fibre); Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Dual",
+      "variety": "Judy",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (105–115 d); Use=Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Fibre / Dual",
+      "variety": "Jutta",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid-Late (115–125 d); Use=Fibre / Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Dual",
+      "variety": "Georgina",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (105–115 d); Use=Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "Gigi",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early-Mid (100–110 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain",
+      "variety": "GranMa",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Early-Mid (100–110 d); Use=Grain; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Grain / Dual",
+      "variety": "Pembina",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (105–115 d); Use=Grain / Dual; Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Dual (Grain & Fibre)",
+      "variety": "Fedora 17",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (110–120 d); Use=Dual (Grain & Fibre); Lodging=G"
+    },
+    {
+      "crop": "Industrial Hemp",
+      "subCategory": "Dual",
+      "variety": "Estica",
+      "page": "Health Canada LOAC",
+      "sourceNote": "Health Canada 2026 LOAC",
+      "summary": "Maturity=Mid (110–120 d); Use=Dual; Lodging=G"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "N4H302 E",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early-Mid; Herbicide Tol=ExpressSun; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "N4H422 CL",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=CL; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "N4H470 CL Plus",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=CL; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (NuSun)",
+      "variety": "N4HM354",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=Conventional; Use=NuSun Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "Cobalt II",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early; Herbicide Tol=CL; Use=High-Oleic Oilseed; Lodging=G"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "Camaro II",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=CL; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "Falcon",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early; Herbicide Tol=ExpressSun; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "Hornet",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=CL; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "P63HE60",
+      "page": "Pioneer",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early; Herbicide Tol=ExpressSun; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (NuSun)",
+      "variety": "P63ME80",
+      "page": "Pioneer",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early-Mid; Herbicide Tol=ExpressSun; Use=NuSun Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "P63HE501",
+      "page": "Pioneer",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early; Herbicide Tol=ExpressSun; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "P64HE188",
+      "page": "Pioneer",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=ExpressSun; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (NuSun)",
+      "variety": "P63ME70",
+      "page": "Pioneer",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early-Mid; Herbicide Tol=ExpressSun; Use=NuSun Oilseed; Lodging=G"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "CP455E",
+      "page": "CROPLAN",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early-Mid; Herbicide Tol=ExpressSun; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "CP432E",
+      "page": "CROPLAN",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early; Herbicide Tol=ExpressSun; Use=High-Oleic Oilseed; Lodging=G"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "CP7919 CL",
+      "page": "CROPLAN",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=CL; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Oilseed (High-Oleic)",
+      "variety": "Talon",
+      "page": "Syngenta",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early-Mid; Herbicide Tol=ExpressSun; Use=High-Oleic Oilseed; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Confection",
+      "variety": "6946 DMR",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=Conventional; Use=Confection / Birdseed; Lodging=G"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Confection",
+      "variety": "Jaguar XL",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=CL; Use=Confection; Lodging=VG"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Confection",
+      "variety": "Panther DMR",
+      "page": "Nuseed",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=Conventional; Use=Confection; Lodging=G"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Confection",
+      "variety": "LD 5009",
+      "page": "Legumex / Public",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Early-Mid; Herbicide Tol=Conventional; Use=Confection; Lodging=G"
+    },
+    {
+      "crop": "Sunflowers",
+      "subCategory": "Confection",
+      "variety": "RH 1121",
+      "page": "Red River",
+      "sourceNote": "Prairie Commercial Hybrid Guide",
+      "summary": "Maturity=Mid; Herbicide Tol=Conventional; Use=Confection; Lodging=G"
     }
   ]
 }
