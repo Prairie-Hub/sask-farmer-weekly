@@ -457,8 +457,6 @@ function initMobileTabBar() {
     { id: "websites", label: "Official Links", icon: "\uD83D\uDD17" },
     { id: "farm-profiles", label: "Farm Portfolios", icon: "\uD83D\uDCC2" },
     { id: "subscribe", label: "Account & Alerts", icon: "\uD83D\uDD14" },
-    { id: "plans", label: "Plans", icon: "\u2B50" },
-    { id: "admin", label: "Admin", icon: "\u2699\uFE0F" },
   ];
 
   const PRIMARY_TABS = [
@@ -612,7 +610,7 @@ function initSeasonalPhaseStrip() {
       actions: [
         { label: "Break-Even Calc", href: "#economics" },
         { label: "APP Cash Advance", href: "#grants" },
-        { label: "Seed Varieties", href: "#crop-intelligence" },
+        { label: "Seed Varieties", href: "#inputs" },
         { label: "SCIC Coverage", href: "#grants" },
       ],
     },
@@ -621,7 +619,7 @@ function initSeasonalPhaseStrip() {
       label: "Seeding",
       months: [3, 4],
       actions: [
-        { label: "Seeding Rate Calc", href: "#economics" },
+        { label: "Seeding Rate Calc", href: "#crop-intelligence" },
         { label: "Herbicide Carryover", href: "#crop-intelligence" },
         { label: "Soil-Test Scan", href: "#inputs" },
         { label: "Weather Ops", href: "#weather" },
@@ -632,7 +630,7 @@ function initSeasonalPhaseStrip() {
       label: "Spraying",
       months: [5, 6],
       actions: [
-        { label: "Spray Window & WALES", href: "#weather" },
+        { label: "Spray Window", href: "#crop-intelligence" },
         { label: "Pest Scouting", href: "#crop-intelligence" },
         { label: "4-Hr Radar", href: "#weather" },
         { label: "Crop Protection", href: "#inputs" },
@@ -643,7 +641,7 @@ function initSeasonalPhaseStrip() {
       label: "Harvest",
       months: [7, 8],
       actions: [
-        { label: "Moisture Shrink & Bins", href: "#markets" },
+        { label: "Moisture Shrink & Bins", href: "#crop-intelligence" },
         { label: "Elevator Netback", href: "#markets" },
         { label: "Grade / Drying Calc", href: "#markets" },
         { label: "Grain Ticket Scan", href: "#ask-ai" },
@@ -708,7 +706,7 @@ function initSeasonalPhaseStrip() {
     container.appendChild(actionsWrap);
   }
 
-  ["summary", "checklist"].forEach((sectionId) => {
+  ["summary"].forEach((sectionId) => {
     const sec = document.getElementById(sectionId);
     if (!sec) return;
     const stripId = `bt-seasonal-strip-${sectionId}`;

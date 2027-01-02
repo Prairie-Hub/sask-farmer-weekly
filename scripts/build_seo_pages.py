@@ -2084,7 +2084,7 @@ def build_all(site_dir: Path | None = None) -> list[str]:
       </section>
       <section class="card">
         <h2>4. Retention, Access, Erasure &amp; Breach Notification</h2>
-        <p style="margin:0;color:var(--muted);">Signed-in users can export their account/farm data as JSON or permanently delete all cloud records directly from Account &amp; Farm Portfolios (<code>DELETE</code> removes KV records including <code>farms:</code>, <code>scenarios:</code>, <code>conv:</code>, <code>farm_archive:</code>, <code>sub:</code>, <code>plan:</code>, and <code>docs_meta:</code>). Authenticated <code>/api/*</code> responses are never cached by the Service Worker, and signing out wipes local cached queues. In the event of a breach creating a real risk of significant harm (RROSH), we will notify affected individuals and the Office of the Privacy Commissioner of Canada (OPC) as required by PIPEDA Div. 1.1.</p>
+        <p style="margin:0;color:var(--muted);">Signed-in users can export their account/farm data as JSON or permanently delete all cloud records directly from Account &amp; Farm Portfolios (<code>DELETE</code> removes KV records including <code>farms:</code>, <code>scenarios:</code>, <code>conv:</code>, <code>farm_archive:</code>, <code>sub:</code>, <code>plan:</code>, and <code>docs_meta:</code>). Ephemeral rate-limit counters expire automatically after 48 hours; aggregate daily analytics contain no personal identifiers. Authenticated <code>/api/*</code> responses are never cached by the Service Worker, and signing out wipes local cached queues. In the event of a breach creating a real risk of significant harm (RROSH), we will notify affected individuals and the Office of the Privacy Commissioner of Canada (OPC) as required by PIPEDA Div. 1.1. You may also contact the <a href="https://www.priv.gc.ca/en/" target="_blank" rel="noopener noreferrer">Office of the Privacy Commissioner of Canada</a> with unresolved privacy concerns.</p>
       </section>
       <section class="card">
         <h2>5. CASL Email &amp; Alert Controls</h2>
@@ -2096,7 +2096,7 @@ def build_all(site_dir: Path | None = None) -> list[str]:
             "Refund & Cancellation Policy | Baler Twine",
             "Refund, cancellation, and GST/PST billing policy for Baler Twine (balertwine.ca).",
             "Saskatchewan Consumer Protection",
-            "Refund, Cancellation &amp; Billing Policy",
+            "Refund, Cancellation & Billing Policy",
             "Baler Twine is currently <strong>free and open access</strong> with live paid billing disabled (<code>LIVE_PAYMENTS_ENABLED=false</code>). This policy applies when optional paid tiers are activated.",
             """      <section class="card">
         <h2>1. Current Status — Free Open Access</h2>
@@ -2116,7 +2116,7 @@ def build_all(site_dir: Path | None = None) -> list[str]:
             "Copyright, Open Data & Notice-and-Notice Policy | Baler Twine",
             "Copyright ownership, Notice-and-Notice takedown contact, OGL-Canada & StatCan Open Licence attribution, and nominative trademark notice.",
             "Canadian Copyright Act &middot; Open Data",
-            "Copyright, Open Data &amp; Notice-and-Notice Policy",
+            "Copyright, Open Data & Notice-and-Notice Policy",
             "Intellectual property, third-party open-data licensing, nominative trademark notice, and copyright takedown contact for Baler Twine (balertwine.ca).",
             """      <section class="card">
         <h2>1. Proprietary Rights &amp; Site License</h2>
@@ -2144,7 +2144,7 @@ def build_all(site_dir: Path | None = None) -> list[str]:
         l_url = f"{SITE_URL}/{slug}/"
         l_body = f"""      <nav class="breadcrumb"><a href="/">Baler Twine</a> / {_esc(l_h1)}</nav>
       <span class="eyebrow">{l_eyebrow}</span>
-      <h1>{l_h1} &mdash; Baler Twine</h1>
+      <h1>{_esc(l_h1)} &mdash; Baler Twine</h1>
       <p class="lead">{l_lead}</p>
 {l_sections}
       <p style="font-size:.8rem;color:var(--muted);margin-top:8px;">Last updated: {_esc(metrics["lastmod"])} &middot; Independent technical compliance pages (not formal legal advice).</p>"""

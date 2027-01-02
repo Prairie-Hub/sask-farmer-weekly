@@ -1942,7 +1942,7 @@ function shouldUseLiveWeb(message, hasAttachments = false) {
   const m = cleanText(message, 400);
   if (!m || SIMPLE_GREETING_RE.test(m)) return false;
   // Never run unfiltered live web grounding on pesticide/chemical/tank-mix queries (PMRA compliance)
-  if (PESTICIDE_CHEM_QUERY_RE.test(m)) return false;
+  if (PESTICIDE_CHEM_QUERY_RE.test(m) || CHEMICAL_RATE_RE.test(m)) return false;
   // Pure farm portfolio update/read commands don't need paid Google Search
   if (/^(add|update|set|remove|delete|show|what\s+is)\s+(my\s+)?(plot|field|farm|portfolio|cattle|herd|off[\s-]?farm)/i.test(m) && !LIVE_WEB_TRIGGER_RE.test(m)) {
     return false;
@@ -3743,7 +3743,7 @@ export async function onRequestPost(context) {
 
   // Detect application-rate / crop-protection queries (do NOT block — pass to Gemini with professional verification reminder & official citations)
   const isApplicationRateQuery = CHEMICAL_RATE_RE.test(message);
-  const isPesticideChemQuery = PESTICIDE_CHEM_QUERY_RE.test(message);
+  const isPesticideChemQuery = PESTICIDE_CHEM_QUERY_RE.test(message) || isApplicationRateQuery;
   const LIVESTOCK_VET_RE = /\b(scours|brd|bovine respiratory|blackleg|anthrax|bvd|johne|footrot|ergot|polio|pem|sulphate|sulfate|vaccine|antibiotic|dosing|dosage|sick calf|sick cow|scouring|bloat|calving|lambing|vet|veterinar\w*|parasite|wormer|deworm\w*|ivermectin|barber pole|mastitis|pneumonia|pinkeye|fever|abscess|abortion|stillborn|ketosis|milk\s*fever|grass\s*tetany|mycotoxin|nitrate\w*|dehydrat\w*|oxytetracycline|penicillin|meloxicam|flunixin|draxxin)\b/i;
   const isLivestockVetQuery = LIVESTOCK_VET_RE.test(message);
 
@@ -3968,7 +3968,7 @@ export async function onRequestPost(context) {
           '- For **Seed Varieties (2026 SaskSeed Guide)**: cite exact Area 1&2 (Brown/Dark Brown) vs Area 3&4 (Black/Grey) yield % of check, protein, maturity, lodging, sprouting, stem solidness (sawfly), midge tolerance (VB), and disease ratings (FHB, rusts, Ascochyta, Anthracnose) from the official 2026 SaskSeed data below.',
           '- For **Fertilizers & Fertility (Nutrien, Mosaic, Koch, Yara, Alpine, Tiger-Sul, Compass Minerals)**: compare nutrient analysis (N-P-K-S + micronutrients), $/lb actual nutrient, safe seed-placed limits by soil texture/row spacing/opener spread & moisture, volatilization/leaching stabilizers, and marginal bushel break-even ROI.',
           '- For **Crop Prices & Grain Marketing**: use exact Saskatchewan SCIC/CGC bushel weights (Canola 50 lb/bu, Wheat/Peas/Lentils 60, Barley 48, Flax 56, Canadian Oats 34), show $/bu AND $/tonne equivalents, basis/carry math, and net margin/ac.',
-          '- Double-check every unit conversion, active ingredient, re-cropping interval, and variety rating before writing. If a specific brand rate or tank-mix varies by formulation or weed stage, state the exact Canadian range clearly and remind the farmer to double-check the physical PMRA label with a licensed P.Ag.',
+          '- Double-check every unit conversion, active ingredient, re-cropping interval, and variety rating before writing. Never generate, calculate, or invent chemical application rates, per-acre dosages, or tank-mix proportions—state only verified active ingredients, resistance groups, registered crop/pest context, and direct the farmer to the registered Health Canada PMRA label and a licensed Saskatchewan P.Ag. for rates.',
         ].join('\n') : '',
         '',
         'INTERACTIVE IN-CHAT GRAPHS & CHARTS (RENDERED AUTOMATICALLY IN THE CHAT):',

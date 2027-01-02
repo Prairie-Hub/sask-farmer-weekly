@@ -557,21 +557,27 @@ export async function onRequestGet(context) {
   try { scenarios = scenRaw ? JSON.parse(scenRaw) : []; } catch { scenarios = []; }
 
   if (url.searchParams.get('export') === '1') {
-    const [convRaw, legacyConvRaw, archRaw, subRaw] = await Promise.all([
+    const [convRaw, legacyConvRaw, archRaw, subRaw, planRaw, docsRaw] = await Promise.all([
       env.SUBSCRIBERS_KV.get(`conv:${auth.email}`),
       env.SUBSCRIBERS_KV.get(`ai_convs:${auth.email}`),
       env.SUBSCRIBERS_KV.get(`farm_archive:${auth.email}`),
       env.SUBSCRIBERS_KV.get(`sub:${auth.email}`),
+      env.SUBSCRIBERS_KV.get(`plan:${auth.email}`),
+      env.SUBSCRIBERS_KV.get(`docs_meta:${auth.email}`),
     ]);
     let conversations = [];
     let farmArchive = [];
     let subscriber = null;
+    let plan = null;
+    let documentsMeta = [];
     try {
       const primary = convRaw ? JSON.parse(convRaw) : [];
       const legacy = legacyConvRaw ? JSON.parse(legacyConvRaw) : [];
       conversations = Array.isArray(primary) && primary.length ? primary : (Array.isArray(legacy) ? legacy : []);
     } catch { conversations = []; }
     try { farmArchive = archRaw ? JSON.parse(archRaw) : []; } catch { farmArchive = []; }
+    try { plan = planRaw ? JSON.parse(planRaw) : null; } catch { plan = null; }
+    try { documentsMeta = docsRaw ? JSON.parse(docsRaw) : []; } catch { documentsMeta = []; }
     try {
       if (subRaw) {
         const parsedSub = JSON.parse(subRaw);
@@ -586,6 +592,8 @@ export async function onRequestGet(context) {
       exportedAt: new Date().toISOString(),
       owner: auth.email,
       subscriber,
+      plan,
+      documentsMeta,
       farms,
       scenarios,
       conversations,
@@ -634,14 +642,18 @@ export async function onRequestPost(context) {
     ];
     await Promise.all(keysToDelete.map((k) => delKey(k)));
 
-    // Best-effort cleanup of alert_sent: / agro_sent: tracking keys if KV.list is available
+    // Best-effort exact-segment cleanup of alert_sent: / agro_sent: tracking keys if KV.list is available
     if (typeof env.SUBSCRIBERS_KV.list === 'function') {
       try {
         for (const prefix of ['alert_sent:', 'agro_sent:']) {
           const listed = await env.SUBSCRIBERS_KV.list({ prefix });
           const matches = (listed && Array.isArray(listed.keys) ? listed.keys : [])
             .map((k) => k && k.name)
-            .filter((n) => n && n.toLowerCase().includes(auth.email));
+            .filter((n) => {
+              if (!n) return false;
+              const nl = n.toLowerCase();
+              return nl === `${prefix}${auth.email}` || nl.startsWith(`${prefix}${auth.email}|`) || nl.startsWith(`${prefix}${auth.email}:`);
+            });
           await Promise.all(matches.map((n) => delKey(n)));
         }
       } catch { /* non-fatal */ }

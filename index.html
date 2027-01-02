@@ -80,7 +80,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
   <link rel="stylesheet" href="./styles.css?v=2026-12-28-ab787a9e" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-421e6c10" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2026-12-28-195e3cff" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -315,7 +315,7 @@
           <a class="wire-item" href="https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/" target="_blank" rel="noopener noreferrer" title="Open Western Producer">
             <span class="wire-label">ICE Canola (Dec 31) / PDQ SK ↗</span>
             <span class="wire-value">$17.86/bu · SK $16.19–$16.54/bu</span>
-            <span class="wire-note tone-success">Mar '27 official close (+$5.10/t Dec 31) · Jul $802.40/t (+$7.60)</span>
+            <span class="wire-note tone-success">Mar '27 reported close (+$5.10/t Dec 31) · Jul $802.40/t (+$7.60)</span>
           </a>
         
           <a class="wire-item" href="https://charting.kalibrate.com/WPPS_Public/DPPS_Public.htm" target="_blank" rel="noopener noreferrer" title="Open Kalibrate Dec 30">
@@ -852,7 +852,7 @@
         
           <article class="call-card">
             <div class="call-top">
-              <span class="badge badge-success">Scale Targets</span>
+              <span class="badge badge-success">Carry Spread</span>
               
             </div>
             <h3 class="call-title">Canola Marketing</h3>
@@ -864,7 +864,7 @@
         
           <article class="call-card">
             <div class="call-top">
-              <span class="badge badge-warning">Lock Dips</span>
+              <span class="badge badge-warning">Rack Dip Watch</span>
               
             </div>
             <h3 class="call-title">Inputs &amp; Fuel</h3>
@@ -1608,7 +1608,7 @@
             <div class="section-header" style="margin-bottom:8px;">
               <div>
                 <h3>ICE Canola Futures &amp; Options (#1 RS · CAD/bu)</h3>
-                <div class="cred-meta"><span class="cred-tier tier-official">Reported Close (ICE / WP)</span><span class="cred-date">As of Dec 31, 2026 (Official Close)</span><a class="source-link" href="https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/" target="_blank" rel="noopener noreferrer">ICE Futures / Western Producer ↗</a></div>
+                <div class="cred-meta"><span class="cred-tier tier-commission">Reported Close (ICE / WP)</span><span class="cred-date">As of Dec 31, 2026 (Reported Close)</span><a class="source-link" href="https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/" target="_blank" rel="noopener noreferrer">ICE Futures / Western Producer ↗</a></div>
               </div>
               <span class="badge badge-success">Active Unit: BU</span>
             </div>
@@ -2251,14 +2251,14 @@
             <div class="official-ref-line"><strong>Official ref:</strong> StatCan Nov record 1.188 MMT crush (4.79 MMT YTD); AAFC Dec 18 ending stocks 1.707 MMT (-10% YoY); CGC holiday wk ended Dec 27 exports 19.5 kt &amp; domestic use 141.8 kt.</div>
           </td>
           <td data-label="Market Context">
-            <span class="badge badge-success" style="margin-bottom:4px;">Scale Targets / Carry</span>
+            <span class="badge badge-success" style="margin-bottom:4px;">Carry Spread</span>
             <div>Mar '27 finished 2026 firm at $787.50/t; reported Jul forward bid range $16.95–$17.25/bu.</div>
           </td>
         </tr>
       </tbody>
               </table>
             </div>
-            <ul id="grain-playbook" class="playbook-list"><li>Track elevator forward-bid sheets as markets reopen post-New Year's (closed Fri Jan 1); ICE Mar '27 closed Dec 31 at $787.50/t (+$5.10/t; Jul $802.40 +$7.60/t) with Jul PDQ SK up to $17.25/bu.</li><li>At ~4.95% big-bank prime (5.45% Operating LOC), holding $16.36/bu canola costs ~$0.074/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Defer when PDQ carry exceeds carry cost or use 0% APP.</li><li>Track official BoC CAD/USD (0.6947 / 1.4394 Dec 29 official; Dec 31 afternoon ~69.21¢) alongside record domestic crush pace (1.188 MMT Nov; 4.79 MMT YTD) when judging SK basis.</li></ul>
+            <ul id="grain-playbook" class="playbook-list"><li>Track elevator forward-bid sheets as markets reopen post-New Year's (closed Fri Jan 1); ICE Mar '27 closed Dec 31 at $787.50/t (+$5.10/t; Jul $802.40 +$7.60/t) with Jul PDQ SK up to $17.25/bu.</li><li>At ~4.95% big-bank prime (5.45% Operating LOC), holding $16.36/bu canola costs ~$0.074/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Compare PDQ deferred carry spreads against monthly carry cost and 0% APP eligibility in the Carry Calculator below.</li><li>Track official BoC CAD/USD (0.6947 / 1.4394 Dec 29 official; Dec 31 afternoon ~69.21¢) alongside record domestic crush pace (1.188 MMT Nov; 4.79 MMT YTD) when judging SK basis.</li></ul>
             <form id="mkt-sms-alert-form" class="bai-note-box" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;" aria-label="Inline price target alert">
               <strong style="font-size:12.5px;white-space:nowrap;">&#128241; Text/Email me when <span id="mkt-alert-crop-lbl">Canola</span> hits:</strong>
               <input id="mkt-alert-target" class="field mono" type="number" inputmode="decimal" step="0.05" placeholder="$/bu" aria-label="Target price" style="width:92px;padding:6px 8px;" required />
@@ -2289,7 +2289,7 @@
           <div class="source-guide-card">
             <div class="source-guide-top">
               <strong>ICE Futures U.S. — Canola (RS)</strong>
-              <span class="cred-tier tier-official">Reported Close (ICE / WP)</span>
+              <span class="cred-tier tier-commission">Reported Close (ICE / WP)</span>
             </div>
             <div class="source-guide-cadence">Daily / 15-min delayed</div>
             <p class="source-guide-covers">Global canola price discovery (Jan '27 – Mar '28 contracts, CAD/tonne).</p>
@@ -2455,23 +2455,6 @@
               <a class="source-pill" href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810025801" target="_blank" rel="noopener noreferrer">StatCan 18-10-0258-01 &#8599;</a>
             </div>
             <div id="bai-fipi-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;"></div>
-          </section>
-
-          <!-- Consolidated Equipment NPV / IRR Studio Launcher (points to #economics Tab D — zero duplicate calculators) -->
-          <section id="inputs-equip-npv-launcher" class="panel equip-launcher-panel" aria-label="Farm Equipment NPV and IRR Calculator Launcher">
-            <div class="equip-launcher-head">
-              <div>
-                <h3 style="margin:0;">Farm Equipment Capital Budgeting (NPV / IRR / CRA CCA)</h3>
-                <p class="section-sub" style="margin:2px 0 0;">Launch a 1-click Saskatchewan machinery preset inside the unified <strong>Farm Economics &rarr; Equipment NPV &amp; Cost</strong> studio (synced to your Farm Portfolio, 6.45% APR &amp; SK 2026–27 Guide rates).</p>
-              </div>
-              <button type="button" class="btn btn-sm bai-btn-teal" data-launch-equip-preset="combine">Open Full Studio &rarr;</button>
-            </div>
-            <div class="equip-launcher-grid">
-              <button type="button" class="equip-launch-card" data-launch-equip-preset="baler"><strong>Large Square Baler</strong><span>$220k · Class 8 (20%) · 15 yr SK life</span></button>
-              <button type="button" class="equip-launch-card" data-launch-equip-preset="sprayer"><strong>SP High-Clearance Sprayer</strong><span>$485k · Class 10 (30%) · 8 yr SK life</span></button>
-              <button type="button" class="equip-launch-card" data-launch-equip-preset="combine"><strong>Class 8/9 Combine</strong><span>$780k · Class 10 (30%) · 12 yr SK life</span></button>
-              <button type="button" class="equip-launch-card" data-launch-equip-preset="air_drill"><strong>60-ft Air Drill &amp; Cart</strong><span>$420k · Class 8 (20%) · 15 yr SK life</span></button>
-            </div>
           </section>
 
           <div id="inputs-pulse-grid" class="three-col">
@@ -2859,7 +2842,6 @@
                   <h3 class="bt-med-card-title" style="margin:0;">CRA Cash-Basis Tax Deferral &amp; SBD Smoothing Planner</h3>
                   <p class="bt-med-card-sub" style="margin:2px 0 0;">Model deferred grain tickets, input prepayments, ITA s. 28 MIA/OIA, RRSPs &amp; corporate SBD headroom for Saskatchewan sole props &amp; farm corporations.</p>
                 </div>
-                <span class="bai-pill bai-pill-warning" style="font-size:11px;">Educational Estimate &middot; Not Tax Advice</span>
               </div>
               <div id="bt-cash-tax-host" aria-live="polite"></div>
             </div>
@@ -3299,7 +3281,6 @@
       </tbody>
               </table>
             </div>
-            <p class="section-sub" style="margin-top:10px;font-size:12px;"><strong>Listing Snapshot Notice (as of Dec 31, 2026):</strong> Machinery price ranges are indicative summaries of public dealer listings and change without notice. Dealers or users may request immediate correction or removal at <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.</p>
           </article>
 
           <!-- Consolidated Equipment NPV / IRR Studio Launcher (single source of truth in #economics Tab D) -->
@@ -3864,6 +3845,7 @@
       </tbody>
               </table>
             </div>
+            <p class="section-sub" style="margin-top:10px;font-size:12px;"><strong>Listing Snapshot Notice (as of Dec 31, 2026):</strong> Machinery price ranges are indicative summaries of public dealer listings and change without notice. Dealers or users may request immediate correction or removal at <a href="mailto:balertwineweekly@gmail.com">balertwineweekly@gmail.com</a>.</p>
           </article>
 
           <div class="two-col">
@@ -3958,15 +3940,6 @@
           </div>
 
           
-
-          <div class="bt-med-card" id="bt-grants-brrm-jump" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div>
-              <strong class="bt-med-card-title">Estimate AgriStability Margin &amp; Farmland DSCR</strong>
-              <p class="bt-med-card-sub" style="margin:2px 0 0;">Model your 5-year Olympic Average Reference Margin (70% trigger / 80% payout) and stress-test FCC / Credit Union DSCR covenants in Economics Tab H.</p>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="bt-jump-land-brrm-btn">Open Land, DSCR &amp; AgriStability &rarr;</button>
-          </div>
-
           <!-- BALER AI Searchable Grants Database & Project Eligibility Matcher (Phase 10) -->
           <section class="panel" aria-label="Searchable Saskatchewan and Federal Grants Database">
             <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:12px;">
@@ -5545,10 +5518,6 @@
                       <div class="bai-field"><label for="enpv-tax">Marginal Farm Tax Rate (%)</label><input id="enpv-tax" type="number" inputmode="decimal" min="0" max="55" step="0.5" value="11" /></div>
                       <div class="bai-field"><label for="enpv-cca-class">CRA CCA Class</label><select id="enpv-cca-class"><option value="10" selected>Class 10 (30% DB — SP / Tractors)</option><option value="8">Class 8 (20% DB — Drills / Balers)</option><option value="16">Class 16 (40% DB — Freight / Trucks)</option></select></div>
                       <div class="bai-field"><label for="enpv-cca-rule">First-Year CCA Rule</label><select id="enpv-cca-rule"><option value="half_year" selected>Standard Half-Year Rule (50% Yr 1)</option><option value="aiip_rii">Accelerated AIIP / RII (1.5&times; Yr 1 &mdash; verify eligibility)</option></select></div>
-                      <div class="bai-field" style="display:flex;align-items:center;gap:8px;padding-top:18px;">
-                        <input id="enpv-aiip-cb" type="checkbox" />
-                        <label for="enpv-aiip-cb" style="margin:0;cursor:pointer;">AIIP First-Year Accelerated (1.5&times; Yr 1)</label>
-                      </div>
                       <div class="bai-field"><label for="enpv-terminal">Terminal Disposition Rule</label><select id="enpv-terminal"><option value="standalone" selected>Standalone Recapture / Terminal Loss</option><option value="continuing_pool">Continuing Open CCA Pool (PV Adj.)</option></select></div>
                     </div>
                   </div>
@@ -5685,10 +5654,9 @@
             <div class="bai-bento-head" style="flex-wrap:wrap;margin-bottom:10px;">
               <div>
                 <h2 style="margin:0;">Saskatchewan Crop Intelligence &amp; Agronomy Desk</h2>
-                <p class="section-sub" style="margin:2px 0 0;">Live climate &amp; spray windows, 748 audited SK seed varieties (404 SaskSeed + 344 commercial), 64 herbicide recropping checks, scouting desk, seeding calculator &amp; rotation audit.</p>
+                <p class="section-sub" style="margin:2px 0 0;">Live climate &amp; spray windows, 64 herbicide recropping checks, pest scouting desk, seeding calculator, rotation audit &amp; harvest bin tools (Seed &amp; Varieties live under Inputs).</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a href="#weather" class="btn btn-sm">Open 4-Hr Radar &rarr;</a>
                 <button type="button" id="bai-crop-ask-ai" class="bai-btn-teal">Ask Baler AI Agronomy</button>
               </div>
             </div>
@@ -5707,7 +5675,6 @@
               <button type="button" class="bai-eco-tab" data-crop-tab="seeding" role="tab" aria-selected="false">D. Seeding Rate Calc</button>
               <button type="button" class="bai-eco-tab" data-crop-tab="rotation" role="tab" aria-selected="false">E. Rotation Health</button>
               <button type="button" class="bai-eco-tab" data-crop-tab="harvest" role="tab" aria-selected="false">F. Harvest &amp; Bins</button>
-              <button type="button" class="btn btn-sm" data-jump-inputs-tab="varieties" style="margin-left:auto;">Seed &amp; Varieties (748) &rarr;</button>
             </div>
           </div>
 
@@ -5734,7 +5701,6 @@
               </div>
               <div id="bai-crop-spray-window"></div>
             </div>
-            <div id="bt-tankmix-crop-host" style="margin-top:14px;" aria-live="polite"></div>
             <div id="bai-winter-readiness-panel" class="panel" style="margin-top:14px;"></div>
             <div class="bai-pmra-banner" style="margin-top:14px;" role="note">
               <strong>Health Canada PMRA Crop Protection Policy:</strong> Baler AI never generates definitive agronomic diagnoses from incomplete field data and never invents chemical application rates or tank-mix directions. Always follow <a href="https://pr-rp.hc-sc.gc.ca/ls-re/index-eng.php" target="_blank" rel="noopener noreferrer">Health Canada PMRA Registered Labels &#8599;</a>, the <a href="https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/crops-and-irrigation/crop-guides-and-publications/guide-to-crop-protection" target="_blank" rel="noopener noreferrer">SK Guide to Crop Protection &#8599;</a>, and a qualified Saskatchewan agronomist.
@@ -5913,7 +5879,6 @@
               <div id="bai-portfolio-composition-card" class="bai-note-box" style="margin:12px 0;" aria-live="polite"></div>
               <div id="bai-farm-list" class="bai-compact-list"></div>
               <div id="bai-portfolio-compare" class="bai-compare-card hidden" aria-live="polite"></div>
-              <div id="bai-fp-agro-climate" class="bai-fp-agro-climate" aria-live="polite"></div>
             </div>
 
             <div id="bai-fp-archive-panel" class="hidden" aria-live="polite"></div>
@@ -6678,8 +6643,8 @@
   <script src="./lib/market-adapters.js?v=2026-12-28-86ca6f65"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
   <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
-  <script src="./app.js?v=2026-12-28-6e51633d"></script>
-  <script src="./lib/baler-ai.js?v=2026-12-28-230f013c"></script>
-  <script src="./modern-prairie.js?v=2026-12-28-fb9df176" defer></script>
+  <script src="./app.js?v=2027-01-02-cf593af9"></script>
+  <script src="./lib/baler-ai.js?v=2026-12-28-ccb0cca7"></script>
+  <script src="./modern-prairie.js?v=2026-12-28-62cc28ee" defer></script>
 </body>
 </html>

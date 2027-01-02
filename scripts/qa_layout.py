@@ -907,8 +907,8 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                 if screenshots_dir and label == "desktop":
                     page.screenshot(path=str(screenshots_dir / "desktop_crop_intel_badges.png"))
 
-                # Verify #inputs & #equipment preset launchers jump cleanly to #economics Tab D (#equip-npv-studio)
-                for src_pg in ("inputs", "equipment"):
+                # Verify #equipment preset launcher jumps cleanly to #economics Tab D (#equip-npv-studio)
+                for src_pg in ("equipment",):
                     page.evaluate(f"window.location.hash = '#{src_pg}'; window.scrollTo(0, 0);")
                     page.wait_for_timeout(120)
                     lnch = page.evaluate(

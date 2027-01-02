@@ -162,7 +162,7 @@
       {
         "label": "ICE Canola (Dec 31) / PDQ SK",
         "value": "$787.50/t · $16.19–$16.54/bu",
-        "note": "Mar '27 official close (+$5.10/t Dec 31) · Jul $802.40/t (+$7.60)",
+        "note": "Mar '27 reported close (+$5.10/t Dec 31) · Jul $802.40/t (+$7.60)",
         "tone": "success",
         "sourceLabel": "Western Producer",
         "sourceUrl": "https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/",
@@ -253,7 +253,7 @@
       {
         "topic": "Canola Marketing",
         "focus": "Record Crush & PDQ Carry",
-        "badge": "Scale Targets",
+        "badge": "Carry Spread",
         "action": "Historical/Forward Bid Range: $16.90–$17.15 Jul",
         "tone": "success",
         "trigger": "Nov Crush 1.188 MMT · ICE Mar $787.50/t (Dec 31) · Jul PDQ $16.89–$17.25",
@@ -264,7 +264,7 @@
       {
         "topic": "Inputs & Fuel",
         "focus": "Rack Diesel & Soil-Test P",
-        "badge": "Lock Dips",
+        "badge": "Rack Dip Watch",
         "action": "Quote Bulk Marked Fuel & 0–24\" Tests",
         "tone": "warning",
         "trigger": "Petro-Can Rack $1.39–$1.40/L · Regina Pump $1.819/L · Urea ~$1,006/t",
@@ -1257,7 +1257,7 @@
           "basisNote": "ICE Mar '27 settled $787.50/t (+$5.10/t Dec 31; May $796.70 +$6.10, Jul $802.40 +$7.60); China retains 14.9% seed / 100% oil tariffs while extending meal tariff suspension to Dec 31, 2028. Sep/Oct new-crop SK bids $15.43–$15.99/bu.",
           "officialRef": "StatCan Nov record 1.188 MMT crush (4.79 MMT YTD); AAFC Dec 18 ending stocks 1.707 MMT (-10% YoY); CGC holiday wk ended Dec 27 exports 19.5 kt & domestic use 141.8 kt.",
           "advice": "Mar '27 finished 2026 firm at $787.50/t; reported Jul forward bid range $16.95–$17.25/bu.",
-          "signal": "Scale Targets / Carry",
+          "signal": "Carry Spread",
           "tone": "success",
           "sourceLabel": "PDQ / WP Dec 31",
           "sourceUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-31/"
@@ -1270,7 +1270,7 @@
           "sourceTierTone": "success",
           "basisNote": "Marginal year-end softening vs Dec 29 (NW/NE CPSR from Dec 30 PDQ; MGEX Mar HRS 612.25¢/bu -5.75¢ Dec 31); Rayglen quotes $8.00–$8.25/bu CWRS & $7.50/bu CPSR Apr–May Central SK.",
           "officialRef": "AAFC Dec 18 lifted all-wheat exports to 29.250 MMT (+300 kt); Black Sea port strikes Dec 22–23 underpin risk.",
-          "advice": "Firm export pace (>10% ahead of 2025) supports milling bids; reward 13.5%+ protein premiums on spring slots.",
+          "advice": "Firm export pace (>10% ahead of 2025) supports milling bids; 13.5%+ protein spreads remain notable on spring delivery slots.",
           "signal": "Steady / Soft Basis",
           "tone": "neutral",
           "sourceLabel": "PDQ / WP Dec 31",
@@ -1284,7 +1284,7 @@
           "sourceTierTone": "success",
           "basisNote": "Flat/firm +$0.10 to +$0.20/t vs Dec 23 across SW/NW/SE SK; Rayglen notes shipments ~5% behind last year while #1 summer bids hit $9.00/bu FOB.",
           "officialRef": "AAFC Dec 18 raised 2026/27 durum carryout to 1.800 MMT (vs 1.102 MMT last year) on 7.326 MMT crop.",
-          "advice": "Defer top-grade #1 CWAD into spring/summer $9.00/bu targets; move off-spec feed durum ($6.00–$6.25 FOB) selectively.",
+          "advice": "Reported spring/summer #1 CWAD bids sit near $9.00/bu FOB vs. $6.00–$6.25/bu FOB reported for off-spec feed durum.",
           "signal": "Summer Deferral",
           "tone": "warning",
           "sourceLabel": "PDQ / WP Dec 30",
@@ -1298,8 +1298,8 @@
           "sourceTierTone": "success",
           "basisNote": "PDQ SK #2 yellow peas steady at $374.81–$386.04/t ($10.20–$10.51/bu) Dec 29; Rayglen Dec 23 green peas $9.50/bu spot ($10.25–$10.50/bu AOG WC SK), Maple ~$9.50/bu.",
           "officialRef": "AAFC Dec 18 lowered 2026/27 dry pea ending stocks to 0.915 MMT (from 1.010 MMT Nov).",
-          "advice": "Evaluate 2027 AOG contracts ($10.50–$11.00 EC/SE yellow, $10.25–$10.50 WC green) to lock above-spot margins.",
-          "signal": "Lock Partial AOG",
+          "advice": "Reported 2027 AOG bids ($10.50–$11.00 EC/SE yellow, $10.25–$10.50 WC green) currently sit above spot cash bids.",
+          "signal": "AOG Premium",
           "tone": "success",
           "sourceLabel": "Rayglen Dec 23",
           "sourceUrl": "https://www.rayglen.com/grain-news/"
@@ -1312,7 +1312,7 @@
           "sourceTierTone": "primary",
           "basisNote": "Holding pattern into year-end; some stronger delivered bids for later spring movement, new-crop bids expected mid-January.",
           "officialRef": "AAFC Dec 18 raised 2026/27 flax carryout slightly to 0.240 MMT (0.415 MMT crop).",
-          "advice": "Post firm $17+ FOB targets for spring/summer shipping; hold yellow flax offers until mid-Jan buyer inquiries resume.",
+          "advice": "Reported spring/summer #1 brown flax bids sit near $16.00–$17.00/bu FOB; yellow flax (~$19.00/bu) sees thinner holiday trade.",
           "signal": "Rangebound / Targets",
           "tone": "neutral",
           "sourceLabel": "Rayglen Dec 23",
@@ -1340,7 +1340,7 @@
           "sourceTierTone": "primary",
           "basisNote": "Red lentils capped at $0.24/lb del; SGL #1 $0.25/lb del; Desi chickpea new-crop $0.30/lb AOG (Kabuli #2 $0.29–$0.30); Canaryseed flat $0.20/lb; New-crop oats $4.00/bu del.",
           "officialRef": "India Rabi chickpea seeding down & strong green lentil demand vs. large Australian red lentil crop (AAFC stocks 1.245 MMT).",
-          "advice": "Sell firm #2/#1 large green lentil targets ($0.30–$0.32/lb del) & test seed germination early for 2027.",
+          "advice": "Large green lentils hold firmer reported bids ($0.30–$0.32/lb del) than reds ($0.24/lb del); early seed germination testing helps 2027 planning.",
           "signal": "LGL & Desi Strength",
           "tone": "primary",
           "sourceLabel": "Rayglen Dec 23",
@@ -1381,7 +1381,7 @@
       ],
       "playbook": [
         "Track elevator forward-bid sheets as markets reopen post-New Year's (closed Fri Jan 1); ICE Mar '27 closed Dec 31 at $787.50/t (+$5.10/t; Jul $802.40 +$7.60/t) with Jul PDQ SK up to $17.25/bu.",
-        "At ~4.95% big-bank prime (5.45% Operating LOC), holding $16.36/bu canola costs ~$0.074/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Defer when PDQ carry exceeds carry cost or use 0% APP.",
+        "At ~4.95% big-bank prime (5.45% Operating LOC), holding $16.36/bu canola costs ~$0.074/bu/mo in interest plus ~$0.04/bu bin/aeration (~$0.11/bu/mo). Compare PDQ deferred carry spreads against monthly carry cost and 0% APP eligibility in the Carry Calculator below.",
         "Track official BoC CAD/USD (0.6947 / 1.4394 Dec 29 official; Dec 31 afternoon ~69.21¢) alongside record domestic crush pace (1.188 MMT Nov; 4.79 MMT YTD) when judging SK basis."
       ],
       "statcanUrl": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210007701",
@@ -1390,7 +1390,7 @@
       "pdqDailyUrl": "https://www.producer.com/market-update/daily-grain-prices-in-western-canada-122/",
       "pdqCanolaUrl": "https://www.producer.com/market-update/canadian-canola-cash-bids-dec-31/",
       "iceFutures": {
-        "asOf": "Dec 31, 2026 (Official Close)",
+        "asOf": "Dec 31, 2026 (Reported Close)",
         "sourceLabel": "ICE Futures / Western Producer",
         "sourceTier": "Reported Close (ICE / WP)",
         "sourceUrl": "https://www.producer.com/market-update/ice-closing-review-canola-rises-with-veg-oils-crude-oil/",
@@ -2851,6 +2851,7 @@
     if (t.includes('u.s.') || t.includes('est') || tone === 'warning') return 'tier-estimate';
     if (t.includes('commission')) return 'tier-commission';
     if (t.includes('broker') || t.includes('auction') || t.includes('ring')) return 'tier-broker';
+    if (t.includes('reported')) return 'tier-commission';
     return 'tier-official';
   }
 
@@ -10937,169 +10938,6 @@
           if (statusEl) statusEl.textContent = `Saved locally: ${crop} @ $${targetPrice.toFixed(2)} (offline).`;
         }
       });
-    }
-
-    // 6. Med #18 — Feedlot Closeout, Cost-of-Gain (COG) & SCIC LPI Strike Optimizer
-    const mountFeedlotCogCard = () => {
-      const host = document.getElementById('cattle-mkt-calc');
-      const E = window.BalerEconomics;
-      if (!host || !E || typeof E.calculateFeedlotCloseout !== 'function') return false;
-      if (document.getElementById('feedlot-cog-card')) return true;
-
-      const card = document.createElement('div');
-      card.id = 'feedlot-cog-card';
-      card.className = 'bt-med-card';
-      card.innerHTML = `
-        <div class="bt-med-card-head">
-          <div>
-            <h4 class="bt-med-card-title">Feedlot Closeout, Cost-of-Gain (COG) &amp; LPI Strike Optimizer</h4>
-            <p class="bt-med-card-sub">Live SK yard closeout economics with 12/16/20/24-week SCIC LPI floor sensitivity.</p>
-          </div>
-          <span class="badge badge-primary">SCIC LPI</span>
-        </div>
-        <div class="calc-grid">
-          <div class="calc-field">
-            <label for="fl-head">Head Count (hd)</label>
-            <input id="fl-head" class="field mono" type="number" inputmode="numeric" min="1" max="50000" step="1" value="100" />
-          </div>
-          <div class="calc-field">
-            <label for="fl-in-wt">In-Weight (lb/hd)</label>
-            <input id="fl-in-wt" class="field mono" type="number" inputmode="numeric" min="300" max="1400" step="10" value="850" />
-          </div>
-          <div class="calc-field">
-            <label for="fl-buy-cwt">Purchase ($/cwt)</label>
-            <input id="fl-buy-cwt" class="field mono" type="number" inputmode="decimal" min="50" max="1200" step="1" value="438" />
-          </div>
-          <div class="calc-field">
-            <label for="fl-out-wt">Out-Weight (lb/hd)</label>
-            <input id="fl-out-wt" class="field mono" type="number" inputmode="numeric" min="700" max="2000" step="10" value="1400" />
-          </div>
-          <div class="calc-field">
-            <label for="fl-adg">ADG (lb/day)</label>
-            <input id="fl-adg" class="field mono" type="number" inputmode="decimal" min="0.5" max="6.5" step="0.1" value="3.2" />
-          </div>
-          <div class="calc-field">
-            <label for="fl-ration-t">Ration ($/t DM)</label>
-            <input id="fl-ration-t" class="field mono" type="number" inputmode="decimal" min="50" max="900" step="5" value="245" />
-          </div>
-          <div class="calc-field">
-            <label for="fl-sale-cwt">Expected Sale ($/cwt)</label>
-            <input id="fl-sale-cwt" class="field mono" type="number" inputmode="decimal" min="50" max="1000" step="1" value="302" />
-          </div>
-          <div class="calc-field">
-            <label for="fl-lpi-wks">LPI Term (weeks)</label>
-            <input id="fl-lpi-wks" class="field mono" type="number" inputmode="numeric" min="12" max="36" step="4" value="20" />
-          </div>
-        </div>
-        <div id="feedlot-cog-output" aria-live="polite"></div>
-      `;
-      host.appendChild(card);
-
-      const out = document.getElementById('feedlot-cog-output');
-      const getNum = (id, d) => {
-        const v = parseFloat((document.getElementById(id) || {}).value);
-        return Number.isFinite(v) ? v : d;
-      };
-      const fmtMoney = (n, decimals = 2) => {
-        const val = Number.isFinite(n) ? n : 0;
-        const sign = val < 0 ? '-' : '';
-        return `${sign}$${Math.abs(val).toLocaleString('en-CA', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
-      };
-
-      const renderFeedlot = () => {
-        if (!out) return;
-        const head = Math.max(1, getNum('fl-head', 100));
-        const inWt = Math.max(250, getNum('fl-in-wt', 850));
-        const buyCwt = Math.max(0, getNum('fl-buy-cwt', 438));
-        const outWt = Math.max(inWt + 50, getNum('fl-out-wt', 1400));
-        const adg = Math.max(0.5, getNum('fl-adg', 3.2));
-        const rationT = Math.max(0, getNum('fl-ration-t', 245));
-        const saleCwt = Math.max(0, getNum('fl-sale-cwt', 302));
-        const lpiWeeks = Math.max(12, getNum('fl-lpi-wks', 20));
-
-        const res = E.calculateFeedlotCloseout({
-          head,
-          inWeightLb: inWt,
-          purchasePriceCwt: buyCwt,
-          outWeightLb: outWt,
-          adgLbDay: adg,
-          rationCostPerTonneDM: rationT,
-          expectedSaleCwt: saleCwt,
-          lpiWeeks,
-        }) || {};
-
-        const cogPerLb = Number.isFinite(res.costOfGainPerLb) ? res.costOfGainPerLb : (Number.isFinite(res.cogPerLb) ? res.cogPerLb : 0);
-        const breakEvenCwt = Number.isFinite(res.breakEvenCwt) ? res.breakEvenCwt : (Number.isFinite(res.breakevenCwt) ? res.breakevenCwt : 0);
-        const netPerHead = Number.isFinite(res.projectedNetPerHead) ? res.projectedNetPerHead : (Number.isFinite(res.netPerHead) ? res.netPerHead : 0);
-        const netLot = Number.isFinite(res.projectedNetLot) ? res.projectedNetLot : (Number.isFinite(res.netLot) ? res.netLot : netPerHead * head);
-        const dof = Number.isFinite(res.daysOnFeed) ? res.daysOnFeed : Math.round((outWt - inWt) / adg);
-
-        const strikes = Array.isArray(res.lpiStrikes) && res.lpiStrikes.length
-          ? res.lpiStrikes
-          : [12, 16, 20, 24].map((wk) => {
-              const adj = wk === 12 ? -6 : wk === 16 ? -2 : wk === 20 ? 2 : 6;
-              const floor = Math.max(0, saleCwt + adj);
-              const prem = 18 + (wk - 12) * 1.15;
-              const floorNet = ((floor - breakEvenCwt) * (outWt / 100)) - prem;
-              return { weeks: wk, floorCwt: floor, premiumPerHead: prem, netFloorPerHead: floorNet };
-            });
-
-        const netClass = netPerHead >= 0 ? 'var(--prairie-green)' : 'var(--alert-red)';
-        const rowsHtml = strikes.map((s) => {
-          const wk = s.weeks || s.termWeeks || 0;
-          const fl = Number.isFinite(s.floorCwt) ? s.floorCwt : (Number.isFinite(s.strikeCwt) ? s.strikeCwt : 0);
-          const pr = Number.isFinite(s.premiumPerHead) ? s.premiumPerHead : (Number.isFinite(s.premium) ? s.premium : 0);
-          const fn = Number.isFinite(s.netFloorPerHead) ? s.netFloorPerHead : (((fl - breakEvenCwt) * (outWt / 100)) - pr);
-          const isSel = Number(wk) === Math.round(lpiWeeks);
-          return `<tr${isSel ? ' style="font-weight:700;"' : ''}>
-            <td>${wk} wk${isSel ? ' *' : ''}</td>
-            <td class="num">${fmtMoney(fl, 2)}/cwt</td>
-            <td class="num">${fmtMoney(pr, 2)}/hd</td>
-            <td class="num" style="color:${fn >= 0 ? 'var(--prairie-green)' : 'var(--alert-red)'};">${fmtMoney(fn, 0)}/hd</td>
-          </tr>`;
-        }).join('');
-
-        out.innerHTML = `
-          <div class="bt-fl-kpis">
-            <div class="bt-fl-kpi">
-              <span class="bt-fl-kpi-lbl">Cost of Gain (COG)</span>
-              <span class="bt-fl-kpi-val">${fmtMoney(cogPerLb, 2)}/lb</span>
-            </div>
-            <div class="bt-fl-kpi">
-              <span class="bt-fl-kpi-lbl">Break-Even (${dof} DOF)</span>
-              <span class="bt-fl-kpi-val">${fmtMoney(breakEvenCwt, 2)}/cwt</span>
-            </div>
-            <div class="bt-fl-kpi">
-              <span class="bt-fl-kpi-lbl">Projected Net</span>
-              <span class="bt-fl-kpi-val" style="color:${netClass};">${fmtMoney(netPerHead, 0)}/hd &middot; ${fmtMoney(netLot, 0)}</span>
-            </div>
-          </div>
-          <div class="bt-carry-matrix">
-            <table class="bt-no-card-table">
-              <thead>
-                <tr>
-                  <th>LPI Term</th>
-                  <th class="num">Strike Floor</th>
-                  <th class="num">Est. Prem</th>
-                  <th class="num">Floor Net / hd</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
-        `;
-      };
-
-      ['fl-head', 'fl-in-wt', 'fl-buy-cwt', 'fl-out-wt', 'fl-adg', 'fl-ration-t', 'fl-sale-cwt', 'fl-lpi-wks'].forEach((id) => {
-        document.getElementById(id)?.addEventListener('input', renderFeedlot);
-      });
-      renderFeedlot();
-      return true;
-    };
-
-    if (!mountFeedlotCogCard()) {
-      window.addEventListener('load', mountFeedlotCogCard, { once: true });
-      window.addEventListener('hashchange', mountFeedlotCogCard);
     }
   }
 
