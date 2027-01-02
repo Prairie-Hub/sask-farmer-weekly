@@ -40,6 +40,7 @@ const mockKV = {
 
 const env = {
   SUBSCRIBERS_KV: mockKV,
+  SESSION_SECRET: 'eval-test-secret-balertwine-2026',
   AI_PROVIDER: 'deterministic',
   ASSETS: {
     async fetch(req) {
@@ -56,6 +57,8 @@ const env = {
     },
   },
 };
+
+const evalSessionToken = await globalThis.BalerSession.issueSessionToken('eval@saskfarm.ca', env, 'producer');
 
 const fullFarm = {
   id: 'eval_farm_1',
@@ -117,7 +120,7 @@ async function callChat(payload) {
   const synthIp = `10.99.0.${(_evalIpSeq++ % 240) + 1}`;
   const req = new Request('https://balertwine.ca/api/ai-chat', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': synthIp },
+    headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': synthIp, 'X-Baler-Session': evalSessionToken },
     body: JSON.stringify(payload),
   });
   const res = await worker.fetch(req, env, { waitUntil() {} });

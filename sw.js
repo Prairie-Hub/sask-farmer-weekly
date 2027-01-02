@@ -1,26 +1,11 @@
-const CACHE_NAME = 'baler-twine-cab-v2';
+const CACHE_NAME = 'baler-twine-cab-v3';
 
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
   '/styles.css',
   '/modern-prairie.css',
-  '/app.js',
-  '/modern-prairie.js',
-  '/lib/economics.js',
-  '/assets/js/crop_units.js',
-  '/assets/js/equipment_npv.js',
-  '/assets/js/cab_pwa.js',
-  '/data/weekly-issue.json',
-  '/data/sk_recropping_restrictions.json'
 ];
 
-const NETWORK_FIRST_PATHS = new Set([
-  '/',
-  '/index.html',
-  '/data/weekly-issue.json',
-  '/data/editions.json'
-]);
+const NETWORK_FIRST_PATHS = new Set([]);
 
 const STATIC_EXT_RE = /\.(?:css|js|mjs|png|jpe?g|gif|svg|webp|ico|woff2?)$/i;
 const CATALOG_JSON_RE = /^\/data\/(?:sk_|saskseed_)[^/]+\.json$/i;
@@ -67,7 +52,12 @@ self.addEventListener('message', (event) => {
           Promise.all(
             requests
               .filter((req) => {
-                try { return new URL(req.url).pathname.startsWith('/api/'); } catch (_) { return false; }
+                try {
+                  const p = new URL(req.url).pathname;
+                  return p === '/' || p === '/index.html' || p.startsWith('/api/') || p.startsWith('/data/');
+                } catch (_) {
+                  return false;
+                }
               })
               .map((req) => cache.delete(req))
           )
@@ -137,19 +127,34 @@ self.addEventListener('fetch', (event) => {
 
   const pathname = url.pathname;
 
-  // NEVER cache authenticated or dynamic /api/* responses in Cache Storage (PIPEDA Safeguards)
-  if (pathname.startsWith('/api/')) {
+  // NEVER cache gated app shell, login, datasets, or /api/* responses (edge auth must stay authoritative)
+  if (
+    pathname === '/' ||
+    pathname === '/index.html' ||
+    pathname === '/login' ||
+    pathname === '/login/' ||
+    pathname === '/login.html' ||
+    pathname.startsWith('/data/') ||
+    pathname.startsWith('/api/')
+  ) {
     event.respondWith(
       fetch(request).catch(() =>
         new Response(
-          JSON.stringify({
-            ok: false,
-            offline: true,
-            error: 'Offline — live account data requires a connection.'
-          }),
+          pathname.startsWith('/api/') || pathname.startsWith('/data/')
+            ? JSON.stringify({
+                ok: false,
+                offline: true,
+                error: 'Offline — live account data requires a connection.'
+              })
+            : 'Offline — please reconnect and sign in.',
           {
             status: 503,
-            headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+            headers: {
+              'Content-Type': pathname.startsWith('/api/') || pathname.startsWith('/data/')
+                ? 'application/json; charset=utf-8'
+                : 'text/plain; charset=utf-8',
+              'Cache-Control': 'private, no-store'
+            }
           }
         )
       )
@@ -157,26 +162,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Core HTML shell & live weekly edition JSON: network-first
   if (NETWORK_FIRST_PATHS.has(pathname)) {
-    event.respondWith(
-      networkFirst(request, async () => {
-        if (pathname === '/' || pathname === '/index.html') {
-          const cache = await caches.open(CACHE_NAME);
-          const shell = (await cache.match('/index.html')) || (await cache.match('/'));
-          if (shell) return shell;
-        }
-        return new Response('Offline', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
-      })
-    );
+    event.respondWith(networkFirst(request));
     return;
   }
 
-  // Static assets & catalog JSONs: stale-while-revalidate
-  if (STATIC_EXT_RE.test(pathname) || CATALOG_JSON_RE.test(pathname)) {
+  if (CATALOG_JSON_RE.test(pathname) || STATIC_EXT_RE.test(pathname)) {
     event.respondWith(staleWhileRevalidate(request));
   }
 });

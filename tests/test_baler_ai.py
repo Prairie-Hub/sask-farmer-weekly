@@ -373,6 +373,7 @@ class TestWorkerCompilation(unittest.TestCase):
             "/api/inputs",
             "/api/login",
             "/api/pests",
+            "/api/session",
             "/api/stripe-checkout",
             "/api/stripe-portal",
             "/api/stripe-webhook",
@@ -2881,6 +2882,128 @@ console.log('OK_STANDALONE_SESSION');
             self.assertEqual(chk.returncode, 0, msg=f"_worker.js syntax error: {chk.stderr}")
         finally:
             Path(tmp_path).unlink(missing_ok=True)
+
+
+class TestMandatoryAuthGate(unittest.TestCase):
+    """Verify Cloudflare edge middleware enforces mandatory sign-in while keeping legal/SEO previews public."""
+
+    def test_edge_auth_gate_and_casl_signup(self) -> None:
+        worker_code = deploy_cloudflare._build_worker_js()
+        js_script = r"""
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const [workerPath, siteDir] = process.argv.slice(2);
+const mod = await import(pathToFileURL(workerPath).href);
+const worker = mod.default || mod;
+const kv = new Map();
+const env = {
+  SESSION_SECRET: 'gate-unit-test-secret-balertwine-2026',
+  SUBSCRIBERS_KV: {
+    async get(k) { return kv.has(k) ? kv.get(k) : null; },
+    async put(k, v) { kv.set(k, String(v)); },
+    async delete(k) { kv.delete(k); },
+  },
+  ASSETS: {
+    async fetch(req) {
+      const u = new URL(typeof req === 'string' ? req : req.url);
+      let rel = u.pathname.replace(/^\/+/, '');
+      if (!rel || rel.endsWith('/')) rel = rel + 'index.html';
+      const full = path.join(siteDir, rel);
+      if (fs.existsSync(full) && fs.statSync(full).isFile()) {
+        return new Response(fs.readFileSync(full, 'utf8'), {
+          status: 200,
+          headers: { 'Content-Type': full.endsWith('.json') ? 'application/json' : (full.endsWith('.js') ? 'application/javascript' : 'text/html; charset=utf-8') },
+        });
+      }
+      return new Response('Not found', { status: 404 });
+    },
+  },
+};
+
+async function hit(p, opts = {}) {
+  const res = await worker.fetch(new Request('https://balertwine.ca' + p, opts), env, { waitUntil() {} });
+  const text = await res.text();
+  return { status: res.status, headers: Object.fromEntries(res.headers.entries()), text };
+}
+
+const unauthRoot = await hit('/');
+const unauthIdx = await hit('/index.html');
+const unauthData = await hit('/data/editions.json');
+const unauthChat = await hit('/api/ai-chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'hi' }) });
+const unauthInputs = await hit('/api/inputs');
+const unauthDir = await hit('/api/directory');
+const unauthPests = await hit('/api/pests');
+const unauthAgro = await hit('/api/agro-climate');
+const unauthOcr = await hit('/api/ocr-extract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+const unauthPrivacy = await hit('/privacy/');
+const unauthTerms = await hit('/terms/');
+const unauthMarkets = await hit('/markets/');
+const unauthTool = await hit('/tools/saskatchewan-canola-breakeven-calculator/');
+const unauthSess = await hit('/api/session');
+
+// CASL account-only signup (no newsletter consent)
+const signupRes = await hit('/api/subscribe', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'casl@saskfarm.ca', password: 'strongpassword1', authMethod: 'account', newsletterOptIn: false, consent: false, soilZone: 'brown', operation: 'grain', farmScale: '1000_3000', town: 'Swift Current', signupSource: 'gate', profileCompleted: true }),
+});
+const signupJson = JSON.parse(signupRes.text);
+const cookieVal = (signupRes.headers['set-cookie'] || '').split(';')[0];
+
+const authRoot = await hit('/', { headers: { Cookie: cookieVal } });
+const authData = await hit('/data/editions.json', { headers: { Cookie: cookieVal } });
+const authSess = await hit('/api/session', { headers: { Cookie: cookieVal } });
+const authLoginRedir = await hit('/login', { headers: { Cookie: cookieVal } });
+
+console.log(JSON.stringify({
+  unauthRoot: { status: unauthRoot.status, gate: unauthRoot.headers['x-baler-auth-gate'], hasLogin: unauthRoot.text.includes('bt-gmail-bar'), hasApp: unauthRoot.text.includes('id="crop-intelligence"') },
+  unauthIdx: { status: unauthIdx.status, gate: unauthIdx.headers['x-baler-auth-gate'] },
+  unauthData: { status: unauthData.status, authReq: JSON.parse(unauthData.text).authRequired },
+  unauthApis: [unauthChat.status, unauthInputs.status, unauthDir.status, unauthPests.status, unauthAgro.status, unauthOcr.status],
+  publicPages: [unauthPrivacy.status, unauthTerms.status, unauthMarkets.status, unauthTool.status],
+  unauthSess: JSON.parse(unauthSess.text),
+  signup: { status: signupRes.status, ok: signupJson.ok, acctStatus: signupJson.subscriber?.status, nl: signupJson.subscriber?.newsletterOptIn, hasCookie: cookieVal.startsWith('baler_session=') },
+  authRoot: { status: authRoot.status, gate: authRoot.headers['x-baler-auth-gate'] || '', hasApp: authRoot.text.includes('id="crop-intelligence"') },
+  authData: { status: authData.status },
+  authSess: JSON.parse(authSess.text),
+  authLoginRedir: { status: authLoginRedir.status, loc: authLoginRedir.headers['location'] },
+}));
+"""
+        with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as wf, \
+             tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as sf:
+            wf.write(worker_code)
+            sf.write(js_script)
+            w_path, s_path = wf.name, sf.name
+        try:
+            proc = subprocess.run(["node", s_path, w_path, str(SITE_DIR)], capture_output=True, text=True, check=True)
+            data = json.loads(proc.stdout.strip())
+        finally:
+            Path(w_path).unlink(missing_ok=True)
+            Path(s_path).unlink(missing_ok=True)
+
+        self.assertEqual(data["unauthRoot"]["status"], 200)
+        self.assertEqual(data["unauthRoot"]["gate"], "required")
+        self.assertTrue(data["unauthRoot"]["hasLogin"])
+        self.assertFalse(data["unauthRoot"]["hasApp"])
+        self.assertEqual(data["unauthIdx"]["gate"], "required")
+        self.assertEqual(data["unauthData"]["status"], 401)
+        self.assertTrue(data["unauthData"]["authReq"])
+        self.assertEqual(data["unauthApis"], [401, 401, 401, 401, 401, 401])
+        self.assertEqual(data["publicPages"], [200, 200, 200, 200])
+        self.assertFalse(data["unauthSess"]["authenticated"])
+        self.assertEqual(data["signup"]["status"], 200)
+        self.assertEqual(data["signup"]["acctStatus"], "account_only")
+        self.assertFalse(data["signup"]["nl"])
+        self.assertTrue(data["signup"]["hasCookie"])
+        self.assertEqual(data["authRoot"]["status"], 200)
+        self.assertEqual(data["authRoot"]["gate"], "")
+        self.assertTrue(data["authRoot"]["hasApp"])
+        self.assertEqual(data["authData"]["status"], 200)
+        self.assertTrue(data["authSess"]["authenticated"])
+        self.assertEqual(data["authLoginRedir"]["status"], 302)
+        self.assertTrue(data["authLoginRedir"]["loc"].endswith("/"))
 
 
 if __name__ == "__main__":

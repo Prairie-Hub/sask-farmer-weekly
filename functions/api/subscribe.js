@@ -138,15 +138,19 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Password must be at least 8 characters.' }, 400);
   }
 
-  if (!existing && body.consent === false) {
-    return jsonResponse({ ok: false, error: 'Please confirm weekly email consent to subscribe.' }, 400);
-  }
+  const hasNewsletterInput = body.newsletterOptIn !== undefined || body.consent !== undefined;
+  const newsletterOptIn = body.newsletterOptIn !== undefined
+    ? Boolean(body.newsletterOptIn)
+    : (body.consent !== undefined
+      ? Boolean(body.consent)
+      : Boolean(existing && (existing.newsletterOptIn || existing.status === 'active')));
 
   const name = String(body.name || '').trim().slice(0, 80);
   const town = String(body.town || '').trim().slice(0, 80);
   const VALID_SCALES = new Set(['under_1000', '1000_3000', '3000_7500', 'over_7500', 'cattle_ranch', 'ag_advisor']);
   const farmScale = VALID_SCALES.has(body.farmScale) ? body.farmScale : (existing && existing.farmScale) || '';
-  const signupSource = body.signupSource === 'popup' ? 'popup' : (existing && existing.signupSource) || 'tab';
+  const VALID_SOURCES = new Set(['popup', 'gate', 'google_setup', 'tab']);
+  const signupSource = VALID_SOURCES.has(body.signupSource) ? body.signupSource : ((existing && existing.signupSource) || 'tab');
   const soilZone = VALID_ZONES.has(body.soilZone) ? body.soilZone : (existing && existing.soilZone) || 'dark_brown';
   const operation = VALID_OPS.has(body.operation) ? body.operation : (existing && existing.operation) || 'mixed';
   const region = VALID_REGIONS.has(body.region)
@@ -201,25 +205,39 @@ export async function onRequestPost(context) {
   const referralCode = (existing && existing.referralCode) || await makeReferralCode(email);
 
   const now = new Date().toISOString();
+  const nextStatus = (existing && existing.status === 'unsubscribed' && !hasNewsletterInput)
+    ? 'unsubscribed'
+    : (newsletterOptIn ? 'active' : 'account_only');
+  const newsletterConsentedAt = newsletterOptIn ? ((existing && existing.newsletterConsentedAt) || now) : null;
+  const profileCompleted = body.profileCompleted !== undefined
+    ? Boolean(body.profileCompleted)
+    : (Boolean(existing && existing.profileCompleted) || Boolean(farmScale || town));
+
   const record = {
     email,
     name: name || (existing && existing.name) || '',
+    picture: (existing && existing.picture) || '',
+    googleSub: (existing && existing.googleSub) || '',
+    verified: Boolean(existing && existing.verified),
     town: town || (existing && existing.town) || '',
     phone,
     smsCarrier,
     priceAlertsOptIn,
     agroAlertsOptIn,
+    newsletterOptIn,
+    newsletterConsentedAt,
     priceTargets,
     farmScale,
+    profileCompleted,
     signupSource,
     soilZone,
     operation,
     region,
-    provider,
+    provider: (existing && existing.provider === 'google') ? 'google' : provider,
     authMethod: (existing && existing.authMethod === 'google_oauth') ? 'google_oauth' : (passwordHash ? 'account' : provider),
     passwordSalt,
     passwordHash,
-    status: 'active',
+    status: nextStatus,
     referralCode,
     referredBy,
     subscribedAt: (existing && existing.subscribedAt) || now,
@@ -244,18 +262,22 @@ export async function onRequestPost(context) {
 
   return new Response(JSON.stringify({
     ok: true,
-    isReturning: Boolean(existing && existing.status === 'active'),
+    isReturning: Boolean(existing && (existing.status === 'active' || existing.status === 'account_only')),
     sessionToken: sessionToken || undefined,
     referralCode: record.referralCode,
     subscriber: {
       email: record.email,
       name: record.name,
+      picture: record.picture,
+      verified: record.verified,
       town: record.town,
       phone: record.phone,
       smsCarrier: record.smsCarrier,
       priceAlertsOptIn: record.priceAlertsOptIn,
       agroAlertsOptIn: record.agroAlertsOptIn,
+      newsletterOptIn: record.newsletterOptIn,
       farmScale: record.farmScale,
+      profileCompleted: record.profileCompleted,
       soilZone: record.soilZone,
       operation: record.operation,
       region: record.region,

@@ -94,6 +94,19 @@ export async function onRequestPost(context) {
   const signupSource = body.signupSource || (existing && existing.signupSource) || 'google_onetap';
 
   const now = new Date().toISOString();
+  const newsletterOptIn = body.newsletterOptIn !== undefined
+    ? Boolean(body.newsletterOptIn)
+    : Boolean(existing && (existing.newsletterOptIn || existing.status === 'active'));
+  const status = existing && existing.status
+    ? existing.status
+    : (newsletterOptIn ? 'active' : 'account_only');
+  const newsletterConsentedAt = newsletterOptIn
+    ? ((existing && existing.newsletterConsentedAt) || now)
+    : null;
+  const profileCompleted = body.profileCompleted !== undefined
+    ? Boolean(body.profileCompleted)
+    : Boolean(existing && (existing.profileCompleted || existing.farmScale || existing.town));
+
   const record = {
     email,
     name: (existing && existing.name) || googleName,
@@ -104,7 +117,11 @@ export async function onRequestPost(context) {
     phone: (existing && existing.phone) || '',
     smsCarrier: (existing && existing.smsCarrier) || 'none',
     priceAlertsOptIn: Boolean(existing && existing.priceAlertsOptIn),
+    agroAlertsOptIn: Boolean(existing && existing.agroAlertsOptIn),
+    newsletterOptIn,
+    newsletterConsentedAt,
     farmScale,
+    profileCompleted,
     signupSource,
     soilZone,
     operation,
@@ -113,7 +130,7 @@ export async function onRequestPost(context) {
     authMethod: 'google_oauth',
     passwordSalt: (existing && existing.passwordSalt) || null,
     passwordHash: (existing && existing.passwordHash) || null,
-    status: 'active',
+    status,
     subscribedAt: (existing && existing.subscribedAt) || now,
     lastLoginAt: now,
     updatedAt: now,
@@ -139,6 +156,7 @@ export async function onRequestPost(context) {
   return new Response(JSON.stringify({
     ok: true,
     isNewUser: !existing,
+    needsProfileSetup: !profileCompleted,
     sessionToken: sessionToken || undefined,
     subscriber: {
       email: record.email,
@@ -149,7 +167,10 @@ export async function onRequestPost(context) {
       phone: record.phone,
       smsCarrier: record.smsCarrier,
       priceAlertsOptIn: record.priceAlertsOptIn,
+      agroAlertsOptIn: record.agroAlertsOptIn,
+      newsletterOptIn: record.newsletterOptIn,
       farmScale: record.farmScale,
+      profileCompleted: record.profileCompleted,
       soilZone: record.soilZone,
       operation: record.operation,
       region: record.region,

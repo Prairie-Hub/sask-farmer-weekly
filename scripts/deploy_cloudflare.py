@@ -25,6 +25,7 @@ API_BASE = "https://api.cloudflare.com/client/v4"
 
 ROOT_ALLOW_FILES = {
     "index.html",
+    "login.html",
     "styles.css",
     "modern-prairie.css",
     "app.js",
@@ -295,6 +296,7 @@ def _git_meta() -> tuple[str, str]:
 
 REQUIRED_DEPLOY_FILES = (
     "index.html",
+    "login.html",
     "styles.css",
     "modern-prairie.css",
     "app.js",
@@ -344,6 +346,7 @@ REQUIRED_API_ROUTES = (
     "/api/logout",
     "/api/ocr-extract",
     "/api/pests",
+    "/api/session",
     "/api/stripe-checkout",
     "/api/stripe-portal",
     "/api/stripe-webhook",

@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Sign In | Baler Twine — Saskatchewan Farm Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B5235'/%3E%3Cpath d='M5 21c7-10 15 0 22-10' stroke='%23E46B17' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M9 11c5 10 9 10 14 0' stroke='%23F6B05B' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23E46B17' stroke='%23FAF8F3' stroke-width='1.3'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('bt_theme_v1');
+        var theme = saved === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f1efe7;
+      --bg-card: #fbfaf5;
+      --bg-subtle: #eae7dc;
+      --bg-input: #ffffff;
+      --border: #cfcabc;
+      --border-strong: #9c9584;
+      --ink: #1a261f;
+      --ink-soft: #435249;
+      --muted: #5d6c63;
+      --green: #1b5235;
+      --green-hover: #144029;
+      --green-soft: #e3efe7;
+      --green-text: #165e39;
+      --accent: #d86214;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --err-text: #991b1b;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ok-text: #065f46;
+      --shadow: 0 22px 54px rgba(18, 34, 24, 0.12);
+      --gmail-bg: #ffffff;
+      --gmail-border: #c7cbca;
+      --gmail-ink: #1f1f1f;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0e1612;
+      --bg-card: #15211a;
+      --bg-subtle: #1c2b22;
+      --bg-input: #101914;
+      --border: rgba(210, 235, 220, 0.16);
+      --border-strong: rgba(210, 235, 220, 0.3);
+      --ink: #f1f6f3;
+      --ink-soft: #c7d5cd;
+      --muted: #9eb2a7;
+      --green: #227a4d;
+      --green-hover: #29915b;
+      --green-soft: rgba(46, 160, 102, 0.18);
+      --green-text: #7ae2a8;
+      --accent: #f08a38;
+      --err-bg: rgba(185, 28, 28, 0.18);
+      --err-border: rgba(252, 165, 165, 0.38);
+      --err-text: #fecaca;
+      --ok-bg: rgba(21, 128, 61, 0.22);
+      --ok-border: rgba(110, 231, 183, 0.4);
+      --ok-text: #a7f3d0;
+      --shadow: 0 26px 64px rgba(0, 0, 0, 0.52);
+      --gmail-bg: #131314;
+      --gmail-border: #444746;
+      --gmail-ink: #e3e3e3;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(34, 122, 77, 0.14), transparent 44%),
+        radial-gradient(circle at 88% 85%, rgba(216, 98, 20, 0.08), transparent 42%),
+        var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    .gate-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .gate-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .gate-brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #1b5235;
+      color: #f6b05b;
+      display: grid;
+      place-items: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(246, 176, 91, 0.35);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--green-text);
+    }
+
+    .gate-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 20px 44px;
+    }
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 448px);
+      gap: 44px;
+      align-items: center;
+      max-width: 1080px;
+      width: 100%;
+    }
+
+    .gate-pitch {
+      padding-right: 12px;
+    }
+
+    .gate-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .gate-pitch h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(2rem, 3.6vw, 2.85rem);
+      line-height: 1.12;
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .gate-lead {
+      font-size: 1.03rem;
+      color: var(--ink-soft);
+      margin: 0 0 26px;
+      max-width: 52ch;
+    }
+
+    .gate-features {
+      list-style: none;
+      margin: 0 0 26px;
+      padding: 0;
+      display: grid;
+      gap: 13px;
+    }
+
+    .gate-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: 0.94rem;
+      color: var(--ink-soft);
+    }
+
+    .gate-check {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green-text);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      margin-top: 1px;
+    }
+
+    .gate-trust {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .gate-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 24px 22px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 448px;
+      justify-self: end;
+    }
+
+    .gate-card-inner {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .gate-card h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.48rem;
+      margin: 0 0 5px;
+      letter-spacing: -0.015em;
+    }
+
+    .gate-card-sub {
+      margin: 0 0 18px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-tab.is-active {
+      background: var(--bg-card);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Professional Full-Width Google / Gmail Sign-In Bar */
+    .bt-gmail-bar {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--gmail-border);
+      background: var(--gmail-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .bt-gmail-bar:hover,
+    .bt-gmail-bar:focus-within {
+      border-color: var(--green-text);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+
+    .bt-gmail-bar.is-highlighted {
+      border-color: var(--green-text);
+      box-shadow: 0 0 0 3px rgba(122, 226, 168, 0.35);
+    }
+
+    .bt-gmail-shell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 16px;
+      color: var(--gmail-ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .bt-gmail-slot {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bt-gmail-slot iframe {
+      max-width: 100%;
+    }
+
+    .bt-gmail-fallback {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 10px 12px;
+      line-height: 1.35;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .form-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .field label span {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--green-text);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-wrap input {
+      padding-right: 60px;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--green-text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+
+    .optin-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      color: var(--ink-soft);
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    .optin-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 2px 0 0;
+      flex-shrink: 0;
+      accent-color: var(--green);
+    }
+
+    .feedback {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .feedback.is-error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .feedback.is-success {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--green);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--green-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--green-text);
+      color: var(--ink);
+    }
+
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--green-text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .verified-pill img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .gate-legal {
+      margin: 14px 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .gate-legal a {
+      color: var(--green-text);
+      text-decoration: underline;
+    }
+
+    .gate-seo-links {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .gate-seo-links a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-weight: 600;
+      margin: 0 5px;
+    }
+
+    .gate-seo-links a:hover {
+      color: var(--green-text);
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .gate-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        max-width: 480px;
+      }
+      .gate-pitch {
+        padding-right: 0;
+        text-align: center;
+      }
+      .gate-lead {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .gate-features {
+        text-align: left;
+      }
+      .gate-trust {
+        justify-content: center;
+      }
+      .gate-card {
+        justify-self: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .gate-topbar {
+        padding: 12px 16px;
+      }
+      .gate-main {
+        padding: 10px 14px 32px;
+      }
+      .gate-card {
+        padding: 20px 16px 18px;
+      }
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="gate-topbar">
+    <a class="gate-brand" href="/login">
+      <span class="gate-brand-mark" aria-hidden="true">BT</span>
+      <span>Baler Twine</span>
+    </a>
+    <button type="button" id="gate-theme-btn" class="theme-btn" aria-label="Toggle color theme">Light Mode</button>
+  </header>
+
+  <main class="gate-main">
+    <div class="gate-grid">
+      <section class="gate-pitch" aria-label="About Baler Twine">
+        <span class="gate-eyebrow">Members-Only Saskatchewan Farm Desk</span>
+        <h1>Saskatchewan Farm Intelligence — Built for Prairie Decisions</h1>
+        <p class="gate-lead">Create a free account with Google / Gmail or email to unlock live Saskatchewan grain and cattle desks, crop protection databases, weather radar, farm calculators, and Baler AI.</p>
+        <ul class="gate-features">
+          <li><span class="gate-check" aria-hidden="true">&#10003;</span><span><strong>Live SK Markets &amp; Cattle Benchmarks:</strong> PDQ regional bids, ICE canola, Saskatoon SLS, Canfax, and SCIC LPI windows.</span></li>
+          <li><span class="gate-check" aria-hidden="true">&#10003;</span><span><strong>Audited Crop Inputs &amp; Agronomy:</strong> 1,076 crop protection products, 748 SK seed varieties, herbicide carryover checks, and harvest calculators.</span></li>
+          <li><span class="gate-check" aria-hidden="true">&#10003;</span><span><strong>Live Weather &amp; Field Windows:</strong> ECCC GEM radar, Delta-T spray windows, GDD tracking, and winter livestock cold-stress guidance.</span></li>
+          <li><span class="gate-check" aria-hidden="true">&#10003;</span><span><strong>Private Farm Portfolio &amp; Baler AI:</strong> Save your soil zone, crop plan, herd, and grain bins privately with PIPEDA-aligned protection.</span></li>
+        </ul>
+        <div class="gate-trust">
+          <span>&#128274; Verified Account Required</span>
+          <span>&#10003; 100% Free Producer Access</span>
+          <span>&#128737; No Credit Card Needed</span>
+        </div>
+      </section>
+
+      <section class="gate-card" aria-label="Sign in or create account">
+        <div class="gate-card-inner">
+          <!-- Step 1: Sign Up / Sign In -->
+          <div id="gate-auth-step">
+            <h2 id="gate-title">Create your free account</h2>
+            <p class="gate-card-sub" id="gate-sub">Sign in with Google / Gmail or create a Baler Twine account to enter.</p>
+
+            <div class="mode-tabs" role="tablist" aria-label="Account mode">
+              <button type="button" class="mode-tab is-active" data-gate-mode="join" role="tab" aria-selected="true">Create Free Account</button>
+              <button type="button" class="mode-tab" data-gate-mode="login" role="tab" aria-selected="false">Sign In</button>
+            </div>
+
+            <div id="gate-gmail-bar" class="bt-gmail-bar">
+              <div class="bt-gmail-shell" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                  <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                </svg>
+                <span>Continue with Google / Gmail</span>
+              </div>
+              <div id="gate-google-btn" class="bt-gmail-slot"></div>
+            </div>
+
+            <div class="divider">or continue with email &amp; password</div>
+
+            <form id="gate-form" class="form-stack" novalidate>
+              <div class="field">
+                <label for="gate-email">Email Address</label>
+                <input id="gate-email" type="email" autocomplete="email" required placeholder="you@farmdomain.ca" />
+              </div>
+
+              <div class="field">
+                <label for="gate-password">Password <span id="gate-pw-hint">(min 8 characters)</span></label>
+                <div class="pw-wrap">
+                  <input id="gate-password" type="password" autocomplete="new-password" minlength="8" placeholder="Enter your password" />
+                  <button type="button" id="gate-pw-toggle" class="pw-toggle" aria-label="Show password">Show</button>
+                </div>
+              </div>
+
+              <div id="gate-join-extra" class="form-stack">
+                <div class="field">
+                  <label for="gate-name">First Name or Farm Name <span>(optional)</span></label>
+                  <input id="gate-name" type="text" autocomplete="name" maxlength="80" placeholder="e.g. Prairie Ridge Farms" />
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="gate-zone">Soil Zone</label>
+                    <select id="gate-zone">
+                      <option value="brown">Brown (SW)</option>
+                      <option value="dark_brown" selected>Dark Brown</option>
+                      <option value="black">Black (E / NE)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="gate-op">Operation</label>
+                    <select id="gate-op">
+                      <option value="mixed" selected>Mixed Farm</option>
+                      <option value="grain">Grain &amp; Pulses</option>
+                      <option value="cattle">Cattle &amp; Forage</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label for="gate-scale">Farm Size / Role</label>
+                    <select id="gate-scale">
+                      <option value="">Select (optional)</option>
+                      <option value="under_1000">Under 1,000 acres</option>
+                      <option value="1000_3000">1,000 – 3,000 acres</option>
+                      <option value="3000_7500">3,000 – 7,500 acres</option>
+                      <option value="over_7500">7,500+ acres</option>
+                      <option value="cattle_ranch">Cattle / Ranch</option>
+                      <option value="ag_advisor">Agribusiness / Advisor</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="gate-town">Nearest SK Town / RM</label>
+                    <input id="gate-town" type="text" maxlength="80" placeholder="e.g. Rosetown" />
+                  </div>
+                </div>
+
+                <label class="optin-label" for="gate-newsletter-optin">
+                  <input id="gate-newsletter-optin" type="checkbox" />
+                  <span><strong>Optional:</strong> Send me the free Sunday evening Saskatchewan Farm Weekly email brief from <code>balertwineweekly@gmail.com</code>. Unsubscribe in one click anytime.</span>
+                </label>
+              </div>
+
+              <div id="gate-feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+
+              <button id="gate-submit" type="submit" class="btn-primary">Create Free Account</button>
+            </form>
+          </div>
+
+          <!-- Step 2: 10-Second Post-Google Farm Profile Setup -->
+          <div id="gate-google-setup" class="hidden">
+            <div class="verified-pill">
+              <img id="setup-avatar" src="" alt="" class="hidden" />
+              <span id="setup-email-badge">Verified with Google</span>
+            </div>
+            <h2>Finish your free SK farm setup</h2>
+            <p class="gate-card-sub">Takes 10 seconds — personalizes soil zone, local grain bids &amp; weather forecasts.</p>
+
+            <form id="setup-form" class="form-stack" novalidate>
+              <div class="field-row">
+                <div class="field">
+                  <label for="setup-zone">Soil Zone</label>
+                  <select id="setup-zone">
+                    <option value="brown">Brown (SW)</option>
+                    <option value="dark_brown" selected>Dark Brown</option>
+                    <option value="black">Black (E / NE)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="setup-op">Operation</label>
+                  <select id="setup-op">
+                    <option value="mixed" selected>Mixed Farm</option>
+                    <option value="grain">Grain &amp; Pulses</option>
+                    <option value="cattle">Cattle &amp; Forage</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="setup-scale">Farm Size / Role</label>
+                  <select id="setup-scale">
+                    <option value="">Select (optional)</option>
+                    <option value="under_1000">Under 1,000 acres</option>
+                    <option value="1000_3000">1,000 – 3,000 acres</option>
+                    <option value="3000_7500">3,000 – 7,500 acres</option>
+                    <option value="over_7500">7,500+ acres</option>
+                    <option value="cattle_ranch">Cattle / Ranch</option>
+                    <option value="ag_advisor">Agribusiness / Advisor</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="setup-town">Nearest SK Town / RM</label>
+                  <input id="setup-town" type="text" maxlength="80" placeholder="e.g. Swift Current" />
+                </div>
+              </div>
+
+              <label class="optin-label" for="setup-newsletter-optin">
+                <input id="setup-newsletter-optin" type="checkbox" />
+                <span><strong>Optional:</strong> Send me the free Sunday evening Saskatchewan Farm Weekly email brief from <code>balertwineweekly@gmail.com</code>. Unsubscribe in one click anytime.</span>
+              </label>
+
+              <div id="setup-feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+
+              <button id="setup-save-btn" type="submit" class="btn-primary">Save &amp; Enter Baler Twine &rarr;</button>
+              <button id="setup-skip-btn" type="button" class="btn-ghost">Skip for now &rarr;</button>
+            </form>
+          </div>
+
+          <p class="gate-legal">
+            By creating an account, you acknowledge our <a href="/terms/">Terms of Use</a>, <a href="/privacy/">Privacy Policy</a>, <a href="/refunds/">Refund Policy</a>, <a href="/copyright/">Copyright</a>, and <a href="/accessibility/">Accessibility</a>. Account details personalize your farm workspace and are never sold.
+          </p>
+
+          <div class="gate-seo-links">
+            Public previews:
+            <a href="/markets/">SK Markets</a> &middot;
+            <a href="/tools/saskatchewan-canola-breakeven-calculator/">Canola BE</a> &middot;
+            <a href="/carryover/">Carryover</a> &middot;
+            <a href="/issues/">Past Issues</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      var GOOGLE_CLIENT_ID = '635729868191-91j47k3rt4cqsqfggf9b9o79hj1r7n0e.apps.googleusercontent.com';
+      var STORAGE_KEY = 'bt_subscriber_v1';
+      var THEME_KEY = 'bt_theme_v1';
+      var mode = 'join';
+      var googleReady = false;
+      var googleInit = false;
+      var pendingMember = null;
+
+      var themeBtn = document.getElementById('gate-theme-btn');
+      var authStep = document.getElementById('gate-auth-step');
+      var setupStep = document.getElementById('gate-google-setup');
+      var titleEl = document.getElementById('gate-title');
+      var subEl = document.getElementById('gate-sub');
+      var modeTabs = document.querySelectorAll('[data-gate-mode]');
+      var gmailBar = document.getElementById('gate-gmail-bar');
+      var googleSlot = document.getElementById('gate-google-btn');
+      var form = document.getElementById('gate-form');
+      var emailEl = document.getElementById('gate-email');
+      var pwEl = document.getElementById('gate-password');
+      var pwHint = document.getElementById('gate-pw-hint');
+      var pwToggle = document.getElementById('gate-pw-toggle');
+      var joinExtra = document.getElementById('gate-join-extra');
+      var feedbackEl = document.getElementById('gate-feedback');
+      var submitBtn = document.getElementById('gate-submit');
+
+      var setupForm = document.getElementById('setup-form');
+      var setupAvatar = document.getElementById('setup-avatar');
+      var setupBadge = document.getElementById('setup-email-badge');
+      var setupFeedback = document.getElementById('setup-feedback');
+      var setupSaveBtn = document.getElementById('setup-save-btn');
+      var setupSkipBtn = document.getElementById('setup-skip-btn');
+
+      function isDark() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
+      }
+
+      function syncThemeLabel() {
+        if (themeBtn) themeBtn.textContent = isDark() ? 'Light Mode' : 'Dark Mode';
+      }
+
+      function showMsg(el, msg, isErr) {
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden', 'is-error', 'is-success');
+        el.classList.add(isErr ? 'is-error' : 'is-success');
+      }
+
+      function clearMsg(el) {
+        if (!el) return;
+        el.textContent = '';
+        el.classList.add('hidden');
+        el.classList.remove('is-error', 'is-success');
+      }
+
+      function saveAndEnter(subscriber, sessionToken) {
+        var stored = Object.assign({}, subscriber);
+        if (sessionToken) stored.sessionToken = sessionToken;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+          localStorage.setItem('bt_auth_modal_dismissed_v1', '1');
+        } catch (e) {}
+        var p = window.location.pathname;
+        if (p === '/login' || p === '/login/' || p === '/login.html') {
+          window.location.replace('/' + (window.location.hash || ''));
+        } else {
+          window.location.reload();
+        }
+      }
+
+      function highlightGmail() {
+        if (!gmailBar) return;
+        gmailBar.classList.remove('is-highlighted');
+        void gmailBar.offsetWidth;
+        gmailBar.classList.add('is-highlighted');
+        setTimeout(function () { gmailBar.classList.remove('is-highlighted'); }, 2400);
+      }
+
+      function setMode(next) {
+        mode = next === 'login' ? 'login' : 'join';
+        modeTabs.forEach(function (btn) {
+          var active = btn.getAttribute('data-gate-mode') === mode;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        var isLogin = mode === 'login';
+        joinExtra.classList.toggle('hidden', isLogin);
+        pwHint.classList.toggle('hidden', isLogin);
+        pwEl.setAttribute('autocomplete', isLogin ? 'current-password' : 'new-password');
+        titleEl.textContent = isLogin ? 'Welcome back' : 'Create your free account';
+        subEl.textContent = isLogin
+          ? 'Sign in with Google / Gmail or your Baler Twine account.'
+          : 'Sign in with Google / Gmail or create a Baler Twine account to enter.';
+        submitBtn.textContent = isLogin ? 'Sign In' : 'Create Free Account';
+        clearMsg(feedbackEl);
+      }
+
+      function renderGoogleBar() {
+        if (!googleReady || !googleSlot || !(window.google && window.google.accounts && window.google.accounts.id)) return;
+        var w = Math.min(400, Math.max(240, (gmailBar && gmailBar.clientWidth) ? gmailBar.clientWidth - 2 : 340));
+        try {
+          googleSlot.innerHTML = '';
+          window.google.accounts.id.renderButton(googleSlot, {
+            type: 'standard',
+            theme: isDark() ? 'filled_black' : 'outline',
+            size: 'large',
+            text: 'continue_with',
+            shape: 'rectangular',
+            logo_alignment: 'left',
+            width: w,
+          });
+        } catch (e) {}
+      }
+
+      function showGoogleFallback() {
+        if (!googleSlot || googleSlot.querySelector('iframe')) return;
+        googleSlot.innerHTML = '<div class="bt-gmail-fallback">Google Sign-In is unavailable in this browser — use Email &amp; Password below.</div>';
+        var shell = gmailBar ? gmailBar.querySelector('.bt-gmail-shell') : null;
+        if (shell) shell.style.visibility = 'hidden';
+      }
+
+      function openGoogleSetup(member) {
+        pendingMember = member;
+        authStep.classList.add('hidden');
+        setupStep.classList.remove('hidden');
+        setupBadge.textContent = 'Verified: ' + (member.email || 'Google account');
+        if (member.picture) {
+          setupAvatar.src = member.picture;
+          setupAvatar.classList.remove('hidden');
+        }
+        var z = document.getElementById('setup-zone');
+        var o = document.getElementById('setup-op');
+        var s = document.getElementById('setup-scale');
+        var t = document.getElementById('setup-town');
+        if (z && member.soilZone) z.value = member.soilZone;
+        if (o && member.operation) o.value = member.operation;
+        if (s && member.farmScale) s.value = member.farmScale;
+        if (t && member.town) t.value = member.town;
+      }
+
+      async function handleGoogleCredential(response) {
+        if (!response || !response.credential) return;
+        clearMsg(feedbackEl);
+        try {
+          var res = await fetch('/api/google-auth', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              credential: response.credential,
+              soilZone: (document.getElementById('gate-zone') || {}).value || 'dark_brown',
+              operation: (document.getElementById('gate-op') || {}).value || 'mixed',
+              farmScale: (document.getElementById('gate-scale') || {}).value || '',
+              town: ((document.getElementById('gate-town') || {}).value || '').trim(),
+              newsletterOptIn: false,
+              signupSource: 'gate',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.ok) {
+            throw new Error((data && data.error) || 'Google sign-in verification failed.');
+          }
+          var member = data.subscriber || {};
+          if (data.sessionToken) member.sessionToken = data.sessionToken;
+          if (data.needsProfileSetup) {
+            openGoogleSetup(member);
+          } else {
+            saveAndEnter(member, data.sessionToken);
+          }
+        } catch (err) {
+          showMsg(feedbackEl, err.message || 'Unable to verify Google sign-in right now.', true);
+        }
+      }
+
+      function initGoogle(attempt) {
+        attempt = attempt || 0;
+        if (googleInit) {
+          renderGoogleBar();
+          return;
+        }
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          googleInit = true;
+          googleReady = true;
+          try {
+            window.google.accounts.id.initialize({
+              client_id: GOOGLE_CLIENT_ID,
+              callback: handleGoogleCredential,
+              auto_select: false,
+              cancel_on_tap_outside: true,
+            });
+            renderGoogleBar();
+            setTimeout(function () {
+              if (!googleSlot.querySelector('iframe')) showGoogleFallback();
+            }, 1800);
+          } catch (e) {
+            showGoogleFallback();
+          }
+        } else if (attempt < 25) {
+          setTimeout(function () { initGoogle(attempt + 1); }, 200);
+        } else {
+          showGoogleFallback();
+        }
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = isDark() ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+          syncThemeLabel();
+          renderGoogleBar();
+        });
+      }
+
+      modeTabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(btn.getAttribute('data-gate-mode'));
+        });
+      });
+
+      if (pwToggle) {
+        pwToggle.addEventListener('click', function () {
+          var show = pwEl.type === 'password';
+          pwEl.type = show ? 'text' : 'password';
+          pwToggle.textContent = show ? 'Hide' : 'Show';
+          pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        });
+      }
+
+      form.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        clearMsg(feedbackEl);
+        var email = String(emailEl.value || '').trim().toLowerCase();
+        var password = String(pwEl.value || '');
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(email)) {
+          showMsg(feedbackEl, 'Please enter a valid email address.', true);
+          return;
+        }
+        var isLogin = mode === 'login';
+        if (isLogin ? !password : password.length < 8) {
+          showMsg(feedbackEl, isLogin ? 'Please enter your password.' : 'Password must be at least 8 characters.', true);
+          return;
+        }
+        submitBtn.disabled = true;
+        try {
+          var endpoint = isLogin ? '/api/login' : '/api/subscribe';
+          var zone = (document.getElementById('gate-zone') || {}).value || 'dark_brown';
+          var newsletterOptIn = Boolean((document.getElementById('gate-newsletter-optin') || {}).checked);
+          var payload = isLogin
+            ? { email: email, password: password, authMethod: 'account' }
+            : {
+                email: email,
+                password: password,
+                authMethod: 'account',
+                name: ((document.getElementById('gate-name') || {}).value || '').trim(),
+                soilZone: zone,
+                operation: (document.getElementById('gate-op') || {}).value || 'mixed',
+                region: zone === 'brown' ? 'sw' : zone === 'black' ? 'ne_east' : 'central',
+                farmScale: (document.getElementById('gate-scale') || {}).value || '',
+                town: ((document.getElementById('gate-town') || {}).value || '').trim(),
+                newsletterOptIn: newsletterOptIn,
+                consent: newsletterOptIn,
+                profileCompleted: true,
+                signupSource: 'gate',
+              };
+          var res = await fetch(endpoint, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.ok) {
+            if (data && data.needsGoogleAuth) {
+              showMsg(feedbackEl, data.error, true);
+              highlightGmail();
+              return;
+            }
+            if (data && data.accountExists) {
+              setMode('login');
+              showMsg(feedbackEl, data.error, true);
+              if (data.needsGoogleAuth) highlightGmail();
+              return;
+            }
+            if (data && data.notFound) {
+              setMode('join');
+              showMsg(feedbackEl, data.error, true);
+              return;
+            }
+            throw new Error((data && data.error) || 'Could not reach sign-in service.');
+          }
+          saveAndEnter(data.subscriber, data.sessionToken);
+        } catch (err) {
+          showMsg(feedbackEl, err.message || 'Unable to sign in right now. Please try again.', true);
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      async function completeGoogleSetup(skip) {
+        if (!pendingMember || !pendingMember.email) {
+          window.location.replace('/');
+          return;
+        }
+        clearMsg(setupFeedback);
+        setupSaveBtn.disabled = true;
+        setupSkipBtn.disabled = true;
+        try {
+          var zone = (document.getElementById('setup-zone') || {}).value || 'dark_brown';
+          var optIn = skip ? false : Boolean((document.getElementById('setup-newsletter-optin') || {}).checked);
+          var headers = { 'Content-Type': 'application/json' };
+          if (pendingMember.sessionToken) headers['X-Baler-Session'] = pendingMember.sessionToken;
+          var res = await fetch('/api/subscribe', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: headers,
+            body: JSON.stringify({
+              email: pendingMember.email,
+              soilZone: zone,
+              operation: (document.getElementById('setup-op') || {}).value || 'mixed',
+              region: zone === 'brown' ? 'sw' : zone === 'black' ? 'ne_east' : 'central',
+              farmScale: skip ? '' : ((document.getElementById('setup-scale') || {}).value || ''),
+              town: skip ? '' : (((document.getElementById('setup-town') || {}).value || '').trim()),
+              newsletterOptIn: optIn,
+              consent: optIn,
+              profileCompleted: true,
+              updateOnly: true,
+              signupSource: 'google_setup',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (res.ok && data && data.ok) {
+            saveAndEnter(data.subscriber, data.sessionToken || pendingMember.sessionToken);
+          } else {
+            saveAndEnter(pendingMember, pendingMember.sessionToken);
+          }
+        } catch (err) {
+          saveAndEnter(pendingMember, pendingMember.sessionToken);
+        }
+      }
+
+      if (setupForm) {
+        setupForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          completeGoogleSetup(false);
+        });
+      }
+      if (setupSkipBtn) {
+        setupSkipBtn.addEventListener('click', function () {
+          completeGoogleSetup(true);
+        });
+      }
+
+      // Expose test hook for QA visual check of Step 2 without live Google OAuth token
+      window.__btPreviewGoogleSetup = openGoogleSetup;
+
+      syncThemeLabel();
+      setMode('join');
+      initGoogle(0);
+    })();
+  </script>
+</body>
+</html>

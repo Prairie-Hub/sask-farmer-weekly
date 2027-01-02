@@ -8837,7 +8837,7 @@
 
     function highlightGoogleButton(slotId) {
       const slot = document.getElementById(slotId);
-      const wrap = slot ? slot.closest('.google-gsi-wrap') : null;
+      const wrap = slot ? (slot.closest('.bt-gmail-bar') || slot.closest('.google-gsi-wrap')) : null;
       if (!wrap) return;
       wrap.classList.remove('is-highlighted');
       void wrap.offsetWidth;
@@ -8847,20 +8847,22 @@
 
     function renderGoogleButtons() {
       if (!googleGsiReady || !(window.google && window.google.accounts && window.google.accounts.id)) return;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       const slots = ['modal-google-btn', 'tab-google-btn'];
       slots.forEach((id) => {
         const slot = document.getElementById(id);
         if (!slot) return;
         const parentW = slot.parentElement ? slot.parentElement.clientWidth : 0;
-        const width = Math.min(360, Math.max(220, parentW || Math.min(340, window.innerWidth - 64)));
+        const width = Math.min(400, Math.max(240, parentW ? parentW - 2 : Math.min(360, window.innerWidth - 64)));
         try {
           slot.innerHTML = '';
           window.google.accounts.id.renderButton(slot, {
             type: 'standard',
-            theme: 'outline',
+            theme: isDark ? 'filled_black' : 'outline',
             size: 'large',
             text: 'continue_with',
             shape: 'rectangular',
+            logo_alignment: 'left',
             width,
           });
         } catch { /* ignore offline GSI errors */ }
@@ -8871,7 +8873,9 @@
       ['modal-google-btn', 'tab-google-btn'].forEach((id) => {
         const slot = document.getElementById(id);
         if (slot && !slot.querySelector('iframe')) {
-          slot.innerHTML = '<div class="muted" style="font-size:12px;text-align:center;">Google Sign-In unavailable in this browser — use Email &amp; Password below.</div>';
+          slot.innerHTML = '<div class="bt-gmail-fallback">Google Sign-In unavailable in this browser — use Email &amp; Password below.</div>';
+          const shell = slot.parentElement ? slot.parentElement.querySelector('.bt-gmail-shell') : null;
+          if (shell) shell.style.visibility = 'hidden';
         }
       });
     }
@@ -8892,6 +8896,7 @@
             operation: (isModalOpen ? modalOp?.value : opSelect?.value) || profile.focus || 'mixed',
             farmScale: modalScale ? modalScale.value : '',
             town: modalTown ? modalTown.value.trim() : '',
+            newsletterOptIn: false,
             signupSource: isModalOpen ? 'google_popup' : 'google_onetap_or_tab',
           }),
         });
@@ -8990,7 +8995,7 @@
     function updateNavLabel() {
       const navLink = document.querySelector('.main-nav a.nav-subscribe-link');
       if (!navLink) return;
-      navLink.textContent = currentMember && currentMember.status === 'active' ? 'Member ✓' : 'Sign In';
+      navLink.textContent = currentMember && (currentMember.status === 'active' || currentMember.status === 'account_only') ? 'Member ✓' : 'Sign In';
     }
 
     function closeModal(markDismissed) {
@@ -9033,12 +9038,16 @@
         if (memberPriceAlertsInput) memberPriceAlertsInput.checked = Boolean(currentMember.priceAlertsOptIn);
         if (memberAgroAlertsInput) memberAgroAlertsInput.checked = Boolean(currentMember.agroAlertsOptIn);
         if (memberBadge) {
-          const isActive = currentMember.status !== 'unsubscribed';
-          memberBadge.textContent = isActive ? 'Subscribed · Weekly Email Active' : 'Paused · Unsubscribed';
-          memberBadge.className = `badge ${isActive ? 'badge-success' : 'badge-warning'}`;
+          const isSub = currentMember.status === 'active' || Boolean(currentMember.newsletterOptIn);
+          const isAcctOnly = currentMember.status === 'account_only' && !currentMember.newsletterOptIn;
+          memberBadge.textContent = isSub
+            ? 'Subscribed · Weekly Email Active'
+            : (isAcctOnly ? 'Account Active · Weekly Email Off' : 'Paused · Unsubscribed');
+          memberBadge.className = `badge ${isSub ? 'badge-success' : 'badge-warning'}`;
         }
         if (unsubBtn) {
-          unsubBtn.textContent = currentMember.status === 'unsubscribed' ? 'Re-Subscribe' : 'Unsubscribe';
+          const isSubNow = currentMember.status === 'active' || Boolean(currentMember.newsletterOptIn);
+          unsubBtn.textContent = isSubNow ? 'Unsubscribe from Email' : 'Opt In to Weekly Email';
         }
       } else {
         authView.classList.remove('hidden');
@@ -9172,10 +9181,7 @@
           return;
         }
       }
-      if (!isLogin && !consent) {
-        showFeedback(feedbackEl, 'Please check the consent box to receive the free Sunday weekly brief.', true);
-        return;
-      }
+      const newsletterOptIn = Boolean(consent);
 
       if (btnEl) btnEl.disabled = true;
       try {
@@ -9198,7 +9204,8 @@
               agroAlertsOptIn: Boolean(agroAlertsOptIn),
               signupSource,
               referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
-              consent: true,
+              newsletterOptIn,
+              consent: newsletterOptIn,
             };
 
         const res = await fetch(endpoint, {
@@ -9275,10 +9282,12 @@
     });
 
     document.querySelectorAll('[data-close-auth-modal]').forEach((el) => {
-      el.addEventListener('click', () => closeModal(true));
+      el.addEventListener('click', () => {
+        if (currentMember) closeModal(true);
+      });
     });
     document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+      if (ev.key === 'Escape' && modal && !modal.classList.contains('hidden') && currentMember) {
         closeModal(true);
       }
     });
@@ -9441,18 +9450,27 @@
         } catch { /* ignore */ }
         clearFeedback(memberFeedback);
         renderState();
-        try {
-          fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
-          if (window.BalerCabOffline && typeof window.BalerCabOffline.clear === 'function') {
-            window.BalerCabOffline.clear();
+        const doLogout = async () => {
+          try {
+            await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+          } catch { /* ignore */ }
+          try {
+            if (window.BalerCabOffline && typeof window.BalerCabOffline.clear === 'function') {
+              window.BalerCabOffline.clear();
+            }
+            if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+              navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_USER_CACHES' });
+            }
+            localStorage.removeItem('bt_grain_contracts_v1');
+            localStorage.removeItem('bt_bin_probe_log_v1');
+          } catch { /* ignore */ }
+          window.dispatchEvent(new CustomEvent('baler:authchange'));
+          const h = window.location.hostname;
+          if (!navigator.webdriver && h !== '127.0.0.1' && h !== 'localhost') {
+            window.location.replace('/login');
           }
-          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-            navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_USER_CACHES' });
-          }
-          localStorage.removeItem('bt_grain_contracts_v1');
-          localStorage.removeItem('bt_bin_probe_log_v1');
-        } catch { /* ignore */ }
-        window.dispatchEvent(new CustomEvent('baler:authchange'));
+        };
+        doLogout();
       });
     }
 
@@ -9460,7 +9478,7 @@
       unsubBtn.addEventListener('click', async () => {
         if (!currentMember || !currentMember.email) return;
         clearFeedback(memberFeedback);
-        const isResub = currentMember.status === 'unsubscribed';
+        const isResub = currentMember.status !== 'active' && !currentMember.newsletterOptIn;
         try {
           const endpoint = isResub ? '/api/subscribe' : '/api/unsubscribe';
           const reqHeaders = { 'Content-Type': 'application/json' };
@@ -9478,6 +9496,7 @@
                     operation: currentMember.operation || 'mixed',
                     updateOnly: true,
                     referredBy: (() => { try { return localStorage.getItem('bt_referred_by') || ''; } catch { return ''; } })(),
+                    newsletterOptIn: true,
                     consent: true,
                   }
                 : { email: currentMember.email }
@@ -9546,6 +9565,33 @@
         requestAnimationFrame(() => renderGoogleButtons());
       }
     });
+
+    try {
+      const themeObs = new MutationObserver(() => {
+        if (googleGsiReady) renderGoogleButtons();
+      });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    } catch { /* ignore */ }
+
+    const _host = window.location.hostname;
+    if (!navigator.webdriver && _host !== '127.0.0.1' && _host !== 'localhost') {
+      fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((sess) => {
+          if (sess && sess.authenticated && sess.subscriber) {
+            const prevTok = (currentMember && currentMember.sessionToken) || '';
+            currentMember = Object.assign({}, sess.subscriber);
+            if (prevTok) currentMember.sessionToken = prevTok;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(currentMember)); } catch { /* ignore */ }
+            renderState();
+            window.dispatchEvent(new CustomEvent('baler:authchange'));
+          } else if (sess && sess.authenticated === false) {
+            try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+            window.location.replace('/login');
+          }
+        })
+        .catch(() => {});
+    }
 
     setProvider('account');
     setMode('join');
