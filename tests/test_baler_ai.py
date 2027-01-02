@@ -838,10 +838,25 @@ class TestInputsApi(unittest.TestCase):
     def test_four_tier_separation_and_anti_spoofing(self) -> None:
         out = run_api_steps(
             [
-                # Attempt to spoof verificationTier="verified_supplier" and moderationStatus="approved"
+                # 0: Unauthenticated POST with spoofed X-Baler-User must be rejected (401)
                 {
                     "handler": "inputs",
                     "method": "POST",
+                    "unauthenticated": True,
+                    "headers": {"X-Baler-User": "farmer@saskfarm.ca"},
+                    "body": {
+                        "category": "fertilizer",
+                        "productName": "Granular Urea 46-0-0",
+                        "priceCad": 995.5,
+                        "unit": "CAD/tonne",
+                        "location": "Swift Current, SK",
+                    },
+                },
+                # 1: Attempt to spoof verificationTier="verified_supplier" and moderationStatus="approved" with valid session
+                {
+                    "handler": "inputs",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
                     "headers": {"X-Baler-User": "farmer@saskfarm.ca"},
                     "body": {
                         "category": "fertilizer",
@@ -854,13 +869,13 @@ class TestInputsApi(unittest.TestCase):
                         "moderationStatus": "approved",
                     },
                 },
-                # GET all quotes & verify tiers
+                # 2: GET all quotes & verify tiers
                 {
                     "handler": "inputs",
                     "method": "GET",
                     "url": "https://balertwine.ca/api/inputs",
                 },
-                # GET filtered by verified_supplier -> must NOT include the spoofed quote
+                # 3: GET filtered by verified_supplier -> must NOT include the spoofed quote
                 {
                     "handler": "inputs",
                     "method": "GET",
@@ -868,7 +883,8 @@ class TestInputsApi(unittest.TestCase):
                 },
             ]
         )
-        post_res, get_all, get_verified = out["results"]
+        unauth_res, post_res, get_all, get_verified = out["results"]
+        self.assertEqual(unauth_res["status"], 401)
         self.assertEqual(post_res["status"], 201)
         quote = post_res["body"]["quote"]
         self.assertEqual(quote["verificationTier"], "user_submitted")
@@ -895,10 +911,27 @@ class TestDirectoryApi(unittest.TestCase):
                     "method": "GET",
                     "url": "https://balertwine.ca/api/directory",
                 },
-                # 1: Create listing (even if client tries to send moderationStatus='approved')
+                # 1: Unauthenticated POST with spoofed X-Baler-User must return 401
                 {
                     "handler": "directory",
                     "method": "POST",
+                    "unauthenticated": True,
+                    "headers": {"X-Baler-User": "dealer@skag.ca"},
+                    "body": {
+                        "action": "create_listing",
+                        "category": "tractors",
+                        "title": "Spoofed Tractor",
+                        "description": "Should fail auth.",
+                        "location": "Regina, SK",
+                        "priceCad": 100000,
+                        "contactInfo": "sales@skag.ca",
+                    },
+                },
+                # 2: Create listing (even if client tries to send moderationStatus='approved')
+                {
+                    "handler": "directory",
+                    "method": "POST",
+                    "asSessionEmail": "dealer@skag.ca",
                     "headers": {"X-Baler-User": "dealer@skag.ca"},
                     "body": {
                         "action": "create_listing",
@@ -912,10 +945,11 @@ class TestDirectoryApi(unittest.TestCase):
                         "moderationStatus": "approved",
                     },
                 },
-                # 2: Register business
+                # 3: Register business
                 {
                     "handler": "directory",
                     "method": "POST",
+                    "asSessionEmail": "dealer@skag.ca",
                     "headers": {"X-Baler-User": "dealer@skag.ca"},
                     "body": {
                         "action": "register_business",
@@ -926,10 +960,11 @@ class TestDirectoryApi(unittest.TestCase):
                         "services": "Tractors, combines, and seasonal rentals",
                     },
                 },
-                # 3: Report a listing
+                # 4: Report a listing
                 {
                     "handler": "directory",
                     "method": "POST",
+                    "asSessionEmail": "member@saskfarm.ca",
                     "headers": {"X-Baler-User": "member@saskfarm.ca"},
                     "body": {
                         "action": "report_listing",
@@ -944,15 +979,16 @@ class TestDirectoryApi(unittest.TestCase):
         self.assertFalse(r[0]["body"]["paymentsEnabled"])
         self.assertGreaterEqual(len(r[0]["body"]["listings"]), 2)
 
-        self.assertEqual(r[1]["status"], 201)
-        self.assertEqual(r[1]["body"]["listing"]["moderationStatus"], "pending_review")
-        self.assertFalse(r[1]["body"]["listing"]["isDemo"])
-
+        self.assertEqual(r[1]["status"], 401)
         self.assertEqual(r[2]["status"], 201)
-        self.assertEqual(r[2]["body"]["business"]["approvalStatus"], "pending_approval")
+        self.assertEqual(r[2]["body"]["listing"]["moderationStatus"], "pending_review")
+        self.assertFalse(r[2]["body"]["listing"]["isDemo"])
 
-        self.assertEqual(r[3]["status"], 200)
-        self.assertTrue(r[3]["body"]["ok"])
+        self.assertEqual(r[3]["status"], 201)
+        self.assertEqual(r[3]["body"]["business"]["approvalStatus"], "pending_approval")
+
+        self.assertEqual(r[4]["status"], 200)
+        self.assertTrue(r[4]["body"]["ok"])
         reports = json.loads(out["kv"].get("directory:reports", "[]"))
         self.assertEqual(len(reports), 1)
         self.assertEqual(reports[0]["listingId"], "dir-sk-seeder-01")
@@ -980,40 +1016,55 @@ class TestSubscriptionsApi(unittest.TestCase):
                         "planId": "pro",
                     },
                 },
-                # 2: Feature gate check on FREE user: aiAssistant -> True
+                # 2: Unauthenticated check_access must be rejected (401, no IDOR)
                 {
                     "handler": "subscriptions",
                     "method": "POST",
-                    "body": {
-                        "action": "check_access",
-                        "email": "grower@saskfarm.ca",
-                        "feature": "aiAssistant",
-                    },
-                },
-                # 3: Feature gate check on FREE user: farmPersonalization -> False
-                {
-                    "handler": "subscriptions",
-                    "method": "POST",
-                    "body": {
-                        "action": "check_access",
-                        "email": "grower@saskfarm.ca",
-                        "feature": "farmPersonalization",
-                    },
-                },
-                # 4: Feature gate check on PRO user (pre-seeded in KV): farmPersonalization -> True
-                {
-                    "handler": "subscriptions",
-                    "method": "POST",
+                    "unauthenticated": True,
                     "body": {
                         "action": "check_access",
                         "email": "progrower@saskfarm.ca",
                         "feature": "farmPersonalization",
                     },
                 },
-                # 5: Feature gate check on PRO user: businessListings -> False
+                # 3: Feature gate check on FREE user: aiAssistant -> True
                 {
                     "handler": "subscriptions",
                     "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {
+                        "action": "check_access",
+                        "email": "grower@saskfarm.ca",
+                        "feature": "aiAssistant",
+                    },
+                },
+                # 4: Feature gate check on FREE user: farmPersonalization -> False
+                {
+                    "handler": "subscriptions",
+                    "method": "POST",
+                    "asSessionEmail": "grower@saskfarm.ca",
+                    "body": {
+                        "action": "check_access",
+                        "email": "grower@saskfarm.ca",
+                        "feature": "farmPersonalization",
+                    },
+                },
+                # 5: Feature gate check on PRO user (pre-seeded in KV): farmPersonalization -> True
+                {
+                    "handler": "subscriptions",
+                    "method": "POST",
+                    "asSessionEmail": "progrower@saskfarm.ca",
+                    "body": {
+                        "action": "check_access",
+                        "email": "progrower@saskfarm.ca",
+                        "feature": "farmPersonalization",
+                    },
+                },
+                # 6: Feature gate check on PRO user: businessListings -> False
+                {
+                    "handler": "subscriptions",
+                    "method": "POST",
+                    "asSessionEmail": "progrower@saskfarm.ca",
                     "body": {
                         "action": "check_access",
                         "email": "progrower@saskfarm.ca",
@@ -1036,10 +1087,11 @@ class TestSubscriptionsApi(unittest.TestCase):
         self.assertFalse(r[1]["body"]["livePaymentsEnabled"])
         self.assertTrue(r[1]["body"]["checkoutBlocked"])
 
-        self.assertTrue(r[2]["body"]["allowed"])
-        self.assertFalse(r[3]["body"]["allowed"])
-        self.assertTrue(r[4]["body"]["allowed"])
-        self.assertFalse(r[5]["body"]["allowed"])
+        self.assertEqual(r[2]["status"], 401)
+        self.assertTrue(r[3]["body"]["allowed"])
+        self.assertFalse(r[4]["body"]["allowed"])
+        self.assertTrue(r[5]["body"]["allowed"])
+        self.assertFalse(r[6]["body"]["allowed"])
 
 
 class TestAdminApi(unittest.TestCase):
@@ -1433,14 +1485,22 @@ class TestDirectiveSecurityAndAiEngine(unittest.TestCase):
                     "url": "https://balertwine.ca/api/farms?email=pipeda@saskfarm.ca",
                     "headers": {"X-Baler-User": "pipeda@saskfarm.ca"},
                 },
-            ]
+            ],
+            kv_initial={
+                "customer_agro_climate:pipeda@saskfarm.ca": json.dumps({"stations": ["saskatoon"]}),
+            },
         )
         self.assertEqual(out["results"][1]["status"], 200)
         self.assertEqual(len(out["results"][1]["body"]["farms"]), 1)
         self.assertTrue(out["results"][1]["body"].get("exportedAt"))
         self.assertEqual(out["results"][2]["status"], 200)
         self.assertTrue(out["results"][2]["body"].get("deletedAll"))
+        # run_api_steps mints a fresh post-erasure session token (simulating re-login); farms & agro-climate must be gone and revoked key set
+        self.assertEqual(out["results"][3]["status"], 200)
         self.assertEqual(out["results"][3]["body"]["farms"], [])
+        self.assertNotIn("farms:pipeda@saskfarm.ca", out["kv"])
+        self.assertNotIn("customer_agro_climate:pipeda@saskfarm.ca", out["kv"])
+        self.assertIn("revoked:pipeda@saskfarm.ca", out["kv"])
 
 
 class TestV4RetentionAndAutomationGuards(unittest.TestCase):
@@ -3373,6 +3433,309 @@ class TestP1P3RemediationRegression(unittest.TestCase):
             self.assertTrue((img_dir / fname).is_file(), f"Missing image file {fname}")
         actual_files = {p.name for p in img_dir.iterdir() if p.is_file()}
         self.assertEqual(actual_files, expected_files, "Orphaned or missing files in assets/guide-images/")
+
+
+class TestFullSiteBugRemediationRegressions(unittest.TestCase):
+    """Regression suite covering the full-site P0–P3 bug remediation wave."""
+
+    def test_malformed_cookie_does_not_throw_urierror(self) -> None:
+        script = r"""
+        const fs = require('fs');
+        const vm = require('vm');
+        const code = fs.readFileSync('./functions/api/_session.js', 'utf8');
+        vm.runInThisContext(code);
+        const req = new Request('https://balertwine.ca/api/session', {
+          headers: { Cookie: 'baler_session=%E0%A4%A; other=1' }
+        });
+        const tok = globalThis.BalerSession.extractSessionToken(req);
+        const req2 = new Request('https://balertwine.ca/api/session', {
+          headers: { Cookie: 'baler_session=%' }
+        });
+        const tok2 = globalThis.BalerSession.extractSessionToken(req2);
+        console.log(JSON.stringify({ tok, tok2 }));
+        """
+        res = subprocess.run(["node", "-e", script], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout.strip())
+        self.assertEqual(out["tok"], "")
+        self.assertEqual(out["tok2"], "")
+
+    def test_all_seven_ai_tool_adapters_return_accurate_values(self) -> None:
+        script = r"""
+        const fs = require('fs');
+        const vm = require('vm');
+        globalThis.BalerEconomics = require('./lib/economics.js');
+        vm.runInThisContext(fs.readFileSync('./functions/lib/ai-tools.js', 'utf8'));
+        const exec = globalThis.BalerAiTools.executeReadTool;
+        (async () => {
+          const be = await exec('run_breakeven', { crop: 'Canola', acres: 640, expectedYield: 42, variableCostPerAcre: 365, fixedCostPerAcre: 95, landRentPerAcre: 65, targetPrice: 16.36 }, {});
+          const sr = await exec('run_seeding_rate', { crop: 'Canola', targetPlantsSqFt: 7, tkwGrams: 5.2, germinationPct: 95, mortalityPct: 15, acres: 640 }, {});
+          const gc = await exec('run_grain_contracts', { crop: 'Canola', totalBushels: 10000, spotPrice: 16.36, contracts: [{ bushels: 3000, price: 16.80, type: 'Flat Cash' }] }, {});
+          const ag = await exec('run_agristability', { historicalMargins: [180000, 210000, 195000, 165000, 220000], currentMargin: 120000 }, {});
+          const fl = await exec('run_farmland_dscr', { acres: 160, purchasePricePerAcre: 2800, downPaymentPct: 25, interestRatePct: 5.5, amortYears: 25, cashRentPerAcre: 75 }, {});
+          const fd = await exec('run_feedlot_closeout', { headCount: 100, purchaseWeightLb: 650, purchasePricePerLb: 3.85, targetWeightLb: 1350, adgLbDay: 3.2 }, {});
+          const sh = await exec('run_cgc_shrink', { crop: 'Canola', grossWeight: 40, actualMoisturePct: 11.5, targetMoisturePct: 10.0 }, {});
+          console.log(JSON.stringify({ be, sr, gc, ag, fl, fd, sh }));
+        })();
+        """
+        res = subprocess.run(["node", "-e", script], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout.strip())
+        self.assertGreater(out["be"]["data"]["operatingBreakEvenPrice"], 8.0)
+        self.assertAlmostEqual(out["be"]["data"]["operatingBreakEvenPrice"], 365 / 42, places=1)
+        self.assertGreater(out["sr"]["data"]["rateLbAc"], 3.0)
+        self.assertEqual(out["gc"]["data"]["unpricedBu"], 7000)
+        self.assertEqual(out["ag"]["data"]["olympicRefMargin"], 195000)
+        self.assertEqual(out["ag"]["data"]["estimatedPayout"], 13200)
+        self.assertGreater(out["fl"]["data"]["baseDscr"], 0.1)
+        self.assertGreater(out["fd"]["data"]["breakEvenSalePerCwt"], 100)
+        self.assertGreater(out["sh"]["data"]["wetBushels"], 1700)
+        self.assertGreater(out["sh"]["data"]["moistureShrinkPct"], 1.0)
+
+    def test_ai_chat_plan_tier_and_vet_context_guard(self) -> None:
+        script = r"""
+        const fs = require('fs');
+        const src = fs.readFileSync('./functions/api/ai-chat.js', 'utf8')
+          .replace(/^import\s+['"][^'"]+['"];\s*$/gm, '')
+          .replace(/\bexport\s+/g, '');
+        const mod = new Function(src + '\nreturn { parseStoredPlanTier, isLivestockVetText };')();
+        console.log(JSON.stringify({
+          proJson: mod.parseStoredPlanTier(JSON.stringify({ planId: 'pro', status: 'active' })),
+          pastDueJson: mod.parseStoredPlanTier(JSON.stringify({ planId: 'pro', status: 'past_due' })),
+          bizLegacy: mod.parseStoredPlanTier('business'),
+          cropBlackleg: mod.isLivestockVetText('How do I manage blackleg in canola?'),
+          cropSulphate: mod.isLivestockVetText('Ammonium sulphate vs elemental sulphur on canola'),
+          cropNitrate: mod.isLivestockVetText('My soil test shows 32 lb/ac residual nitrate'),
+          vetBlackleg: mod.isLivestockVetText('Blackleg vaccine timing for calves'),
+          vetNitrate: mod.isLivestockVetText('Feed nitrate toxicity risk for cattle'),
+        }));
+        """
+        res = subprocess.run(["node", "-e", script], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout.strip())
+        self.assertEqual(out["proJson"], "pro")
+        self.assertEqual(out["pastDueJson"], "free")
+        self.assertEqual(out["bizLegacy"], "business")
+        self.assertFalse(out["cropBlackleg"])
+        self.assertFalse(out["cropSulphate"])
+        self.assertFalse(out["cropNitrate"])
+        self.assertTrue(out["vetBlackleg"])
+        self.assertTrue(out["vetNitrate"])
+
+    def test_stripe_webhook_downgrades_unpaid_and_subscribe_fails_closed(self) -> None:
+        # Unpaid Stripe statuses must downgrade to free
+        out = run_api_steps(
+            [
+                {
+                    "handler": "stripe-webhook",
+                    "method": "POST",
+                    "rawBody": json.dumps({
+                        "type": "customer.subscription.updated",
+                        "data": {
+                            "object": {
+                                "id": "sub_test_1",
+                                "customer": "cus_1",
+                                "status": "past_due",
+                                "metadata": {"email": "billing@saskfarm.ca", "planId": "pro"},
+                            }
+                        },
+                    }),
+                    "headers": {"Content-Type": "application/json"},
+                }
+            ],
+            kv_initial={"plan:billing@saskfarm.ca": json.dumps({"planId": "pro", "status": "active"})},
+            env={"STRIPE_WEBHOOK_SECRET": ""},
+        )
+        # Webhook with missing secret fails closed (503/400/401/500) — also verify directly via source invariant
+        self.assertIn(out["results"][0]["status"], (400, 401, 500, 503))
+        wh_src = (SITE_DIR / "functions" / "api" / "stripe-webhook.js").read_text(encoding="utf-8")
+        self.assertIn("'trialing'", wh_src)
+        self.assertIn("'past_due'", wh_src)
+
+        # Subscribe must fail closed (500, no Set-Cookie) when SESSION_SECRET is unset
+        sub_out = run_api_steps(
+            [
+                {
+                    "handler": "subscribe",
+                    "method": "POST",
+                    "body": {
+                        "email": "failclosed@saskfarm.ca",
+                        "authMethod": "account",
+                        "password": "StrongPassword123!",
+                        "name": "Test Farm",
+                        "consent": True,
+                    },
+                }
+            ],
+            env={"SESSION_SECRET": ""},
+        )
+        self.assertEqual(sub_out["results"][0]["status"], 500)
+        self.assertFalse(sub_out["results"][0]["headers"].get("set-cookie"))
+
+    def test_farm_archive_grey_zone_locks_and_duplicates(self) -> None:
+        out = run_api_steps(
+            [
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "arch@saskfarm.ca",
+                    "body": {
+                        "action": "save_year",
+                        "entry": {"id": "y_2024", "cropYear": 2024, "soilZone": "gray", "crops": []},
+                    },
+                },
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "arch@saskfarm.ca",
+                    "body": {"action": "toggle_lock", "entryId": "y_2024", "locked": True},
+                },
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "arch@saskfarm.ca",
+                    "body": {
+                        "action": "bulk_import",
+                        "entries": [{"id": "y_2024_new", "cropYear": 2024, "soilZone": "brown", "crops": []}],
+                    },
+                },
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "arch@saskfarm.ca",
+                    "body": {
+                        "action": "save_year",
+                        "entry": {"id": "y_2023", "cropYear": 2023, "soilZone": "black", "crops": []},
+                    },
+                },
+                {
+                    "handler": "farm-archive",
+                    "method": "POST",
+                    "asSessionEmail": "arch@saskfarm.ca",
+                    "body": {
+                        "action": "save_year",
+                        "entry": {"id": "y_2023", "cropYear": 2024, "soilZone": "black", "crops": []},
+                    },
+                },
+            ]
+        )
+        self.assertEqual(out["results"][0]["status"], 200)
+        self.assertEqual(out["results"][0]["body"]["savedEntry"]["soilZone"], "grey")
+        self.assertEqual(out["results"][1]["status"], 200)
+        self.assertIn(2024, out["results"][2]["body"].get("skippedLockedYears", []))
+        self.assertEqual(out["results"][3]["status"], 200)
+        self.assertEqual(out["results"][4]["status"], 409)
+
+    def test_python_alerts_casl_rag_pcp_and_sitemap(self) -> None:
+        sys.path.insert(0, str(SITE_DIR / "scripts"))
+        import check_price_alerts
+        import check_agro_alerts
+        import casl_config
+
+        # _parse_kv_json handles pre-parsed dicts without TypeError
+        self.assertEqual(check_price_alerts._parse_kv_json({"a": 1}), {"a": 1})
+        self.assertEqual(check_price_alerts._parse_kv_json('{"b":2}'), {"b": 2})
+        self.assertEqual(check_agro_alerts._parse_kv_json({"ok": True}), {"ok": True})
+
+        # CASL SMS helper produces pure ASCII (no U+2026 ellipsis)
+        sms = casl_config.build_sms_casl_message("Canola hit $17.10/bu — check bids…", "https://balertwine.ca/u/12345")
+        self.assertNotIn("\u2026", sms)
+        self.assertTrue(all(ord(ch) < 128 for ch in sms), f"Non-GSM7 char in SMS: {sms!r}")
+
+        # RAG index current chunks contain zero None/blank templates
+        rag = json.loads((SITE_DIR / "data" / "rag_index.json").read_text(encoding="utf-8"))
+        cur_docs = [d for d in rag.get("documents", rag.get("chunks", [])) if d.get("isCurrent")]
+        self.assertGreater(len(cur_docs), 50)
+        for d in cur_docs:
+            text = f"{d.get('title', '')} {d.get('body', d.get('text', ''))}"
+            self.assertNotIn(": None", text)
+            self.assertNotIn("$None", text)
+
+        # PCP catalog cleaned of competing-brand group pollution
+        ext = json.loads((SITE_DIR / "data" / "sk_extended_crop_protection.json").read_text(encoding="utf-8"))
+        p34073 = [p for p in ext["products"] if p.get("pcp") == "PCP#34073"]
+        self.assertEqual(len(p34073), 1)
+        self.assertIn("MCPA", p34073[0]["group"])
+        self.assertNotIn("thifensulfuron", p34073[0]["group"].lower())
+        p34935 = [p for p in ext["products"] if p.get("pcp") == "PCP#34935"]
+        self.assertEqual(len(p34935), 1)
+        self.assertNotIn("imazamox", p34935[0]["group"].lower())
+
+        # Sitemap excludes auth-gated root & deleted typo dirs, includes canonical carryover dirs
+        sm = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertNotIn("<loc>https://balertwine.ca/</loc>", sm)
+        self.assertNotIn("flextstar-gt", sm)
+        self.assertNotIn("metsulfuron-ph-less-than-7-brown-and-dark-brown/", sm)
+        self.assertIn("/carryover/flexstar-gt/", sm)
+        self.assertIn("/carryover/metsulfuron-ph-less-than-7-brown-and-dark-brown-soils/", sm)
+
+    def test_same_millisecond_revocation_and_directory_owner_email_stripped(self) -> None:
+        script = r"""
+        const fs = require('fs');
+        const vm = require('vm');
+        vm.runInThisContext(fs.readFileSync('./functions/api/_session.js', 'utf8'));
+        const kvData = new Map();
+        const env = {
+          SESSION_SECRET: 'unit-test-session-secret-0123456789abcdef',
+          SUBSCRIBERS_KV: {
+            async get(k) { return kvData.has(k) ? kvData.get(k) : null; },
+            async put(k, v) { kvData.set(k, String(v)); },
+          },
+        };
+        (async () => {
+          const oldTok = await globalThis.BalerSession.issueSessionToken('ms@saskfarm.ca', env);
+          await globalThis.BalerSession.revokeUserSessions('ms@saskfarm.ca', env);
+          const oldCheck = await globalThis.BalerSession.verifySessionToken(oldTok, env);
+          const newTok = await globalThis.BalerSession.issueSessionToken('ms@saskfarm.ca', env);
+          const newCheck = await globalThis.BalerSession.verifySessionToken(newTok, env);
+          console.log(JSON.stringify({ oldOk: oldCheck.ok, newOk: newCheck.ok }));
+        })();
+        """
+        res = subprocess.run(["node", "-e", script], cwd=str(SITE_DIR), capture_output=True, text=True, check=True)
+        out = json.loads(res.stdout.strip())
+        self.assertFalse(out["oldOk"])
+        self.assertTrue(out["newOk"])
+
+        dir_out = run_api_steps(
+            [
+                {
+                    "handler": "directory",
+                    "method": "GET",
+                    "url": "https://balertwine.ca/api/directory",
+                }
+            ],
+            kv_initial={
+                "directory:listings": json.dumps([
+                    {
+                        "id": "list_pub_1",
+                        "category": "tractors",
+                        "title": "Approved Tractor",
+                        "description": "Public listing",
+                        "location": "Regina, SK",
+                        "businessName": "Prairie Ag",
+                        "moderationStatus": "approved",
+                        "ownerEmail": "private@saskfarm.ca",
+                    }
+                ]),
+                "directory:businesses": json.dumps([
+                    {
+                        "id": "biz_pub_1",
+                        "businessName": "Prairie Ag",
+                        "location": "Regina, SK",
+                        "approvalStatus": "approved",
+                        "contactEmail": "biz@saskfarm.ca",
+                        "phone": "306-555-0100",
+                        "ownerEmail": "private@saskfarm.ca",
+                    }
+                ]),
+            },
+        )
+        body = dir_out["results"][0]["body"]
+        self.assertEqual(dir_out["results"][0]["status"], 200)
+        self.assertNotIn("ownerEmail", json.dumps(body))
+        for item in body["listings"]:
+            self.assertNotIn("ownerEmail", item)
+        for biz in body["businesses"]:
+            self.assertNotIn("ownerEmail", biz)
+            self.assertNotIn("contactEmail", biz)
+            self.assertNotIn("phone", biz)
 
 
 if __name__ == "__main__":

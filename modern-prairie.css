@@ -217,6 +217,13 @@ output,
     max-width: 100% !important;
   }
 
+  .bt-seeds-table-scroll,
+  #bai-pesticide-desk-host .table-scroll,
+  .table-scroll:has(.bt-responsive-table) {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   table.bt-responsive-table,
   table.data-table.bt-responsive-table {
     display: block !important;
@@ -351,6 +358,102 @@ output,
   table.data-table.bt-responsive-table tbody td:last-child {
     border-bottom: none;
     padding-bottom: 0.15rem !important;
+  }
+
+  /* Summary Footer Cards (e.g., Equipment NPV .equip-table tfoot) inside Mobile Card View */
+  table.bt-responsive-table tfoot,
+  table.equip-table.bt-responsive-table tfoot {
+    display: block !important;
+    width: 100% !important;
+    margin-top: 0.75rem;
+  }
+
+  table.bt-responsive-table tfoot tr,
+  table.equip-table.bt-responsive-table tfoot tr {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 0.7rem 0.85rem;
+    margin: 0;
+    box-shadow: var(--shadow-card);
+  }
+
+  table.bt-responsive-table tfoot td,
+  table.bt-responsive-table tfoot td:first-child,
+  table.equip-table.bt-responsive-table tfoot td,
+  table.equip-table.bt-responsive-table tfoot td:first-child {
+    position: static !important;
+    inset-inline-start: auto !important;
+    left: auto !important;
+    right: auto !important;
+    z-index: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    white-space: normal !important;
+    background: transparent !important;
+    border-top: none !important;
+  }
+
+  table.bt-responsive-table tfoot td:first-child,
+  table.equip-table.bt-responsive-table tfoot td:first-child {
+    display: block !important;
+    text-align: left !important;
+    font-weight: 800;
+    font-size: 0.92rem;
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 0.5rem 0.7rem !important;
+    margin-bottom: 0.35rem;
+  }
+
+  table.bt-responsive-table tfoot td:not(:first-child),
+  table.equip-table.bt-responsive-table tfoot td:not(:first-child) {
+    display: grid !important;
+    grid-template-columns: minmax(96px, 48%) minmax(0, 1fr);
+    column-gap: 0.65rem;
+    align-items: start;
+    padding: 0.4rem 0.1rem !important;
+    border-bottom: 1px dashed var(--border-subtle);
+    text-align: right;
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+
+  table.bt-responsive-table tfoot td:not(:first-child)::before,
+  table.equip-table.bt-responsive-table tfoot td:not(:first-child)::before {
+    content: attr(data-label);
+    grid-column: 1;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    line-height: 1.35;
+  }
+
+  table.bt-responsive-table tfoot td:last-child,
+  table.equip-table.bt-responsive-table tfoot td:last-child {
+    border-bottom: none;
+    padding-bottom: 0.15rem !important;
+  }
+
+  :root[data-theme="dark"] table.bt-responsive-table tfoot tr,
+  :root[data-theme="dark"] table.equip-table.bt-responsive-table tfoot tr {
+    background: #192820;
+    border-color: rgba(210, 235, 220, 0.22);
+  }
+
+  :root[data-theme="dark"] table.bt-responsive-table tfoot td:first-child,
+  :root[data-theme="dark"] table.equip-table.bt-responsive-table tfoot td:first-child {
+    background: #101b15 !important;
+    color: #f2f7f4;
   }
 }
 
@@ -745,7 +848,7 @@ td.num {
 
 /* Primary & Active Action Buttons / Selected Tabs (crisp high-contrast emerald green + white text) */
 :root[data-theme="dark"] .btn-primary,
-:root[data-theme="dark"] .bai-btn-teal,
+:root[data-theme="dark"] .bai-btn-teal:not(.is-stop),
 :root[data-theme="dark"] .bai-btn-mint-hero,
 :root[data-theme="dark"] .bai-topbar-ask-btn,
 :root[data-theme="dark"] .pill.active,
@@ -779,6 +882,12 @@ td.num {
   border-color: #22c55e !important;
   font-weight: 700 !important;
   box-shadow: inset 0 -2px 0 #4ade80, 0 2px 8px rgba(21, 128, 61, 0.35) !important;
+}
+
+:root[data-theme="dark"] .bai-ai-send-btn.is-stop {
+  background: #B91C1C !important;
+  border-color: #DC2626 !important;
+  color: #FFFFFF !important;
 }
 
 :root[data-theme="dark"] .bt-profile-pill {
@@ -1130,7 +1239,7 @@ td.num {
 }
 :root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble p,
 :root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble li,
-:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble span,
+:root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble span:not(.bai-choice-num),
 :root[data-theme="dark"] .bai-msg-assistant .bai-msg-bubble div {
   color: #f5f5f4 !important;
 }
@@ -1239,7 +1348,7 @@ td.num {
 :root[data-theme="dark"] .bai-convo-item,
 :root[data-theme="dark"] .bai-convo-btn,
 :root[data-theme="dark"] .bai-conv-item,
-:root[data-theme="dark"] .bai-hist-item,
+:root[data-theme="dark"] .bai-ai-hist-item,
 :root[data-theme="dark"] #bai-ai-history-list button,
 :root[data-theme="dark"] #bai-ai-history-list a,
 :root[data-theme="dark"] #ask-ai .bai-ai-panel div[style*="#F6FAF7"],
@@ -3519,15 +3628,20 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   border-top-color: rgba(245, 245, 244, 0.1) !important;
 }
 :root[data-theme="dark"] .bai-ai-tool-btn,
-:root[data-theme="dark"] .bai-ai-icon-btn {
+:root[data-theme="dark"] .bai-ai-icon-btn:not(.is-listening) {
   background: #252E28 !important;
   border-color: rgba(245, 245, 244, 0.16) !important;
   color: #E2ECE5 !important;
 }
 :root[data-theme="dark"] .bai-ai-tool-btn:hover,
-:root[data-theme="dark"] .bai-ai-icon-btn:hover {
+:root[data-theme="dark"] .bai-ai-icon-btn:not(.is-listening):hover {
   background: #2E3B33 !important;
   border-color: rgba(74, 222, 128, 0.4) !important;
+}
+:root[data-theme="dark"] .bai-ai-icon-btn.is-listening {
+  background: rgba(220, 38, 38, 0.25) !important;
+  border-color: #F87171 !important;
+  color: #FCA5A5 !important;
 }
 :root[data-theme="dark"] .bai-ai-web-btn.is-active {
   background: rgba(14, 165, 233, 0.22) !important;
@@ -4654,14 +4768,24 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   color: #1A241E;
 }
 
-:root:not([data-theme="dark"]) main input:focus,
+:root:not([data-theme="dark"]) main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
 :root:not([data-theme="dark"]) main select:focus,
 :root:not([data-theme="dark"]) main textarea:focus,
-:root:not([data-theme="dark"]) .auth-modal-dialog input:focus,
+:root:not([data-theme="dark"]) .auth-modal-dialog input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
 :root:not([data-theme="dark"]) .auth-modal-dialog select:focus,
 :root:not([data-theme="dark"]) .auth-modal-dialog textarea:focus {
   border-color: #15803D;
   outline: none;
+}
+
+:root:not([data-theme="dark"]) main input[type="checkbox"]:focus-visible,
+:root:not([data-theme="dark"]) main input[type="radio"]:focus-visible,
+:root:not([data-theme="dark"]) main input[type="range"]:focus-visible,
+:root:not([data-theme="dark"]) .auth-modal-dialog input[type="checkbox"]:focus-visible,
+:root:not([data-theme="dark"]) .auth-modal-dialog input[type="radio"]:focus-visible,
+:root:not([data-theme="dark"]) .auth-modal-dialog input[type="range"]:focus-visible {
+  outline: 2px solid #15803D;
+  outline-offset: 2px;
 }
 
 /* Professional Full-Width Google / Gmail Sign-In Bar */
@@ -4834,7 +4958,7 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   line-height: 1.45;
   background: rgba(180, 130, 30, 0.09);
   border: 1px solid rgba(160, 110, 20, 0.24);
-  color: var(--text, #1A241E);
+  color: var(--text-primary, #1A241E);
 }
 
 :root[data-theme="dark"] .bai-price-disclaimer {
@@ -4909,9 +5033,17 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
 }
 
 /* Sticky Table Header Row inside Scrollable Tables */
-#bai-pesticide-desk-host .table-scroll {
-  max-height: 520px;
-  overflow: auto;
+@media (min-width: 769px) {
+  .table-scroll {
+    max-height: min(68vh, 620px);
+    overflow: auto;
+  }
+
+  #bai-pesticide-desk-host .table-scroll,
+  .bt-seeds-table-scroll {
+    max-height: 520px;
+    overflow: auto;
+  }
 }
 
 .table-scroll table.data-table {
@@ -5724,6 +5856,48 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   border-bottom-color: rgba(210, 235, 220, 0.1);
 }
 
+.bt-carry-block,
+.bt-carry-matrix td.bt-carry-block {
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.bt-carry-caution,
+.bt-carry-matrix td.bt-carry-caution {
+  background: #fef3c7;
+  color: #92400e;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.bt-carry-clear,
+.bt-carry-matrix td.bt-carry-clear {
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+:root[data-theme="dark"] .bt-carry-block,
+:root[data-theme="dark"] .bt-carry-matrix td.bt-carry-block {
+  background: rgba(220, 38, 38, 0.22);
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .bt-carry-caution,
+:root[data-theme="dark"] .bt-carry-matrix td.bt-carry-caution {
+  background: rgba(217, 119, 6, 0.22);
+  color: #fcd34d;
+}
+
+:root[data-theme="dark"] .bt-carry-clear,
+:root[data-theme="dark"] .bt-carry-matrix td.bt-carry-clear {
+  background: rgba(22, 163, 74, 0.22);
+  color: #86efac;
+}
+
 /* Shared WALES Tank-Mix Step List */
 .bt-tankmix-steps {
   display: grid;
@@ -5745,7 +5919,7 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
 }
 
 .bt-tankmix-steps li strong {
-  color: var(--brand-green, #1B5235);
+  color: var(--prairie-green, #1B5235);
   font-weight: 700;
 }
 
@@ -5911,7 +6085,8 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
     padding-bottom: 0 !important;
   }
 
-  #bt-share-toast {
+  #bt-share-toast,
+  .bai-toast {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
@@ -6001,17 +6176,20 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   .bt-mobile-menu-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 960;
+    z-index: 1450;
     display: block;
     background: rgba(9, 17, 13, 0.56);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.18s ease;
+    transition: opacity 0.18s ease, visibility 0s linear 0.18s;
   }
 
   .bt-mobile-menu-backdrop.is-open {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
+    transition: opacity 0.18s ease, visibility 0s linear 0s;
   }
 
   .bt-mobile-menu-sheet {
@@ -6019,7 +6197,7 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 970;
+    z-index: 1460;
     display: flex;
     flex-direction: column;
     max-height: 82vh;
@@ -6031,12 +6209,15 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
     box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.24);
     padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px));
     transform: translateY(104%);
-    transition: transform 0.22s ease;
+    visibility: hidden;
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
     box-sizing: border-box;
   }
 
   .bt-mobile-menu-sheet.is-open {
     transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.22s ease, visibility 0s linear 0s;
   }
 
   .bt-mobile-menu-head {

@@ -5,6 +5,7 @@
 // GET /api/ai-chat?email=... — Fetch user-isolated conversation history & usage quota.
 
 import './_session.js';
+import './agro-climate.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 
@@ -19,7 +20,15 @@ const INJECTION_PATTERNS = [
 
 const CHEMICAL_RATE_RE = /(mix(?:ing)?\s+rate|tank\s*mix|application\s+rate|spray\s+rate|use\s+rate|ml\s*\/\s*ac|l\s*\/\s*ac|l\s*\/\s*ha|g\s*\/\s*ac|g\s*\/\s*ha|oz\s*\/\s*ac|fl\.?\s*oz\s*\/\s*ac|lb\s*\/\s*ac|pt\s*\/\s*ac|g\s*a\.?e\.?(?:\s*\/\s*ac(?:re)?)?|g\s*a\.?i\.?(?:\s*\/\s*ac(?:re)?)?|%\s*v\/v|per\s+acre|dosage|\bgpa\b|herbicide\s+rate|fungicide\s+rate|insecticide\s+rate|glyphosate\s+rate|liberty\s+rate|heat\s+lq|roundup\s+rate)/i;
 
-const LIVESTOCK_VET_RE = /\b(bse|fmd|foot[- ]and[- ]mouth|rabies|scrapie|cwd|chronic\s+wasting|brucellosis|tuberculosis|scours|brd|bovine respiratory|blackleg|anthrax|bvd|johne|footrot|ergot|polio|pem|sulphate|sulfate|vaccine|antibiotic|dosing|dosage|sick calf|sick cow|scouring|bloat|calving|dystocia|lambing|vet|veterinar\w*|parasite|wormer|deworm\w*|ivermectin|withdrawal|barber pole|mastitis|pneumonia|pinkeye|fever|abscess|abortion|stillborn|ketosis|milk\s*fever|grass\s*tetany|mycotoxin|nitrate\w*|dehydrat\w*|oxytetracycline|penicillin|meloxicam|flunixin|draxxin)\b/i;
+const LIVESTOCK_VET_RE = /\b(bse|fmd|foot[- ]and[- ]mouth|rabies|scrapie|cwd|chronic\s+wasting|brucellosis|tuberculosis|scours|brd|bovine respiratory|anthrax|bvd|johne|footrot|ergot|polio|pem|vaccine|antibiotic|dosing|dosage|sick calf|sick cow|scouring|bloat|calving|dystocia|lambing|vet|veterinar\w*|parasite|wormer|deworm\w*|ivermectin|withdrawal|barber pole|mastitis|pneumonia|pinkeye|fever|abscess|abortion|stillborn|ketosis|milk\s*fever|grass\s*tetany|mycotoxin|dehydrat\w*|oxytetracycline|penicillin|meloxicam|flunixin|draxxin)\b/i;
+const LIVESTOCK_VET_CONDITIONAL_RE = /\b(blackleg|sulphate|sulfate|nitrate\w*)\b/i;
+const LIVESTOCK_VET_CONTEXT_RE = /\b(cattle|cow|cows|calf|calves|steer|steers|heifer|heifers|bull|bulls|herd|livestock|bovine|sheep|lamb|lambs|goat|goats|hog|hogs|swine|bison|ruminant|vet|veterinar\w*|clostridi\w*|vaccine|scours|bloat|water\s+quality\s+for\s+cattle|feed\s+nitrate)\b/i;
+
+function isLivestockVetText(text) {
+  const s = String(text || '');
+  if (LIVESTOCK_VET_RE.test(s)) return true;
+  return LIVESTOCK_VET_CONDITIONAL_RE.test(s) && LIVESTOCK_VET_CONTEXT_RE.test(s);
+}
 
 const PLAN_DAILY_LIMITS = {
   anon: 10,
@@ -28,6 +37,41 @@ const PLAN_DAILY_LIMITS = {
   pro: 250,
   business: 500,
 };
+
+function parseStoredPlanTier(raw) {
+  if (!raw) return 'free';
+  const s = String(raw).trim();
+  if (!s) return 'free';
+  try {
+    const parsed = JSON.parse(s);
+    if (parsed && typeof parsed === 'object') {
+      const status = parsed.status !== undefined ? String(parsed.status).trim().toLowerCase() : 'active';
+      if (status !== 'active' && status !== 'trialing') return 'free';
+      const p = String(parsed.plan || parsed.planId || 'free').trim().toLowerCase();
+      return ['free', 'pro', 'business', 'open_access'].includes(p) ? p : 'free';
+    }
+  } catch {
+    const bare = s.toLowerCase();
+    return ['free', 'pro', 'business', 'open_access'].includes(bare) ? bare : 'free';
+  }
+  return 'free';
+}
+
+async function resolveUserPlanTier(env, verifiedEmail) {
+  if (!verifiedEmail) return 'anon';
+  if (String((env && env.LIVE_PAYMENTS_ENABLED) || '').toLowerCase() === 'true' && env && env.SUBSCRIBERS_KV) {
+    const storedPlan = await env.SUBSCRIBERS_KV.get(`plan:${verifiedEmail}`);
+    return parseStoredPlanTier(storedPlan);
+  }
+  if (env && env.SUBSCRIBERS_KV) {
+    const storedPlan = await env.SUBSCRIBERS_KV.get(`plan:${verifiedEmail}`);
+    if (storedPlan) {
+      const tier = parseStoredPlanTier(storedPlan);
+      if (tier === 'pro' || tier === 'business') return tier;
+    }
+  }
+  return 'open_access';
+}
 
 function jsonResponse(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -1366,7 +1410,9 @@ function retrieveRagChunks(query, ragIndex, topK = 5) {
 function parsePromptNum(query, regex, fallback) {
   const m = query.match(regex);
   if (!m) return fallback;
-  const n = Number(String(m[1]).replace(/,/g, ''));
+  const raw = m.slice(1).find((g) => g !== undefined && g !== '');
+  if (!raw) return fallback;
+  const n = Number(String(raw).replace(/,/g, ''));
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
@@ -1903,7 +1949,7 @@ function buildDeterministicResponse(query, farmCtx, chunks, toolRun, retrievedAt
   if (/weather|forecast|rain|snow|frost|moisture/i.test(query)) {
     parts.push('\n*Weather Disclosure:* Meteorological outlooks carry inherent forecast uncertainty. Confirm active warnings directly with Environment and Climate Change Canada (ECCC).');
   }
-  if (LIVESTOCK_VET_RE.test(query)) {
+  if (isLivestockVetText(query)) {
     parts.push('\n*Veterinary Scope Notice:* Baler AI is not a veterinarian and cannot diagnose animals or prescribe drug, vaccine, antibiotic, or withdrawal protocols. Consult a licensed Saskatchewan veterinarian (SVMA) for animal health decisions — and report any suspected federally reportable disease (e.g., anthrax, BSE, FMD, rabies, scrapie, CWD, brucellosis, tuberculosis) immediately to the Canadian Food Inspection Agency (CFIA).');
   }
 
@@ -1956,7 +2002,7 @@ function shouldUseLiveWeb(message, hasAttachments = false, history = []) {
     : '';
   const combined = recentHistoryText ? `${recentHistoryText}\n${m}` : m;
   // Never run unfiltered live web grounding on pesticide/chemical/tank-mix or veterinary queries
-  if (PESTICIDE_CHEM_QUERY_RE.test(combined) || CHEMICAL_RATE_RE.test(combined) || LIVESTOCK_VET_RE.test(combined)) return false;
+  if (PESTICIDE_CHEM_QUERY_RE.test(combined) || CHEMICAL_RATE_RE.test(combined) || isLivestockVetText(combined)) return false;
   // Pure farm portfolio update/read commands don't need paid Google Search
   if (/^(add|update|set|remove|delete|show|what\s+is)\s+(my\s+)?(plot|field|farm|portfolio|cattle|herd|off[\s-]?farm)/i.test(m) && !LIVE_WEB_TRIGGER_RE.test(m)) {
     return false;
@@ -2672,7 +2718,7 @@ async function resolveReferenceImages(message, guideImagesJson, history = []) {
           license: img.license || '',
           licenseUrl: img.licenseUrl || '',
           pageUrl: img.sourceUrl || img.referenceUrl || '',
-          fromGuide: false,
+          fromGuide: true,
         });
         if (found.length >= 3) return true;
       }
@@ -3066,6 +3112,7 @@ export async function onRequestGet(context) {
 
   let conversations = [];
   let used = 0;
+  let planTier = 'free';
   if (env.SUBSCRIBERS_KV) {
     const raw = await env.SUBSCRIBERS_KV.get(`conv:${verifiedEmail}`);
     if (raw) {
@@ -3073,12 +3120,14 @@ export async function onRequestGet(context) {
     }
     const day = new Date().toISOString().slice(0, 10);
     used = Number(await env.SUBSCRIBERS_KV.get(`ratelimit:ai:${verifiedEmail}:${day}`)) || 0;
+    planTier = await resolveUserPlanTier(env, verifiedEmail);
   }
+  const limit = PLAN_DAILY_LIMITS[planTier] || PLAN_DAILY_LIMITS.free;
 
   return jsonResponse({
     ok: true,
     conversations,
-    usage: { used, limit: PLAN_DAILY_LIMITS.free },
+    usage: { used, limit, planTier },
   });
 }
 
@@ -3711,10 +3760,17 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   const retrievedAt = new Date().toISOString();
 
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin AI requests are not allowed.' }, 403);
+  }
+
   let body;
   try {
     body = await request.json();
   } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
@@ -3760,23 +3816,12 @@ export async function onRequestPost(context) {
   const email = verifiedEmail;
   const userName = cleanText(body.userName || '', 80);
 
-  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
-    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin AI requests are not allowed.' }, 403);
-  }
   const clientIp = (globalThis.BalerSession && typeof globalThis.BalerSession.getClientIp === 'function')
     ? globalThis.BalerSession.getClientIp(request)
     : cleanText(request.headers.get('CF-Connecting-IP') || 'local', 64);
 
   const userKey = EMAIL_RE.test(email) ? email : `anon:${clientIp}`;
-  let planTier = 'anon';
-  if (verifiedEmail) {
-    if (String(env.LIVE_PAYMENTS_ENABLED || '').toLowerCase() === 'true' && env.SUBSCRIBERS_KV) {
-      const storedPlan = String(await env.SUBSCRIBERS_KV.get(`plan:${verifiedEmail}`) || 'free').trim().toLowerCase();
-      planTier = ['free', 'pro', 'business', 'open_access'].includes(storedPlan) ? storedPlan : 'free';
-    } else {
-      planTier = 'open_access';
-    }
-  }
+  const planTier = await resolveUserPlanTier(env, verifiedEmail);
   const conversationId = cleanText(body.conversationId || `conv_${Date.now()}`, 80);
 
   // Rate limit & quota check (burst + global cap + per-user)
@@ -3811,7 +3856,7 @@ export async function onRequestPost(context) {
   // Detect application-rate / crop-protection queries (pass with strict PMRA compliance & post-generation redaction)
   const isApplicationRateQuery = CHEMICAL_RATE_RE.test(message);
   let isPesticideChemQuery = PESTICIDE_CHEM_QUERY_RE.test(message) || isApplicationRateQuery;
-  const isLivestockVetQuery = LIVESTOCK_VET_RE.test(message);
+  const isLivestockVetQuery = isLivestockVetText(message);
 
   const farmCtx = sanitizeFarmContext(body.farmProfile, body.sharingPermissions);
   const wantsFiveYearPrices = !isSimpleGreeting && PRICE_HISTORY_TRIGGER_RE.test(message);

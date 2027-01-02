@@ -272,28 +272,35 @@ def _strip_visible_html(raw_html: str) -> tuple[str, str]:
     return title, text
 
 
+import threading
+
 _ROBOTS_CACHE: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+_ROBOTS_CACHE_LOCK = threading.Lock()
 
 
 def _robots_allows(url: str, timeout: int = 8) -> bool:
     """Check robots.txt for the target URL using our honest bot User-Agent (skip if disallowed)."""
     parsed = urllib.parse.urlparse(url)
     origin = f"{parsed.scheme}://{parsed.netloc}"
-    if origin not in _ROBOTS_CACHE:
+    with _ROBOTS_CACHE_LOCK:
+        cached_present = origin in _ROBOTS_CACHE
+        rp_cached = _ROBOTS_CACHE.get(origin)
+    if not cached_present:
         rp = urllib.robotparser.RobotFileParser()
         robots_url = f"{origin}/robots.txt"
+        result: urllib.robotparser.RobotFileParser | None = None
         try:
             req = urllib.request.Request(robots_url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 if getattr(resp, "status", 200) == 200:
                     body = resp.read(65536).decode("utf-8", errors="ignore")
                     rp.parse(body.splitlines())
-                    _ROBOTS_CACHE[origin] = rp
-                else:
-                    _ROBOTS_CACHE[origin] = None
+                    result = rp
         except Exception:
-            _ROBOTS_CACHE[origin] = None
-    rp_cached = _ROBOTS_CACHE.get(origin)
+            result = None
+        with _ROBOTS_CACHE_LOCK:
+            _ROBOTS_CACHE[origin] = result
+            rp_cached = result
     if rp_cached is None:
         return True
     return rp_cached.can_fetch(USER_AGENT, url)

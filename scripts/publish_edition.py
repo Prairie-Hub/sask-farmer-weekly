@@ -29,8 +29,8 @@ SITE_DIR = Path(__file__).resolve().parent.parent
 SITE_URL = "https://balertwine.ca/"
 DEFAULT_TARGET = SITE_DIR / "data" / "editions.json"
 ARTIFACT_HTML = Path(
-    "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/"
-    "609e55a1-560a-4b38-83a9-31f72830ca1c/baler_twine_website.html"
+    os.environ.get("BALERTWINE_ARTIFACT_HTML", "").strip()
+    or (SITE_DIR / "dist" / "baler_twine_website.html")
 )
 
 REQUIRED_KEYS = (
@@ -520,14 +520,7 @@ def sync_seo_files(archive: list[dict]) -> None:
         print(f"WARN: build_seo_pages failed: {exc}")
 
     base_url = SITE_URL.rstrip("/")
-    url_blocks = [
-        "  <url>\n"
-        f"    <loc>{base_url}/</loc>\n"
-        f"    <lastmod>{lastmod}</lastmod>\n"
-        "    <changefreq>daily</changefreq>\n"
-        "    <priority>1.0</priority>\n"
-        "  </url>"
-    ]
+    url_blocks: list[str] = []
     for entry in seo_entries:
         url_blocks.append(
             "  <url>\n"
@@ -675,9 +668,9 @@ def _sync_editorial_images(doc: str, latest: dict, lastmod: str) -> str:
                 tag = re.sub(r'(\balt=")[^"]*(")', lambda am: f"{am.group(1)}{_esc(new_alt)}{am.group(2)}", tag, count=1)
             return tag
 
-        doc, count = img_re.subn(_rewrite_img, doc, count=1)
-        if count != 1:
-            raise RuntimeError(f"Expected 1 <img> with src='./assets/{filename}' in index.html, found {count}")
+        doc, count = img_re.subn(_rewrite_img, doc)
+        if count < 1:
+            raise RuntimeError(f"Expected >=1 <img> with src='./assets/{filename}' in index.html, found {count}")
 
     return doc
 
@@ -730,6 +723,16 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     if css_count != 1:
         raise RuntimeError("Could not locate stylesheet link in index.html")
 
+    mp_css_path = SITE_DIR / "modern-prairie.css"
+    if mp_css_path.exists():
+        mp_css = mp_css_path.read_text(encoding="utf-8")
+        html = re.sub(
+            r'<link\s+rel="stylesheet"\s+href="(?:\./)?modern-prairie\.css(?:\?[^"]*)?"\s*/?>',
+            lambda _: f"<style>\n{mp_css}\n</style>",
+            html,
+            count=1,
+        )
+
     html, ljs_count = re.subn(
         r'<script\s+src="\./assets/vendor/leaflet\.min\.js(?:\?[^"]*)?"></script>',
         lambda _: f"<script>\n{leaflet_js}\n</script>",
@@ -739,12 +742,21 @@ def build_standalone_artifact(target_editions: Path = DEFAULT_TARGET, out_path: 
     if ljs_count != 1:
         raise RuntimeError("Could not locate Leaflet JS script tag in index.html")
 
-    for asset_js in ("crop_units.js", "equipment_npv.js"):
-        ajs_path = SITE_DIR / "assets" / "js" / asset_js
+    bundle_js_paths = [
+        "assets/js/cab_pwa.js",
+        "lib/economics.js",
+        "lib/market-adapters.js",
+        "assets/js/crop_units.js",
+        "assets/js/equipment_npv.js",
+        "lib/baler-ai.js",
+        "modern-prairie.js",
+    ]
+    for rel_js in bundle_js_paths:
+        ajs_path = SITE_DIR / rel_js
         if ajs_path.exists():
-            ajs_src = ajs_path.read_text(encoding="utf-8")
+            ajs_src = ajs_path.read_text(encoding="utf-8").replace("</script>", "<\\/script>")
             html = re.sub(
-                rf'<script\s+src="\./assets/js/{re.escape(asset_js)}(?:\?[^"]*)?"></script>',
+                rf'<script\s+src="(?:\./)?{re.escape(rel_js)}(?:\?[^"]*)?"(?:\s+defer)?></script>',
                 lambda _, s=ajs_src: f"<script>\n{s}\n</script>",
                 html,
                 count=1,

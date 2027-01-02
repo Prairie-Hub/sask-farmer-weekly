@@ -41,6 +41,9 @@ export async function onRequestPost(context) {
   } catch {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
 
   const credential = String(body.credential || '').trim();
   if (!credential) {
@@ -88,14 +91,28 @@ export async function onRequestPost(context) {
     try { existing = JSON.parse(existingRaw); } catch { existing = null; }
   }
 
+  const VALID_REGIONS = new Set(['sw', 'central', 'south_central', 'ne_east']);
+  const allowProfileEdit = !existing || body.onboardingEdit === true || body.updateProfile === true;
   const googleName = String(info.name || info.given_name || '').trim().slice(0, 80);
   const googlePicture = String(info.picture || '').trim().slice(0, 300);
-  const soilZone = VALID_ZONES.has(body.soilZone) ? body.soilZone : (existing && existing.soilZone) || 'dark_brown';
-  const operation = VALID_OPS.has(body.operation) ? body.operation : (existing && existing.operation) || 'mixed';
-  const farmScale = VALID_SCALES.has(body.farmScale) ? body.farmScale : (existing && existing.farmScale) || '';
-  const town = String(body.town || '').trim().slice(0, 80) || (existing && existing.town) || '';
-  const region = soilZone === 'brown' ? 'sw' : soilZone === 'black' ? 'ne_east' : 'central';
+  const soilZone = allowProfileEdit && VALID_ZONES.has(body.soilZone)
+    ? body.soilZone
+    : (existing && existing.soilZone) || 'dark_brown';
+  const operation = allowProfileEdit && VALID_OPS.has(body.operation)
+    ? body.operation
+    : (existing && existing.operation) || 'mixed';
+  const farmScale = allowProfileEdit && VALID_SCALES.has(body.farmScale)
+    ? body.farmScale
+    : (existing && existing.farmScale) || '';
+  const town = (allowProfileEdit ? String(body.town || '').trim().slice(0, 80) : '') || (existing && existing.town) || '';
+  const region = allowProfileEdit && VALID_REGIONS.has(body.region)
+    ? body.region
+    : (!allowProfileEdit && existing && existing.region)
+      ? existing.region
+      : (soilZone === 'brown' ? 'sw' : soilZone === 'black' ? 'ne_east' : 'central');
   const signupSource = body.signupSource || (existing && existing.signupSource) || 'google_onetap';
+  const rawReferredBy = String(body.referredBy || '').replace(/[^a-zA-Z0-9_-]/g, '').trim().slice(0, 24);
+  const referredBy = (existing && existing.referredBy) || rawReferredBy || '';
 
   const now = new Date().toISOString();
   const clientIp = globalThis.BalerSession?.getClientIp?.(request)
@@ -199,6 +216,7 @@ export async function onRequestPost(context) {
     passwordSalt: (existing && existing.passwordSalt) || null,
     passwordHash: (existing && existing.passwordHash) || null,
     status,
+    referredBy,
     subscribedAt: (existing && existing.subscribedAt) || now,
     lastLoginAt: now,
     updatedAt: now,

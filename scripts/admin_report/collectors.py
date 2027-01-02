@@ -34,9 +34,9 @@ LIVE_URL = "https://balertwine.ca"
 
 
 def _cf_request(url: str, body: dict[str, Any] | None = None) -> tuple[int, Any]:
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    token = (os.environ.get("BALERTWINE_CF_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     if not token:
-        return 0, {"error": "CLOUDFLARE_API_TOKEN not set"}
+        return 0, {"error": "BALERTWINE_CF_API_TOKEN / CLOUDFLARE_API_TOKEN not set"}
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url, data=data, headers=headers)
@@ -354,7 +354,11 @@ def collect_cloudflare_and_gsc_pillar() -> dict[str, Any]:
             }
           }
         }""",
-        "variables": {"zoneTag": ZONE_ID, "since": "2026-12-01", "until": datetime.now(timezone.utc).strftime("%Y-%m-%d")},
+        "variables": {
+            "zoneTag": ZONE_ID,
+            "since": (datetime.now(timezone.utc) - __import__("datetime").timedelta(days=30)).strftime("%Y-%m-%d"),
+            "until": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        },
     }
     st_gql, gql_res = _cf_request(f"{CF_API_BASE}/graphql", gql_body)
     edge_pending = True
@@ -507,7 +511,7 @@ def collect_editions_inventory() -> list[dict[str, Any]]:
             "publishedAt": meta.get("publishedAt") or meta.get("updated") or "",
             "status": "Current Live Edition" if idx == 0 else "Immutable Archive",
             "regionsCount": len((ed.get("weather") or {}).get("regions") or []),
-            "fertCount": len((ed.get("inputs") or {}).get("fertilizers") or []),
+            "fertCount": len((ed.get("inputBaselines") or {}).get("fertilizers") or (ed.get("inputs") or {}).get("fertilizers") or []),
         })
     return out
 
@@ -553,9 +557,33 @@ def collect_ui_screenshots(shots_dir: Path, *, local_preview: bool = False) -> d
             dpage.on("pageerror", lambda e: page_errors.append(str(e)))
             dpage.on("console", lambda m: console_errors.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text and "net::ERR_" not in m.text else None)
 
-            dpage.goto(base_url + "#summary", wait_until="domcontentloaded", timeout=35000)
+            nav_resp = dpage.goto(base_url + "#summary", wait_until="domcontentloaded", timeout=35000)
             dpage.wait_for_timeout(1200)
+            auth_gated = False
+            if not local_preview:
+                gate_hdr = (nav_resp.headers.get("x-baler-auth-gate", "") if nav_resp else "").lower()
+                auth_gated = (
+                    gate_hdr == "required"
+                    or "/login" in (dpage.url or "").lower()
+                    or bool(dpage.evaluate("() => Boolean(document.getElementById('login-form') && !document.getElementById('summary'))"))
+                )
             root_theme = dpage.evaluate("document.documentElement.getAttribute('data-theme')") or "unknown"
+            if auth_gated:
+                dctx.close()
+                browser.close()
+                return {
+                    "targetUrl": base_url,
+                    "authGated": True,
+                    "defaultTheme": root_theme,
+                    "screenshots": [],
+                    "desktopViewport": "1440x900 @1.5x",
+                    "mobileViewport": "390x844 @1.5x",
+                    "consoleErrorsCount": len(console_errors),
+                    "consoleErrorsSample": console_errors[:10],
+                    "pageErrorsCount": len(page_errors),
+                    "mobileOverflows": {},
+                    "note": "Live URL is auth-gated (login.html served). Pass --local-preview to capture authenticated SPA views.",
+                }
 
             for slug, label, d_file, _ in views:
                 dpage.goto(base_url + f"#{slug}", wait_until="domcontentloaded", timeout=35000)

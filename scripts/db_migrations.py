@@ -210,8 +210,37 @@ def seed_verified_reference_data(db_path: Path = DB_PATH) -> dict[str, int]:
                 if not cid:
                     continue
                 import re as _re
-                nums = [float(x) for x in _re.findall(r"\d+(?:\.\d+)?", str(r.get("skCash") or r.get("cashBid") or ""))]
-                price_val = sum(nums) / len(nums) if nums else None
+                bid_text = str(r.get("bid") or r.get("skCash") or r.get("cashBid") or "")
+                price_val = None
+                unit_val = str(r.get("unit") or "CAD/bu")
+                m_bu = _re.search(r"\$([0-9]+(?:\.[0-9]+)?)(?:\s*[–-]\s*\$?([0-9]+(?:\.[0-9]+)?))?\s*/\s*bu", bid_text, _re.I)
+                m_dlb = _re.search(r"\$([0-9]+(?:\.[0-9]+)?)(?:\s*[–-]\s*\$?([0-9]+(?:\.[0-9]+)?))?\s*/\s*lb", bid_text, _re.I)
+                m_lb = _re.search(r"([0-9]+(?:\.[0-9]+)?)(?:\s*[–-]\s*([0-9]+(?:\.[0-9]+)?))?\s*¢/\s*lb", bid_text, _re.I)
+                m_t = _re.search(r"\$([0-9]+(?:\.[0-9]+)?)(?:\s*[–-]\s*\$?([0-9]+(?:\.[0-9]+)?))?\s*/\s*t\b", bid_text, _re.I)
+                if m_bu:
+                    a = float(m_bu.group(1))
+                    b = float(m_bu.group(2)) if m_bu.group(2) else a
+                    price_val = round((a + b) / 2.0, 2)
+                    unit_val = "CAD/bu"
+                elif m_dlb:
+                    a = float(m_dlb.group(1))
+                    b = float(m_dlb.group(2)) if m_dlb.group(2) else a
+                    price_val = round((a + b) / 2.0, 3)
+                    unit_val = "CAD/lb"
+                elif m_lb:
+                    a = float(m_lb.group(1)) / 100.0
+                    b = float(m_lb.group(2)) / 100.0 if m_lb.group(2) else a
+                    price_val = round((a + b) / 2.0, 3)
+                    unit_val = "CAD/lb"
+                elif m_t:
+                    a = float(m_t.group(1))
+                    b = float(m_t.group(2)) if m_t.group(2) else a
+                    price_val = round((a + b) / 2.0, 2)
+                    unit_val = "CAD/tonne"
+                else:
+                    nums = [float(x) for x in _re.findall(r"\d+(?:\.\d+)?", str(r.get("skCash") or r.get("cashBid") or ""))]
+                    if nums:
+                        price_val = round(sum(nums) / len(nums), 2)
                 conn.execute(
                     """INSERT OR REPLACE INTO market_observations
                        (id, commodity_id, location, quadrant, observation_date, price_cad, futures_cad, basis_cad,
@@ -221,8 +250,8 @@ def seed_verified_reference_data(db_path: Path = DB_PATH) -> dict[str, int]:
                         f"obs_{ed_id}_sk_{cid}",
                         cid,
                         ed_id,
-                        round(price_val, 2) if price_val is not None else None,
-                        str(r.get("unit") or "CAD/bu"),
+                        price_val,
+                        unit_val,
                         str(r.get("sourceLabel") or "PDQinfo / Rayglen SK"),
                         str(r.get("sourceUrl") or "https://www.pdqinfo.ca/"),
                         now,

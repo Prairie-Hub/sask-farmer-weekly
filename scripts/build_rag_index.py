@@ -134,10 +134,22 @@ def build_rag_index() -> dict:
                 f"SK Spot ${ice.get('skSpotLowBu')}–${ice.get('skSpotHighBu')}/bu."
                 if ice else ""
             )
-            crop_lines = [
-                f"{c.get('crop')}: {c.get('skCash') or c.get('cashBid') or ''} ({c.get('trend') or c.get('wow') or ''}) — {c.get('note') or c.get('action') or ''}"
-                for c in crop_rows if isinstance(c, dict)
-            ]
+            crop_lines = []
+            for c in crop_rows:
+                if not isinstance(c, dict):
+                    continue
+                name = c.get("crop") or ""
+                bid = c.get("bid") or c.get("skCash") or c.get("cashBid") or ""
+                trend = c.get("signal") or c.get("trend") or c.get("wow") or ""
+                note = c.get("basisNote") or c.get("advice") or c.get("officialRef") or c.get("note") or c.get("action") or ""
+                if not name and not bid:
+                    continue
+                line = f"{name}: {bid}" if bid else str(name)
+                if trend:
+                    line += f" ({trend})"
+                if note:
+                    line += f" — {note}"
+                crop_lines.append(line)
             add_doc(
                 title=f"Saskatchewan Grain, Oilseed & Pulse Cash Bids ({week})",
                 body=f"{ice_txt} " + " | ".join(crop_lines),
@@ -154,7 +166,10 @@ def build_rag_index() -> dict:
         livestock = ed.get("livestock") or {}
         if livestock:
             benches = livestock.get("benchmarks") or []
-            b_txt = "; ".join(f"{b.get('label')}: {b.get('value')} ({b.get('note', '')})" for b in benches if isinstance(b, dict))
+            b_txt = "; ".join(
+                f"{b.get('label')}: {b.get('value')}" + (f" ({b.get('asOf') or b.get('note')})" if (b.get('asOf') or b.get('note')) else "")
+                for b in benches if isinstance(b, dict) and b.get("label") and b.get("value")
+            )
             lpi = livestock.get("lpi") or {}
             add_doc(
                 title=f"Saskatchewan Cattle, SLS Auction & SCIC LPI ({week})",
@@ -173,10 +188,25 @@ def build_rag_index() -> dict:
         wx_alert = ed.get("weather_alerts") or {}
         if wx or wx_alert:
             regions = wx.get("regions") or []
-            reg_txt = "; ".join(
-                f"{r.get('name') or r.get('region')}: {r.get('range') or r.get('forecast') or ''} (Moisture: {r.get('moisture') or r.get('soilMoisture') or ''})"
-                for r in regions if isinstance(r, dict)
-            )
+            reg_parts = []
+            for r in regions:
+                if not isinstance(r, dict):
+                    continue
+                rname = r.get("name") or r.get("region") or ""
+                zlabel = r.get("zoneLabel") or ""
+                fc = r.get("range") or r.get("forecast") or ""
+                impact = r.get("impact") or ""
+                moist = r.get("moisture") or r.get("soilMoisture") or ""
+                seg = f"{rname}" + (f" [{zlabel}]" if zlabel else "")
+                if fc:
+                    seg += f": {fc}"
+                if impact:
+                    seg += f" — Impact: {impact}"
+                if moist:
+                    seg += f" (Moisture: {moist})"
+                if seg.strip():
+                    reg_parts.append(seg)
+            reg_txt = "; ".join(reg_parts)
             add_doc(
                 title=f"Saskatchewan Weather Forecast, Alerts & Soil Moisture ({week})",
                 body=f"Alert: {wx.get('alertTitle') or wx_alert.get('headline', '')} — {wx.get('alertBody') or wx_alert.get('summary', '')}. Regions: {reg_txt}",
@@ -194,10 +224,26 @@ def build_rag_index() -> dict:
         ferts = inp_base.get("fertilizers") or []
         budgets = (ed.get("cropBudgets") or {}).get("crops") or []
         if ferts:
-            f_txt = "; ".join(
-                f"{f.get('product')}: {f.get('cadTonne') or f.get('price') or ''} ({f.get('change', '')}, tier: {f.get('sourceTier', 'U.S. Retail Index FX Est.')}) — {f.get('note', '')}"
-                for f in ferts if isinstance(f, dict)
-            )
+            f_parts = []
+            for f in ferts:
+                if not isinstance(f, dict):
+                    continue
+                prod = f.get("nutrient") or f.get("product") or ""
+                cad = f.get("estCadTonne") or f.get("cadTonne") or f.get("price") or ""
+                usd = f.get("usdShortTon") or ""
+                chg = f.get("yoy") or f.get("change") or ""
+                tier = f.get("sourceTier") or "U.S. Retail Index FX Est."
+                note = f.get("expectation") or f.get("note") or ""
+                if not prod and not cad:
+                    continue
+                seg = f"{prod}: {cad}" if cad else str(prod)
+                meta_bits = [x for x in (usd, chg, f"tier: {tier}" if tier else "") if x]
+                if meta_bits:
+                    seg += f" ({', '.join(meta_bits)})"
+                if note:
+                    seg += f" — {note}"
+                f_parts.append(seg)
+            f_txt = "; ".join(f_parts)
             add_doc(
                 title=f"Saskatchewan Fertilizer & Input Cost Baselines ({week})",
                 body=f"Note: {inp_base.get('note', '')}. Fertilizers: {f_txt}",
@@ -211,36 +257,92 @@ def build_rag_index() -> dict:
                 tags=["fertilizer", "urea", "map", "dap", "uan", "potash", "ams", "inputs", "seed", "fuel", "diesel", "cost", ed_tag],
             )
         if budgets:
-            b_lines = [
-                f"{b.get('crop')} ({b.get('zone', 'SK')}): target yield {b.get('yieldBu')} bu/ac, variable ${b.get('varCostAc')}/ac, fixed ${b.get('fixedCostAc')}/ac"
-                for b in budgets[:12] if isinstance(b, dict)
-            ]
-            add_doc(
-                title=f"Saskatchewan Soil-Zone Crop Production Cost Benchmarks ({week})",
-                body=" | ".join(b_lines),
-                source_name="Saskatchewan Ministry of Agriculture Crop Planning Guide",
-                url=str(inp_base.get("skGuideUrl") or "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry"),
-                published_date=pub,
-                doc_type="crop_budgets",
-                validity_period="90 days",
-                is_current=is_cur,
-                tags=["breakeven", "economics", "budget", "production", "expenses", "canola", "wheat", "margin", "rotation", ed_tag],
-            )
+            b_lines = []
+            for b in budgets[:12]:
+                if not isinstance(b, dict):
+                    continue
+                cname = b.get("name") or b.get("crop") or ""
+                unit = b.get("unit") or "bu"
+                bid_val = b.get("currentBid")
+                zones_map = b.get("zones") if isinstance(b.get("zones"), dict) else None
+                if zones_map:
+                    for zkey, zd in zones_map.items():
+                        if not isinstance(zd, dict):
+                            continue
+                        yld = zd.get("yield")
+                        seed = float(zd.get("seed") or 0)
+                        fert = float(zd.get("fert") or 0)
+                        chem = float(zd.get("chem") or 0)
+                        other = float(zd.get("otherVar") or 0)
+                        var_tot = round(seed + fert + chem + other, 2)
+                        fixed = zd.get("fixed")
+                        bid_s = f", bid ${bid_val}/{unit}" if bid_val is not None else ""
+                        b_lines.append(
+                            f"{cname} ({zkey.replace('_', ' ').title()}): target yield {yld} {unit}/ac, "
+                            f"variable ${var_tot:g}/ac (seed ${seed:g}, fert ${fert:g}, chem ${chem:g}, other ${other:g}), "
+                            f"fixed ${fixed}/ac{bid_s}"
+                        )
+                elif b.get("yieldBu") is not None or b.get("varCostAc") is not None:
+                    b_lines.append(
+                        f"{cname} ({b.get('zone', 'SK')}): target yield {b.get('yieldBu')} {unit}/ac, "
+                        f"variable ${b.get('varCostAc')}/ac, fixed ${b.get('fixedCostAc')}/ac"
+                    )
+            if b_lines:
+                add_doc(
+                    title=f"Saskatchewan Soil-Zone Crop Production Cost Benchmarks ({week})",
+                    body=" | ".join(b_lines),
+                    source_name="Saskatchewan Ministry of Agriculture Crop Planning Guide",
+                    url=str(inp_base.get("skGuideUrl") or "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry"),
+                    published_date=pub,
+                    doc_type="crop_budgets",
+                    validity_period="90 days",
+                    is_current=is_cur,
+                    tags=["breakeven", "economics", "budget", "production", "expenses", "canola", "wheat", "margin", "rotation", ed_tag],
+                )
 
         # Equipment & Land Rentals
         rr = ed.get("rentalRates") or {}
         eq = ed.get("equipment") or {}
         if rr or eq:
             zones = rr.get("zones") or []
-            r_txt = "; ".join(
-                f"{z.get('zone') or z.get('name')}: {z.get('rent') or z.get('cashRent') or ''} ({z.get('note', '')})"
-                for z in zones if isinstance(z, dict)
-            )
+            r_parts = []
+            for z in zones:
+                if not isinstance(z, dict):
+                    continue
+                zname = z.get("zoneLabel") or z.get("zone") or z.get("name") or ""
+                if z.get("rentLow") is not None and z.get("rentHigh") is not None:
+                    rent_s = f"${z['rentLow']}–${z['rentHigh']}/ac (avg ${z.get('rentAvg')}/ac, FCC model ${z.get('fccModelRent')}/ac)"
+                else:
+                    rent_s = str(z.get("rent") or z.get("cashRent") or "")
+                extra_bits = []
+                if z.get("landValue"):
+                    extra_bits.append(f"land {z['landValue']}")
+                if z.get("equipFieldworkLow") is not None and z.get("equipFieldworkHigh") is not None:
+                    extra_bits.append(f"fieldwork ${z['equipFieldworkLow']}–${z['equipFieldworkHigh']}/ac")
+                if z.get("equipNote") or z.get("note"):
+                    extra_bits.append(str(z.get("equipNote") or z.get("note")))
+                seg = f"{zname}: {rent_s}" if rent_s else zname
+                if extra_bits:
+                    seg += f" ({'; '.join(extra_bits)})"
+                if seg.strip():
+                    r_parts.append(seg)
+            r_txt = "; ".join(r_parts)
             eq_rows = eq.get("rows") or []
-            p_txt = "; ".join(
-                f"{p.get('class') or p.get('equipment')}: low {p.get('low', '')} / avg {p.get('avg', '')} / high {p.get('high', '')}"
-                for p in eq_rows[:10] if isinstance(p, dict)
-            )
+            p_parts = []
+            for p in eq_rows[:10]:
+                if not isinstance(p, dict):
+                    continue
+                pname = p.get("name") or p.get("class") or p.get("equipment") or ""
+                low = p.get("low")
+                avg = p.get("avg")
+                high = p.get("high")
+                def _fmt_cad(v):
+                    if isinstance(v, (int, float)):
+                        return f"${v:,.0f}"
+                    return str(v or "")
+                if pname and (low is not None or avg is not None or high is not None):
+                    p_parts.append(f"{pname}: low {_fmt_cad(low)} / avg {_fmt_cad(avg)} / high {_fmt_cad(high)}")
+            p_txt = "; ".join(p_parts)
             add_doc(
                 title=f"Saskatchewan Farmland Rental Rates & Machinery Benchmarks ({week})",
                 body=f"Land Rent ({rr.get('crownGrazing', '')}): {r_txt}. Machinery: {p_txt}",
@@ -299,35 +401,39 @@ def build_rag_index() -> dict:
     mh_path = SITE_DIR / "data" / "history" / "markets_history.json"
     if mh_path.exists():
         mh = json.loads(mh_path.read_text(encoding="utf-8"))
-        ice_hist = mh.get("iceFutures") or []
+        ice_hist = sorted(mh.get("iceFutures") or [], key=lambda r: str(r.get("as_of_date") or ""))
         if ice_hist:
+            ice_recent = ice_hist[-18:]
             ice_txt = "; ".join(
                 f"{r.get('as_of_date')} {r.get('contract')}: ${r.get('cad_tonne')}/t (${r.get('cad_bu')}/bu, {r.get('change_pct')})"
-                for r in ice_hist[:18]
+                for r in ice_recent
+                if r.get("cad_tonne") is not None
             )
             add_doc(
                 title="Historical ICE Canola Futures Archive (All Tracked Dates)",
                 body=f"Verified historical ICE Canola futures timeline: {ice_txt}",
                 source_name="ICE Futures Canada Archive (Baler AI DB)",
                 url="https://www.ice.com/products/251/Canola-Futures/data",
-                published_date=str(ice_hist[-1].get("as_of_date") or "2026-12-18"),
+                published_date=str(ice_recent[-1].get("as_of_date") or "2026-12-31"),
                 doc_type="market_history",
                 validity_period="30 days",
                 is_current=True,
                 tags=["historical", "canola", "ice", "futures", "price", "trend", "archive"],
             )
-        pdq_hist = mh.get("pdqRegional") or []
+        pdq_hist = sorted(mh.get("pdqRegional") or [], key=lambda r: str(r.get("as_of_date") or ""))
         if pdq_hist:
+            pdq_recent = pdq_hist[-20:]
             pdq_txt = "; ".join(
                 f"{r.get('as_of_date')} {r.get('quadrant_label')}: Canola ${r.get('canola_bu')}/bu, CWRS ${r.get('cwrs_bu')}/bu"
-                for r in pdq_hist[:20]
+                for r in pdq_recent
+                if r.get("canola_bu") is not None or r.get("cwrs_bu") is not None
             )
             add_doc(
                 title="Historical PDQ 4-Quadrant Saskatchewan Cash Bids Archive",
                 body=f"Verified historical SK regional cash grain bids (NW/NE/SW/SE): {pdq_txt}",
                 source_name="PDQinfo / Western Producer Historical Archive",
                 url="https://www.pdqinfo.ca/",
-                published_date=str(pdq_hist[-1].get("as_of_date") or "2026-12-18"),
+                published_date=str(pdq_recent[-1].get("as_of_date") or "2026-12-31"),
                 doc_type="market_history",
                 validity_period="30 days",
                 is_current=True,

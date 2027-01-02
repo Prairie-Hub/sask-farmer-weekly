@@ -90,7 +90,11 @@ function sanitizeCattleSummary(raw) {
 
 function sanitizeArchiveEntry(input, existing = null) {
   const now = new Date().toISOString();
-  const validZones = new Set(['brown', 'dark_brown', 'black']);
+  const validZones = new Set(['brown', 'dark_brown', 'black', 'grey']);
+  const normalizeZone = (z) => {
+    const low = String(z || '').trim().toLowerCase();
+    return low === 'gray' ? 'grey' : low;
+  };
   const validSources = new Set(['manual', 'csv_import', 'ai_confirmed']);
   const cropYear = Math.round(clampNum(input && input.cropYear, 2010, 2030, existing ? existing.cropYear : 2025));
   const rawCrops = Array.isArray(input && input.crops) ? input.crops : (existing && Array.isArray(existing.crops) ? existing.crops : []);
@@ -115,13 +119,16 @@ function sanitizeArchiveEntry(input, existing = null) {
     ? input.source
     : (existing && validSources.has(existing.source) ? existing.source : 'manual');
 
+  const rawInZone = normalizeZone(input && input.soilZone);
+  const rawExZone = normalizeZone(existing && existing.soilZone);
+
   return {
     id: cleanStr((existing && existing.id) || (input && input.id) || `arch_${cropYear}_${Date.now().toString(36)}`, 64),
     cropYear,
     farmName: cleanStr((input && input.farmName) || (existing && existing.farmName) || 'My Saskatchewan Farm', 100),
-    soilZone: validZones.has(input && input.soilZone)
-      ? input.soilZone
-      : (existing && validZones.has(existing.soilZone) ? existing.soilZone : 'dark_brown'),
+    soilZone: validZones.has(rawInZone)
+      ? rawInZone
+      : (validZones.has(rawExZone) ? rawExZone : 'dark_brown'),
     location: cleanStr((input && input.location) || (existing && existing.location) || 'Saskatchewan', 100),
     locked: input && input.locked === false ? false : true,
     crops,
@@ -321,10 +328,16 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin request not allowed.' }, 403);
+  }
   let body;
   try {
     body = await request.json();
   } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
@@ -344,7 +357,19 @@ export async function onRequestPost(context) {
     if (!targetYear) {
       return jsonResponse({ ok: false, error: 'Please specify a valid cropYear (2010–2030).' }, 400);
     }
-    const existingIdx = list.findIndex((e) => !e.deletedAt && ((incoming.id && e.id === incoming.id) || e.cropYear === targetYear));
+    const byIdIdx = incoming.id ? list.findIndex((e) => !e.deletedAt && e.id === incoming.id) : -1;
+    const byYearIdx = list.findIndex((e) => !e.deletedAt && e.cropYear === targetYear);
+    if (byIdIdx >= 0 && byYearIdx >= 0 && byIdIdx !== byYearIdx) {
+      const conflictEntry = list[byYearIdx];
+      return jsonResponse({
+        ok: false,
+        error: conflictEntry.locked
+          ? `Crop year ${targetYear} already exists and is locked in your Historical Archive.`
+          : `Crop year ${targetYear} already exists in your Historical Archive.`,
+        code: conflictEntry.locked ? 'ARCHIVE_YEAR_LOCKED' : 'ARCHIVE_YEAR_DUPLICATE',
+      }, 409);
+    }
+    const existingIdx = byIdIdx >= 0 ? byIdIdx : byYearIdx;
     const existing = existingIdx >= 0 ? list[existingIdx] : null;
     if (existing && existing.locked && !body.allowLockedEdit) {
       return jsonResponse({
@@ -371,11 +396,16 @@ export async function onRequestPost(context) {
       return jsonResponse({ ok: false, error: 'No historical year entries provided for import.' }, 400);
     }
     let importedCount = 0;
+    const skippedLockedYears = [];
     rawEntries.forEach((raw) => {
       const yr = Math.round(clampNum(raw && raw.cropYear, 2010, 2030, 0));
       if (!yr) return;
       const existingIdx = list.findIndex((e) => !e.deletedAt && e.cropYear === yr);
       const existing = existingIdx >= 0 ? list[existingIdx] : null;
+      if (existing && existing.locked) {
+        skippedLockedYears.push(yr);
+        return;
+      }
       const saved = sanitizeArchiveEntry({ ...raw, cropYear: yr, source: 'csv_import', locked: true }, existing);
       if (existing) {
         const snap = makeVersionSnapshot(existing, 'csv_import_overwrite');
@@ -387,7 +417,7 @@ export async function onRequestPost(context) {
       importedCount++;
     });
     await saveArchiveList(env, auth.email, list);
-    return jsonResponse(buildArchivePayload(auth.email, list, { importedCount }));
+    return jsonResponse(buildArchivePayload(auth.email, list, { importedCount, skippedLockedYears }));
   }
 
   if (action === 'toggle_lock') {
@@ -434,7 +464,16 @@ export async function onRequestPost(context) {
     const entryId = cleanStr(body.entryId || '', 64);
     const idx = list.findIndex((e) => Boolean(e.deletedAt) && e.id === entryId);
     if (idx < 0) return jsonResponse({ ok: false, error: 'Trashed archive entry not found.' }, 404);
-    list[idx] = { ...list[idx], deletedAt: null, locked: true, updatedAt: new Date().toISOString() };
+    const target = list[idx];
+    const conflict = list.find((e) => !e.deletedAt && e.cropYear === target.cropYear);
+    if (conflict) {
+      return jsonResponse({
+        ok: false,
+        error: `Cannot restore crop year ${target.cropYear} because an active archive entry for ${target.cropYear} already exists.`,
+        code: 'ARCHIVE_YEAR_DUPLICATE',
+      }, 409);
+    }
+    list[idx] = { ...target, deletedAt: null, locked: true, updatedAt: new Date().toISOString() };
     await saveArchiveList(env, auth.email, list);
     return jsonResponse(buildArchivePayload(auth.email, list, { restoredId: entryId }));
   }

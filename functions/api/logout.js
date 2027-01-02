@@ -15,8 +15,23 @@ function jsonResponse(data, status = 200) {
 
 export async function onRequestPost(context) {
   const request = context && context.request;
-  if (request && globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+  const env = context && context.env;
+  const sess = globalThis.BalerSession;
+  if (request && sess && typeof sess.isAllowedOrigin === 'function' && !sess.isAllowedOrigin(request)) {
     return jsonResponse({ ok: false, error: 'Forbidden: cross-origin request not allowed.' }, 403);
+  }
+  if (request && env && sess && typeof sess.extractSessionToken === 'function' && typeof sess.verifySessionToken === 'function') {
+    try {
+      const token = sess.extractSessionToken(request);
+      if (token) {
+        const verified = await sess.verifySessionToken(token, env);
+        if (verified && verified.ok && verified.email && typeof sess.revokeUserSessions === 'function') {
+          await sess.revokeUserSessions(verified.email, env);
+        }
+      }
+    } catch {
+      // Malformed cookie or transient KV failure should never prevent clearing the cookie
+    }
   }
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,

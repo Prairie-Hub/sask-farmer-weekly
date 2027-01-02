@@ -12,7 +12,7 @@
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('bt_theme_v1');
+        var saved = localStorage.getItem('bt-theme') || localStorage.getItem('bt_theme_v1');
         var theme = saved === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', theme);
       } catch (e) {
@@ -638,6 +638,10 @@
       .field-row {
         grid-template-columns: 1fr;
       }
+      .field input,
+      .field select {
+        font-size: 16px;
+      }
     }
     .skip-link {
       position: absolute;
@@ -698,10 +702,11 @@
             <p class="gate-card-sub" id="gate-sub">Sign in with Google / Gmail or create a Baler Twine account to enter.</p>
 
             <div class="mode-tabs" role="tablist" aria-label="Account mode">
-              <button type="button" class="mode-tab is-active" data-gate-mode="join" role="tab" aria-selected="true">Create Free Account</button>
-              <button type="button" class="mode-tab" data-gate-mode="login" role="tab" aria-selected="false">Sign In</button>
+              <button type="button" id="gate-tab-join" class="mode-tab is-active" data-gate-mode="join" role="tab" aria-selected="true" aria-controls="gate-auth-panel" tabindex="0">Create Free Account</button>
+              <button type="button" id="gate-tab-login" class="mode-tab" data-gate-mode="login" role="tab" aria-selected="false" aria-controls="gate-auth-panel" tabindex="-1">Sign In</button>
             </div>
 
+            <div id="gate-auth-panel" role="tabpanel" aria-labelledby="gate-tab-join">
             <div id="gate-gmail-bar" class="bt-gmail-bar">
               <div class="bt-gmail-shell" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -785,12 +790,13 @@
 
               <button id="gate-submit" type="submit" class="btn-primary">Create Free Account</button>
             </form>
+            </div>
           </div>
 
           <!-- Step 2: 10-Second Post-Google Farm Profile Setup -->
           <div id="gate-google-setup" class="hidden">
             <div class="verified-pill">
-              <img id="setup-avatar" src="" alt="" class="hidden" />
+              <img id="setup-avatar" alt="" class="hidden" />
               <span id="setup-email-badge">Verified with Google</span>
             </div>
             <h2>Finish your free SK farm setup</h2>
@@ -858,7 +864,7 @@
             <a href="/carryover/">Carryover</a> &middot;
             <a href="/issues/">Past Issues</a>
           </div>
-          <p class="gate-legal" style="margin-top:8px;opacity:0.78;">
+          <p class="gate-legal" style="margin-top:8px;">
             All third-party product names and trademarks (e.g., PDQinfo, Canfax, SCIC, Google) belong to their respective owners; reference implies no affiliation or endorsement.
           </p>
         </div>
@@ -871,7 +877,13 @@
       'use strict';
       var GOOGLE_CLIENT_ID = '635729868191-91j47k3rt4cqsqfggf9b9o79hj1r7n0e.apps.googleusercontent.com';
       var STORAGE_KEY = 'bt_subscriber_v1';
-      var THEME_KEY = 'bt_theme_v1';
+      var THEME_KEY = 'bt-theme';
+      var LEGACY_THEME_KEY = 'bt_theme_v1';
+      var referredBy = '';
+      try {
+        var qsRef = new URLSearchParams(window.location.search).get('ref') || '';
+        referredBy = String(qsRef).replace(/[^a-zA-Z0-9_-]/g, '').trim().slice(0, 24);
+      } catch (e) {}
       var mode = 'join';
       var googleReady = false;
       var googleInit = false;
@@ -879,6 +891,7 @@
 
       var themeBtn = document.getElementById('gate-theme-btn');
       var authStep = document.getElementById('gate-auth-step');
+      var authPanel = document.getElementById('gate-auth-panel');
       var setupStep = document.getElementById('gate-google-setup');
       var titleEl = document.getElementById('gate-title');
       var subEl = document.getElementById('gate-sub');
@@ -946,13 +959,20 @@
         setTimeout(function () { gmailBar.classList.remove('is-highlighted'); }, 2400);
       }
 
-      function setMode(next) {
+      function setMode(next, shouldFocus) {
         mode = next === 'login' ? 'login' : 'join';
+        var activeTab = null;
         modeTabs.forEach(function (btn) {
           var active = btn.getAttribute('data-gate-mode') === mode;
           btn.classList.toggle('is-active', active);
           btn.setAttribute('aria-selected', String(active));
+          btn.setAttribute('tabindex', active ? '0' : '-1');
+          if (active) activeTab = btn;
         });
+        if (authPanel && activeTab && activeTab.id) {
+          authPanel.setAttribute('aria-labelledby', activeTab.id);
+        }
+        if (shouldFocus && activeTab) activeTab.focus();
         var isLogin = mode === 'login';
         joinExtra.classList.toggle('hidden', isLogin);
         pwHint.classList.toggle('hidden', isLogin);
@@ -1014,19 +1034,17 @@
         if (!response || !response.credential) return;
         clearMsg(feedbackEl);
         try {
+          var googlePayload = {
+            credential: response.credential,
+            consentTextVersion: 'casl-v2-2027-01',
+            signupSource: 'gate',
+          };
+          if (referredBy) googlePayload.referredBy = referredBy;
           var res = await fetch('/api/google-auth', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              credential: response.credential,
-              soilZone: (document.getElementById('gate-zone') || {}).value || 'dark_brown',
-              operation: (document.getElementById('gate-op') || {}).value || 'mixed',
-              farmScale: (document.getElementById('gate-scale') || {}).value || '',
-              town: ((document.getElementById('gate-town') || {}).value || '').trim(),
-              consentTextVersion: 'casl-v2-2027-01',
-              signupSource: 'gate',
-            }),
+            body: JSON.stringify(googlePayload),
           });
           var data = await res.json().catch(function () { return null; });
           if (!res.ok || !data || !data.ok) {
@@ -1078,15 +1096,29 @@
         themeBtn.addEventListener('click', function () {
           var next = isDark() ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', next);
-          try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+          try {
+            localStorage.setItem(THEME_KEY, next);
+            localStorage.setItem(LEGACY_THEME_KEY, next);
+          } catch (e) {}
           syncThemeLabel();
           renderGoogleBar();
         });
       }
 
-      modeTabs.forEach(function (btn) {
+      var tabList = Array.prototype.slice.call(modeTabs);
+      tabList.forEach(function (btn, idx) {
         btn.addEventListener('click', function () {
           setMode(btn.getAttribute('data-gate-mode'));
+        });
+        btn.addEventListener('keydown', function (ev) {
+          if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+            ev.preventDefault();
+            var nextIdx = ev.key === 'Home' ? 0
+              : ev.key === 'End' ? tabList.length - 1
+                : ev.key === 'ArrowRight' ? (idx + 1) % tabList.length
+                  : (idx - 1 + tabList.length) % tabList.length;
+            setMode(tabList[nextIdx].getAttribute('data-gate-mode'), true);
+          }
         });
       });
 
@@ -1136,6 +1168,7 @@
                 profileCompleted: true,
                 signupSource: 'gate',
               };
+          if (!isLogin && referredBy) payload.referredBy = referredBy;
           var res = await fetch(endpoint, {
             method: 'POST',
             credentials: 'same-origin',
@@ -1145,6 +1178,7 @@
           var data = await res.json().catch(function () { return null; });
           if (!res.ok || !data || !data.ok) {
             if (data && data.needsGoogleAuth) {
+              if (data.accountExists) setMode('login');
               showMsg(feedbackEl, data.error, true);
               highlightGmail();
               return;
@@ -1152,7 +1186,6 @@
             if (data && data.accountExists) {
               setMode('login');
               showMsg(feedbackEl, data.error, true);
-              if (data.needsGoogleAuth) highlightGmail();
               return;
             }
             if (data && data.notFound) {
@@ -1195,6 +1228,7 @@
               updateOnly: true,
               signupSource: 'google_setup',
             };
+          if (referredBy) setupBody.referredBy = referredBy;
           if (!skip) {
             setupBody.newsletterOptIn = optIn;
             setupBody.consent = optIn;

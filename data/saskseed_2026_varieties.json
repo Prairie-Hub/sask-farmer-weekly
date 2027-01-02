@@ -388,7 +388,7 @@
       "binRunBlocked": true
     },
     {
-      "crop": "Spring Wheat (CWRS)",
+      "crop": "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)",
       "subCategory": "CWSWS",
       "variety": "AC Andrew",
       "page": "VR12",
@@ -397,7 +397,7 @@
       "summary": "Years=5; Yield Area 1&2 (%)=125; Yield Area 3&4 (%)=124; Protein (%)=-2.9; Lodging=G; Sprouting=P; Stem Rust=MR; Leaf Rust=MS; Stripe Rust=I; Loose Smut=S; Bunt=S; FHB=I; Awned=Y; Stem Solid=H; Rel Maturity (d)=+1; Seed Wt (mg)=+0.4; Vol Wt (kg/hL)=-3.0; Height (cm)=0"
     },
     {
-      "crop": "Spring Wheat (CWRS)",
+      "crop": "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)",
       "subCategory": "CWSWS",
       "variety": "AAC Galore VB",
       "page": "VR12",
@@ -408,7 +408,7 @@
       "binRunBlocked": true
     },
     {
-      "crop": "Spring Wheat (CWRS)",
+      "crop": "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)",
       "subCategory": "CWSWS",
       "variety": "AAC Paramount VB",
       "page": "VR12",
@@ -419,7 +419,7 @@
       "binRunBlocked": true
     },
     {
-      "crop": "Spring Wheat (CWRS)",
+      "crop": "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)",
       "subCategory": "CWSWS",
       "variety": "Sadash VB",
       "page": "VR12",
@@ -430,7 +430,7 @@
       "binRunBlocked": true
     },
     {
-      "crop": "Spring Wheat (CWRS)",
+      "crop": "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)",
       "subCategory": "CWSP",
       "variety": "Alotta",
       "page": "VR12",
@@ -439,7 +439,7 @@
       "summary": "Years=3; Yield Area 1&2 (%)=113; Yield Area 3&4 (%)=120; Protein (%)=-2.2; Lodging=VG; Sprouting=VG; Stem Rust=R; Leaf Rust=R; Stripe Rust=R; Bunt=I; FHB=MS; Awned=Y; Stem Solid=H; Rel Maturity (d)=+1; Seed Wt (mg)=+8.8; Vol Wt (kg/hL)=-2.0; Height (cm)=-1"
     },
     {
-      "crop": "Spring Wheat (CWRS)",
+      "crop": "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)",
       "subCategory": "CWSP",
       "variety": "AAC Awesome VB",
       "page": "VR12",
@@ -450,7 +450,7 @@
       "binRunBlocked": true
     },
     {
-      "crop": "Spring Wheat (CWRS)",
+      "crop": "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)",
       "subCategory": "CWSP",
       "variety": "Pasteur",
       "page": "VR12",
@@ -459,7 +459,7 @@
       "summary": "Years=5; Yield Area 1&2 (%)=112; Yield Area 3&4 (%)=119; Protein (%)=-1.9; Lodging=VG; Sprouting=G; Stem Rust=MR; Leaf Rust=R; Stripe Rust=MR; Loose Smut=MS; Bunt=S; Leaf Spot=I; FHB=I; Awned=N; Stem Solid=H; Rel Maturity (d)=+2; Seed Wt (mg)=+0.5; Vol Wt (kg/hL)=-1.1; Height (cm)=+5"
     },
     {
-      "crop": "Spring Wheat (CWRS)",
+      "crop": "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)",
       "subCategory": "CWSP",
       "variety": "Sparrow VB",
       "page": "VR12",
@@ -470,7 +470,7 @@
       "binRunBlocked": true
     },
     {
-      "crop": "Spring Wheat (CWRS)",
+      "crop": "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)",
       "subCategory": "CWSP",
       "variety": "WPB Whistler",
       "page": "VR12",

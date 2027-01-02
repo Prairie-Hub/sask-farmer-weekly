@@ -1052,5 +1052,128 @@ const editionsData = require('../data/editions.json');
   assert.equal(corp.sbdHeadroomRemaining, 25000);
 }
 
-console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (27/27 suites).');
+// 28. Worker B Regression Suite (CCA Continuing Pool, CRA EAC, 0%-Down Equity NPV, Machinery Recapture/Loss, Tax OIA & Corp RRSP, Canfax Avg, Off-Farm Month/Alias)
+{
+  // (a) Continuing CCA pool with endingUcc > salvage produces positive terminalTaxAdjustment
+  const contLoss = equipNpv.buildCcaSchedule({
+    purchaseCost: 200000,
+    salvageValue: 30000,
+    horizonYears: 5,
+    ccaClass: 8,
+    ccaFirstYearRule: 'half_year',
+    terminalTreatment: 'continuing_pool',
+    taxRate: 0.11,
+    wacc: 0.08,
+  });
+  assert.ok(contLoss.endingUcc > 30000, `Expected endingUcc > 30000, got ${contLoss.endingUcc}`);
+  const expectedAdj = Math.round(((contLoss.endingUcc - 30000) * 0.20 * 0.11) / (0.08 + 0.20) * 100) / 100;
+  assert.ok(Math.abs(contLoss.terminalTaxAdjustment - expectedAdj) < 0.02, `Expected continuing_pool adj ~${expectedAdj}, got ${contLoss.terminalTaxAdjustment}`);
+  assert.ok(contLoss.terminalTaxAdjustment > 0, 'continuing_pool with endingUcc > salvage must yield positive tax shield adjustment');
+  assert.equal(contLoss.terminalRecaptureOrLoss, 0);
+
+  const contRecap = equipNpv.buildCcaSchedule({
+    purchaseCost: 200000,
+    salvageValue: 120000,
+    horizonYears: 5,
+    ccaClass: 10,
+    ccaFirstYearRule: 'aiip_rii',
+    terminalTreatment: 'continuing_pool',
+    taxRate: 0.11,
+    wacc: 0.08,
+  });
+  assert.ok(contRecap.endingUcc < 120000, `Expected endingUcc < 120000, got ${contRecap.endingUcc}`);
+  assert.ok(contRecap.terminalTaxAdjustment < 0, 'continuing_pool with salvage > endingUcc must yield negative tax shield adjustment');
+
+  // (b) CRA Tax row in 6-method table uses true after-tax EAC (and matches SK Economic at 0% tax)
+  const presets = equipNpv.getPresets({ edition: editionsData[0], soilZone: 'dark_brown', totalAcres: 3200 });
+  const combEval = equipNpv.evaluateEquipmentBudget(presets.combine);
+  const craRow = combEval.methodRows.find((m) => m.id === 'cra_tax');
+  const skRow = combEval.methodRows.find((m) => m.id === 'sk_economic');
+  assert.ok(craRow && skRow);
+  assert.ok(craRow.costPerUnit > 35 && craRow.costPerUnit < skRow.costPerUnit, `Expected CRA Tax EAC/ac (${craRow.costPerUnit}) realistically close to and below SK Economic (${skRow.costPerUnit})`);
+  assert.equal(craRow.costPerUnit, Math.round((craRow.annualTotalCost / combEval.params.annualUnits) * 100) / 100);
+  assert.equal(craRow.deltaVsCustomAnnual, Math.round((combEval.yr1CustomTotal - craRow.annualTotalCost) * 100) / 100);
+
+  const combZeroTax = equipNpv.evaluateEquipmentBudget({ ...presets.combine, taxRatePct: 0 });
+  const craZero = combZeroTax.methodRows.find((m) => m.id === 'cra_tax');
+  const skZero = combZeroTax.methodRows.find((m) => m.id === 'sk_economic');
+  assert.ok(Math.abs(craZero.annualTotalCost - skZero.annualTotalCost) < 0.05, `At 0% tax, CRA EAC (${craZero.annualTotalCost}) must match SK Economic (${skZero.annualTotalCost})`);
+
+  // (c) 100% financing (0% down): equityNpv must match schedule[n].cumDiscEcf unconditionally
+  const zeroDown = equipNpv.evaluateEquipmentBudget({ ...presets.combine, downPaymentPct: 0 });
+  const lastSched = zeroDown.schedule[zeroDown.schedule.length - 1];
+  assert.equal(zeroDown.downPayment, 0);
+  assert.equal(zeroDown.equityNpv, lastSched.cumDiscEcf, `0%-down equityNpv (${zeroDown.equityNpv}) must equal schedule[n].cumDiscEcf (${lastSched.cumDiscEcf})`);
+  assert.notEqual(zeroDown.equityNpv, zeroDown.projectNpv, '0%-down equityNpv should reflect levered cash flows discounted at costOfEquity, not projectNpv');
+
+  // (d) Machinery terminal CCA recapture & terminal loss
+  const machRecap = econ.calculateMachineryOwnVsRent({
+    purchaseCost: 400000, salvageValue: 160000, usefulLifeYears: 8, marginalTaxRatePct: 27, ccaClass: 10, aiipFirstYear: false,
+  });
+  assert.ok(machRecap.afterTax.terminalRecaptureOrLoss > 0, 'Expected positive recapture when salvage > closingUccEnd');
+  assert.ok(machRecap.afterTax.terminalTaxAdjPv < 0, 'Recapture must produce negative terminalTaxAdjPv');
+  assert.equal(machRecap.afterTax.terminalRecaptureOrLoss, Number((160000 - machRecap.afterTax.closingUccEnd).toFixed(2)));
+
+  const machLoss = econ.calculateMachineryOwnVsRent({
+    purchaseCost: 400000, salvageValue: 10000, usefulLifeYears: 5, marginalTaxRatePct: 27, ccaClass: 8, aiipFirstYear: false,
+  });
+  assert.ok(machLoss.afterTax.terminalRecaptureOrLoss < 0, 'Expected negative terminal loss when salvage < closingUccEnd');
+  assert.ok(machLoss.afterTax.terminalTaxAdjPv > 0, 'Terminal loss must produce positive terminalTaxAdjPv');
+
+  const machZeroTax = econ.calculateMachineryOwnVsRent({ marginalTaxRatePct: 0 });
+  assert.equal(machZeroTax.afterTax.terminalTaxAdjPv, 0);
+  assert.equal(machZeroTax.afterTax.afterTaxOwnPv, machZeroTax.presentValueOwnership);
+
+  // (e) Tax OIA inclusion sign (ITA s. 28(1)(b)) & corporate RRSP exclusion
+  const spOia = econ.calculateCashBasisTaxPlan({
+    entityType: 'sole_prop',
+    projectedNetFarmIncome: 200000,
+    deferredGrainTickets: 20000,
+    inputPrepayAmount: 10000,
+    optionalInventoryAdjustment: 50000,
+    rrspContribution: 15000,
+  });
+  // 200k - (20k + 10k + 15k) + 50k = 205k
+  assert.equal(spOia.adjustedTaxableIncome, 205000, 'OIA must ADD to current-year taxable income');
+  assert.ok(/30,000\.00/.test(spOia.nextYearTaxReversalNote) && /50,000\.00.*deduction/i.test(spOia.nextYearTaxReversalNote), `Unexpected reversal note: ${spOia.nextYearTaxReversalNote}`);
+  assert.ok(spOia.strategiesSummary.some((s) => /income inclusion/i.test(s) && /reverses as a deduction/i.test(s)));
+
+  const corpRrsp = econ.calculateCashBasisTaxPlan({
+    entityType: 'corp',
+    projectedNetFarmIncome: 400000,
+    deferredGrainTickets: 0,
+    inputPrepayAmount: 0,
+    optionalInventoryAdjustment: 25000,
+    rrspContribution: 30000,
+    corpSmallBusinessLimit: 500000,
+  });
+  // Corp RRSP disallowed -> 400k - 0 + 25k = 425k
+  assert.equal(corpRrsp.adjustedTaxableIncome, 425000, 'Corporate entity must disallow personal RRSP deduction and include OIA');
+  assert.ok(corpRrsp.strategiesSummary.some((s) => /RRSP/i.test(s) && /not deductible by a corporation/i.test(s)), 'Expected corp RRSP exclusion note');
+
+  // (f) Livestock Canfax Avg regex matches both "Canfax Avg" and "Official Canfax Avg"
+  const bmShort = econ.deriveLiveCattleBenchmarks({
+    livestock: { benchmarks: [{ label: 'AB Fed Steers & Heifers (Canfax Avg)', value: '$291/cwt live' }] },
+  });
+  const bmOfficial = econ.deriveLiveCattleBenchmarks({
+    livestock: { benchmarks: [{ label: 'AB Fed Steers & Heifers (Official Canfax Avg)', value: '$294/cwt live' }] },
+  });
+  assert.equal(bmShort.fedLiveCwt, 291);
+  assert.equal(bmOfficial.fedLiveCwt, 294);
+
+  // (g) Off-farm income string month normalization & investments_other alias
+  const febLease = econ.createOffFarmIncome('surface_lease', { annualAmount: 9500, frequency: 'annual', primaryMonth: 'feb' });
+  const novRent = econ.createOffFarmIncome('land_rent_in', { annualAmount: 12000, frequency: 'semi_annual', primaryMonth: 'April', secondaryMonth: 'November' });
+  const divAlias = econ.createOffFarmIncome('investments_other', { annualAmount: 4000, frequency: 'quarterly', primaryMonth: 'mar' });
+  assert.equal(febLease.primaryMonth, 2);
+  assert.equal(novRent.primaryMonth, 4);
+  assert.equal(novRent.secondaryMonth, 11);
+  assert.equal(divAlias.category, 'other_off_farm');
+  assert.equal(divAlias.primaryMonth, 3);
+  const offCheck = econ.calculateOffFarmIncomePortfolio([febLease]);
+  assert.equal(offCheck.monthlyInflows[1], 9500, 'Annual surface lease with primaryMonth "feb" must land in February (index 1)');
+  assert.equal(offCheck.monthlyInflows[2], 0, 'March (index 2) must be 0 for February annual lease');
+}
+
+console.log('ALL FARM ECONOMICS, SCIC/CGC UNITS, EQUIPMENT NPV & MULTI-PORTFOLIO LIVESTOCK TESTS PASSED (28/28 suites).');
 

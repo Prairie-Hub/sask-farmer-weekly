@@ -164,34 +164,53 @@ def refresh_sk_input_benchmarks(fipi_payload: dict) -> None:
     bench["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     ed_data = json.loads(EDITIONS_PATH.read_text(encoding="utf-8")) if EDITIONS_PATH.is_file() else {}
-    ed0 = (ed_data.get("editions") or [{}])[0] if isinstance(ed_data, dict) else ed_data[0]
-    fx = (ed0.get("cad_usd") or {}).get("cadPerUsd", 1.4339)
+    ed0 = (ed_data.get("editions") or [{}])[0] if isinstance(ed_data, dict) else (ed_data[0] if ed_data else {})
+    fx_obj = ed0.get("cad_usd") or {}
+    fx = fx_obj.get("cadPerUsd", 1.4394)
+    fx_date = fx_obj.get("asOf") or ed0.get("issue_date") or bench["updatedAt"]
+    ferts = (ed0.get("inputBaselines") or {}).get("fertilizers") or []
+    fert_by_key = {str(f.get("nutrient") or "").lower(): f for f in ferts if isinstance(f, dict)}
+    diesel = ed0.get("sk_diesel") or {}
+
+    def _fert_part(match_kw: str) -> str:
+        for k, f in fert_by_key.items():
+            if match_kw in k:
+                return f"{f.get('nutrient')}: {f.get('estCadTonne')} ({f.get('usdShortTon')})"
+        return ""
+
+    n_parts = [p for p in (_fert_part("urea"), _fert_part("nh3") or _fert_part("anhydrous"), _fert_part("uan")) if p]
+    p_parts = [p for p in (_fert_part("map"), _fert_part("dap"), _fert_part("potash")) if p]
 
     for tr in bench.get("westernCanadaInputTrends") or []:
         cat = tr.get("category", "")
-        if "Nitrogen" in cat:
-            tr["benchmark"] = (
-                f"DTN Dec 14–18 survey (pub. Dec 23) at Dec 24 BoC FX ({fx}): "
-                "Urea ~$1,005 CAD/t ($636 USD/st, $0.69 USD / ~$0.99 CAD per lb N), "
-                "NH3 ~$1,596 CAD/t ($1,010 USD/st, $0.62 USD / ~$0.88 CAD per lb N), "
-                "UAN28 ~$678 CAD/t (~$1.10 CAD/lb N)."
-            )
-            tr["sourceUrl"] = "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/12/23/fertilizer-prices-continue-mostly"
-            tr["asOf"] = "2026-12-18"
-        elif "Phosphate" in cat:
-            tr["benchmark"] = (
-                f"DTN Dec 14–18 survey (pub. Dec 23) at Dec 24 BoC FX ({fx}): "
-                "MAP ~$1,589 CAD/t ($1,005 USD/st), DAP ~$1,489 CAD/t ($942 USD/st), "
-                "Potash ~$803 CAD/t ($508 USD/st; local SK mines reduce freight vs U.S. parity)."
-            )
-            tr["asOf"] = "2026-12-18"
-        elif "Farm Diesel" in cat:
-            tr["benchmark"] = (
-                "Kalibrate Dec 24 clear retail: Regina $1.841/L, Saskatoon $1.978/L; "
-                "Est. SK marked/dyed farm diesel ~$1.69–$1.83/L after 15¢/L provincial farm fuel tax exemption. "
-                "NRCan Dec 15 wholesale $1.61/L; SK Crop Planning Guide baseline $1.257/L."
-            )
-            tr["asOf"] = "2026-12-24"
+        if "Nitrogen" in cat and n_parts:
+            tr["benchmark"] = f"Current edition ({fx_date}, BoC USD/CAD {fx}): " + "; ".join(n_parts) + "."
+            n_src = next((f.get("sourceUrl") for k, f in fert_by_key.items() if "urea" in k and f.get("sourceUrl")), "")
+            if n_src:
+                tr["sourceUrl"] = n_src
+            n_obs = next((f.get("observedDate") for k, f in fert_by_key.items() if "urea" in k and f.get("observedDate")), "")
+            if n_obs:
+                tr["asOf"] = n_obs
+        elif "Phosphate" in cat and p_parts:
+            tr["benchmark"] = f"Current edition ({fx_date}, BoC USD/CAD {fx}): " + "; ".join(p_parts) + "."
+            p_obs = next((f.get("observedDate") for k, f in fert_by_key.items() if "map" in k and f.get("observedDate")), "")
+            if p_obs:
+                tr["asOf"] = p_obs
+        elif "Farm Diesel" in cat and diesel:
+            retail = diesel.get("retailCadLitre")
+            guide = diesel.get("guideFarmCadLitre")
+            note = str(diesel.get("note") or "").strip()
+            parts = []
+            if retail is not None:
+                parts.append(f"SK clear retail benchmark ~${float(retail):.3f}/L")
+            if guide is not None:
+                parts.append(f"SK Crop Planning Guide farm baseline ${float(guide):.3f}/L")
+            if note:
+                parts.append(note)
+            if parts:
+                tr["benchmark"] = "; ".join(parts)
+            if diesel.get("asOf"):
+                tr["asOf"] = str(diesel["asOf"])
 
     # Embed compact FIPI summary
     s = fipi_payload.get("series") or {}

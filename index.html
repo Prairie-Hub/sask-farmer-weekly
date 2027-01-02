@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#143D28" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <script src="assets/js/cab_pwa.js" defer></script>
+  <script src="assets/js/cab_pwa.js?v=2027-01-02-2d53bb50" defer></script>
   <script>(function(){try{if(localStorage.getItem('bt-theme')==='light'){document.documentElement.setAttribute('data-theme','light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#FAF8F3');}}catch(e){}})();</script>
   <title>Baler Twine — Saskatchewan Farm Intelligence, Markets &amp; AI</title>
   <meta name="description" content="Saskatchewan farm intelligence &amp; decision desk: Ask Baler AI, crop &amp; fertilizer calculators, SK grain &amp; cattle bids, radar, inputs &amp; weekly briefings." />
@@ -75,12 +75,14 @@
     }
   </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B5235'/%3E%3Cpath d='M5 21c7-10 15 0 22-10' stroke='%23E46B17' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M9 11c5 10 9 10 14 0' stroke='%23F6B05B' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23E46B17' stroke='%23FAF8F3' stroke-width='1.3'/%3E%3C/svg%3E" />
+  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/vendor/leaflet.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=2027-01-02-70b92197" />
-  <link rel="stylesheet" href="./modern-prairie.css?v=2027-01-02-81956124" />
+  <link rel="stylesheet" href="./styles.css?v=2027-01-02-2a09f11c" />
+  <link rel="stylesheet" href="./modern-prairie.css?v=2027-01-02-1e3f6db1" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bai-app">
@@ -92,7 +94,7 @@
 
   <!-- Collapsible Slide-Over Left Navigation Drawer (Closed by Default on Desktop & Mobile) -->
   <div id="bai-sidebar-backdrop" class="bai-sidebar-backdrop hidden" aria-hidden="true"></div>
-  <aside id="bai-sidebar" class="bai-sidebar" aria-label="Baler Twine primary navigation" aria-hidden="true">
+  <aside id="bai-sidebar" class="bai-sidebar" aria-label="Baler Twine primary navigation" aria-hidden="true" inert>
     <div class="bai-sidebar-head">
       <a href="#summary" class="bai-sidebar-brand">
         <span class="bai-brand-icon" aria-hidden="true">BT</span>
@@ -217,7 +219,7 @@
     <div class="bai-modal-box">
       <div class="bai-modal-search-bar">
         <span aria-hidden="true">&#128269;</span>
-        <input id="bai-search-input" type="search" placeholder="Search calculators, SK markets, inputs, grants, or ask Baler AI..." />
+        <input id="bai-search-input" type="search" aria-label="Search Baler Twine" placeholder="Search calculators, SK markets, inputs, grants, or ask Baler AI..." />
         <button type="button" class="btn btn-sm" data-close-search>Esc</button>
       </div>
       <div id="bai-search-results" class="bai-search-results"></div>
@@ -435,7 +437,7 @@
             </div>
           </div>
           <form id="bai-dash-ask-form" class="bai-dash-ask-form" aria-label="Quick Ask Baler AI">
-            <input id="bai-dash-ask-input" type="text" placeholder="Ask Baler AI: Should I add more nitrogen? Calculate my canola break-even, or compare urea vs UAN..." />
+            <input id="bai-dash-ask-input" type="text" aria-label="Ask Baler AI" placeholder="Ask Baler AI: Should I add more nitrogen? Calculate my canola break-even, or compare urea vs UAN..." />
             <button type="submit" class="bai-btn-teal">Ask Baler AI &rarr;</button>
           </form>
         </div>
@@ -952,7 +954,7 @@
             </div>
 
             <form id="custom-task-form" class="custom-task-form">
-              <input id="custom-task-input" class="field" type="text" placeholder="Add farm-specific weekly task (e.g., Probe bin #4 canola or order CCIA tags)..." />
+              <input id="custom-task-input" class="field" type="text" aria-label="Add custom weekly farm task" placeholder="Add farm-specific weekly task (e.g., Probe bin #4 canola or order CCIA tags)..." />
               <select id="custom-task-day" class="field" aria-label="Task day">
                 <option value="Mon">Monday</option>
                 <option value="Tue">Tuesday</option>
@@ -1798,9 +1800,9 @@
                 <div class="calc-field"><label for="elev-bu">Bushels to Haul</label><input id="elev-bu" class="field mono" type="number" inputmode="numeric" step="500" value="10000" /></div>
                 <div class="calc-field"><label for="elev-rate">Freight ($/bu per 100 km)</label><input id="elev-rate" class="field mono" type="number" inputmode="decimal" step="0.02" value="0.22" /></div>
                 <div class="calc-field"><label for="elev-a-name">Elevator A Name</label><input id="elev-a-name" class="field" type="text" value="Local Town Elevator" /></div>
-                <div class="calc-field"><label for="elev-a-bid">Bid A ($/bu) / km</label><div style="display:flex;gap:6px;"><input id="elev-a-bid" class="field mono" type="number" inputmode="decimal" step="0.05" value="16.19" style="width:55%;" /><input id="elev-a-km" class="field mono" type="number" inputmode="numeric" step="5" value="20" style="width:45%;" /></div></div>
+                <div class="calc-field"><label for="elev-a-bid">Bid A ($/bu) / km</label><div style="display:flex;gap:6px;"><input id="elev-a-bid" class="field mono" type="number" inputmode="decimal" step="0.05" value="16.19" style="width:55%;" /><input id="elev-a-km" class="field mono" type="number" inputmode="numeric" step="5" value="20" aria-label="Elevator A distance in kilometres" placeholder="km" style="width:45%;" /></div></div>
                 <div class="calc-field"><label for="elev-b-name">Elevator B Name</label><input id="elev-b-name" class="field" type="text" value="Regional Terminal" /></div>
-                <div class="calc-field"><label for="elev-b-bid">Bid B ($/bu) / km</label><div style="display:flex;gap:6px;"><input id="elev-b-bid" class="field mono" type="number" inputmode="decimal" step="0.05" value="16.54" style="width:55%;" /><input id="elev-b-km" class="field mono" type="number" inputmode="numeric" step="5" value="95" style="width:45%;" /></div></div>
+                <div class="calc-field"><label for="elev-b-bid">Bid B ($/bu) / km</label><div style="display:flex;gap:6px;"><input id="elev-b-bid" class="field mono" type="number" inputmode="decimal" step="0.05" value="16.54" style="width:55%;" /><input id="elev-b-km" class="field mono" type="number" inputmode="numeric" step="5" value="95" aria-label="Elevator B distance in kilometres" placeholder="km" style="width:45%;" /></div></div>
               </div>
               <div id="elev-output" class="calc-output" style="margin-top:10px;"></div>
             </div>
@@ -2109,7 +2111,7 @@
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">Hogs — Western Index 100 Market Hogs</div>
           <div class="livestock-bench-vals mono">
-            <div class="livestock-bench-line">$2/hd</div>
+            <div class="livestock-bench-line">$2.15/ckg &middot; ~$220/hd</div>
             <div class="livestock-bench-line">~102 kg carcass (~260 lb live)</div>
           </div>
           <div class="cred-meta">
@@ -2122,7 +2124,7 @@
         <article class="livestock-bench-card">
           <div class="livestock-bench-title">Bison — Finished / Feeder Bison (Grade A)</div>
           <div class="livestock-bench-vals mono">
-            <div class="livestock-bench-line">$5/hd</div>
+            <div class="livestock-bench-line">$4.60/lb rail (est.) &middot; ~$2,400/hd</div>
             <div class="livestock-bench-line">1,000–1,150 lb live</div>
           </div>
           <div class="cred-meta">
@@ -2403,7 +2405,7 @@
           <section id="bai-inputs-barter-card" class="bai-barter-card" aria-label="Personalized Canola to Urea Barter Ratio">
             <div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#b45309;">Personalized Fertilizer Barter Ratio &middot; Dark Brown (Central)</span>
+                <span class="bai-barter-eyebrow" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;">Personalized Fertilizer Barter Ratio &middot; Dark Brown (Central)</span>
                 <span class="bai-prov-badge bai-prov-calc">Calculated Benchmark <span class="bai-prov-date">&middot; Dec 29 FX &amp; PDQ</span></span>
               </div>
               <div class="bai-barter-metric">61.9 bu canola / t of Urea (46-0-0)</div>
@@ -3985,7 +3987,7 @@
               <h4 style="margin:0 0 6px;">Baler AI Grant Eligibility Matcher</h4>
               <p style="margin:0 0 10px;font-size:13px;color:#526057;">Describe your proposed farm project (e.g., <em>"new dugout and pipeline for cattle water"</em> or <em>"grain dryer energy upgrade"</em>) to find potentially relevant official programs.</p>
               <form id="bai-grant-matcher-form" style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input id="bai-grant-project-input" type="text" style="flex:1;min-width:220px;border:1px solid #CBD6CC;border-radius:8px;padding:9px 12px;" placeholder="Describe your farm project..." />
+                <input id="bai-grant-project-input" type="text" aria-label="Describe your farm project for grant matching" style="flex:1;min-width:220px;border:1px solid #CBD6CC;border-radius:8px;padding:9px 12px;" placeholder="Describe your farm project..." />
                 <button type="submit" class="bai-btn-teal">Match Programs</button>
               </form>
               <div id="bai-grant-matcher-out" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
@@ -5384,7 +5386,7 @@
                 <div class="bai-field"><label for="eco-be-owned-opp">Owned-Land Opp. Cost ($/ac)</label><input id="eco-be-owned-opp" type="number" inputmode="decimal" value="0" /></div>
                 <div class="bai-field"><label for="eco-be-unpaid-lab">Unpaid Family Labour ($/ac)</label><input id="eco-be-unpaid-lab" type="number" inputmode="decimal" value="0" /></div>
               </div>
-              <details id="bai-wage-helper" class="bai-wage-helper" style="margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft, rgba(27,82,53,0.04));">
+              <details id="bai-wage-helper" class="bai-wage-helper" style="margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-subtle, rgba(27,82,53,0.04));">
                 <summary style="cursor:pointer;font-weight:700;color:var(--pine);font-size:13px;">SK Operator Hourly Wage Estimator ($/hr &times; hr/ac &rarr; $/ac)</summary>
                 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px;">
                   <div class="bai-field" style="min-width:130px;flex:1;">
@@ -5942,7 +5944,7 @@
       <div class="container">
         <div class="page-pager">
           <a id="pager-prev" href="#summary" class="btn">&larr; Previous</a>
-          <span id="pager-status" class="pager-status">Page 1 of 16 &middot; Dashboard</span>
+          <span id="pager-status" class="pager-status">Page 1 of 17 &middot; Dashboard</span>
           <a id="pager-next" href="#ask-ai" class="btn btn-primary">Next: Ask Baler AI &rarr;</a>
         </div>
       </div>
@@ -6548,8 +6550,8 @@
         <div class="bai-wiz-pane hidden" data-wiz-pane="3">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
             <div>
-              <strong style="font-size:13.5px;color:#142419;display:block;">Per-Plot Fertilizer Application Rates, Mix &amp; Soil Test</strong>
-              <span style="font-size:11.5px;color:#5D6C63;">Select each crop plot below to enter its exact fertilizer product rates (<strong>lb/ac</strong>), blend percentages (<strong>%</strong>), or old-school <strong>N-P-K-S</strong>, plus plot residual nitrate &amp; moisture.</span>
+              <strong style="font-size:13.5px;color:var(--text-primary, #142419);display:block;">Per-Plot Fertilizer Application Rates, Mix &amp; Soil Test</strong>
+              <span style="font-size:11.5px;color:var(--text-secondary, #48594f);">Select each crop plot below to enter its exact fertilizer product rates (<strong>lb/ac</strong>), blend percentages (<strong>%</strong>), or old-school <strong>N-P-K-S</strong>, plus plot residual nitrate &amp; moisture.</span>
             </div>
           </div>
 
@@ -6632,7 +6634,7 @@
           </details>
 
           <div style="margin-top:14px;">
-            <label style="display:block;font-size:12px;font-weight:700;color:#28392F;margin-bottom:8px;">Baler AI Privacy Controls &mdash; Choose What You Share With Baler AI</label>
+            <label style="display:block;font-size:12px;font-weight:700;color:var(--text-primary, #28392F);margin-bottom:8px;">Baler AI Privacy Controls &mdash; Choose What You Share With Baler AI</label>
             <div class="bai-privacy-grid">
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-name" checked /> Portfolio Name</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-loc" checked /> Town &amp; Soil Zone</label>
@@ -6647,7 +6649,7 @@
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-bs" /> Balance Sheet &amp; Debt (Opt-In)</label>
               <label class="bai-privacy-tile"><input type="checkbox" id="bai-wiz-sh-mach" /> Machinery Fleet</label>
             </div>
-            <p style="margin:8px 0 0;font-size:11.5px;color:#5D6C63;">Your farm portfolios are saved privately to your device (and synced privately to your account when signed in). Baler AI uses only checked sleeves to personalize cash flow, break-even, nitrogen ROI &amp; herd analysis.</p>
+            <p style="margin:8px 0 0;font-size:11.5px;color:var(--text-secondary, #48594f);">Your farm portfolios are saved privately to your device (and synced privately to your account when signed in). Baler AI uses only checked sleeves to personalize cash flow, break-even, nitrogen ROI &amp; herd analysis.</p>
           </div>
         </div>
       </form>
@@ -6655,7 +6657,7 @@
       <div class="bai-wiz-foot">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button type="button" id="bai-wiz-prev" class="btn btn-sm hidden">&larr; Back</button>
-          <span id="bai-wiz-step-hint" style="font-size:12px;color:#5D6C63;font-weight:600;">Step 1 of 4 &middot; Portfolio Identity &amp; Soil Zone</span>
+          <span id="bai-wiz-step-hint" style="font-size:12px;color:var(--text-secondary, #48594f);font-weight:600;">Step 1 of 4 &middot; Portfolio Identity &amp; Soil Zone</span>
           <span id="bai-wiz-dirty-pill" class="bai-pill bai-pill-warning hidden" style="font-size:11px;">Unsaved changes</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -6679,12 +6681,12 @@
   <aside id="bai-global-profile-peek" class="bai-ai-profile-peek bai-global-profile-peek hidden" aria-label="Live Farm Profile Panel"></aside>
 
   <script src="./assets/vendor/leaflet.min.js"></script>
-  <script src="./lib/economics.js?v=2026-12-28-385e331b"></script>
-  <script src="./lib/market-adapters.js?v=2026-12-28-86ca6f65"></script>
+  <script src="./lib/economics.js?v=2027-01-02-2b0b4095"></script>
+  <script src="./lib/market-adapters.js?v=2027-01-02-fac1641e"></script>
   <script src="./assets/js/crop_units.js?v=2026-12-28-d6edc945"></script>
-  <script src="./assets/js/equipment_npv.js?v=2026-12-28-b4b21cba"></script>
-  <script src="./app.js?v=2027-01-02-193cf78a"></script>
-  <script src="./lib/baler-ai.js?v=2027-01-02-c582fca4"></script>
-  <script src="./modern-prairie.js?v=2026-12-28-62cc28ee" defer></script>
+  <script src="./assets/js/equipment_npv.js?v=2027-01-02-ef4ab948"></script>
+  <script src="./app.js?v=2027-01-02-99987ff4"></script>
+  <script src="./lib/baler-ai.js?v=2027-01-02-e27486fb"></script>
+  <script src="./modern-prairie.js?v=2027-01-02-851671b9" defer></script>
 </body>
 </html>

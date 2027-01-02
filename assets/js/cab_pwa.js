@@ -112,10 +112,10 @@
   }
 
   async function removeById(id) {
+    const items = readLocalStorage().filter((item) => item.id !== id);
+    writeLocalStorage(items);
     const db = await openDb();
     if (!db) {
-      const items = readLocalStorage().filter((item) => item.id !== id);
-      writeLocalStorage(items);
       return;
     }
     return new Promise((resolve) => {
@@ -220,12 +220,24 @@
         try {
           const res = await fetch(item.endpoint, {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(item.payload !== undefined ? item.payload : {})
           });
           if (res && res.ok) {
             await removeById(item.id);
             synced += 1;
+          } else if (
+            res &&
+            res.status >= 400 &&
+            res.status < 500 &&
+            res.status !== 401 &&
+            res.status !== 403 &&
+            res.status !== 408 &&
+            res.status !== 429
+          ) {
+            // Non-retryable malformed/invalid client payload: drop item to avoid blocking later queued mutations
+            await removeById(item.id);
           } else {
             break;
           }

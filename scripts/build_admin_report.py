@@ -208,7 +208,7 @@ def build_report_html(
         "PART I · EXECUTIVE SUMMARY",
         "Period KPI Scorecard & Operational Snapshot",
         f"""
-        <p class="lead">Consolidated executive snapshot covering live platform health, deployment reliability, Cloudflare KV engagement, Git velocity, verified input-quote coverage, and deterministic 5-year capital valuation for <strong>https://balertwine.ca/</strong>.</p>
+        <p class="lead">Consolidated executive snapshot covering live platform health, deployment reliability, Cloudflare KV engagement, Git velocity, verified input-quote coverage, and deterministic 5-year capital valuation for <strong>https://balertwine.ca/</strong>.{(' <span class="tag warn">Live UI Check Auth-Gated (login.html served) — use --local-preview</span>' if ui.get('authGated') else '')}</p>
         <div class="kpi-grid-3">
           <div class="kpi-box"><small>Live Domain &amp; SSL</small><strong>{esc(str(dom_status).upper())}</strong><span>balertwine.ca · Zone {esc(cf['zoneStatus'])}</span></div>
           <div class="kpi-box"><small>Production Deployments</small><strong>{dep_count}</strong><span>Recent CF Pages history · Latest {esc(live_dep)}</span></div>
@@ -1467,6 +1467,7 @@ def build_report_html(
     .rpt-h3 { font-size: 10.5pt; color: #156b43; margin: 12px 0 6px; break-after: avoid; }
     .lead { font-size: 9.4pt; color: #3c4e43; margin: 0 0 10px; }
     .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 8px 0 12px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 8px 0 12px; }
     .kpi-box { border: 1px solid #d5e0d9; border-top: 3px solid #156b43; border-radius: 6px; padding: 9px 11px; background: #f9fbfa; break-inside: avoid; }
     .kpi-box small { display: block; font-size: 7.2pt; font-weight: 700; text-transform: uppercase; color: #54665b; letter-spacing: .04em; }
     .kpi-box strong { display: block; font-size: 14pt; color: #112419; margin: 2px 0; }

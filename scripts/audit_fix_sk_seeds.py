@@ -252,27 +252,36 @@ def patch_saskseed(sask_data: dict[str, Any]) -> dict[str, Any]:
                 "FHB": "Winter Survival",
             })
 
-        # ---- Fall Rye Falling No / Ergot swap (VR16) ----
-        if crop == "Fall Rye":
-            summary = rename_kv(summary, {
-                "Falling No": "__ERGOT_TMP__",
-                "Ergot": "__FALL_TMP__",
-            })
-            summary = rename_kv(summary, {
-                "__ERGOT_TMP__": "Ergot (%)",
-                "__FALL_TMP__": "Falling No (sec.)",
-            })
+        # ---- Spring Wheat class reclassification (VR12 CWSWS/CWSP -> mixed spring wheat bucket) ----
+        if crop == "Spring Wheat (CWRS)" and sub in ("CWSWS", "CWSP"):
+            crop = "Spring Wheat (CWRS / CPSR / CNHR / CWSWS)"
 
-        # ---- Oats Crown Rust / Stem Rust swap (VR21) ----
+        # ---- Fall Rye Falling No / Ergot swap (VR16, idempotent) ----
+        if crop == "Fall Rye":
+            kv_rye = kv_to_dict(parse_kv(summary))
+            if "Falling No" in kv_rye and "Ergot" in kv_rye:
+                summary = rename_kv(summary, {
+                    "Falling No": "__ERGOT_TMP__",
+                    "Ergot": "__FALL_TMP__",
+                })
+                summary = rename_kv(summary, {
+                    "__ERGOT_TMP__": "Ergot (%)",
+                    "__FALL_TMP__": "Falling No (sec.)",
+                })
+
+        # ---- Oats Crown Rust / Stem Rust swap (VR21, idempotent) ----
         if crop == "Oats":
-            summary = rename_kv(summary, {
-                "Crown Rust": "__STEM_TMP__",
-                "Stem Rust": "__CROWN_TMP__",
-            })
-            summary = rename_kv(summary, {
-                "__STEM_TMP__": "Stem Rust",
-                "__CROWN_TMP__": "Crown Rust",
-            })
+            kv_oat = kv_to_dict(parse_kv(summary))
+            # Only swap when unpatched PDF values indicate the original swap (not on re-runs)
+            if v.get("check") and "swap_applied" not in str(v.get("auditVersion") or "") and str(sask_data.get("version") or "").find("audited-v2") == -1:
+                summary = rename_kv(summary, {
+                    "Crown Rust": "__STEM_TMP__",
+                    "Stem Rust": "__CROWN_TMP__",
+                })
+                summary = rename_kv(summary, {
+                    "__STEM_TMP__": "Stem Rust",
+                    "__CROWN_TMP__": "Crown Rust",
+                })
 
         # ---- Annual Forages / Silage left-shift (VR36) ----
         if crop == "Annual Forages / Silage":

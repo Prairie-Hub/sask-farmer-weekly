@@ -100,22 +100,45 @@ def build_email_casl_footer_text(
     ])
 
 
+_SMS_GSM7_TRANS = str.maketrans({
+    "\u2026": "...",  # horizontal ellipsis -> ASCII ...
+    "\u2013": "-",    # en dash -> hyphen
+    "\u2014": "-",    # em dash -> hyphen
+    "\u2018": "'",
+    "\u2019": "'",
+    "\u201c": '"',
+    "\u201d": '"',
+    "\u00a0": " ",    # non-breaking space
+    "\u00b7": "-",    # middle dot
+    "\u00b0": " deg ",  # degree sign (outside basic 7-bit ASCII/GSM-7 subset on some gateways)
+})
+
+
+def _to_gsm7_safe(text: str) -> str:
+    return re.sub(r"\s+", " ", str(text or "").translate(_SMS_GSM7_TRANS)).strip()
+
+
 def build_sms_casl_message(alert_text: str, unsubscribe_url: str, max_len: int = 160) -> str:
-    """Format an SMS alert that never says 'Reply STOP' and always preserves the full unsubscribe URL."""
+    """Format a GSM-7-safe SMS alert that never says 'Reply STOP' and preserves the full unsubscribe URL."""
     url = str(unsubscribe_url or "").strip()
     cleaned = re.sub(r"\s*Reply\s+STOP[^.]*\.?", "", str(alert_text or ""), flags=re.IGNORECASE)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    cleaned = _to_gsm7_safe(cleaned)
     if not url:
-        return cleaned[:max_len].rstrip() if max_len > 0 else cleaned
+        if max_len > 0 and len(cleaned) > max_len:
+            return cleaned[: max(0, max_len - 3)].rstrip(" ,.;:-") + "..."
+        return cleaned
     suffix = f" Opt out: {url}"
     if max_len <= 0 or len(cleaned) + len(suffix) <= max_len:
         return f"{cleaned}{suffix}" if cleaned else suffix.lstrip()
     budget = max_len - len(suffix)
-    if budget <= 4:
+    if budget <= 6:
         return suffix.lstrip()
-    trimmed = cleaned[: budget - 1].rstrip(" ,.;:-")
-    if " " in trimmed and budget > 12:
+    ellipsis = "..."
+    cut = budget - len(ellipsis)
+    trimmed = cleaned[:cut].rstrip(" ,.;:-")
+    if " " in trimmed and cut > 12:
         word_cut = trimmed.rsplit(" ", 1)[0].rstrip(" ,.;:-")
-        if len(word_cut) >= budget // 2:
+        if len(word_cut) >= cut // 2:
             trimmed = word_cut
-    return f"{trimmed}…{suffix}"
+    return f"{trimmed}{ellipsis}{suffix}"
+

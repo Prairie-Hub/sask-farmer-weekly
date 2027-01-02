@@ -50,9 +50,9 @@ def _cf_api(path: str, token: str, method: str = "GET", payload: object | None =
 
 
 def rollback_cloudflare(deployment_id: str | None = None) -> None:
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    token = (os.environ.get("BALERTWINE_CF_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     if not token:
-        raise RuntimeError("CLOUDFLARE_API_TOKEN is required.")
+        raise RuntimeError("BALERTWINE_CF_API_TOKEN / CLOUDFLARE_API_TOKEN is required.")
     target_id = deployment_id
     if not target_id:
         deps = _cf_api(f"/accounts/{ACCOUNT_ID}/pages/projects/{PROJECT_NAME}/deployments?per_page=15", token).get("result") or []
@@ -78,13 +78,36 @@ def rollback_cloudflare(deployment_id: str | None = None) -> None:
     print(f"CLOUDFLARE ROLLBACK COMPLETE: active deployment -> {target_id} (success={res.get('success')})")
 
 
+def _safe_extract_tar(tf: tarfile.TarFile, dest_dir: Path) -> None:
+    """Safely extract tar archive rejecting path traversal, absolute paths, symlinks, hardlinks, and device nodes."""
+    dest_root = dest_dir.resolve()
+    safe_members: list[tarfile.TarInfo] = []
+    for member in tf.getmembers():
+        if member.issym() or member.islnk() or member.isdev() or member.ischr() or member.isblk() or member.isfifo():
+            raise RuntimeError(f"Refusing unsafe tar entry (link/device): {member.name}")
+        raw_name = member.name
+        if raw_name.startswith("/") or "\\" in raw_name:
+            raise RuntimeError(f"Refusing absolute/backslash tar entry: {raw_name}")
+        parts = Path(raw_name).parts
+        if ".." in parts:
+            raise RuntimeError(f"Refusing path-traversal tar entry: {raw_name}")
+        resolved = (dest_root / raw_name).resolve()
+        try:
+            resolved.relative_to(dest_root)
+        except ValueError as exc:
+            raise RuntimeError(f"Refusing escaping tar entry: {raw_name}") from exc
+        safe_members.append(member)
+    for member in safe_members:
+        tf.extract(member, path=dest_root)
+
+
 def restore_from_archive(archive_path: Path, *, skip_validate: bool = False) -> None:
     if not archive_path.is_file():
         raise FileNotFoundError(f"Archive not found: {archive_path}")
     tmp_dir = Path(tempfile.mkdtemp(prefix="bt_restore_"))
     try:
         with tarfile.open(archive_path, "r:gz") as tf:
-            tf.extractall(tmp_dir)
+            _safe_extract_tar(tf, tmp_dir)
         if not skip_validate:
             val_script = tmp_dir / "scripts" / "publish_edition.py"
             if val_script.is_file():
@@ -92,16 +115,17 @@ def restore_from_archive(archive_path: Path, *, skip_validate: bool = False) -> 
         deploy_script = tmp_dir / "scripts" / "deploy_cloudflare.py"
         if not deploy_script.is_file():
             raise RuntimeError("Archive does not contain scripts/deploy_cloudflare.py")
-        subprocess.run([sys.executable, str(deploy_script)], cwd=str(tmp_dir), check=True)
+        # Pass --skip-backup so restoring from a backup does not overwrite the Google Drive backup vault
+        subprocess.run([sys.executable, str(deploy_script), "--skip-backup"], cwd=str(tmp_dir), check=True)
         print(f"SITE RESTORED & DEPLOYED LIVE from {archive_path.name} -> https://balertwine.ca/")
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 def restore_kv(kv_json_path: Path, *, dry_run: bool = False) -> None:
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    token = (os.environ.get("BALERTWINE_CF_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     if not token and not dry_run:
-        raise RuntimeError("CLOUDFLARE_API_TOKEN is required to restore KV.")
+        raise RuntimeError("BALERTWINE_CF_API_TOKEN / CLOUDFLARE_API_TOKEN is required to restore KV.")
     payload = json.loads(kv_json_path.read_text(encoding="utf-8"))
     records = payload.get("records") or {}
     if not isinstance(records, dict) or not records:

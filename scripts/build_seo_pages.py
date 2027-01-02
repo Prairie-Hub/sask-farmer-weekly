@@ -435,6 +435,7 @@ def _html_shell(
   <title>{title}</title>
   <meta name="description" content="{desc}" />
   <meta name="robots" content="index, follow" />
+  <link rel="icon" href="/favicon.ico" />
   <link rel="canonical" href="{canonical}" />
   <link rel="alternate" type="application/rss+xml" title="Baler Twine — Saskatchewan Farm Weekly" href="{SITE_URL}/rss.xml" />
   <meta property="og:site_name" content="Baler Twine — SK Farm Intelligence" />
@@ -721,7 +722,7 @@ def _herbicide_filter_calc_html(herb_rows: list[dict], crops: list[str]) -> str:
             <tbody id="hc-tbody"></tbody>
           </table>
         </div>
-        <p class="disclaimer">Source: Saskatchewan Guide to Crop Protection recropping summary. Always verify final recropping intervals on the official Health Canada PMRA label.</p>
+        <p class="disclaimer">Source: Saskatchewan Guide to Crop Protection recropping summary. <strong>Footnote legend:</strong> <code>*</code> / <code>***</code> / <code>†</code> denote SK Guide table footnotes (rate, soil zone, pH, moisture, or bioassay conditions). Always verify final recropping intervals on the official Health Canada PMRA label.</p>
       </section>
       <script>
       (function(){{
@@ -731,12 +732,30 @@ def _herbicide_filter_calc_html(herb_rows: list[dict], crops: list[str]) -> str:
         const tb = document.getElementById("hc-tbody");
         const cnt = document.getElementById("hc-count");
         function esc(s){{ return String(s||"").replace(/[&<>"']/g, m => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}})[m]); }}
+        function fmtInterval(v){{ return String(v||"").replace(/\\b1\\s+mths\\b/gi, "1 mth"); }}
         function badge(v){{
-          const s = String(v||"").toLowerCase();
+          const disp = fmtInterval(v);
+          const s = disp.trim().toLowerCase();
           if (!s) return '<span class="pill pill-muted">Not listed</span>';
-          if (s === "1" || s.includes("mth") || s.includes("0")) return '<span class="pill pill-ok">' + esc(v) + '</span>';
-          if (s.includes("2")) return '<span class="pill pill-warn">' + esc(v) + '</span>';
-          return '<span class="pill pill-bad">' + esc(v) + '</span>';
+          // Strip footnote markers (*, †) for numeric/unit classification
+          const clean = s.replace(/[*†]+/g, " ").replace(/\\s+/g, " ").trim();
+          const mDays = clean.match(/^(\\d+(?:\\.\\d+)?)\\s*(?:d|day|days)\\b/);
+          if (mDays) return '<span class="pill pill-ok">' + esc(disp) + '</span>';
+          const mMths = clean.match(/^(\\d+(?:\\.\\d+)?)\\s*mths?\\b/);
+          if (mMths) {{
+            const mo = parseFloat(mMths[1]);
+            if (mo <= 12) return '<span class="pill pill-ok">' + esc(disp) + '</span>';
+            if (mo <= 24) return '<span class="pill pill-warn">' + esc(disp) + '</span>';
+            return '<span class="pill pill-bad">' + esc(disp) + '</span>';
+          }}
+          const mYr = clean.match(/^(\\d+(?:\\.\\d+)?)\\b/);
+          if (mYr) {{
+            const yr = parseFloat(mYr[1]);
+            if (yr <= 1) return '<span class="pill pill-ok">' + esc(disp) + '</span>';
+            if (yr <= 2) return '<span class="pill pill-warn">' + esc(disp) + '</span>';
+            return '<span class="pill pill-bad">' + esc(disp) + '</span>';
+          }}
+          return '<span class="pill pill-bad">' + esc(disp) + '</span>';
         }}
         function render(){{
           const q = (qEl.value || "").trim().toLowerCase();
@@ -907,7 +926,7 @@ def _page_specs(m: dict) -> list[dict]:
             "stats": [
                 ("ICE Canola (" + str(m["canola_contract"]) + ")", f"${m['canola_t']:,.2f}/t (${m['canola_bu']:.2f}/bu)"),
                 ("SK Spot Canola", f"${m['canola_spot_low']:.2f}–${m['canola_spot_high']:.2f}/bu"),
-                ("CAD / USD (BoC)", f"{m['usd_cad']:.4f} ({m['cad_usd']:.4f})"),
+                ("CAD/USD (BoC)", f"{m['usd_cad']:.4f} (USD/CAD {m['cad_usd']:.4f})"),
                 ("BoC Policy / Prime", f"{m['boc_rate']:.2f}% / ~{m['prime_rate']:.2f}%"),
             ],
             "points": [
@@ -937,7 +956,7 @@ def _page_specs(m: dict) -> list[dict]:
                 ("Urea (46-0-0) Est.", f"~${int(round(float(m['urea_cad']))):,} CAD/t"),
                 ("MAP (11-52-0) Est.", f"~${int(round(float(m['map_cad']))):,} CAD/t"),
                 ("SK Retail Diesel", f"~${m['diesel_l']:.2f}/L"),
-                ("BoC FX Anchor", f"{m['cad_usd']:.4f} CAD/USD"),
+                ("BoC FX Anchor", f"{m['cad_usd']:.4f} USD/CAD"),
             ],
             "points": [
                 "See your live <strong>Canola-to-Urea barter ratio</strong> (how many bushels of canola buy 1 tonne of urea).",
@@ -980,10 +999,10 @@ def _page_specs(m: dict) -> list[dict]:
             "path": "/weather/",
             "nav_label": "SK Farm Weather & Radar",
             "title": "Saskatchewan Farm Weather, Radar, Windchill &amp; Spray Windows | Baler Twine",
-            "desc": f"Live Saskatchewan agricultural weather desk: {m['wx_badge']}. Environment Canada alerts, +4-hour radar, 7-day windchill &amp; spray window advisor, and soil moisture tracking.",
+            "desc": f"Live Saskatchewan agricultural weather desk: {_esc(m['wx_badge'])}. Environment Canada alerts, +4-hour radar, 7-day windchill &amp; spray window advisor, and soil moisture tracking.",
             "h1": "Saskatchewan Farm Weather, Radar &amp; 7-Day Ops Advisor",
-            "eyebrow": f"{m['wx_badge']}",
-            "lead": str(m["wx_summary"]),
+            "eyebrow": f"{_esc(m['wx_badge'])}",
+            "lead": _esc(str(m["wx_summary"])),
             "cta_href": "/#weather",
             "cta_label": "Open Live Weather &amp; Radar →",
             "stats": [
@@ -1019,7 +1038,7 @@ def _render_core_page(
         for s in all_specs
     )
     stats_html = "\n".join(
-        f'          <div class="kpi"><div class="kpi-l">{lbl}</div><div class="kpi-v">{_esc(val)}</div></div>'
+        f'          <div class="kpi"><div class="kpi-l">{_esc(html.unescape(lbl))}</div><div class="kpi-v">{_esc(html.unescape(val))}</div></div>'
         for lbl, val in spec["stats"]
     )
     points_html = "\n".join(f"          <li>{pt}</li>" for pt in spec["points"])
@@ -1201,7 +1220,7 @@ def _build_issue_archive(root: Path, editions: list[dict], latest_metrics: dict)
         <div class="kpi"><div class="kpi-l">ICE Canola ({_esc(em['canola_contract'])})</div><div class="kpi-v">${float(em['canola_t']):,.2f}/t</div><div class="kpi-s">${float(em['canola_bu']):.2f}/bu · Spot ${float(em['canola_spot_low']):.2f}–${float(em['canola_spot_high']):.2f}</div></div>
         <div class="kpi"><div class="kpi-l">Urea (46-0-0) Est.</div><div class="kpi-v">${int(round(float(em['urea_cad']))):,} CAD/t</div><div class="kpi-s">MAP ~${int(round(float(em['map_cad']))):,}/t</div></div>
         <div class="kpi"><div class="kpi-l">SK Diesel</div><div class="kpi-v">${float(em['diesel_l']):.2f}/L retail</div><div class="kpi-s">Guide farm ${float(em['diesel_farm_l']):.3f}/L</div></div>
-        <div class="kpi"><div class="kpi-l">BoC FX &amp; Prime</div><div class="kpi-v">{float(em['usd_cad']):.4f} USD</div><div class="kpi-s">Policy {float(em['boc_rate']):.2f}% · Prime {float(em['prime_rate']):.2f}%</div></div>
+        <div class="kpi"><div class="kpi-l">BoC FX &amp; Prime</div><div class="kpi-v">{float(em['usd_cad']):.4f} CAD/USD</div><div class="kpi-s">USD/CAD {float(em['cad_usd']):.4f} · Policy {float(em['boc_rate']):.2f}% · Prime {float(em['prime_rate']):.2f}%</div></div>
       </section>
 
       <section class="card">
@@ -1249,13 +1268,27 @@ def _build_issue_archive(root: Path, editions: list[dict], latest_metrics: dict)
     return written
 
 
+def _fmt_interval(val: str) -> str:
+    return re.sub(r"\b1\s+mths\b", "1 mth", str(val or "").strip(), flags=re.I)
+
+
 def _interval_pill(val: str) -> str:
-    low = str(val or "").lower()
-    if low == "1" or "mth" in low or low == "0":
-        return f'<span class="pill pill-ok">{_esc(val)}</span>'
-    if "2" in low:
-        return f'<span class="pill pill-warn">{_esc(val)}</span>'
-    return f'<span class="pill pill-bad">{_esc(val)}</span>'
+    disp = _fmt_interval(val)
+    clean = re.sub(r"[*†]+", " ", disp.lower())
+    clean = re.sub(r"\s+", " ", clean).strip()
+    if re.match(r"^\d+(?:\.\d+)?\s*(?:d|day|days)\b", clean):
+        return f'<span class="pill pill-ok">{_esc(disp)}</span>'
+    m_mth = re.match(r"^(\d+(?:\.\d+)?)\s*mths?\b", clean)
+    if m_mth:
+        mo = float(m_mth.group(1))
+        cls = "pill-ok" if mo <= 12 else ("pill-warn" if mo <= 24 else "pill-bad")
+        return f'<span class="pill {cls}">{_esc(disp)}</span>'
+    m_yr = re.match(r"^(\d+(?:\.\d+)?)\b", clean)
+    if m_yr:
+        yr = float(m_yr.group(1))
+        cls = "pill-ok" if yr <= 1 else ("pill-warn" if yr <= 2 else "pill-bad")
+        return f'<span class="pill {cls}">{_esc(disp)}</span>'
+    return f'<span class="pill pill-bad">{_esc(disp)}</span>'
 
 
 def _build_carryover_pages(root: Path, recrop: dict, lastmod: str) -> tuple[list[str], list[dict], list[str]]:
@@ -1309,7 +1342,7 @@ def _build_carryover_pages(root: Path, recrop: dict, lastmod: str) -> tuple[list
       <section class="card card-warn" style="margin-top:18px;">
         <h2>Dry-Year &amp; Soil Risk Summary</h2>
         <p style="margin:0;font-size:.92rem;color:var(--ink);">{_esc(dry_summary[:650])}</p>
-        <p class="disclaimer">{_esc(unit_note)} Source: {_esc(source_label)}. Always confirm on the official Health Canada PMRA label.</p>
+        <p class="disclaimer">{_esc(unit_note)} <strong>Footnote legend:</strong> <code>*</code> / <code>***</code> / <code>†</code> denote SK Guide table footnotes (rate, soil-zone, pH, rainfall, or bioassay conditions). Source: {_esc(source_label)}. Always confirm on the official Health Canada PMRA label.</p>
       </section>
       <script>
       (function(){{
@@ -1393,7 +1426,7 @@ def _build_carryover_pages(root: Path, recrop: dict, lastmod: str) -> tuple[list
             </tbody>
           </table>
         </div>
-        <p class="disclaimer">{_esc(unit_note)}</p>
+        <p class="disclaimer">{_esc(unit_note)} <strong>Footnote legend:</strong> <code>*</code> / <code>***</code> / <code>†</code> denote SK Guide table footnotes (rate, soil-zone, pH, rainfall, or bioassay conditions) — verify exact label footnotes before seeding.</p>
       </section>
 
       <section class="card card-warn">
@@ -1567,10 +1600,11 @@ def _build_variety_pages(root: Path, saskseed: dict, extended: dict, lastmod: st
             y_pct_raw = (
                 kv_s.get("Yield Area 1&2 (%)") or kv_s.get("Yield Area 1&2&S3 (%)")
                 or kv_s.get("Yield Area 1 (%)") or kv_s.get("Yield Area 2 (%)")
-                or kv_s.get("Yield South (%)") or kv_s.get("Yield Area 3&4 (%)")
-                or kv_s.get("Yield N3&4 (%)") or kv_s.get("Yield Area 3N&4 (%)")
+                or kv_s.get("Yield South (%)") or kv_s.get("Yield South vs Check2 (%)")
+                or kv_s.get("Yield Area 3&4 (%)") or kv_s.get("Yield N3&4 (%)")
+                or kv_s.get("Yield Area 3N&4 (%)") or kv_s.get("Yield Area 3S (%)")
                 or kv_s.get("Yield Area 3 (%)") or kv_s.get("Yield North (%)")
-                or kv_s.get("Yield (%)")
+                or kv_s.get("Yield North vs Check2 (%)") or kv_s.get("Yield (%)")
             )
             if dm_val and dm_val.replace(".", "", 1).isdigit():
                 dm_f = float(dm_val)
@@ -1806,7 +1840,7 @@ def _build_regional_hubs(root: Path, issue: dict, metrics: dict) -> list[str]:
         <div class="kpi"><div class="kpi-l">PDQ Quadrant</div><div class="kpi-v">{_esc(q_label)}</div><div class="kpi-s">{_esc(q_areas)}</div></div>
         <div class="kpi"><div class="kpi-l">Spot Canola</div><div class="kpi-v">{f"${float(canola_bu):.2f}/bu" if isinstance(canola_bu, (int, float)) else "—"}</div><div class="kpi-s">{f"${float(canola_t):,.2f}/t" if isinstance(canola_t, (int, float)) else ""}</div></div>
         <div class="kpi"><div class="kpi-l">Soil Zone</div><div class="kpi-v">{_esc(hub['soil_zone'].replace(' Soil Zone',''))}</div><div class="kpi-s">Benchmark preset linked</div></div>
-        <div class="kpi"><div class="kpi-l">PDQ As Of</div><div class="kpi-v">{_esc(pdq_asof)}</div><div class="kpi-s">FX {float(metrics['usd_cad']):.4f} USD/CAD</div></div>
+        <div class="kpi"><div class="kpi-l">PDQ As Of</div><div class="kpi-v">{_esc(pdq_asof)}</div><div class="kpi-s">FX {float(metrics['usd_cad']):.4f} CAD/USD ({float(metrics['cad_usd']):.4f} USD/CAD)</div></div>
       </section>
 
       <section class="card">
@@ -2194,12 +2228,39 @@ def build_all(site_dir: Path | None = None) -> list[str]:
     rss_path = root / "rss.xml"
     rss_path.write_text(_build_rss(editions), encoding="utf-8")
 
+    # 11. Sitemap (omit auth-gated noindex root "/"; include all public SEO pages & canonical carryover slugs)
+    seo_meta = {e["path"]: e for e in SEO_PAGE_PATHS}
+    seen_paths: set[str] = set()
+    url_blocks: list[str] = []
+    for p in written:
+        if p == "/" or p in seen_paths:
+            continue
+        seen_paths.add(p)
+        meta = seo_meta.get(p)
+        freq = meta["changefreq"] if meta else "monthly"
+        prio = meta["priority"] if meta else "0.7"
+        url_blocks.append(
+            "  <url>\n"
+            f"    <loc>{SITE_URL}{p}</loc>\n"
+            f"    <lastmod>{metrics['lastmod']}</lastmod>\n"
+            f"    <changefreq>{freq}</changefreq>\n"
+            f"    <priority>{prio}</priority>\n"
+            "  </url>"
+        )
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(url_blocks)
+        + "\n</urlset>\n"
+    )
+    (root / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+
     return written
 
 
 if __name__ == "__main__":
     paths = build_all()
-    print(f"Built {len(paths)} SEO pages + assets/baler-twine-og-weekly.jpg + rss.xml")
+    print(f"Built {len(paths)} SEO pages + assets/baler-twine-og-weekly.jpg + rss.xml + sitemap.xml")
     for p in paths[:20]:
         print(f"  {SITE_URL}{p}")
     if len(paths) > 20:

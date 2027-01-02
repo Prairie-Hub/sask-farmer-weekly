@@ -33,6 +33,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from email.message import EmailMessage
+from zoneinfo import ZoneInfo
+
+SK_TZ = ZoneInfo("America/Regina")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parent
@@ -166,23 +169,118 @@ def match_specialty_benchmark(group: dict[str, Any], edition: dict[str, Any]) ->
     return None
 
 
+def _parse_range_avg_price(text: str, unit_hint: str = "") -> float | None:
+    """Parse '$1.90–$2.20/lb', '$287.47/cwt', or 'Mid-to-upper $280s/cwt' into $/lb."""
+    s = str(text or "")
+    # Explicit $/lb range or value
+    m_lb = re.search(r"\$([0-9]+(?:\.[0-9]+)?)(?:\s*[–-]\s*\$?([0-9]+(?:\.[0-9]+)?))?\s*/\s*lb", s, re.I)
+    if m_lb and unit_hint != "cwt":
+        a = float(m_lb.group(1))
+        b = float(m_lb.group(2)) if m_lb.group(2) else a
+        return round((a + b) / 2.0, 2)
+    # Explicit $/cwt range or value
+    m_cwt = re.search(r"\$([0-9]+(?:\.[0-9]+)?)(?:\s*[–-]\s*\$?([0-9]+(?:\.[0-9]+)?))?\s*/\s*cwt", s, re.I)
+    if m_cwt:
+        a = float(m_cwt.group(1))
+        b = float(m_cwt.group(2)) if m_cwt.group(2) else a
+        return round(((a + b) / 2.0) / 100.0, 2)
+    # 'Mid-to-upper $280s/cwt' / 'low $280s/cwt' / '$280s/cwt'
+    m_dec = re.search(r"(low|mid(?:[- ]to[- ]upper)?|upper|high)?\s*\$([0-9]{2,3})s\s*/\s*cwt", s, re.I)
+    if m_dec:
+        mod = (m_dec.group(1) or "").lower()
+        base = float(m_dec.group(2))
+        offset = 2.0 if "low" in mod else (7.0 if "upper" in mod or "high" in mod else 5.0)
+        return round((base + offset) / 100.0, 2)
+    return None
+
+
 def match_cattle_price_lb(group: dict[str, Any], edition: dict[str, Any]) -> tuple[float, str] | None:
     cls = str(group.get("animalClass") or "").lower()
     liv = edition.get("livestock") or {}
+    benchmarks = [b for b in (liv.get("benchmarks") or []) if isinstance(b, dict)]
+
+    def _find_bench(*keywords: str) -> tuple[dict[str, Any] | None, str]:
+        for b in benchmarks:
+            lbl = str(b.get("label") or "").lower()
+            if all(kw in lbl for kw in keywords):
+                return b, str(b.get("sourceLabel") or "Canfax / ABP")
+        return None, ""
+
     if cls in ("cow", "cull_cow"):
+        b, src = _find_bench("cull cow")
+        if b:
+            parsed = _parse_range_avg_price(str(b.get("value") or ""))
+            if parsed and 0.5 <= parsed <= 6.0:
+                return (parsed, src)
         return (1.95, "SLS/Canfax D1-D2")
+
     if cls == "bull":
+        b, src = _find_bench("bull")
+        if b:
+            # Prefer explicit $/lb bull price; ignore $/hd bred cow figures ($5,000+)
+            val_str = str(b.get("value") or "")
+            m_bull_lb = re.search(r"bull[^$]{0,30}\$([0-9]+(?:\.[0-9]+)?)(?:\s*[–-]\s*\$?([0-9]+(?:\.[0-9]+)?))?\s*/\s*lb", val_str, re.I)
+            if m_bull_lb:
+                a = float(m_bull_lb.group(1))
+                b_hi = float(m_bull_lb.group(2)) if m_bull_lb.group(2) else a
+                return (round((a + b_hi) / 2.0, 2), src)
         return (2.25, "SLS/Canfax Bull")
-    if cls in ("calf_steer", "calf_heifer", "steer", "heifer"):
-        return (4.10, "SLS SK Feeder Ref")
+
     if cls in ("fed_steer", "fed_heifer", "fed"):
+        # Parse live Canfax Avg benchmark first (e.g. "AB Fed Steers & Heifers (Canfax Avg)")
+        b, src = _find_bench("canfax avg")
+        if not b:
+            b, src = _find_bench("fed", "steers")
+        if b:
+            val_str = str(b.get("value") or "")
+            if cls == "fed_heifer":
+                m_h = re.search(r"heifers?\s*\$([0-9]+(?:\.[0-9]+)?)", val_str, re.I)
+                if m_h:
+                    return (round(float(m_h.group(1)) / 100.0, 2), src)
+            else:
+                m_s = re.search(r"steers?\s*\$([0-9]+(?:\.[0-9]+)?)", val_str, re.I)
+                if m_s:
+                    return (round(float(m_s.group(1)) / 100.0, 2), src)
+            parsed = _parse_range_avg_price(val_str, unit_hint="cwt")
+            if parsed and 1.0 <= parsed <= 6.0:
+                return (parsed, src)
         return (2.85, "Canfax AB Fed")
-    weights = liv.get("slsWeights") or []
+
+    weights = [w for w in (liv.get("slsWeights") or []) if isinstance(w, dict)]
+    if cls in ("calf_steer", "calf_heifer", "steer", "heifer"):
+        is_heifer = "heifer" in cls
+        try:
+            target_wt = float(group.get("weightLb") or group.get("avgWeightLb") or 800)
+        except (TypeError, ValueError):
+            target_wt = 800.0
+        if weights:
+            best_w = None
+            best_diff = 1e9
+            for w in weights:
+                wm = re.search(r"([0-9]+)", str(w.get("weight") or ""))
+                if not wm:
+                    continue
+                diff = abs(float(wm.group(1)) - target_wt)
+                if diff < best_diff:
+                    best_diff = diff
+                    best_w = w
+            if best_w:
+                col = "heifers" if is_heifer else "steers"
+                raw_str = str(best_w.get(col) or best_w.get("steers") or best_w.get("price") or "")
+                nums = [float(x) for x in re.findall(r"([0-9]+(?:\.[0-9]+)?)", raw_str)]
+                if nums:
+                    val = sum(nums[:2]) / min(len(nums), 2)
+                    if val > 20:
+                        val = val / 100.0
+                    return (round(val, 2), f"SLS SK {best_w.get('weight', '')}".strip())
+        return (4.10, "SLS SK Feeder Ref")
+
     if weights:
         w = weights[0]
-        raw = re.search(r"([0-9]+(?:\.[0-9]+)?)", str(w.get("steers") or w.get("price") or ""))
-        if raw:
-            val = float(raw.group(1))
+        raw_str = str(w.get("steers") or w.get("price") or "")
+        nums = [float(x) for x in re.findall(r"([0-9]+(?:\.[0-9]+)?)", raw_str)]
+        if nums:
+            val = sum(nums[:2]) / min(len(nums), 2)
             if val > 20:
                 val = val / 100.0
             return (round(val, 2), "SLS SK")
@@ -197,10 +295,17 @@ def build_price_snapshot(edition: dict[str, Any]) -> dict[str, float]:
     for spec in (edition.get("livestock") or {}).get("specialtyBenchmarks") or []:
         sp = re.sub(r"[^a-z0-9]+", "_", str(spec.get("species") or "").lower()).strip("_")
         cat = re.sub(r"[^a-z0-9]+", "_", str(spec.get("category") or "").lower()).strip("_")
-        val = float(spec.get("pricePerHead") or spec.get("priceCad") or 0)
-        if sp and cat and val > 0:
-            snap[f"live:{sp}:{cat}"] = round(val, 2)
-    for cls in ("cow", "cull_cow", "bull", "calf_steer", "calf_heifer", "fed_steer"):
+        if not (sp and cat):
+            continue
+        val_hd = float(spec.get("pricePerHead") or spec.get("priceCad") or 0)
+        if val_hd > 0 and str(spec.get("unit") or "").lower() != "cad/lb":
+            snap[f"live:{sp}:{cat}:head"] = round(val_hd, 2)
+        val_lb = float(spec.get("pricePerLb") or 0)
+        if val_lb <= 0 and "cwt" in str(spec.get("unit") or "").lower() and float(spec.get("priceCad") or 0) > 0:
+            val_lb = float(spec["priceCad"]) / 100.0
+        if val_lb > 0:
+            snap[f"live:{sp}:{cat}:lb"] = round(val_lb, 3)
+    for cls in ("cow", "cull_cow", "bull", "calf_steer", "calf_heifer", "fed_steer", "fed_heifer"):
         cat_ref = match_cattle_price_lb({"animalClass": cls}, edition)
         if cat_ref and cat_ref[0] > 0:
             snap[f"cattle:{cls}"] = round(float(cat_ref[0]), 2)
@@ -213,11 +318,19 @@ def _fmt_price(val: float, unit_lbl: str) -> str:
     return f"${val:.2f}{unit_lbl.replace('$', '')}"
 
 
+def _is_unit_mismatch_swing(prev_val: float, cur_val: float) -> bool:
+    """Reject absurd ratios (e.g. $/hd vs $/lb causing -98% swings)."""
+    if prev_val <= 0 or cur_val <= 0:
+        return True
+    ratio = max(prev_val, cur_val) / min(prev_val, cur_val)
+    return ratio >= 5.0
+
+
 def evaluate_farm_alerts(
     subscriber: dict[str, Any],
     farm_data: dict[str, Any],
     edition: dict[str, Any],
-    sent_keys: set[str] | None = None,
+    sent_keys: set[str] | dict[str, str] | None = None,
     prev_snapshot: dict[str, float] | None = None,
     swing_pct: float = DEFAULT_SWING_PCT,
     today_str: str | None = None,
@@ -243,12 +356,19 @@ def evaluate_farm_alerts(
         hit["message"] = f"{core_text} Opt out: {unsub_url}"
         return hit
 
-    day_key = today_str or datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    sent = sent_keys or set()
+    day_key = today_str or datetime.now(SK_TZ).strftime("%Y-%m-%d")
+    sent: set[str] = set(sent_keys.keys()) if isinstance(sent_keys, dict) else set(sent_keys or ())
+    seen_run: set[str] = set()
     prev = prev_snapshot or {}
     crop_markets = parse_crop_market_prices(edition)
     farms = farm_data.get("farms") if isinstance(farm_data.get("farms"), list) else [farm_data]
     hits: list[dict[str, Any]] = []
+
+    def _push_hit(item_key: str, payload: dict[str, Any], core_text: str) -> None:
+        if item_key in sent or item_key in seen_run:
+            return
+        seen_run.add(item_key)
+        hits.append(_with_casl_payload(payload, core_text))
 
     for farm in farms:
         if not isinstance(farm, dict):
@@ -271,46 +391,44 @@ def evaluate_farm_alerts(
             exp_p = float(plot.get("expectedPrice") or plot.get("targetPrice") or 0)
             if exp_p > 0 and mkt_price >= exp_p:
                 item_key = f"{email}|target:crop:{ck}:{plot_name}|{day_key}"
-                if item_key not in sent:
+                core_text = (
+                    f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_price, unit_lbl)} "
+                    f"({mkt['source']}), reaching your target {_fmt_price(exp_p, unit_lbl)}."
+                )
+                _push_hit(item_key, {
+                    "itemKey": item_key,
+                    "alertType": "target_hit",
+                    "kind": "crop",
+                    "farmName": farm_name,
+                    "label": lbl,
+                    "unit": unit_lbl,
+                    "expectedPrice": exp_p,
+                    "marketPrice": mkt_price,
+                    "source": mkt["source"],
+                }, core_text)
+
+            prev_p = float(prev.get(f"crop:{ck}") or 0)
+            if swing_pct > 0 and prev_p > 0 and not _is_unit_mismatch_swing(prev_p, mkt_price):
+                pct_chg = ((mkt_price - prev_p) / prev_p) * 100.0
+                if abs(pct_chg) >= swing_pct:
+                    item_key = f"{email}|swing:crop:{ck}|{day_key}"
+                    sign = "+" if pct_chg >= 0 else ""
                     core_text = (
-                        f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_price, unit_lbl)} "
-                        f"({mkt['source']}), reaching your target {_fmt_price(exp_p, unit_lbl)}."
+                        f"Baler Twine Price Swing: {lbl} moved {sign}{pct_chg:.1f}% "
+                        f"to {_fmt_price(mkt_price, unit_lbl)} (was {_fmt_price(prev_p, unit_lbl)})."
                     )
-                    hits.append(_with_casl_payload({
+                    _push_hit(item_key, {
                         "itemKey": item_key,
-                        "alertType": "target_hit",
+                        "alertType": "price_swing",
                         "kind": "crop",
                         "farmName": farm_name,
                         "label": lbl,
                         "unit": unit_lbl,
-                        "expectedPrice": exp_p,
+                        "previousPrice": prev_p,
                         "marketPrice": mkt_price,
+                        "swingPct": round(pct_chg, 2),
                         "source": mkt["source"],
-                    }, core_text))
-
-            prev_p = float(prev.get(f"crop:{ck}") or 0)
-            if swing_pct > 0 and prev_p > 0:
-                pct_chg = ((mkt_price - prev_p) / prev_p) * 100.0
-                if abs(pct_chg) >= swing_pct:
-                    item_key = f"{email}|swing:crop:{ck}|{day_key}"
-                    if item_key not in sent:
-                        sign = "+" if pct_chg >= 0 else ""
-                        core_text = (
-                            f"Baler Twine Price Swing: {lbl} moved {sign}{pct_chg:.1f}% "
-                            f"to {_fmt_price(mkt_price, unit_lbl)} (was {_fmt_price(prev_p, unit_lbl)})."
-                        )
-                        hits.append(_with_casl_payload({
-                            "itemKey": item_key,
-                            "alertType": "price_swing",
-                            "kind": "crop",
-                            "farmName": farm_name,
-                            "label": lbl,
-                            "unit": unit_lbl,
-                            "previousPrice": prev_p,
-                            "marketPrice": mkt_price,
-                            "swingPct": round(pct_chg, 2),
-                            "source": mkt["source"],
-                        }, core_text))
+                    }, core_text)
 
         lp = farm.get("livestockProfile") or {}
         if lp.get("enabled"):
@@ -318,7 +436,9 @@ def evaluate_farm_alerts(
                 if not isinstance(grp, dict):
                     continue
                 is_custom = str(grp.get("animalClass") or "") == "custom"
-                price_unit = str(grp.get("priceUnit") or ("head" if is_custom and grp.get("pricePerHead") else "lb"))
+                price_unit = str(grp.get("priceUnit") or ("head" if is_custom and grp.get("pricePerHead") else "lb")).lower()
+                if price_unit not in ("head", "lb"):
+                    price_unit = "lb"
                 exp_val = float(
                     grp.get("expectedPrice")
                     or (grp.get("pricePerHead") if price_unit == "head" else grp.get("pricePerLb"))
@@ -327,24 +447,38 @@ def evaluate_farm_alerts(
                 mkt_val = 0.0
                 mkt_src = ""
                 snap_key = ""
+                legacy_snap_key = ""
                 if is_custom:
                     spec = match_specialty_benchmark(grp, edition)
                     if spec:
-                        mkt_val = (
-                            float(spec.get("pricePerHead") or spec.get("priceCad") or 0)
-                            if price_unit == "head"
-                            else float(spec.get("pricePerLb") or (float(spec.get("priceCad") or 0) / 100.0))
-                        )
+                        if price_unit == "head":
+                            mkt_val = float(spec.get("pricePerHead") or spec.get("priceCad") or 0)
+                        else:
+                            mkt_val = float(spec.get("pricePerLb") or 0)
+                            if mkt_val <= 0 and "cwt" in str(spec.get("unit") or "").lower():
+                                mkt_val = float(spec.get("priceCad") or 0) / 100.0
                         mkt_src = str(spec.get("source") or "Prairie Auction")
                         sp_k = re.sub(r"[^a-z0-9]+", "_", str(spec.get("species") or "").lower()).strip("_")
                         cat_k = re.sub(r"[^a-z0-9]+", "_", str(spec.get("category") or "").lower()).strip("_")
-                        snap_key = f"live:{sp_k}:{cat_k}"
+                        snap_key = f"live:{sp_k}:{cat_k}:{price_unit}"
+                        if price_unit == "head":
+                            legacy_snap_key = f"live:{sp_k}:{cat_k}"
                 else:
                     cls = str(grp.get("animalClass") or "").lower()
                     cat = match_cattle_price_lb(grp, edition)
                     if cat:
                         mkt_val, mkt_src = cat
-                        snap_key = f"cattle:{cls}"
+                        if price_unit == "head":
+                            try:
+                                wt = float(grp.get("weightLb") or grp.get("avgWeightLb") or 0)
+                            except (TypeError, ValueError):
+                                wt = 0.0
+                            if wt <= 0:
+                                continue
+                            mkt_val = round(mkt_val * wt, 2)
+                            snap_key = f"cattle:{cls}:head"
+                        else:
+                            snap_key = f"cattle:{cls}"
 
                 if mkt_val <= 0:
                     continue
@@ -353,46 +487,44 @@ def evaluate_farm_alerts(
 
                 if exp_val > 0 and mkt_val >= exp_val:
                     item_key = f"{email}|target:live:{lbl}|{day_key}"
-                    if item_key not in sent:
+                    core_text = (
+                        f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_val, unit_lbl)} "
+                        f"({mkt_src}), reaching your target {_fmt_price(exp_val, unit_lbl)}."
+                    )
+                    _push_hit(item_key, {
+                        "itemKey": item_key,
+                        "alertType": "target_hit",
+                        "kind": "livestock",
+                        "farmName": farm_name,
+                        "label": lbl,
+                        "unit": unit_lbl,
+                        "expectedPrice": exp_val,
+                        "marketPrice": mkt_val,
+                        "source": mkt_src,
+                    }, core_text)
+
+                prev_val = float(prev.get(snap_key) or (prev.get(legacy_snap_key) if legacy_snap_key else 0) or 0)
+                if swing_pct > 0 and prev_val > 0 and not _is_unit_mismatch_swing(prev_val, mkt_val):
+                    pct_chg = ((mkt_val - prev_val) / prev_val) * 100.0
+                    if abs(pct_chg) >= swing_pct:
+                        item_key = f"{email}|swing:live:{lbl}:{price_unit}|{day_key}"
+                        sign = "+" if pct_chg >= 0 else ""
                         core_text = (
-                            f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_val, unit_lbl)} "
-                            f"({mkt_src}), reaching your target {_fmt_price(exp_val, unit_lbl)}."
+                            f"Baler Twine Price Swing: {lbl} moved {sign}{pct_chg:.1f}% "
+                            f"to {_fmt_price(mkt_val, unit_lbl)} (was {_fmt_price(prev_val, unit_lbl)})."
                         )
-                        hits.append(_with_casl_payload({
+                        _push_hit(item_key, {
                             "itemKey": item_key,
-                            "alertType": "target_hit",
+                            "alertType": "price_swing",
                             "kind": "livestock",
                             "farmName": farm_name,
                             "label": lbl,
                             "unit": unit_lbl,
-                            "expectedPrice": exp_val,
+                            "previousPrice": prev_val,
                             "marketPrice": mkt_val,
+                            "swingPct": round(pct_chg, 2),
                             "source": mkt_src,
-                        }, core_text))
-
-                prev_val = float(prev.get(snap_key) or 0) if snap_key else 0.0
-                if swing_pct > 0 and prev_val > 0:
-                    pct_chg = ((mkt_val - prev_val) / prev_val) * 100.0
-                    if abs(pct_chg) >= swing_pct:
-                        item_key = f"{email}|swing:live:{lbl}|{day_key}"
-                        if item_key not in sent:
-                            sign = "+" if pct_chg >= 0 else ""
-                            core_text = (
-                                f"Baler Twine Price Swing: {lbl} moved {sign}{pct_chg:.1f}% "
-                                f"to {_fmt_price(mkt_val, unit_lbl)} (was {_fmt_price(prev_val, unit_lbl)})."
-                            )
-                            hits.append(_with_casl_payload({
-                                "itemKey": item_key,
-                                "alertType": "price_swing",
-                                "kind": "livestock",
-                                "farmName": farm_name,
-                                "label": lbl,
-                                "unit": unit_lbl,
-                                "previousPrice": prev_val,
-                                "marketPrice": mkt_val,
-                                "swingPct": round(pct_chg, 2),
-                                "source": mkt_src,
-                            }, core_text))
+                        }, core_text)
 
     # Also evaluate standalone subscriber priceTargets (e.g., set directly at signup / alerts widget)
     for target in subscriber.get("priceTargets") or []:
@@ -412,24 +544,23 @@ def evaluate_farm_alerts(
         mkt_price = float(mkt["price"])
         if tgt > 0 and mkt_price >= tgt:
             item_key = f"{email}|direct_target:{ck}:{tgt}|{day_key}"
-            if item_key not in sent:
-                unit_lbl = f"$/{mkt['unit']}"
-                lbl = str(mkt.get("label") or comm)
-                core_text = (
-                    f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_price, unit_lbl)} "
-                    f"({mkt['source']}), reaching your target {_fmt_price(tgt, unit_lbl)}."
-                )
-                hits.append(_with_casl_payload({
-                    "itemKey": item_key,
-                    "alertType": "target_hit",
-                    "kind": "crop_direct_target",
-                    "farmName": str(subscriber.get("name") or "Subscriber Alert"),
-                    "label": lbl,
-                    "unit": unit_lbl,
-                    "expectedPrice": tgt,
-                    "marketPrice": mkt_price,
-                    "source": mkt["source"],
-                }, core_text))
+            unit_lbl = f"$/{mkt['unit']}"
+            lbl = str(mkt.get("label") or comm)
+            core_text = (
+                f"Baler Twine Price Alert: {lbl} hit {_fmt_price(mkt_price, unit_lbl)} "
+                f"({mkt['source']}), reaching your target {_fmt_price(tgt, unit_lbl)}."
+            )
+            _push_hit(item_key, {
+                "itemKey": item_key,
+                "alertType": "target_hit",
+                "kind": "crop_direct_target",
+                "farmName": str(subscriber.get("name") or "Subscriber Alert"),
+                "label": lbl,
+                "unit": unit_lbl,
+                "expectedPrice": tgt,
+                "marketPrice": mkt_price,
+                "source": mkt["source"],
+            }, core_text)
 
     return hits
 
@@ -502,17 +633,71 @@ def send_twilio_sms(to_phone_10: str, body: str, sid: str, token: str, from_num:
         resp.read()
 
 
+def _parse_kv_json(raw: Any, default: Any = None) -> Any:
+    """Safely normalize Cloudflare KV responses whether already JSON-parsed (dict/list) or raw str."""
+    if isinstance(raw, (dict, list)):
+        return raw
+    if isinstance(raw, str):
+        txt = raw.strip()
+        if not txt:
+            return default
+        try:
+            return json.loads(txt)
+        except json.JSONDecodeError:
+            return default
+    return default
+
+
+def _load_sent_log(raw: Any) -> dict[str, str]:
+    """Load alert_sent log as {item_key: iso_timestamp}, accepting legacy list[str] values."""
+    parsed = _parse_kv_json(raw, default=None)
+    if isinstance(parsed, dict):
+        return {str(k): str(v or "") for k, v in parsed.items() if k}
+    if isinstance(parsed, list):
+        return {str(k): "" for k in parsed if k}
+    return {}
+
+
+def _prune_sent_log(sent_log: dict[str, str], max_keys: int = MAX_SENT_KEYS) -> dict[str, str]:
+    """Retain the newest max_keys entries ordered chronologically by timestamp then key."""
+    ordered = sorted(sent_log.items(), key=lambda kv: (kv[1], kv[0]))
+    return dict(ordered[-max_keys:])
+
+
 def cf_kv_request(method: str, path: str, body: bytes | None = None) -> Any:
-    token = os.environ.get("CLOUDFLARE_API_TOKEN") or os.environ.get("BALERTWINE_CF_API_TOKEN") or ""
+    token = os.environ.get("BALERTWINE_CF_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or ""
     account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID") or DEFAULT_ACCOUNT_ID
     kv_id = os.environ.get("SUBSCRIBERS_KV_ID") or DEFAULT_SUBSCRIBERS_KV_ID
     if not token:
-        raise RuntimeError("Missing CLOUDFLARE_API_TOKEN / BALERTWINE_CF_API_TOKEN")
+        raise RuntimeError("Missing BALERTWINE_CF_API_TOKEN / CLOUDFLARE_API_TOKEN")
     url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/storage/kv/namespaces/{kv_id}{path}"
     req = urllib.request.Request(url, data=body, method=method, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read().decode("utf-8")
-    return json.loads(raw) if raw.startswith("{") else raw
+    stripped = raw.strip()
+    return json.loads(stripped) if stripped.startswith(("{", "[")) else raw
+
+
+def cf_kv_list_keys(prefix: str) -> list[str]:
+    """Paginate through all Cloudflare KV keys matching prefix using result_info.cursor."""
+    keys: list[str] = []
+    cursor = ""
+    while True:
+        params = {"prefix": prefix, "limit": "1000"}
+        if cursor:
+            params["cursor"] = cursor
+        qs = urllib.parse.urlencode(params)
+        listing = _parse_kv_json(cf_kv_request("GET", f"/keys?{qs}"), default={})
+        if not isinstance(listing, dict):
+            break
+        for item in listing.get("result") or []:
+            if isinstance(item, dict) and item.get("name"):
+                keys.append(str(item["name"]))
+        next_cursor = str((listing.get("result_info") or {}).get("cursor") or "").strip()
+        if not next_cursor or next_cursor == cursor:
+            break
+        cursor = next_cursor
+    return keys
 
 
 def _dispatch_email_or_sms(
@@ -545,7 +730,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if not args.dry_run and not args.test_fixture and not args.allow_placeholder_address and not has_real_mailing_address():
+    if not args.dry_run and not args.allow_placeholder_address and not has_real_mailing_address():
         print(
             "ERROR: Refusing live alert send without a real physical/PO Box mailing address. "
             "Set BALERTWINE_MAILING_ADDRESS or pass --allow-placeholder-address for non-production testing.",
@@ -573,6 +758,7 @@ def main() -> int:
                     "name": "Demo Prairie Farm",
                     "phone": "306-555-0199",
                     "smsCarrier": "sasktel",
+                    "smsOptIn": False,
                     "priceAlertsOptIn": True,
                     "status": "active",
                     "unsubscribeToken": "demo_unsub_token_0001",
@@ -594,26 +780,31 @@ def main() -> int:
     else:
         try:
             raw_snap = cf_kv_request("GET", "/values/price_snapshot:latest")
-            prev_snapshot = json.loads(raw_snap) if isinstance(raw_snap, str) and raw_snap.strip().startswith("{") else {}
+            parsed_snap = _parse_kv_json(raw_snap, default={})
+            prev_snapshot = parsed_snap if isinstance(parsed_snap, dict) else {}
         except Exception:
             prev_snapshot = {}
 
-        listing = cf_kv_request("GET", "/keys?prefix=sub:")
-        keys = [k["name"] for k in (listing.get("result") or []) if isinstance(k, dict) and k.get("name")]
+        keys = cf_kv_list_keys("sub:")
         entries = []
         for k in keys:
             email = k.split(":", 1)[1].strip().lower()
             try:
-                sub = json.loads(cf_kv_request("GET", f"/values/{urllib.parse.quote(k, safe='')}"))
+                sub = _parse_kv_json(cf_kv_request("GET", f"/values/{urllib.parse.quote(k, safe='')}"))
+                if not isinstance(sub, dict):
+                    continue
                 if not sub.get("priceAlertsOptIn") or sub.get("status") == "unsubscribed":
                     continue
                 if not str(sub.get("unsubscribeToken") or "").strip():
                     sub["unsubscribeToken"] = secrets.token_hex(18)
                     cf_kv_request("PUT", f"/values/{urllib.parse.quote(k, safe='')}", json.dumps(sub).encode("utf-8"))
                 farm_raw = cf_kv_request("GET", f"/values/{urllib.parse.quote('farms:' + email, safe='')}")
-                farm_doc = json.loads(farm_raw) if isinstance(farm_raw, str) else {}
+                farm_doc = _parse_kv_json(farm_raw, default={})
+                if not isinstance(farm_doc, dict):
+                    farm_doc = {}
                 entries.append((sub, farm_doc))
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] Skipping subscriber {k}: {exc}", file=sys.stderr)
                 continue
 
     smtp_user = os.environ.get("BALERTWINE_SMTP_USER") or os.environ.get("GMAIL_USER") or ""
@@ -624,24 +815,26 @@ def main() -> int:
 
     for sub, farm_doc in entries:
         email = str(sub.get("email") or "").strip().lower()
-        sent_keys: set[str] = set()
+        sent_log: dict[str, str] = {}
         if not args.dry_run and not args.test_fixture:
             try:
                 raw_sent = cf_kv_request("GET", f"/values/{urllib.parse.quote('alert_sent:' + email, safe='')}")
-                sent_keys = set(json.loads(raw_sent)) if raw_sent else set()
+                sent_log = _load_sent_log(raw_sent)
             except Exception:
-                sent_keys = set()
+                sent_log = {}
 
         hits = evaluate_farm_alerts(
             sub,
             farm_doc,
             edition,
-            sent_keys,
+            sent_log,
             prev_snapshot=prev_snapshot,
             swing_pct=args.swing_pct,
         )
-        sms_addr = build_carrier_sms_address(sub.get("phone"), sub.get("smsCarrier"))
-        p10 = normalize_phone_10(sub.get("phone"))
+        sms_opted_in = sub.get("smsOptIn") is True
+        sms_addr = build_carrier_sms_address(sub.get("phone"), sub.get("smsCarrier")) if sms_opted_in else None
+        p10 = normalize_phone_10(sub.get("phone")) if sms_opted_in else ""
+        sent_updated = False
 
         for h in hits:
             channels: list[str] = []
@@ -653,46 +846,63 @@ def main() -> int:
             )
             if args.dry_run:
                 channels = ["email"]
-                if sms_addr:
+                if sms_opted_in and sms_addr:
                     channels.append(f"carrier_sms:{sms_addr}")
-                if tw_sid and tw_tok and tw_from and p10:
+                if sms_opted_in and tw_sid and tw_tok and tw_from and p10:
                     channels.append(f"twilio:+1{p10}")
             else:
-                ok_em, info_em = _dispatch_email_or_sms(
-                    email,
-                    subj,
-                    h["emailBody"],
-                    smtp_user,
-                    smtp_pass,
-                    unsubscribe_url=h["unsubscribeUrl"],
-                )
-                channels.append("email")
-                delivery_status["email"] = info_em if ok_em else f"failed:{info_em}"
-                if sms_addr:
-                    ok_sms, info_sms = _dispatch_email_or_sms(
-                        sms_addr,
-                        "Price Alert",
-                        h["smsMessage"],
+                ok_em = False
+                try:
+                    ok_em, info_em = _dispatch_email_or_sms(
+                        email,
+                        subj,
+                        h["emailBody"],
                         smtp_user,
                         smtp_pass,
+                        unsubscribe_url=h["unsubscribeUrl"],
                     )
+                    delivery_status["email"] = info_em if ok_em else f"failed:{info_em}"
+                except Exception as exc:
+                    delivery_status["email"] = f"failed:{exc}"
+                channels.append("email")
+
+                if sms_opted_in and sms_addr:
+                    try:
+                        ok_sms, info_sms = _dispatch_email_or_sms(
+                            sms_addr,
+                            "Price Alert",
+                            h["smsMessage"],
+                            smtp_user,
+                            smtp_pass,
+                        )
+                        delivery_status["carrier_sms"] = info_sms if ok_sms else f"failed:{info_sms}"
+                    except Exception as exc:
+                        delivery_status["carrier_sms"] = f"failed:{exc}"
                     channels.append(f"carrier_sms:{sms_addr}")
-                    delivery_status["carrier_sms"] = info_sms if ok_sms else f"failed:{info_sms}"
-                if tw_sid and tw_tok and tw_from and p10:
-                    send_twilio_sms(p10, h["smsMessage"], tw_sid, tw_tok, tw_from)
+
+                if sms_opted_in and tw_sid and tw_tok and tw_from and p10:
+                    try:
+                        send_twilio_sms(p10, h["smsMessage"], tw_sid, tw_tok, tw_from)
+                        delivery_status["twilio"] = "sent"
+                    except Exception as exc:
+                        delivery_status["twilio"] = f"failed:{exc}"
                     channels.append(f"twilio:+1{p10}")
-                    delivery_status["twilio"] = "sent"
+
                 if ok_em:
-                    sent_keys.add(h["itemKey"])
+                    sent_log[h["itemKey"]] = datetime.now(timezone.utc).isoformat()
+                    sent_updated = True
 
             row_out = {"email": email, "channels": channels, **h}
             if delivery_status:
                 row_out["delivery"] = delivery_status
             results.append(row_out)
 
-        if not args.dry_run and not args.test_fixture and hits:
-            pruned = sorted(sent_keys)[-MAX_SENT_KEYS:]
-            cf_kv_request("PUT", f"/values/{urllib.parse.quote('alert_sent:' + email, safe='')}", json.dumps(pruned).encode("utf-8"))
+        if not args.dry_run and not args.test_fixture and sent_updated:
+            try:
+                pruned = _prune_sent_log(sent_log, MAX_SENT_KEYS)
+                cf_kv_request("PUT", f"/values/{urllib.parse.quote('alert_sent:' + email, safe='')}", json.dumps(pruned).encode("utf-8"))
+            except Exception as exc:
+                print(f"[warn] Failed to persist alert_sent for {email}: {exc}", file=sys.stderr)
 
     if not args.dry_run and not args.test_fixture:
         cf_kv_request("PUT", "/values/price_snapshot:latest", json.dumps(current_snapshot).encode("utf-8"))

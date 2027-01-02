@@ -1215,7 +1215,7 @@ def _fetch_live_kv_context() -> tuple[list[dict], dict, dict, dict]:
         sys.path.insert(0, str(SITE_DIR / "scripts"))
         import fetch_subscribers as fs  # type: ignore
 
-        token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+        token = (os.environ.get("BALERTWINE_CF_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
         if not token:
             return subs, analytics, sub_stats, queues
 
@@ -1315,36 +1315,86 @@ def _gmail_dispatch(
         body_path.unlink(missing_ok=True)
 
 
-def _persist_unsubscribe_token(email: str, record: dict) -> str:
-    """Ensure a subscriber record has a 36-char hex unsubscribeToken and save it back to KV when possible."""
+def _persist_unsubscribe_token(email: str, record: dict, *, require_persist: bool = True) -> str:
+    """Ensure a subscriber record has a 36-char hex unsubscribeToken and verify KV PUT (with retry) before sending."""
+    import time
+
     existing = str(record.get("unsubscribeToken") or "").strip()
     if existing:
         return existing
     new_token = secrets.token_hex(18)
     record["unsubscribeToken"] = new_token
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    token = (os.environ.get("BALERTWINE_CF_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     if not token:
+        if require_persist:
+            raise RuntimeError(
+                f"Cannot persist newly generated unsubscribeToken for {email}: "
+                "BALERTWINE_CF_API_TOKEN / CLOUDFLARE_API_TOKEN is not set."
+            )
         return new_token
-    try:
-        import fetch_subscribers as fs  # type: ignore
 
-        key = f"sub:{email.strip().lower()}"
-        enc_key = urllib.parse.quote(key, safe="")
-        url = (
-            f"{fs.CF_API_BASE}/accounts/{fs.ACCOUNT_ID}"
-            f"/storage/kv/namespaces/{fs.NAMESPACE_ID}/values/{enc_key}"
-        )
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(record).encode("utf-8"),
-            method="PUT",
-            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            resp.read()
-    except Exception as exc:
-        print(f"[warn] Could not persist unsubscribeToken for {email}: {exc}", file=sys.stderr)
-    return new_token
+    import fetch_subscribers as fs  # type: ignore
+
+    key = f"sub:{email.strip().lower()}"
+    enc_key = urllib.parse.quote(key, safe="")
+    url = (
+        f"{fs.CF_API_BASE}/accounts/{fs.ACCOUNT_ID}"
+        f"/storage/kv/namespaces/{fs.NAMESPACE_ID}/values/{enc_key}"
+    )
+    payload = json.dumps(record).encode("utf-8")
+    last_exc: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                method="PUT",
+                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                raw_resp = resp.read().decode("utf-8", errors="replace").strip()
+                if getattr(resp, "status", 200) >= 300:
+                    raise RuntimeError(f"KV PUT HTTP {resp.status}: {raw_resp[:200]}")
+                if raw_resp.startswith("{"):
+                    parsed = json.loads(raw_resp)
+                    if parsed.get("success") is False:
+                        raise RuntimeError(f"KV PUT rejected: {parsed.get('errors')}")
+            return new_token
+        except Exception as exc:
+            last_exc = exc
+            if attempt < 3:
+                time.sleep(0.6 * attempt)
+    record.pop("unsubscribeToken", None)
+    if require_persist:
+        raise RuntimeError(f"Could not persist unsubscribeToken for {email} after 3 attempts: {last_exc}")
+    print(f"[warn] Could not persist unsubscribeToken for {email}: {last_exc}", file=sys.stderr)
+    return ""
+
+
+def _checkpoint_path(out_dir: Path, issue_id: str) -> Path:
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]+", "_", issue_id or "latest")
+    return out_dir / f".sent_checkpoint_{safe_id}.json"
+
+
+def _load_send_checkpoint(path: Path) -> set[str]:
+    if not path.is_file():
+        return set()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, list):
+            return {str(x).strip().lower() for x in data if x}
+        if isinstance(data, dict):
+            return {str(k).strip().lower() for k, v in data.items() if k and v}
+    except Exception:
+        return set()
+    return set()
+
+
+def _save_send_checkpoint(path: Path, sent_map: dict[str, str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(sent_map, indent=2, sort_keys=True), encoding="utf-8")
+    tmp.replace(path)
 
 
 def _build_smtp_mime_message(
@@ -1500,22 +1550,63 @@ def main() -> int:
             print(f"Skipped duplicate customer brief (already sent): {cust_subj}")
             delivery_status = "Skipped duplicate customer brief (already sent; pass --force-send to override)"
         else:
-            ok_adm, msg_adm = _gmail_dispatch(
-                to_list=admin_list,
-                bcc_list=None,
-                subject=cust_subj,
-                html_body=cust_html,
-                as_draft=args.draft,
-            )
+            ok_adm = False
+            msg_adm = "skipped (no admin recipients)"
+            if admin_list:
+                try:
+                    ok_adm, msg_adm = _gmail_dispatch(
+                        to_list=admin_list,
+                        bcc_list=None,
+                        subject=cust_subj,
+                        html_body=cust_html,
+                        as_draft=args.draft,
+                    )
+                except Exception as exc:
+                    ok_adm, msg_adm = False, str(exc)
             print(f"Customer brief -> admins ({admin_list}): ok={ok_adm} ({msg_adm})")
             if not ok_adm:
-                return 1
+                if args.admin_only:
+                    return 1
+                print(
+                    f"[warn] Admin preview copy failed ({msg_adm}); continuing to opted-in customers.",
+                    file=sys.stderr,
+                )
             if not args.admin_only and customer_records:
+                issue_id = str((ed.get("meta") or {}).get("id") or "latest")
+                ckpt_file = _checkpoint_path(args.out_dir, issue_id)
+                ckpt_map: dict[str, str] = {}
+                if not args.draft:
+                    if ckpt_file.is_file() and not args.force_send:
+                        try:
+                            raw_ckpt = json.loads(ckpt_file.read_text(encoding="utf-8"))
+                            if isinstance(raw_ckpt, dict):
+                                ckpt_map = {str(k).strip().lower(): str(v) for k, v in raw_ckpt.items() if k and v}
+                        except Exception:
+                            ckpt_map = {}
+                    already_sent = set() if args.force_send else _load_send_checkpoint(ckpt_file)
+                else:
+                    already_sent = set()
+
                 sent_count = 0
+                skipped_ckpt = 0
                 failed: list[str] = []
                 for rec in customer_records:
                     rec_email = str(rec["email"]).strip().lower()
-                    rec_token = _persist_unsubscribe_token(rec_email, rec)
+                    if not args.draft and rec_email in already_sent:
+                        skipped_ckpt += 1
+                        continue
+                    try:
+                        rec_token = _persist_unsubscribe_token(
+                            rec_email,
+                            rec,
+                            require_persist=(not args.draft),
+                        )
+                    except Exception as exc:
+                        failed.append(f"{rec_email}:token_kv_failed:{exc}")
+                        continue
+                    if not rec_token and not args.draft:
+                        failed.append(f"{rec_email}:missing_unsubscribe_token")
+                        continue
                     rec_unsub_url = build_unsubscribe_url(rec_email, rec_token, base_url=args.base_url, scope="all")
                     rec_subj, rec_html = build_customer_email(
                         ed,
@@ -1524,33 +1615,49 @@ def main() -> int:
                         recipient_email=rec_email,
                         unsubscribe_token=rec_token,
                     )
-                    if use_smtp:
-                        ok_one, msg_one = _smtp_dispatch(
-                            to_addr=rec_email,
-                            subject=rec_subj,
-                            html_body=rec_html,
-                            unsubscribe_url=rec_unsub_url,
-                            smtp_user=smtp_user,
-                            smtp_pass=smtp_pass,
-                        )
-                    else:
-                        ok_one, msg_one = _gmail_dispatch(
-                            to_list=[rec_email],
-                            bcc_list=None,
-                            subject=rec_subj,
-                            html_body=rec_html,
-                            as_draft=args.draft,
-                        )
+                    try:
+                        if use_smtp:
+                            ok_one, msg_one = _smtp_dispatch(
+                                to_addr=rec_email,
+                                subject=rec_subj,
+                                html_body=rec_html,
+                                unsubscribe_url=rec_unsub_url,
+                                smtp_user=smtp_user,
+                                smtp_pass=smtp_pass,
+                            )
+                        else:
+                            ok_one, msg_one = _gmail_dispatch(
+                                to_list=[rec_email],
+                                bcc_list=None,
+                                subject=rec_subj,
+                                html_body=rec_html,
+                                as_draft=args.draft,
+                            )
+                    except Exception as exc:
+                        ok_one, msg_one = False, str(exc)
                     if ok_one:
                         sent_count += 1
+                        if not args.draft:
+                            ckpt_map[rec_email] = datetime.now(timezone.utc).isoformat()
+                            already_sent.add(rec_email)
+                            try:
+                                _save_send_checkpoint(ckpt_file, ckpt_map)
+                            except Exception as exc:
+                                print(f"[warn] Could not write send checkpoint {ckpt_file}: {exc}", file=sys.stderr)
                     else:
                         failed.append(f"{rec_email}:{msg_one}")
                 transport = "SMTP (RFC 8058)" if use_smtp else "Gmail CLI"
-                print(f"Customer brief -> {sent_count}/{len(customer_records)} customer(s) individually via {transport}")
+                print(
+                    f"Customer brief -> {sent_count}/{len(customer_records)} customer(s) individually via {transport} "
+                    f"(checkpoint skipped={skipped_ckpt})"
+                )
                 if failed:
                     print(f"[error] Failed customer deliveries: {'; '.join(failed[:10])}", file=sys.stderr)
                     return 1
-                delivery_status = f"Sent individually ({transport}, draft={args.draft}) to {sent_count} customers + {len(admin_list)} admins"
+                delivery_status = (
+                    f"Sent individually ({transport}, draft={args.draft}) to {sent_count} customers "
+                    f"(skipped={skipped_ckpt} checkpointed) + {len(admin_list)} admins (admin_ok={ok_adm})"
+                )
             elif args.admin_only:
                 delivery_status = f"Admin preview only (draft={args.draft}) -> {', '.join(admin_list)}"
             else:

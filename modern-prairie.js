@@ -352,8 +352,10 @@ window.BalerWakeLock = (() => {
   async function acquire() {
     if (!("wakeLock" in navigator)) return false;
     try {
-      sentinel = await navigator.wakeLock.request("screen");
-      sentinel.addEventListener("release", () => {
+      const acquired = await navigator.wakeLock.request("screen");
+      sentinel = acquired;
+      acquired.addEventListener("release", () => {
+        if (sentinel === acquired) sentinel = null;
         if (!active) syncBtn();
       });
       return true;
@@ -426,6 +428,7 @@ function initReferralCapture() {
     }
     fetch("/api/track", {
       method: "POST",
+      credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: payload,
       keepalive: true,
@@ -434,7 +437,7 @@ function initReferralCapture() {
 }
 
 /**
- * Med #16 — Mobile Bottom Thumb-Zone Nav Bar (<=768px) + All-19-Views Menu Sheet
+ * Med #16 — Mobile Bottom Thumb-Zone Nav Bar (<=768px) + All-17-Views Menu Sheet
  */
 function initMobileTabBar() {
   if (document.getElementById("bt-mobile-tabbar")) return;
@@ -511,13 +514,15 @@ function initMobileTabBar() {
   sheet.className = "bt-mobile-menu-sheet";
   sheet.setAttribute("role", "dialog");
   sheet.setAttribute("aria-modal", "true");
-  sheet.setAttribute("aria-label", "All 19 Baler Twine views");
+  sheet.setAttribute("aria-label", `All ${ALL_VIEWS.length} Baler Twine views`);
+  sheet.setAttribute("aria-hidden", "true");
+  sheet.inert = true;
 
   const head = document.createElement("div");
   head.className = "bt-mobile-menu-head";
   const title = document.createElement("h2");
   title.className = "bt-mobile-menu-title";
-  title.textContent = "All Views (19)";
+  title.textContent = `All Views (${ALL_VIEWS.length})`;
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.id = "bt-mobile-menu-close";
@@ -546,6 +551,8 @@ function initMobileTabBar() {
   function openMenu() {
     backdrop.classList.add("is-open");
     sheet.classList.add("is-open");
+    sheet.setAttribute("aria-hidden", "false");
+    sheet.inert = false;
     menuBtn.setAttribute("aria-expanded", "true");
     syncActive();
   }
@@ -553,6 +560,8 @@ function initMobileTabBar() {
   function closeMenu() {
     backdrop.classList.remove("is-open");
     sheet.classList.remove("is-open");
+    sheet.setAttribute("aria-hidden", "true");
+    sheet.inert = true;
     menuBtn.setAttribute("aria-expanded", "false");
   }
 
@@ -588,6 +597,24 @@ function initMobileTabBar() {
   document.body.appendChild(backdrop);
   document.body.appendChild(sheet);
   document.body.appendChild(nav);
+
+  // Keep #bai-sidebar drawer non-focusable when closed
+  const baiSidebar = document.getElementById("bai-sidebar");
+  if (baiSidebar) {
+    const syncSidebarInert = () => {
+      const isOpen = baiSidebar.classList.contains("is-open");
+      const wantHidden = isOpen ? "false" : "true";
+      baiSidebar.inert = !isOpen;
+      if (baiSidebar.getAttribute("aria-hidden") !== wantHidden) {
+        baiSidebar.setAttribute("aria-hidden", wantHidden);
+      }
+    };
+    syncSidebarInert();
+    if (typeof MutationObserver !== "undefined") {
+      const sbObs = new MutationObserver(syncSidebarInert);
+      sbObs.observe(baiSidebar, { attributes: true, attributeFilter: ["class", "aria-hidden"] });
+    }
+  }
 
   window.addEventListener("hashchange", () => setTimeout(syncActive, 0));
   window.addEventListener("popstate", () => setTimeout(syncActive, 0));

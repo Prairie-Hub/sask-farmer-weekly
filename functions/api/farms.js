@@ -604,12 +604,28 @@ export async function onRequestGet(context) {
   return jsonResponse({ ok: true, owner: auth.email, farms, scenarios });
 }
 
+function safeParseArray(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin request not allowed.' }, 403);
+  }
   let body;
   try {
     body = await request.json();
   } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
@@ -630,14 +646,14 @@ export async function onRequestPost(context) {
     const farmId = cleanStr(body.farmId || (body.farm && body.farm.id) || '', 64);
     if (!farmId) return jsonResponse({ ok: false, error: 'Missing farmId.' }, 400);
     const raw = await env.SUBSCRIBERS_KV.get(`farms:${auth.email}`);
-    const list = (raw ? JSON.parse(raw) : []).filter((f) => f && f.id !== farmId);
+    const list = safeParseArray(raw).filter((f) => f && f.id !== farmId);
     await env.SUBSCRIBERS_KV.put(`farms:${auth.email}`, JSON.stringify(list));
     return jsonResponse({ ok: true, deleted: true, farmId, farms: list });
   }
 
   if (action === 'save_scenario') {
     const raw = await env.SUBSCRIBERS_KV.get(`scenarios:${auth.email}`);
-    const list = raw ? JSON.parse(raw) : [];
+    const list = safeParseArray(raw);
     const scenario = {
       id: cleanStr(body.scenario && body.scenario.id || `scen_${Date.now()}`, 64),
       farmId: cleanStr(body.scenario && body.scenario.farmId || '', 64),
@@ -656,7 +672,7 @@ export async function onRequestPost(context) {
 
   const farm = sanitizeFarm(body.farm || {});
   const raw = await env.SUBSCRIBERS_KV.get(`farms:${auth.email}`);
-  const farms = raw ? JSON.parse(raw) : [];
+  const farms = safeParseArray(raw);
   const idx = farms.findIndex((f) => f.id === farm.id);
   if (idx >= 0) farms[idx] = farm;
   else farms.unshift(farm);
@@ -727,6 +743,7 @@ async function eraseAllUserData(env, email) {
       `conv:${normalizedEmail}`,
       `ai_convs:${normalizedEmail}`,
       `farm_archive:${normalizedEmail}`,
+      `customer_agro_climate:${normalizedEmail}`,
       `sub:${normalizedEmail}`,
       `plan:${normalizedEmail}`,
       `docs_meta:${normalizedEmail}`,
@@ -796,7 +813,7 @@ async function eraseAllUserData(env, email) {
     // Scrub user's entries/emails from directory:businesses, directory:listings, directory:reports
     const matchesUserEmail = (obj) => {
       if (!obj || typeof obj !== 'object') return false;
-      for (const field of ['submittedBy', 'ownerEmail', 'email', 'reporterEmail', 'contactEmail']) {
+      for (const field of ['submittedBy', 'ownerEmail', 'email', 'reporterEmail', 'reportedBy', 'contactEmail']) {
         if (String(obj[field] || '').trim().toLowerCase() === normalizedEmail) return true;
       }
       return false;
@@ -815,8 +832,16 @@ async function eraseAllUserData(env, email) {
     }
   }
 
-  // Optional D1 cleanup
+  // Optional D1 cleanup (BALER_DB.farm_documents primary; legacy DB fallback)
+  if (env && env.BALER_DB && typeof env.BALER_DB.prepare === 'function') {
+    try {
+      await env.BALER_DB.prepare('DELETE FROM farm_documents WHERE lower(user_email) = ?').bind(normalizedEmail).run();
+    } catch { /* non-fatal */ }
+  }
   if (env && env.DB && typeof env.DB.prepare === 'function') {
+    try {
+      await env.DB.prepare('DELETE FROM farm_documents WHERE lower(user_email) = ?').bind(normalizedEmail).run();
+    } catch { /* non-fatal */ }
     try {
       await env.DB.prepare('DELETE FROM documents WHERE lower(user_email) = ?').bind(normalizedEmail).run();
     } catch { /* non-fatal */ }
@@ -825,20 +850,31 @@ async function eraseAllUserData(env, email) {
     } catch { /* non-fatal */ }
   }
 
-  // Optional R2 cleanup
-  if (env && env.DOCS_BUCKET && typeof env.DOCS_BUCKET.list === 'function' && typeof env.DOCS_BUCKET.delete === 'function') {
-    for (const pfx of [`${normalizedEmail}/`, `docs/${normalizedEmail}/`]) {
+  // Optional R2 cleanup (BALER_DOCS primary; legacy DOCS_BUCKET fallback)
+  const r2Prefixes = [
+    `${normalizedEmail}/`,
+    `docs/${normalizedEmail}/`,
+    `docs/${encodeURIComponent(normalizedEmail)}/`,
+  ];
+  for (const bucket of [env && env.BALER_DOCS, env && env.DOCS_BUCKET]) {
+    if (!bucket || typeof bucket.list !== 'function' || typeof bucket.delete !== 'function') continue;
+    for (const pfx of r2Prefixes) {
       try {
         let cursor = undefined;
         for (let page = 0; page < 20; page += 1) {
-          const listed = await env.DOCS_BUCKET.list(cursor ? { prefix: pfx, cursor } : { prefix: pfx });
+          const listed = await bucket.list(cursor ? { prefix: pfx, cursor } : { prefix: pfx });
           const keys = (listed && Array.isArray(listed.objects) ? listed.objects : []).map((o) => o && o.key).filter(Boolean);
-          if (keys.length) await env.DOCS_BUCKET.delete(keys);
+          if (keys.length) await bucket.delete(keys);
           if (!listed || !listed.truncated || !listed.cursor) break;
           cursor = listed.cursor;
         }
       } catch { /* non-fatal */ }
     }
+  }
+
+  // Revoke all existing sessions for the deleted user immediately
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.revokeUserSessions === 'function') {
+    await globalThis.BalerSession.revokeUserSessions(normalizedEmail, env);
   }
 
   return new Response(JSON.stringify({ ok: true, deletedAll: true, owner: normalizedEmail }), {
@@ -853,6 +889,9 @@ async function eraseAllUserData(env, email) {
 
 export async function onRequestDelete(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin request not allowed.' }, 403);
+  }
   const url = new URL(request.url);
   const auth = await resolveAuthorizedEmail(request, url.searchParams.get('email'), env);
   if (auth.error) return jsonResponse({ ok: false, error: auth.error }, auth.status);
@@ -869,14 +908,14 @@ export async function onRequestDelete(context) {
 
   if (scenarioId) {
     const raw = await env.SUBSCRIBERS_KV.get(`scenarios:${auth.email}`);
-    const list = (raw ? JSON.parse(raw) : []).filter((s) => s.id !== scenarioId);
+    const list = safeParseArray(raw).filter((s) => s && s.id !== scenarioId);
     await env.SUBSCRIBERS_KV.put(`scenarios:${auth.email}`, JSON.stringify(list));
     return jsonResponse({ ok: true, scenarios: list });
   }
 
   if (farmId) {
     const raw = await env.SUBSCRIBERS_KV.get(`farms:${auth.email}`);
-    const list = (raw ? JSON.parse(raw) : []).filter((f) => f.id !== farmId);
+    const list = safeParseArray(raw).filter((f) => f && f.id !== farmId);
     await env.SUBSCRIBERS_KV.put(`farms:${auth.email}`, JSON.stringify(list));
     return jsonResponse({ ok: true, farms: list });
   }

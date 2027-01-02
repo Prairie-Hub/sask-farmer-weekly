@@ -1108,7 +1108,7 @@ def extract_stored_grain_insecticides() -> tuple[list[dict[str, Any]], list[dict
             "active": parent["name"],
             "company": f"{comp} ({pcp})",
             "pcp": pcp,
-            "pcpNumbers": [pcp] + [x for x in parent["pcpNumbers"] if x != pcp],
+            "pcpNumbers": [pcp] if pcp else [],
             "isBrandVariant": True,
         })
         ext_sg.append(v)
@@ -1386,9 +1386,23 @@ def main() -> int:
         seen_monograph_names.add(title.lower())
         seen_monograph_names.add(title_clean.lower())
 
+        is_multi_parent = (
+            "+" in title_clean
+            or "/" in title_clean
+            or " and " in title_clean.lower()
+            or len(re.findall(r"\bGroup\b", str(item.get("group") or ""))) > 1
+        )
+        single_partner_re = re.compile(
+            r"\b(mcpa|2,4-d|fluroxypyr|quizalofop|azoxystrobin|tebuconazole|pyraclostrobin|"
+            r"glyphosate|clethodim|imazamox|clopyralid|bromoxynil|thifensulfuron|tribenuron|metsulfuron)\b",
+            re.I,
+        )
         for b in brands:
             bn = b["brand"]
             if bn.lower() in seen_monograph_names:
+                continue
+            # Avoid turning a single-active tank-mix partner inside a co-pack monograph into a multi-group clone
+            if is_multi_parent and single_partner_re.search(bn) and ("+" not in bn and "/" not in bn):
                 continue
             vkey = (b["pcp"], bn.lower())
             if vkey in seen_variant_keys:
@@ -1406,7 +1420,7 @@ def main() -> int:
                 "active": title_clean,
                 "company": f"{b['company']} ({b['pcp']})",
                 "pcp": b["pcp"],
-                "pcpNumbers": [b["pcp"]] + [x for x in pcp_nums if x != b["pcp"]],
+                "pcpNumbers": [b["pcp"]] if b["pcp"] else [],
                 "discontinuedNote": b_disc,
                 "isBrandVariant": True,
             })
@@ -1549,7 +1563,7 @@ def main() -> int:
                             "active": "Glyphosate",
                             "company": f"{col2} ({pcp_s})",
                             "pcp": pcp_s,
-                            "pcpNumbers": [pcp_s] + [x for x in gly_parent.get("pcpNumbers", []) if x != pcp_s],
+                            "pcpNumbers": [pcp_s],
                             "discontinuedNote": "Marked '*' in 2026 SK Guide — check Formulation/Notes." if "*" in m_pcp.group(1) else "",
                             "isBrandVariant": True,
                         })
@@ -1587,7 +1601,7 @@ def main() -> int:
                             "active": p_disp,
                             "company": f"{co} ({pcp_s})",
                             "pcp": pcp_s,
-                            "pcpNumbers": [pcp_s] + [x for x in parent.get("pcpNumbers", []) if x != pcp_s],
+                            "pcpNumbers": [pcp_s],
                             "discontinuedNote": "",
                             "isBrandVariant": True,
                         })
@@ -1608,8 +1622,9 @@ def main() -> int:
         ("Double Nickel 55", "PCP#31888", "Certis Biologicals", "Double Nickel LC/Double Nickel 55"),
         ("Carbine", "PCP#34659", "FMC of Canada", "Carbine/Beleaf 50SG"),
         ("Beleaf 50SG", "PCP#29796", "ISK Biosciences", "Carbine/Beleaf 50SG"),
-        ("Rorvik", "PCP#35005", "FMC / Viking / Sector Co-pack", "Chlorantraniliprole"),
+        ("Rorvik", "", "FMC / Viking / Sector Co-pack (verify PCP# on PMRA label)", "Chlorantraniliprole"),
     ]
+    explicit_variants: list[dict[str, Any]] = []
     base_by_clean = {p["name"].rstrip("*").lower(): p for p in base_products}
     for b_nm, b_pcp, b_co, parent_clean in extra_brand_links:
         p_rec = base_by_clean.get(parent_clean.lower())
@@ -1618,21 +1633,27 @@ def main() -> int:
             v.update({
                 "name": b_nm,
                 "active": parent_clean,
-                "company": f"{b_co} ({b_pcp})",
+                "company": f"{b_co} ({b_pcp})" if b_pcp else b_co,
                 "pcp": b_pcp,
-                "pcpNumbers": [b_pcp] + [x for x in p_rec["pcpNumbers"] if x != b_pcp],
+                "pcpNumbers": [b_pcp] if b_pcp else [],
                 "discontinuedNote": "",
                 "isBrandVariant": True,
             })
-            brand_variants.append(v)
+            explicit_variants.append(v)
 
     ext_products: list[dict[str, Any]] = []
     seen_ext: set[str] = set()
-    for entry in brand_variants + ext_sg + adjuvants + inoculants:
+    seen_ext_pcp: set[str] = set()
+    for entry in explicit_variants + brand_variants + ext_sg + adjuvants + inoculants:
         kl = entry["name"].strip().lower()
+        p0 = (entry.get("pcpNumbers") or [""])[0]
         if not kl or kl in seen_monograph_names or kl in seen_ext:
             continue
+        if p0 and p0 in seen_ext_pcp:
+            continue
         seen_ext.add(kl)
+        if p0:
+            seen_ext_pcp.add(p0)
         ext_products.append(entry)
 
     base_out_obj = {

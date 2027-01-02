@@ -39,8 +39,13 @@ from casl_config import (  # type: ignore
 )
 from check_price_alerts import (  # type: ignore
     MAX_SENT_KEYS,
+    SK_TZ,
     _dispatch_email_or_sms,
+    _load_sent_log,
+    _parse_kv_json,
+    _prune_sent_log,
     build_carrier_sms_address,
+    cf_kv_list_keys,
     cf_kv_request,
     normalize_phone_10,
     send_twilio_sms,
@@ -170,7 +175,7 @@ def extract_issue_triggers(edition: dict[str, Any]) -> list[dict[str, Any]]:
 def evaluate_agro_alerts(
     subscriber: dict[str, Any],
     triggers: list[dict[str, Any]],
-    sent_keys: set[str] | None = None,
+    sent_keys: set[str] | dict[str, str] | None = None,
     today_str: str | None = None,
 ) -> list[dict[str, Any]]:
     if not subscriber.get("agroAlertsOptIn"):
@@ -186,15 +191,17 @@ def evaluate_agro_alerts(
     sms_unsub_url = build_unsubscribe_url(email, token, scope="agro_alerts", compact=True)
     email_footer = build_email_casl_footer_text(unsub_url, scope_label="agro alerts")
 
-    day_key = today_str or datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    sent = sent_keys or set()
+    day_key = today_str or datetime.now(SK_TZ).strftime("%Y-%m-%d")
+    sent: set[str] = set(sent_keys.keys()) if isinstance(sent_keys, dict) else set(sent_keys or ())
+    seen_run: set[str] = set()
     hits: list[dict[str, Any]] = []
 
     for trig in triggers:
         tid = str(trig.get("id") or "agro")
         item_key = f"{email}|agro:{tid}|{day_key}"
-        if item_key in sent:
+        if item_key in sent or item_key in seen_run:
             continue
+        seen_run.add(item_key)
         title = str(trig.get("title") or "SK Agro Alert")
         detail = str(trig.get("detail") or "")
         core_text = (
@@ -228,7 +235,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if not args.dry_run and not args.test_fixture and not args.allow_placeholder_address and not has_real_mailing_address():
+    if not args.dry_run and not args.allow_placeholder_address and not has_real_mailing_address():
         print(
             "ERROR: Refusing live agro alert send without a real physical/PO Box mailing address. "
             "Set BALERTWINE_MAILING_ADDRESS or pass --allow-placeholder-address for non-production testing.",
@@ -251,6 +258,7 @@ def main() -> int:
                 "name": "Demo Prairie Farm",
                 "phone": "306-555-0199",
                 "smsCarrier": "sasktel",
+                "smsOptIn": False,
                 "agroAlertsOptIn": True,
                 "priceAlertsOptIn": True,
                 "status": "active",
@@ -269,18 +277,20 @@ def main() -> int:
                 }
             ]
     else:
-        listing = cf_kv_request("GET", "/keys?prefix=sub:")
-        keys = [k["name"] for k in (listing.get("result") or []) if isinstance(k, dict) and k.get("name")]
+        keys = cf_kv_list_keys("sub:")
         subscribers = []
         for k in keys:
             try:
-                sub = json.loads(cf_kv_request("GET", f"/values/{urllib.parse.quote(k, safe='')}"))
+                sub = _parse_kv_json(cf_kv_request("GET", f"/values/{urllib.parse.quote(k, safe='')}"))
+                if not isinstance(sub, dict):
+                    continue
                 if sub.get("agroAlertsOptIn") and sub.get("status") != "unsubscribed":
                     if not str(sub.get("unsubscribeToken") or "").strip():
                         sub["unsubscribeToken"] = secrets.token_hex(18)
                         cf_kv_request("PUT", f"/values/{urllib.parse.quote(k, safe='')}", json.dumps(sub).encode("utf-8"))
                     subscribers.append(sub)
-            except Exception:
+            except Exception as exc:
+                print(f"[warn] Skipping subscriber {k}: {exc}", file=sys.stderr)
                 continue
 
     smtp_user = os.environ.get("BALERTWINE_SMTP_USER") or os.environ.get("GMAIL_USER") or ""
@@ -292,17 +302,19 @@ def main() -> int:
     results: list[dict[str, Any]] = []
     for sub in subscribers:
         email = str(sub.get("email") or "").strip().lower()
-        sent_keys: set[str] = set()
+        sent_log: dict[str, str] = {}
         if not args.dry_run and not args.test_fixture:
             try:
                 raw_sent = cf_kv_request("GET", f"/values/{urllib.parse.quote('agro_sent:' + email, safe='')}")
-                sent_keys = set(json.loads(raw_sent)) if raw_sent else set()
+                sent_log = _load_sent_log(raw_sent)
             except Exception:
-                sent_keys = set()
+                sent_log = {}
 
-        hits = evaluate_agro_alerts(sub, triggers, sent_keys=sent_keys)
-        sms_addr = build_carrier_sms_address(sub.get("phone"), sub.get("smsCarrier"))
-        p10 = normalize_phone_10(sub.get("phone"))
+        hits = evaluate_agro_alerts(sub, triggers, sent_keys=sent_log)
+        sms_opted_in = sub.get("smsOptIn") is True
+        sms_addr = build_carrier_sms_address(sub.get("phone"), sub.get("smsCarrier")) if sms_opted_in else None
+        p10 = normalize_phone_10(sub.get("phone")) if sms_opted_in else ""
+        sent_updated = False
 
         for h in hits:
             channels: list[str] = []
@@ -310,46 +322,63 @@ def main() -> int:
             subj = f"Baler Twine Agro Alert: {h['title']}"
             if args.dry_run:
                 channels = ["email"]
-                if sms_addr:
+                if sms_opted_in and sms_addr:
                     channels.append(f"carrier_sms:{sms_addr}")
-                if tw_sid and tw_tok and tw_from and p10:
+                if sms_opted_in and tw_sid and tw_tok and tw_from and p10:
                     channels.append(f"twilio:+1{p10}")
             else:
-                ok_em, info_em = _dispatch_email_or_sms(
-                    email,
-                    subj,
-                    h["emailBody"],
-                    smtp_user,
-                    smtp_pass,
-                    unsubscribe_url=h["unsubscribeUrl"],
-                )
-                channels.append("email")
-                delivery["email"] = info_em if ok_em else f"failed:{info_em}"
-                if sms_addr:
-                    ok_sms, info_sms = _dispatch_email_or_sms(
-                        sms_addr,
-                        "Agro Alert",
-                        h["smsMessage"],
+                ok_em = False
+                try:
+                    ok_em, info_em = _dispatch_email_or_sms(
+                        email,
+                        subj,
+                        h["emailBody"],
                         smtp_user,
                         smtp_pass,
+                        unsubscribe_url=h["unsubscribeUrl"],
                     )
+                    delivery["email"] = info_em if ok_em else f"failed:{info_em}"
+                except Exception as exc:
+                    delivery["email"] = f"failed:{exc}"
+                channels.append("email")
+
+                if sms_opted_in and sms_addr:
+                    try:
+                        ok_sms, info_sms = _dispatch_email_or_sms(
+                            sms_addr,
+                            "Agro Alert",
+                            h["smsMessage"],
+                            smtp_user,
+                            smtp_pass,
+                        )
+                        delivery["carrier_sms"] = info_sms if ok_sms else f"failed:{info_sms}"
+                    except Exception as exc:
+                        delivery["carrier_sms"] = f"failed:{exc}"
                     channels.append(f"carrier_sms:{sms_addr}")
-                    delivery["carrier_sms"] = info_sms if ok_sms else f"failed:{info_sms}"
-                if tw_sid and tw_tok and tw_from and p10:
-                    send_twilio_sms(p10, h["smsMessage"], tw_sid, tw_tok, tw_from)
+
+                if sms_opted_in and tw_sid and tw_tok and tw_from and p10:
+                    try:
+                        send_twilio_sms(p10, h["smsMessage"], tw_sid, tw_tok, tw_from)
+                        delivery["twilio"] = "sent"
+                    except Exception as exc:
+                        delivery["twilio"] = f"failed:{exc}"
                     channels.append(f"twilio:+1{p10}")
-                    delivery["twilio"] = "sent"
+
                 if ok_em:
-                    sent_keys.add(h["itemKey"])
+                    sent_log[h["itemKey"]] = datetime.now(timezone.utc).isoformat()
+                    sent_updated = True
 
             row = {"email": email, "channels": channels, **h}
             if delivery:
                 row["delivery"] = delivery
             results.append(row)
 
-        if not args.dry_run and not args.test_fixture and hits:
-            pruned = sorted(sent_keys)[-MAX_SENT_KEYS:]
-            cf_kv_request("PUT", f"/values/{urllib.parse.quote('agro_sent:' + email, safe='')}", json.dumps(pruned).encode("utf-8"))
+        if not args.dry_run and not args.test_fixture and sent_updated:
+            try:
+                pruned = _prune_sent_log(sent_log, MAX_SENT_KEYS)
+                cf_kv_request("PUT", f"/values/{urllib.parse.quote('agro_sent:' + email, safe='')}", json.dumps(pruned).encode("utf-8"))
+            except Exception as exc:
+                print(f"[warn] Failed to persist agro_sent for {email}: {exc}", file=sys.stderr)
 
     print(json.dumps({
         "ok": True,

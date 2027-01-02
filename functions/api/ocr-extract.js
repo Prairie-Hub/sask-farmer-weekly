@@ -422,14 +422,18 @@ async function callGeminiStructuredExtraction(env, docType, mimeType, base64Data
         generationConfig: {
           temperature: 0.0,
           responseMimeType: 'application/json',
+          thinkingConfig: { thinkingBudget: 0 },
         },
       }),
     });
     if (timer) clearTimeout(timer);
     if (!resp.ok) return null;
     const data = await resp.json();
-    const rawTxt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-      ? data.candidates[0].content.parts.map((p) => p.text || '').join('')
+    const rawTxt = data && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)
+      ? data.candidates[0].content.parts
+          .filter((p) => p && !p.thought && typeof p.text === 'string')
+          .map((p) => p.text)
+          .join('')
       : '';
     if (!rawTxt.trim()) return null;
     return JSON.parse(rawTxt);
@@ -500,6 +504,9 @@ export async function onRequestPost(context) {
   try {
     body = await request.json();
   } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
@@ -602,7 +609,20 @@ export async function onRequestPost(context) {
     }
   }
 
-  if (!extracted) {
+  const hasMeaningfulExtraction = (type, ext) => {
+    if (!ext || typeof ext !== 'object') return false;
+    if (type === 'soil_test') {
+      return ext.nLbAc != null || ext.pPpm != null || ext.kPpm != null || ext.sLbAc != null
+        || ext.ph != null || ext.omPct != null || ext.salinityMsCm != null || Boolean(ext.lab);
+    }
+    if (type === 'grain_ticket') {
+      return ext.netTonnes != null || ext.netBushels != null || ext.pricePerBu != null
+        || ext.moisturePct != null || ext.dockagePct != null || ext.proteinPct != null;
+    }
+    return ext.rawPrice != null || ext.priceCad != null;
+  };
+
+  if (!extracted || !hasMeaningfulExtraction(docType, extracted)) {
     return jsonResponse({
       ok: false,
       error: 'Could not extract structured fields from this document. Provide clearer textHint or enable Gemini OCR.',

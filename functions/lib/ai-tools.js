@@ -148,21 +148,47 @@
     if (name === 'run_breakeven') {
       const plot = firstPlot(farmCtx);
       const crop = String(toolArgs.crop || (plot && plot.crop) || 'Canola');
+      const acres = num(toolArgs.acres, plot && plot.acres != null ? plot.acres : 640);
       const expectedYield = num(toolArgs.expectedYield, (plot && num(plot.expectedYield, 42)) || 42);
       const variableCostPerAcre = num(toolArgs.variableCostPerAcre, 365);
       const fixedCostPerAcre = num(toolArgs.fixedCostPerAcre, 95);
       const landRentPerAcre = num(toolArgs.landRentPerAcre, (farmCtx && num(farmCtx.landRentPerAcre, 65)) || 65);
       const targetPrice = num(toolArgs.targetPrice, (plot && num(plot.targetPrice, 16.36)) || 16.36);
+      const varKeys = [
+        'seedPerAc', 'fertilizerPerAc', 'chemicalPerAc', 'fuelPerAc',
+        'repairsPerAc', 'customApplicationPerAc', 'insurancePerAc', 'interestPerAc',
+        'dryingStoragePerAc', 'transportationPerAc', 'marketingPerAc', 'otherPerAc',
+      ];
+      const hasItemizedVar = varKeys.some((k) => toolArgs[k] != null);
+      const hasItemizedFix = toolArgs.machineryPerAc != null || toolArgs.labourPerAc != null;
       if (E && typeof E.calculateCropBreakEven === 'function') {
         const res = E.calculateCropBreakEven({
+          crop,
+          cropType: crop,
+          acres,
           expectedYield,
-          variableCostPerAcre,
-          fixedCostPerAcre,
-          landRentPerAcre,
-          targetPrice,
+          expectedPrice: targetPrice,
+          seedPerAc: hasItemizedVar ? num(toolArgs.seedPerAc, 0) : 0,
+          fertilizerPerAc: hasItemizedVar ? num(toolArgs.fertilizerPerAc, 0) : 0,
+          chemicalPerAc: hasItemizedVar ? num(toolArgs.chemicalPerAc, 0) : 0,
+          fuelPerAc: hasItemizedVar ? num(toolArgs.fuelPerAc, 0) : 0,
+          repairsPerAc: hasItemizedVar ? num(toolArgs.repairsPerAc, 0) : 0,
+          customApplicationPerAc: hasItemizedVar ? num(toolArgs.customApplicationPerAc, 0) : 0,
+          insurancePerAc: hasItemizedVar ? num(toolArgs.insurancePerAc, 0) : 0,
+          interestPerAc: hasItemizedVar ? num(toolArgs.interestPerAc, 0) : 0,
+          dryingStoragePerAc: hasItemizedVar ? num(toolArgs.dryingStoragePerAc, 0) : 0,
+          transportationPerAc: hasItemizedVar ? num(toolArgs.transportationPerAc, 0) : 0,
+          marketingPerAc: hasItemizedVar ? num(toolArgs.marketingPerAc, 0) : 0,
+          otherPerAc: hasItemizedVar ? num(toolArgs.otherPerAc, 0) : variableCostPerAcre,
+          machineryPerAc: hasItemizedFix ? num(toolArgs.machineryPerAc, 0) : fixedCostPerAcre,
+          labourPerAc: hasItemizedFix ? num(toolArgs.labourPerAc, 0) : 0,
+          landRentPerAc: landRentPerAcre,
         });
-        const cashBe = round2(num(res.cashBreakEvenPrice, variableCostPerAcre / Math.max(1, expectedYield)));
-        const fullBe = round2(num(res.fullBreakEvenPrice, (variableCostPerAcre + fixedCostPerAcre + landRentPerAcre) / Math.max(1, expectedYield)));
+        const cashBe = round2(num(res.operatingBreakEvenPrice, variableCostPerAcre / Math.max(1, expectedYield)));
+        const fullBe = round2(num(
+          res.fullEconomicBreakEvenPrice != null ? res.fullEconomicBreakEvenPrice : res.accountingBreakEvenPrice,
+          (variableCostPerAcre + fixedCostPerAcre + landRentPerAcre) / Math.max(1, expectedYield)
+        ));
         return {
           ok: true,
           tool: name,
@@ -195,17 +221,19 @@
         const res = E.calculateSeedingRate({
           crop,
           targetPlantsSqFt,
-          tkwGrams,
-          germinationPct,
-          mortalityPct,
+          tkwG: tkwGrams,
+          germPct: germinationPct,
+          mortPct: mortalityPct,
           acres,
         });
-        const lbAc = round2(num(res.seedingRateLbAc, 0));
+        const lbAc = round2(num(res.rateLbAc, 0));
+        const kgHa = round2(num(res.rateKgHa, 0));
+        const bags50Lb = num(res.bags50Lb, 0);
         return {
           ok: true,
           tool: name,
           engine: 'BalerEconomics.calculateSeedingRate',
-          summary: `${crop} seeding rate: ${lbAc || 'computed'} lb/ac (${targetPlantsSqFt} plants/ft², TKW ${tkwGrams} g, ${germinationPct}% germ).`,
+          summary: `${crop} seeding rate: ${lbAc} lb/ac (${kgHa} kg/ha, ${bags50Lb} × 50 lb bags for ${acres} ac; ${targetPlantsSqFt} plants/ft², TKW ${tkwGrams} g, ${germinationPct}% germ).`,
           data: res,
         };
       }
@@ -216,17 +244,26 @@
       const inv = (farmCtx && Array.isArray(farmCtx.inventory) && farmCtx.inventory[0]) || null;
       const totalBushels = num(toolArgs.totalBushels, (inv && num(inv.bushelsInBin, 10000)) || 10000);
       const spotPrice = num(toolArgs.spotPrice, 16.36);
-      const contracts = Array.isArray(toolArgs.contracts)
+      const rawContracts = Array.isArray(toolArgs.contracts)
         ? toolArgs.contracts
         : [{ bushels: Math.round(totalBushels * ((inv && num(inv.contractedPct, 30)) || 30) / 100), price: (inv && num(inv.avgContractedPrice, spotPrice)) || spotPrice, type: 'deferred_delivery' }];
+      const contracts = rawContracts.map((c) => ({ ...c, pricePerBu: c.pricePerBu ?? c.price }));
       if (E && typeof E.calculateGrainContractBook === 'function') {
-        const res = E.calculateGrainContractBook({ contracts, totalBushels, spotPrice });
-        const unpriced = num(res.unpricedBushels, Math.max(0, totalBushels - contracts.reduce((s, c) => s + num(c.bushels, 0), 0)));
+        const res = E.calculateGrainContractBook({
+          crop: String(toolArgs.crop || (inv && inv.crop) || 'Canola'),
+          totalExpectedBu: totalBushels,
+          liveBidPerBu: spotPrice,
+          contracts,
+        });
+        const unpriced = num(res.unpricedBu, 0);
+        const priced = num(res.pricedBu, 0);
+        const pctPriced = num(res.pctPriced, 0);
+        const blended = round2(num(res.blendedPortfolioPerBu, spotPrice));
         return {
           ok: true,
           tool: name,
           engine: 'BalerEconomics.calculateGrainContractBook',
-          summary: `Contract book: ${Math.round(totalBushels).toLocaleString()} bu total · ${Math.round(unpriced).toLocaleString()} bu unpriced at $${spotPrice.toFixed(2)}/bu spot.`,
+          summary: `Contract book: ${Math.round(totalBushels).toLocaleString()} bu total · ${Math.round(priced).toLocaleString()} bu priced (${pctPriced}%) · ${Math.round(unpriced).toLocaleString()} bu unpriced · blended $${blended.toFixed(2)}/bu at $${spotPrice.toFixed(2)}/bu spot.`,
           data: res,
         };
       }
@@ -237,14 +274,15 @@
       const historicalMargins = Array.isArray(toolArgs.historicalMargins) ? toolArgs.historicalMargins : [180000, 210000, 195000, 165000, 220000];
       const currentMargin = num(toolArgs.currentMargin, 120000);
       if (E && typeof E.calculateAgriStability === 'function') {
-        const res = E.calculateAgriStability({ historicalMargins, currentMargin });
-        const ref = round2(num(res.referenceMargin, 0));
+        const res = E.calculateAgriStability({ historicalMargins, currentProgramMargin: currentMargin });
+        const ref = round2(num(res.olympicRefMargin, 0));
+        const trigger = round2(num(res.triggerMargin, 0));
         const payout = round2(num(res.estimatedPayout, 0));
         return {
           ok: true,
           tool: name,
           engine: 'BalerEconomics.calculateAgriStability',
-          summary: `AgriStability check: ref margin $${ref.toLocaleString()} vs current $${currentMargin.toLocaleString()} · est. payout $${payout.toLocaleString()}.`,
+          summary: `AgriStability check: ref margin $${ref.toLocaleString()} (70% trigger $${trigger.toLocaleString()}) vs current $${currentMargin.toLocaleString()} · est. payout $${payout.toLocaleString()}.`,
           data: res,
         };
       }
@@ -252,21 +290,32 @@
     }
 
     if (name === 'run_farmland_dscr') {
+      const acres = num(toolArgs.acres, 160);
+      const purchasePricePerAcre = num(toolArgs.purchasePricePerAcre, 2800);
+      const downPaymentPct = num(toolArgs.downPaymentPct, 25);
+      const interestRatePct = num(toolArgs.interestRatePct, 5.5);
+      const amortYears = num(toolArgs.amortYears, 25);
+      const cashRentPerAcre = num(toolArgs.cashRentPerAcre, (farmCtx && num(farmCtx.landRentPerAcre, 75)) || 75);
       const input = {
-        purchasePricePerAcre: num(toolArgs.purchasePricePerAcre, 2800),
-        downPaymentPct: num(toolArgs.downPaymentPct, 25),
-        interestRatePct: num(toolArgs.interestRatePct, 5.5),
-        amortYears: num(toolArgs.amortYears, 25),
-        cashRentPerAcre: num(toolArgs.cashRentPerAcre, (farmCtx && num(farmCtx.landRentPerAcre, 75)) || 75),
-        acres: num(toolArgs.acres, 160),
+        acres,
+        pricePerAcre: purchasePricePerAcre,
+        downPaymentPct,
+        mortgageRatePct: interestRatePct,
+        amortYears,
+        cashRentPerAcre,
+        propertyTaxPerAcre: num(toolArgs.propertyTaxPerAcre, 12),
+        netOperatingIncomePerAcre: num(toolArgs.netOperatingIncomePerAcre, 135),
       };
       if (E && typeof E.calculateFarmlandBuyVsRent === 'function') {
         const res = E.calculateFarmlandBuyVsRent(input);
+        const baseDscr = res.baseDscr != null ? round2(res.baseDscr).toFixed(2) : 'N/A';
+        const stressedDscr = res.stressedDscr != null ? round2(res.stressedDscr).toFixed(2) : 'N/A';
+        const debtAc = round2(num(res.annualDebtServicePerAcre, 0));
         return {
           ok: true,
           tool: name,
           engine: 'BalerEconomics.calculateFarmlandBuyVsRent',
-          summary: `Farmland buy-vs-rent (${input.acres} ac @ $${input.purchasePricePerAcre}/ac, ${input.interestRatePct}%): evaluated against $${input.cashRentPerAcre}/ac rent.`,
+          summary: `Farmland buy-vs-rent (${acres} ac @ $${purchasePricePerAcre}/ac, ${interestRatePct}%): Debt service $${debtAc.toFixed(2)}/ac vs $${cashRentPerAcre}/ac rent · Base DSCR ${baseDscr}× · Stressed DSCR ${stressedDscr}×.`,
           data: res,
         };
       }
@@ -274,21 +323,30 @@
     }
 
     if (name === 'run_feedlot_closeout') {
+      const headCount = num(toolArgs.headCount, 100);
+      const purchaseWeightLb = num(toolArgs.purchaseWeightLb, 650);
+      const purchasePricePerLb = num(toolArgs.purchasePricePerLb, 3.85);
+      const targetWeightLb = num(toolArgs.targetWeightLb, 1350);
+      const adgLbDay = num(toolArgs.adgLbDay, 3.2);
       const input = {
-        headCount: num(toolArgs.headCount, 100),
-        purchaseWeightLb: num(toolArgs.purchaseWeightLb, 650),
-        purchasePricePerLb: num(toolArgs.purchasePricePerLb, 3.85),
-        targetWeightLb: num(toolArgs.targetWeightLb, 1350),
-        adgLbDay: num(toolArgs.adgLbDay, 3.2),
-        rationCostPerDay: num(toolArgs.rationCostPerDay, 4.15),
+        headCount,
+        inWeightLb: purchaseWeightLb,
+        purchasePricePerCwt: toolArgs.purchasePricePerCwt != null ? num(toolArgs.purchasePricePerCwt, 385) : round2(purchasePricePerLb * 100),
+        targetOutWeightLb: targetWeightLb,
+        adgLbPerDay: adgLbDay,
+        rationCostPerTonneDm: num(toolArgs.rationCostPerTonneDm, 310),
+        yardagePerHeadDay: num(toolArgs.yardagePerHeadDay, 0.65),
       };
       if (E && typeof E.calculateFeedlotCloseout === 'function') {
         const res = E.calculateFeedlotCloseout(input);
+        const beCwt = round2(num(res.breakEvenSalePerCwt, 0));
+        const cogLb = round2(num(res.totalCostOfGainPerLb, 0));
+        const lotNet = round2(num(res.projectedLotNet, 0));
         return {
           ok: true,
           tool: name,
           engine: 'BalerEconomics.calculateFeedlotCloseout',
-          summary: `Feedlot closeout (${input.headCount} hd, ${input.purchaseWeightLb}→${input.targetWeightLb} lb @ ${input.adgLbDay} lb/d ADG) calculated deterministically.`,
+          summary: `Feedlot closeout (${headCount} hd, ${purchaseWeightLb}→${targetWeightLb} lb @ ${adgLbDay} lb/d ADG): BE $${beCwt.toFixed(2)}/cwt · COG $${cogLb.toFixed(2)}/lb · Proj. lot net $${lotNet.toLocaleString()}.`,
           data: res,
         };
       }
@@ -309,19 +367,36 @@
     }
 
     if (name === 'run_cgc_shrink') {
+      const crop = String(toolArgs.crop || 'Canola');
+      const cropLow = crop.toLowerCase();
+      const buPerTonne = cropLow.includes('canola') || cropLow.includes('rapeseed') ? 44.092
+        : cropLow.includes('barley') ? 45.93
+          : cropLow.includes('oat') ? 64.842
+            : cropLow.includes('flax') ? 39.368
+              : 36.744;
+      const grossWeight = num(toolArgs.grossWeight, 40);
+      const wetBushels = toolArgs.wetBushels != null ? num(toolArgs.wetBushels, 0) : round2(grossWeight * buPerTonne);
+      const actualMoisturePct = num(toolArgs.actualMoisturePct, 11.5);
+      const targetMoisturePct = num(toolArgs.targetMoisturePct, 10.0);
       const input = {
-        crop: String(toolArgs.crop || 'Canola'),
-        grossWeight: num(toolArgs.grossWeight, 40),
-        actualMoisturePct: num(toolArgs.actualMoisturePct, 11.5),
-        targetMoisturePct: num(toolArgs.targetMoisturePct, 10.0),
+        crop,
+        wetBushels,
+        startMoisturePct: actualMoisturePct,
+        targetMoisturePct,
+        dryingCostPerPtPerBu: num(toolArgs.dryingCostPerPtPerBu, 0.04),
+        grainPricePerBu: num(toolArgs.grainPricePerBu, 16.5),
       };
       if (E && typeof E.calculateCgcMoistureShrink === 'function') {
         const res = E.calculateCgcMoistureShrink(input);
+        const mShrink = round2(num(res.moistureShrinkPct, 0));
+        const tShrink = round2(num(res.totalShrinkPct, 0));
+        const dryBu = round2(num(res.dryBushels, 0));
+        const dryCost = round2(num(res.dryingCostTotal, 0));
         return {
           ok: true,
           tool: name,
           engine: 'BalerEconomics.calculateCgcMoistureShrink',
-          summary: `CGC moisture shrink (${input.crop}, ${input.actualMoisturePct}%→${input.targetMoisturePct}% on ${input.grossWeight} t) calculated deterministically.`,
+          summary: `CGC moisture shrink (${crop}, ${actualMoisturePct}%→${targetMoisturePct}% on ${wetBushels.toLocaleString()} bu): Moisture shrink ${mShrink}% · Total shrink ${tShrink}% · Dry ${dryBu.toLocaleString()} bu · Drying cost $${dryCost.toFixed(2)}.`,
           data: res,
         };
       }

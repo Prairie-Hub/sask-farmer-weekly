@@ -6,6 +6,7 @@
   <title>Saskatchewan Herbicide Carryover &amp; Recropping Checker | Baler Twine</title>
   <meta name="description" content="Check 64 Saskatchewan herbicide recropping intervals across Group 2, 4, 14, and 27 actives, soil zones, moisture conditions, and pH before locking next year's rotation." />
   <meta name="robots" content="index, follow" />
+  <link rel="icon" href="/favicon.ico" />
   <link rel="canonical" href="https://balertwine.ca/tools/saskatchewan-herbicide-carryover/" />
   <link rel="alternate" type="application/rss+xml" title="Baler Twine — Saskatchewan Farm Weekly" href="https://balertwine.ca/rss.xml" />
   <meta property="og:site_name" content="Baler Twine — SK Farm Intelligence" />
@@ -109,7 +110,7 @@
 
       <section class="kpis" aria-label="Current Saskatchewan benchmark snapshot">
           <div class="kpi"><div class="kpi-l">Carryover Checks</div><div class="kpi-v">64 SK Product/Crop Rules</div></div>
-          <div class="kpi"><div class="kpi-l">Herbicide Groups</div><div class="kpi-v">Groups 2, 4, 14, 27 &amp;amp; more</div></div>
+          <div class="kpi"><div class="kpi-l">Herbicide Groups</div><div class="kpi-v">Groups 2, 4, 14, 27 &amp; more</div></div>
           <div class="kpi"><div class="kpi-l">Soil Zones</div><div class="kpi-v">Brown · Dark Brown · Black</div></div>
           <div class="kpi"><div class="kpi-l">Moisture Adjust</div><div class="kpi-v">Dry-year risk flags</div></div>
       </section>
@@ -128,7 +129,7 @@
             <tbody id="hc-tbody"></tbody>
           </table>
         </div>
-        <p class="disclaimer">Source: Saskatchewan Guide to Crop Protection recropping summary. Always verify final recropping intervals on the official Health Canada PMRA label.</p>
+        <p class="disclaimer">Source: Saskatchewan Guide to Crop Protection recropping summary. <strong>Footnote legend:</strong> <code>*</code> / <code>***</code> / <code>†</code> denote SK Guide table footnotes (rate, soil zone, pH, moisture, or bioassay conditions). Always verify final recropping intervals on the official Health Canada PMRA label.</p>
       </section>
       <script>
       (function(){
@@ -138,12 +139,30 @@
         const tb = document.getElementById("hc-tbody");
         const cnt = document.getElementById("hc-count");
         function esc(s){ return String(s||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]); }
+        function fmtInterval(v){ return String(v||"").replace(/\b1\s+mths\b/gi, "1 mth"); }
         function badge(v){
-          const s = String(v||"").toLowerCase();
+          const disp = fmtInterval(v);
+          const s = disp.trim().toLowerCase();
           if (!s) return '<span class="pill pill-muted">Not listed</span>';
-          if (s === "1" || s.includes("mth") || s.includes("0")) return '<span class="pill pill-ok">' + esc(v) + '</span>';
-          if (s.includes("2")) return '<span class="pill pill-warn">' + esc(v) + '</span>';
-          return '<span class="pill pill-bad">' + esc(v) + '</span>';
+          // Strip footnote markers (*, †) for numeric/unit classification
+          const clean = s.replace(/[*†]+/g, " ").replace(/\s+/g, " ").trim();
+          const mDays = clean.match(/^(\d+(?:\.\d+)?)\s*(?:d|day|days)\b/);
+          if (mDays) return '<span class="pill pill-ok">' + esc(disp) + '</span>';
+          const mMths = clean.match(/^(\d+(?:\.\d+)?)\s*mths?\b/);
+          if (mMths) {
+            const mo = parseFloat(mMths[1]);
+            if (mo <= 12) return '<span class="pill pill-ok">' + esc(disp) + '</span>';
+            if (mo <= 24) return '<span class="pill pill-warn">' + esc(disp) + '</span>';
+            return '<span class="pill pill-bad">' + esc(disp) + '</span>';
+          }
+          const mYr = clean.match(/^(\d+(?:\.\d+)?)\b/);
+          if (mYr) {
+            const yr = parseFloat(mYr[1]);
+            if (yr <= 1) return '<span class="pill pill-ok">' + esc(disp) + '</span>';
+            if (yr <= 2) return '<span class="pill pill-warn">' + esc(disp) + '</span>';
+            return '<span class="pill pill-bad">' + esc(disp) + '</span>';
+          }
+          return '<span class="pill pill-bad">' + esc(disp) + '</span>';
         }
         function render(){
           const q = (qEl.value || "").trim().toLowerCase();

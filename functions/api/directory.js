@@ -2,6 +2,8 @@
 // GET/POST/PATCH /api/directory — Equipment & Custom Agricultural Services Marketplace,
 // Business Profiles, Expiry Dates, Reporting & Moderation (NO live payments).
 
+import './_session.js';
+
 const VALID_CATEGORIES = new Set([
   'tractors', 'combines', 'seeders', 'sprayers', 'headers',
   'trailers', 'parts', 'rentals', 'custom_services',
@@ -56,6 +58,16 @@ function cleanStr(val, max = 240) {
   return String(val == null ? '' : val).trim().slice(0, max);
 }
 
+function safeParseArray(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -69,8 +81,8 @@ export async function onRequestGet(context) {
       env.SUBSCRIBERS_KV.get('directory:listings'),
       env.SUBSCRIBERS_KV.get('directory:businesses'),
     ]);
-    try { listings = lRaw ? JSON.parse(lRaw) : []; } catch { listings = []; }
-    try { businesses = bRaw ? JSON.parse(bRaw) : []; } catch { businesses = []; }
+    listings = safeParseArray(lRaw);
+    businesses = safeParseArray(bRaw);
   }
 
   const nowDate = new Date().toISOString().slice(0, 10);
@@ -82,11 +94,11 @@ export async function onRequestGet(context) {
     if (category && category !== 'all' && item.category !== category) return false;
     if (q && !`${item.title} ${item.description} ${item.location} ${item.businessName}`.toLowerCase().includes(q)) return false;
     return true;
-  });
+  }).map(({ ownerEmail, ...pub }) => pub);
 
   const publicBusinesses = businesses
     .filter((b) => b && b.approvalStatus === 'approved')
-    .map(({ contactEmail, phone, ...pub }) => pub);
+    .map(({ ownerEmail, contactEmail, phone, ...pub }) => pub);
 
   return jsonResponse({
     ok: true,
@@ -99,11 +111,44 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  const sess = globalThis.BalerSession;
+  if (sess && typeof sess.isAllowedOrigin === 'function' && !sess.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin submissions are not allowed.' }, 403);
+  }
+  const tok = sess && typeof sess.extractSessionToken === 'function' ? sess.extractSessionToken(request) : '';
+  const verified = tok && sess && typeof sess.verifySessionToken === 'function'
+    ? await sess.verifySessionToken(tok, env)
+    : null;
+  if (!verified || !verified.ok || !verified.email) {
+    return jsonResponse({ ok: false, error: 'Unauthorized: signed session required.' }, 401);
+  }
+  const sessionEmail = String(verified.email).trim().toLowerCase();
+
   let body;
   try {
     body = await request.json();
   } catch {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+
+  if (env.SUBSCRIBERS_KV) {
+    const clientIp = (sess && typeof sess.getClientIp === 'function')
+      ? sess.getClientIp(request)
+      : String(request.headers.get('CF-Connecting-IP') || 'local').trim().slice(0, 64);
+    if (clientIp !== 'local') {
+      const day = new Date().toISOString().slice(0, 10);
+      const rlKey = `ratelimit:directory_ip:${clientIp}:${day}`;
+      const rlCount = Number(await env.SUBSCRIBERS_KV.get(rlKey)) || 0;
+      if (rlCount >= 20) {
+        return jsonResponse({ ok: false, error: 'Daily directory submission limit reached. Please try again tomorrow.' }, 429);
+      }
+      try {
+        await env.SUBSCRIBERS_KV.put(rlKey, String(rlCount + 1), { expirationTtl: 172800 });
+      } catch { /* non-fatal */ }
+    }
   }
 
   const action = cleanStr(body.action || 'create_listing', 40);
@@ -111,7 +156,7 @@ export async function onRequestPost(context) {
   if (action === 'register_business') {
     const businessName = cleanStr(body.businessName || '', 120);
     const location = cleanStr(body.location || '', 120);
-    const contactEmail = cleanStr(body.contactEmail || request.headers.get('X-Baler-User') || '', 140).toLowerCase();
+    const contactEmail = cleanStr(body.contactEmail || sessionEmail, 140).toLowerCase();
     const phone = cleanStr(body.phone || '', 40);
     const services = cleanStr(body.services || '', 240);
     if (!businessName || !location || !contactEmail) {
@@ -122,6 +167,7 @@ export async function onRequestPost(context) {
       businessName,
       location,
       contactEmail,
+      ownerEmail: sessionEmail,
       phone,
       services,
       approvalStatus: 'pending_approval',
@@ -129,7 +175,7 @@ export async function onRequestPost(context) {
     };
     if (env.SUBSCRIBERS_KV) {
       const raw = await env.SUBSCRIBERS_KV.get('directory:businesses');
-      const list = raw ? JSON.parse(raw) : [];
+      const list = safeParseArray(raw);
       list.unshift(profile);
       await env.SUBSCRIBERS_KV.put('directory:businesses', JSON.stringify(list.slice(0, 200)));
     }
@@ -146,12 +192,13 @@ export async function onRequestPost(context) {
       id: `rep_${Date.now()}`,
       listingId,
       reason,
-      reportedBy: cleanStr(request.headers.get('X-Baler-User') || 'member', 120),
+      reportedBy: sessionEmail,
+      reporterEmail: sessionEmail,
       createdAt: new Date().toISOString(),
     };
     if (env.SUBSCRIBERS_KV) {
       const raw = await env.SUBSCRIBERS_KV.get('directory:reports');
-      const list = raw ? JSON.parse(raw) : [];
+      const list = safeParseArray(raw);
       list.unshift(report);
       await env.SUBSCRIBERS_KV.put('directory:reports', JSON.stringify(list.slice(0, 200)));
     }
@@ -186,6 +233,7 @@ export async function onRequestPost(context) {
     photoUrl: cleanStr(body.photoUrl || '', 260),
     contactInfo,
     businessName,
+    ownerEmail: sessionEmail,
     expiresAt,
     moderationStatus: 'pending_review',
     isDemo: false,
@@ -195,7 +243,7 @@ export async function onRequestPost(context) {
 
   if (env.SUBSCRIBERS_KV) {
     const raw = await env.SUBSCRIBERS_KV.get('directory:listings');
-    const list = raw ? JSON.parse(raw) : [];
+    const list = safeParseArray(raw);
     list.unshift(listing);
     await env.SUBSCRIBERS_KV.put('directory:listings', JSON.stringify(list.slice(0, 300)));
   }

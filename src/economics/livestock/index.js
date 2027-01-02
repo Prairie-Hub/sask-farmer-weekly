@@ -69,7 +69,7 @@
       const m = String(fedRailBm.value || '').match(/\$([0-9]{3}(?:\.[0-9]+)?)\s*\/cwt/i);
       if (m) fedRailCwt = round2(Number(m[1]));
     }
-    const fedLiveBm = findBm(/Official Canfax Avg/i);
+    const fedLiveBm = findBm(/Canfax Avg/i);
     if (fedLiveBm) {
       const m = String(fedLiveBm.value || '').match(/\$([0-9]{3}(?:\.[0-9]+)?)\s*\/cwt/i);
       if (m) fedLiveCwt = round2(Number(m[1]) + (String(fedLiveBm.value).includes('upper') ? 5 : 0));

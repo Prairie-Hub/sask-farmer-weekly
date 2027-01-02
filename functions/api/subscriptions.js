@@ -113,6 +113,31 @@ async function loadPlans(env) {
   return plans;
 }
 
+function resolveStoredPlan(raw) {
+  if (!raw) return { planId: 'free', status: 'active', kvRec: null };
+  const str = String(raw).trim();
+  if (!str) return { planId: 'free', status: 'active', kvRec: null };
+  try {
+    const parsed = JSON.parse(str);
+    if (parsed && typeof parsed === 'object') {
+      const rawPlan = String(parsed.planId || parsed.plan || 'free').trim().toLowerCase();
+      const status = String(parsed.status || 'active').trim().toLowerCase();
+      const isPaidStatus = status === 'active' || status === 'trialing';
+      return {
+        planId: isPaidStatus ? rawPlan : 'free',
+        status,
+        kvRec: parsed,
+      };
+    }
+  } catch {
+    const bare = str.toLowerCase();
+    if (['free', 'pro', 'business'].includes(bare)) {
+      return { planId: bare, status: 'active', kvRec: null };
+    }
+  }
+  return { planId: 'free', status: 'active', kvRec: null };
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -143,15 +168,10 @@ export async function onRequestGet(context) {
 
   if (env.SUBSCRIBERS_KV && authedEmail) {
     const subRaw = await env.SUBSCRIBERS_KV.get(`plan:${authedEmail}`);
-    if (subRaw) {
-      try {
-        kvRec = JSON.parse(subRaw);
-        userTier = kvRec.planId || 'free';
-        status = kvRec.status || 'active';
-      } catch {
-        kvRec = null;
-      }
-    }
+    const resolved = resolveStoredPlan(subRaw);
+    userTier = resolved.planId;
+    status = resolved.status;
+    kvRec = resolved.kvRec;
     const day = new Date().toISOString().slice(0, 10);
     aiUsedToday = Number(await env.SUBSCRIBERS_KV.get(`ratelimit:ai:${authedEmail}:${day}`)) || 0;
   }
@@ -202,6 +222,9 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin request not allowed.' }, 403);
+  }
   const livePaymentsEnabled = String(env.LIVE_PAYMENTS_ENABLED || 'false').toLowerCase() === 'true';
   let body;
   try {
@@ -209,9 +232,11 @@ export async function onRequestPost(context) {
   } catch {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
 
   const action = String(body.action || 'check_access').trim();
-  const email = String(body.email || request.headers.get('X-Baler-User') || '').trim().toLowerCase();
   const targetPlan = String(body.planId || 'free').trim().toLowerCase();
 
   if (action === 'request_upgrade') {
@@ -230,18 +255,25 @@ export async function onRequestPost(context) {
   }
 
   if (action === 'check_access') {
+    const sess = globalThis.BalerSession;
+    const tok = sess && typeof sess.extractSessionToken === 'function' ? sess.extractSessionToken(request) : '';
+    const check = tok && sess && typeof sess.verifySessionToken === 'function'
+      ? await sess.verifySessionToken(tok, env)
+      : null;
+    if (!check || !check.ok || !check.email) {
+      return jsonResponse({ ok: false, error: 'Unauthorized: signed session required.' }, 401);
+    }
+    const authedEmail = String(check.email).trim().toLowerCase();
     const feature = String(body.feature || '').trim();
     const plans = await loadPlans(env);
     let planId = 'free';
-    if (env.SUBSCRIBERS_KV && email) {
-      const subRaw = await env.SUBSCRIBERS_KV.get(`plan:${email}`);
-      if (subRaw) {
-        try { planId = JSON.parse(subRaw).planId || 'free'; } catch { planId = 'free'; }
-      }
+    if (env.SUBSCRIBERS_KV && authedEmail) {
+      const subRaw = await env.SUBSCRIBERS_KV.get(`plan:${authedEmail}`);
+      planId = resolveStoredPlan(subRaw).planId;
     }
     const plan = plans.find((p) => p.id === planId) || plans[0];
     const allowed = Boolean(plan.entitlements && plan.entitlements[feature]);
-    return jsonResponse({ ok: true, planId, feature, allowed });
+    return jsonResponse({ ok: true, planId: plan.id, feature, allowed });
   }
 
   return jsonResponse({ ok: false, error: 'Unsupported subscription action.' }, 400);

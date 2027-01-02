@@ -89,14 +89,39 @@
     },
   };
 
+  const MONTH_NAME_MAP = {
+    jan: 1, january: 1,
+    feb: 2, february: 2,
+    mar: 3, march: 3,
+    apr: 4, april: 4,
+    may: 5,
+    jun: 6, june: 6,
+    jul: 7, july: 7,
+    aug: 8, august: 8,
+    sep: 9, sept: 9, september: 9,
+    oct: 10, october: 10,
+    nov: 11, november: 11,
+    dec: 12, december: 12,
+  };
+
+  function normalizeMonthNum(val, fallback) {
+    if (typeof val === 'string') {
+      const k = val.trim().toLowerCase();
+      if (MONTH_NAME_MAP[k] != null) return MONTH_NAME_MAP[k];
+      if (k === '') return fallback;
+    }
+    return Math.max(1, Math.min(12, Math.round(num(val, fallback))));
+  }
+
   function createOffFarmIncome(category = 'employment', overrides = {}) {
-    const validCat = OFF_FARM_TEMPLATES[category] ? category : 'other_off_farm';
+    const rawCat = category === 'investments_other' ? 'other_off_farm' : category;
+    const validCat = OFF_FARM_TEMPLATES[rawCat] ? rawCat : 'other_off_farm';
     const tpl = { ...OFF_FARM_TEMPLATES[validCat] };
     tpl.id = overrides.id || `off_${validCat}_${Date.now().toString(36)}_${Math.floor(Math.random() * 1000)}`;
     const merged = { ...tpl, ...overrides, category: validCat };
     merged.annualAmount = nonNeg(merged.annualAmount, tpl.annualAmount);
-    merged.primaryMonth = Math.max(1, Math.min(12, Math.round(num(merged.primaryMonth, tpl.primaryMonth))));
-    merged.secondaryMonth = Math.max(1, Math.min(12, Math.round(num(merged.secondaryMonth, tpl.secondaryMonth))));
+    merged.primaryMonth = normalizeMonthNum(merged.primaryMonth, tpl.primaryMonth);
+    merged.secondaryMonth = normalizeMonthNum(merged.secondaryMonth, tpl.secondaryMonth);
     const validFreq = new Set(['monthly', 'quarterly', 'semi_annual', 'annual', 'seasonal_custom']);
     if (!validFreq.has(merged.frequency)) merged.frequency = tpl.frequency;
     merged.taxable = merged.taxable !== false;
@@ -115,8 +140,8 @@
       const qVal = round2(amt / 4);
       [2, 5, 8, 11].forEach((mIdx, k) => { arr[mIdx] = k === 3 ? round2(amt - qVal * 3) : qVal; });
     } else if (freq === 'semi_annual') {
-      const pIdx = Math.max(0, Math.min(11, Math.round(num(stream.primaryMonth, 4)) - 1));
-      const sIdx = Math.max(0, Math.min(11, Math.round(num(stream.secondaryMonth, 11)) - 1));
+      const pIdx = normalizeMonthNum(stream.primaryMonth, 4) - 1;
+      const sIdx = normalizeMonthNum(stream.secondaryMonth, 11) - 1;
       const half = round2(amt / 2);
       arr[pIdx] = round2(arr[pIdx] + half);
       arr[sIdx] = round2(arr[sIdx] + (amt - half));
@@ -128,7 +153,7 @@
       arr[9] = round2(amt - may - sep);
     } else {
       // annual
-      const pIdx = Math.max(0, Math.min(11, Math.round(num(stream.primaryMonth, 3)) - 1));
+      const pIdx = normalizeMonthNum(stream.primaryMonth, 3) - 1;
       arr[pIdx] = round2(amt);
     }
     return arr;

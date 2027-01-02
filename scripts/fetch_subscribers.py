@@ -45,7 +45,7 @@ def _cf_request(path: str, token: str) -> bytes:
 
 def fetch_prefix_kv_map(prefix: str = "") -> dict[str, dict]:
     """Fetch all KV keys matching prefix as {key_name: parsed_json} using Cloudflare REST API (or wrangler fallback)."""
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    token = (os.environ.get("BALERTWINE_CF_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     out: dict[str, dict] = {}
     if token:
         cursor = ""

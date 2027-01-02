@@ -419,13 +419,26 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+  const sess = globalThis.BalerSession;
+  if (sess && typeof sess.isAllowedOrigin === 'function' && !sess.isAllowedOrigin(request)) {
     return jsonResponse({ ok: false, error: 'Forbidden: cross-origin submissions are not allowed.' }, 403);
   }
+  const tok = sess && typeof sess.extractSessionToken === 'function' ? sess.extractSessionToken(request) : '';
+  const verified = tok && sess && typeof sess.verifySessionToken === 'function'
+    ? await sess.verifySessionToken(tok, env)
+    : null;
+  if (!verified || !verified.ok || !verified.email) {
+    return jsonResponse({ ok: false, error: 'Unauthorized: signed session required.' }, 401);
+  }
+  const sessionEmail = String(verified.email).trim().toLowerCase();
+
   let body;
   try {
     body = await request.json();
   } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
@@ -435,8 +448,8 @@ export async function onRequestPost(context) {
   }
 
   if (env.SUBSCRIBERS_KV) {
-    const clientIp = (globalThis.BalerSession && typeof globalThis.BalerSession.getClientIp === 'function')
-      ? globalThis.BalerSession.getClientIp(request)
+    const clientIp = (sess && typeof sess.getClientIp === 'function')
+      ? sess.getClientIp(request)
       : String(request.headers.get('CF-Connecting-IP') || 'local').trim().slice(0, 64);
     if (clientIp !== 'local') {
       const day = new Date().toISOString().slice(0, 10);
@@ -485,9 +498,7 @@ export async function onRequestPost(context) {
     verificationLabel: 'User-Submitted Quotation (Unverified)',
     sourceName: `User Quote · ${supplierName}`,
     sourceUrl: '',
-    submittedBy: body.anonymous === false
-      ? cleanStr(request.headers.get('X-Baler-User') || body.submittedBy || 'anonymous', 120)
-      : 'anonymous',
+    submittedBy: body.anonymous === false ? sessionEmail : 'anonymous',
     submittedAt: new Date().toISOString(),
     moderationStatus: 'pending_review',
   };

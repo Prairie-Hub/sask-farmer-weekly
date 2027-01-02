@@ -57,6 +57,9 @@ export async function onRequestPost(context) {
   } catch {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
 
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
@@ -84,9 +87,8 @@ export async function onRequestPost(context) {
   if (!raw) {
     return jsonResponse({
       ok: false,
-      notFound: true,
-      error: 'No account found for that email yet. Switch to Sign Up to create your free Baler Twine account.',
-    }, 404);
+      error: 'Invalid email or password. If you signed up with Google, click "Continue with Google".',
+    }, 401);
   }
 
   let record;
@@ -128,7 +130,7 @@ export async function onRequestPost(context) {
     } catch { /* non-fatal */ }
     return jsonResponse({
       ok: false,
-      error: 'Incorrect password. Please try again.',
+      error: 'Invalid email or password. If you signed up with Google, click "Continue with Google".',
     }, 401);
   }
 

@@ -393,11 +393,11 @@
 
     const endingUcc = ucc;
     // Standalone: recapture (taxable income if salvage > UCC) or terminal loss (tax deduction if salvage < UCC)
-    // Continuing pool: PV of lost future CCA tax shields on proceeds removed from open pool
+    // Continuing pool: PV at year n of future CCA tax shields on endingUcc minus lost shields on salvage proceeds
     const terminalRecaptureOrLoss = terminalTreatment === 'standalone' ? r2(salvage - endingUcc) : 0;
     const terminalTaxAdjustment = terminalTreatment === 'standalone'
       ? r2(-(salvage - endingUcc) * taxRate)
-      : r2(-(salvage * rate * taxRate) / (wacc + rate));
+      : r2(((endingUcc - salvage) * rate * taxRate) / (wacc + rate));
 
     const pvTerminalAdj = terminalTaxAdjustment / Math.pow(1 + wacc, n);
 
@@ -735,8 +735,8 @@
     const pvInflows = unleveredCFs.slice(1).reduce((s, cf, i) => s + cf / Math.pow(1 + wacc, i + 1), 0);
     const profitabilityIndex = p.purchaseCost > 0 ? safeRound(pvInflows / p.purchaseCost, 3) : 0;
 
-    // Handle 100% debt edge case cleanly for equity metrics
-    const equityNpv = downPayment > 0 ? r2(npv(leveredCFs, costOfEquity)) : r2(projectNpv);
+    // Compute equity NPV unconditionally from levered cash flows so KPI matches schedule[n].cumDiscEcf even at 0% down
+    const equityNpv = r2(npv(leveredCFs, costOfEquity));
     const equityIrr = downPayment > 0 ? solveIrr(leveredCFs) : projectIrr;
 
     // Build Year-1 Annual Cost Comparison across ALL methods (IFRS SL, DB, UoP, CRA CCA, SK Economic, Custom)
@@ -745,6 +745,10 @@
     const yr1VarOpex = p.annualUnits * p.operatingCostPerUnit;
     const yr1CustomTotal = p.annualUnits * p.customRatePerUnit * p.customRateOverrideMult;
     const avgAnnualLoanInterest = schedule.slice(1).reduce((s, row) => s + row.loanInterest, 0) / p.horizonYears;
+    const craCrf = calcCrf(wacc, p.horizonYears);
+    const pvSalvage = p.salvageValue / Math.pow(1 + wacc, p.horizonYears);
+    const craAfterTaxCapRecovery = r2((p.purchaseCost - pvSalvage - cca.pvCcaTaxShieldNet) * craCrf);
+    const craAfterTaxAnnualTotal = r2(Math.max(0, craAfterTaxCapRecovery + yr1OpexTotal * (1 - taxRate)));
 
     const methodRows = [
       {
@@ -785,12 +789,12 @@
       },
       {
         id: 'cra_tax',
-        label: `CRA Tax CCA Class ${cca.ccaClass} (Yr 1 Shield)`,
+        label: `CRA Tax CCA Class ${cca.ccaClass} (After-Tax EAC)`,
         category: 'Canadian Tax Filing',
-        annualDepOrRecovery: cca.rows[0].ccaDeduction,
+        annualDepOrRecovery: craAfterTaxCapRecovery,
         annualInterest: 0,
-        annualTotalCost: r2(Math.max(0, yr1OpexTotal - cca.rows[0].taxShield)),
-        note: `Deductible CCA ${cca.firstYearRule === 'aiip_rii' ? '(Bill C-15 RII 1.5x Yr 1)' : '(Half-Year 50% Yr 1)'} cuts tax by $${cca.rows[0].taxShield.toLocaleString('en-CA', { maximumFractionDigits: 0 })} in Yr 1.`,
+        annualTotalCost: craAfterTaxAnnualTotal,
+        note: `After-tax equiv. annual cost: capital recovery less net PV CCA shield ($${cca.pvCcaTaxShieldNet.toLocaleString('en-CA', { maximumFractionDigits: 0 })}) + after-tax opex. Yr 1 CCA ${cca.firstYearRule === 'aiip_rii' ? '(Bill C-15 RII 1.5x)' : '(Half-Year 50%)'}: $${cca.rows[0].ccaDeduction.toLocaleString('en-CA', { maximumFractionDigits: 0 })} (shield $${cca.rows[0].taxShield.toLocaleString('en-CA', { maximumFractionDigits: 0 })}).`,
       },
       {
         id: 'custom_hire',

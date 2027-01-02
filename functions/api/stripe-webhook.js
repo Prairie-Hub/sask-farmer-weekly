@@ -89,8 +89,7 @@ export async function onRequestPost(context) {
       const interval = String((obj.metadata && obj.metadata.interval) || 'month').toLowerCase();
       const paidOrComplete =
         obj.payment_status === 'paid' ||
-        obj.payment_status === 'no_payment_required' ||
-        obj.status === 'complete';
+        obj.payment_status === 'no_payment_required';
       const patch = {
         stripeCustomerId: customerId || undefined,
         stripeSubscriptionId: subscriptionId || undefined,
@@ -101,6 +100,9 @@ export async function onRequestPost(context) {
       if (paidOrComplete) {
         patch.planId = planId;
         patch.status = 'active';
+      } else {
+        patch.planId = 'free';
+        patch.status = 'incomplete';
       }
       await stripe.syncSubscriptionRecordToKv(env, email, patch);
       handled = true;
@@ -118,8 +120,9 @@ export async function onRequestPost(context) {
         (priceObj && priceObj.recurring && priceObj.recurring.interval) ||
         (obj.metadata && obj.metadata.interval) ||
         'month';
-      const subStatus = String(obj.status || 'active').toLowerCase();
-      const downgradeStatuses = new Set(['canceled', 'unpaid', 'incomplete_expired']);
+      const subStatus = String(obj.status || 'incomplete').toLowerCase();
+      const paidStatuses = new Set(['active', 'trialing']);
+      const downgradeStatuses = new Set(['incomplete', 'incomplete_expired', 'past_due', 'unpaid', 'paused', 'canceled']);
       const resolvedPlan = stripe.resolvePlanIdFromPrice(env, priceId, obj.metadata);
 
       const patch = {
@@ -133,10 +136,10 @@ export async function onRequestPost(context) {
         lastEventId: eventId,
         lastEventType: eventType,
       };
-      if (downgradeStatuses.has(subStatus)) {
+      if (paidStatuses.has(subStatus)) {
+        if (resolvedPlan) patch.planId = resolvedPlan;
+      } else if (downgradeStatuses.has(subStatus) || subStatus) {
         patch.planId = 'free';
-      } else if (resolvedPlan) {
-        patch.planId = resolvedPlan;
       }
       await stripe.syncSubscriptionRecordToKv(env, email, patch);
       handled = true;
@@ -208,6 +211,7 @@ export async function onRequestPost(context) {
         'Payment failed — please update your payment method in Billing Portal.';
       await stripe.syncSubscriptionRecordToKv(env, email, {
         status: 'past_due',
+        planId: 'free',
         stripeCustomerId: customerId || undefined,
         stripeSubscriptionId: extractId(obj.subscription) || undefined,
         latestInvoiceId: extractId(obj.id),

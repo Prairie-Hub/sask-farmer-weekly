@@ -3,6 +3,7 @@
 // for self-serve invoice PDF downloads, payment method updates, tax ID edits & cancellation.
 // Strictly gated behind LIVE_PAYMENTS_ENABLED=true and verified HMAC BalerSession auth.
 
+import './_session.js';
 import './_stripe.js';
 
 function jsonResponse(data, status = 200) {
@@ -17,6 +18,9 @@ function jsonResponse(data, status = 200) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin request not allowed.' }, 403);
+  }
   const stripe = globalThis.BalerStripe;
   if (!stripe) {
     return jsonResponse({ ok: false, error: 'Stripe module unavailable.' }, 500);

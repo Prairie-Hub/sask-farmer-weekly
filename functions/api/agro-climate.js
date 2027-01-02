@@ -456,9 +456,20 @@ function classifyVs10YrNormal(actual, normal) {
   return { status, pctOfNormal: pct, normal10Yr: Number(normal.toFixed(1)) };
 }
 
-async function compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndMmDd, env) {
+const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidYmd(str) {
+  if (!str || !YMD_RE.test(str)) return false;
+  const [y, m, d] = str.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+async function compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndMmDd, growEndMmDd, env) {
   const kv = env && env.SUBSCRIBERS_KV;
-  const normKey = `agro_10yr_norm_v1:${loc.lat}:${loc.lon}:${growYear}:${winterEndMmDd}`;
+  const safeGrowEndMmDd = /^\d{2}-\d{2}$/.test(String(growEndMmDd || '')) ? String(growEndMmDd) : '10-31';
+  const normKey = `agro_10yr_norm_v2:${loc.lat}:${loc.lon}:${growYear}:${safeGrowEndMmDd}:${winterEndMmDd}`;
   if (kv) {
     try {
       const cached = await kv.get(normKey, 'json');
@@ -480,6 +491,8 @@ async function compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndM
   const growGdd5ByYr = {};
   const winterSnowByYr = {};
 
+  const gEndMonth = Number(safeGrowEndMmDd.slice(0, 2));
+  const gEndDay = Number(safeGrowEndMmDd.slice(3, 5));
   const wEndMonth = Number(winterEndMmDd.slice(0, 2));
   const wEndDay = Number(winterEndMmDd.slice(3, 5));
 
@@ -490,8 +503,9 @@ async function compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndM
     const rain = Number(r.rain || 0);
     const snow = Number(r.snow || 0);
 
-    // Growing season Apr 1 – Oct 31
-    if (mo >= 4 && mo <= 10 && yr >= startYr && yr <= endYr) {
+    // Growing season matching Apr 1 .. growEndMmDd (exact same month/day cutoff for partial seasons!)
+    const withinGrowCutoff = mo >= 4 && (mo < gEndMonth || (mo === gEndMonth && dy <= gEndDay)) && mo <= 10;
+    if (withinGrowCutoff && yr >= startYr && yr <= endYr) {
       growRainByYr[yr] = (growRainByYr[yr] || 0) + rain;
       if (r.tmax != null && r.tmin != null) {
         const g5 = Math.max(0, (r.tmax + r.tmin) / 2 - 5);
@@ -522,7 +536,7 @@ async function compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndM
   };
 
   const normals = {
-    window: `${startYr}–${endYr} (10-Yr ERA5-Land Avg)`,
+    window: `${startYr}–${endYr} (10-Yr ERA5-Land Avg, Apr 1–${safeGrowEndMmDd})`,
     growRain10YrMm: avgOf(growRainByYr),
     growGdd5_10Yr: avgOf(growGdd5ByYr),
     winterSnow10YrCm: avgOf(winterSnowByYr),
@@ -593,11 +607,14 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
   const todayYmd = toYmd(now);
   const curYear = now.getUTCFullYear();
   const curMonth = now.getUTCMonth() + 1;
+  const safeStart = start && isValidYmd(String(start)) ? String(start) : null;
+  const safeEnd = end && isValidYmd(String(end)) ? String(end) : null;
 
   // Growing season = Apr 1..Oct 31 of most recent completed or active season
   const growYear = curMonth >= 4 ? curYear : curYear - 1;
   const growStart = `${growYear}-04-01`;
   const growEnd = curMonth >= 4 && curMonth <= 10 ? todayYmd : `${growYear}-10-31`;
+  const growEndMmDd = growEnd.slice(5, 10);
 
   // Winter season = Nov 1..Present (or Mar 31)
   const winterStartYear = curMonth >= 11 ? curYear : curYear - 1;
@@ -605,7 +622,7 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
   const winterEnd = (curMonth >= 11 || curMonth <= 3) ? todayYmd : `${winterStartYear + 1}-03-31`;
   const winterEndMmDd = winterEnd.slice(5, 10);
 
-  const cacheKey = `agro_climate_v4:${loc.lat}:${loc.lon}:${todayYmd}:${start || ''}:${end || ''}`;
+  const cacheKey = `agro_climate_v5:${loc.lat}:${loc.lon}:${todayYmd}:${safeStart || ''}:${safeEnd || ''}`;
   const kv = env && env.SUBSCRIBERS_KV;
   let payload = null;
   if (kv) {
@@ -617,7 +634,7 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
   if (!payload) {
     const archiveMaxDate = new Date(now.getTime() - 5 * 86400000);
     const archiveMaxYmd = toYmd(archiveMaxDate);
-    const reqStart = [growStart, winterStart, start || growStart].sort()[0];
+    const reqStart = [growStart, winterStart, safeStart || growStart].sort()[0];
     const reqEndArchive = archiveMaxYmd;
 
     const tz = loc.province === 'AB' ? 'America/Edmonton' : 'America/Regina';
@@ -625,13 +642,13 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
     const forecastDailyFields = 'temperature_2m_max,temperature_2m_min,rain_sum,snowfall_sum,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,relative_humidity_2m_mean';
 
     const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=${forecastDailyFields}&past_days=30&forecast_days=14&timezone=${encodeURIComponent(tz)}`;
-    const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${reqStart}&end_date=${reqEndArchive}&daily=${archiveDailyFields}&timezone=${encodeURIComponent(tz)}`;
+    const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&start_date=${encodeURIComponent(reqStart)}&end_date=${encodeURIComponent(reqEndArchive)}&daily=${archiveDailyFields}&timezone=${encodeURIComponent(tz)}`;
 
     // Fetch current/seasonal archive + seamless past-30d/future-14d forecast + 10-yr historical normal in parallel
     const [fcRes, arRes, normals10Yr] = await Promise.all([
       fetch(forecastUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(archiveUrl, { headers: { 'user-agent': 'BalerTwine-AgroClimate/1.0' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndMmDd, env).catch(() => null),
+      compute10YrNormals(loc, tz, growYear, winterStartYear, winterEndMmDd, growEndMmDd, env).catch(() => null),
     ]);
 
     const byDate = new Map();
@@ -661,11 +678,11 @@ async function queryAgroClimate({ location, start, end, env, customerEmail, farm
     const snowVs10Yr = classifyVs10YrNormal(winterSummary.snowCm, normals10Yr ? normals10Yr.winterSnow10YrCm : null);
 
     let customWindow = null;
-    if (start && end) {
-      const cRows = allRows.filter((r) => r.date >= start && r.date <= end);
+    if (safeStart && safeEnd) {
+      const cRows = allRows.filter((r) => r.date >= safeStart && r.date <= safeEnd);
       customWindow = {
-        start,
-        end,
+        start: safeStart,
+        end: safeEnd,
         summary: summarizeDaily(cRows),
         wetOrSnowEvents: cRows.filter((r) => (r.snow || 0) >= 0.2 || (r.rain || 0) >= 0.5).slice(0, 20),
       };
@@ -868,8 +885,16 @@ export async function onRequest(context) {
   }
   const url = new URL(request.url);
   const location = url.searchParams.get('location') || 'Saskatoon, SK';
-  const start = url.searchParams.get('start') || null;
-  const end = url.searchParams.get('end') || null;
+  const rawStart = url.searchParams.get('start');
+  const rawEnd = url.searchParams.get('end');
+  if (rawStart && !isValidYmd(rawStart)) {
+    return jsonRes({ ok: false, error: 'Invalid start date. Expected YYYY-MM-DD.' }, 400);
+  }
+  if (rawEnd && !isValidYmd(rawEnd)) {
+    return jsonRes({ ok: false, error: 'Invalid end date. Expected YYYY-MM-DD.' }, 400);
+  }
+  const start = rawStart || null;
+  const end = rawEnd || null;
   const farmId = (url.searchParams.get('farmId') || 'default').trim().slice(0, 80);
 
   let customerEmail = null;
@@ -894,7 +919,15 @@ export async function onRequest(context) {
     try {
       const kv = env && env.SUBSCRIBERS_KV;
       const raw = kv ? await kv.get(`customer_agro_climate:${customerEmail}`) : null;
-      const parsed = raw ? JSON.parse(raw) : { email: customerEmail, updatedAt: null, farms: {}, history: [] };
+      let parsed = { email: customerEmail, updatedAt: null, farms: {}, history: [] };
+      if (raw) {
+        try {
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === 'object' && !Array.isArray(obj)) parsed = obj;
+        } catch {
+          parsed = { email: customerEmail, updatedAt: null, farms: {}, history: [] };
+        }
+      }
       return jsonRes({ ok: true, ...parsed }, 200);
     } catch (err) {
       return jsonRes({ ok: false, error: String(err && err.message ? err.message : err) }, 500);

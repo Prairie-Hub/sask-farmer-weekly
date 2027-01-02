@@ -100,11 +100,12 @@
     const rrspContribution = nonNeg(raw.rrspContribution, 0);
     const corpSmallBusinessLimit = nonNeg(raw.corpSmallBusinessLimit, 500000);
 
-    // Optional Inventory Adjustment (ITA s. 28(1)(b)) is a prior/current inclusion timing election;
+    // Optional Inventory Adjustment (ITA s. 28(1)(b)) is a current-year income inclusion that reverses as a deduction next year;
     // Mandatory Inventory Adjustment (ITA s. 28(1)(c)) restricts farm losses while holding purchased inventory.
     const baselineTaxableIncome = round2(Math.max(0, projectedNetFarmIncome + priorYearDeferredTickets + mandatoryInventoryAdjustment));
-    const totalDeductions = deferredGrainTickets + inputPrepayAmount + optionalInventoryAdjustment + rrspContribution;
-    const adjustedTaxableIncome = round2(Math.max(0, baselineTaxableIncome - totalDeductions));
+    const effectiveRrsp = entityType === 'corp' ? 0 : rrspContribution;
+    const totalDeductions = deferredGrainTickets + inputPrepayAmount + effectiveRrsp;
+    const adjustedTaxableIncome = round2(Math.max(0, baselineTaxableIncome - totalDeductions + optionalInventoryAdjustment));
 
     const baseRes = entityType === 'corp'
       ? calcCorpTax(baselineTaxableIncome, corpSmallBusinessLimit)
@@ -124,10 +125,18 @@
       ? round2(Math.max(0, corpSmallBusinessLimit - adjustedTaxableIncome))
       : null;
 
-    const reversalAmount = round2(deferredGrainTickets + inputPrepayAmount + optionalInventoryAdjustment);
-    const nextYearTaxReversalNote = reversalAmount > 0
-      ? `Note: $${reversalAmount.toLocaleString('en-CA', { minimumFractionDigits: 2 })} in cash-basis timing deferrals (grain tickets, input prepays, and/or optional inventory adjustment) will reverse into next year's taxable farm income.`
-      : 'No timing deferrals scheduled to reverse into next year.';
+    const reversalAmount = round2(deferredGrainTickets + inputPrepayAmount);
+    const oiaReversalDeduction = round2(optionalInventoryAdjustment);
+    let nextYearTaxReversalNote;
+    if (reversalAmount > 0 && oiaReversalDeduction > 0) {
+      nextYearTaxReversalNote = `Note: $${reversalAmount.toLocaleString('en-CA', { minimumFractionDigits: 2 })} in cash-basis timing deferrals (grain tickets and/or input prepays) will reverse into next year's taxable farm income; $${oiaReversalDeduction.toLocaleString('en-CA', { minimumFractionDigits: 2 })} optional inventory adjustment (ITA s. 28(1)(b)) will reverse as a deduction next year.`;
+    } else if (reversalAmount > 0) {
+      nextYearTaxReversalNote = `Note: $${reversalAmount.toLocaleString('en-CA', { minimumFractionDigits: 2 })} in cash-basis timing deferrals (grain tickets and/or input prepays) will reverse into next year's taxable farm income.`;
+    } else if (oiaReversalDeduction > 0) {
+      nextYearTaxReversalNote = `Note: $${oiaReversalDeduction.toLocaleString('en-CA', { minimumFractionDigits: 2 })} optional inventory adjustment (ITA s. 28(1)(b)) added to current-year income will reverse as a deduction next year.`;
+    } else {
+      nextYearTaxReversalNote = 'No timing deferrals scheduled to reverse into next year.';
+    }
 
     const strategiesSummary = [];
     if (deferredGrainTickets > 0) {
@@ -137,10 +146,14 @@
       strategiesSummary.push(`Input prepayment: $${round2(inputPrepayAmount).toLocaleString('en-CA')} deducted in current year (ensure CRA qualifying supply agreement under ITA s. 18(9) — general-stock deposits may be disallowed).`);
     }
     if (optionalInventoryAdjustment > 0) {
-      strategiesSummary.push(`Optional inventory adjustment (ITA s. 28(1)(b) inclusion timing election): $${round2(optionalInventoryAdjustment).toLocaleString('en-CA')} modeled under cash-basis farm rules (note: ITA s. 28(1)(c) mandatory inventory adjustment farm loss restriction cap applies if farm shows a cash loss while holding inventory).`);
+      strategiesSummary.push(`Optional inventory adjustment (ITA s. 28(1)(b) income inclusion): +$${round2(optionalInventoryAdjustment).toLocaleString('en-CA')} added to current-year taxable income and reverses as a deduction next year (note: ITA s. 28(1)(c) mandatory inventory adjustment farm loss restriction cap applies if farm shows a cash loss while holding inventory).`);
     }
     if (rrspContribution > 0) {
-      strategiesSummary.push(`RRSP contribution: $${round2(rrspContribution).toLocaleString('en-CA')} permanent tax-bracket reduction (sole prop / personal).`);
+      if (entityType === 'corp') {
+        strategiesSummary.push(`RRSP contribution ($${round2(rrspContribution).toLocaleString('en-CA')}) not applied: personal RRSP contributions are not deductible by a corporation.`);
+      } else {
+        strategiesSummary.push(`RRSP contribution: $${round2(rrspContribution).toLocaleString('en-CA')} permanent tax-bracket reduction (sole prop / personal).`);
+      }
     }
     if (entityType === 'corp') {
       strategiesSummary.push(`Corporate SBD headroom remaining: $${sbdHeadroomRemaining.toLocaleString('en-CA')} before crossing the $${round2(corpSmallBusinessLimit).toLocaleString('en-CA')} threshold.`);

@@ -25,14 +25,21 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function bump(obj, key, delta = 1) {
-  if (!key) return;
+  if (!key || !obj || typeof obj !== 'object') return;
   const clean = String(key).slice(0, 64);
-  obj[clean] = (obj[clean] || 0) + delta;
+  if (!clean || FORBIDDEN_KEYS.has(clean)) return;
+  const prev = Object.prototype.hasOwnProperty.call(obj, clean) ? Number(obj[clean]) || 0 : 0;
+  obj[clean] = prev + delta;
 }
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin request not allowed.' }, 403);
+  }
   if (!env.SUBSCRIBERS_KV) {
     return jsonResponse({ ok: false }, 503);
   }
@@ -41,6 +48,9 @@ export async function onRequestPost(context) {
   try {
     body = await request.json();
   } catch {
+    return jsonResponse({ ok: false }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return jsonResponse({ ok: false }, 400);
   }
 
@@ -79,8 +89,12 @@ export async function onRequestPost(context) {
 
   // 1. Update daily aggregated behavior summary
   const existingDayRaw = await env.SUBSCRIBERS_KV.get(dayKey);
-  const dayStats = existingDayRaw
-    ? JSON.parse(existingDayRaw)
+  let parsedDay = null;
+  if (existingDayRaw) {
+    try { parsedDay = JSON.parse(existingDayRaw); } catch { parsedDay = null; }
+  }
+  const dayStats = parsedDay && typeof parsedDay === 'object'
+    ? parsedDay
     : {
         date: now.toISOString().slice(0, 10),
         totalEvents: 0,
@@ -94,6 +108,13 @@ export async function onRequestPost(context) {
         issueSwitches: {},
         referrals: {},
       };
+  if (!Array.isArray(dayStats.uniqueVisitors)) dayStats.uniqueVisitors = [];
+  if (!dayStats.tabs || typeof dayStats.tabs !== 'object') dayStats.tabs = {};
+  if (!dayStats.zones || typeof dayStats.zones !== 'object') dayStats.zones = {};
+  if (!dayStats.operations || typeof dayStats.operations !== 'object') dayStats.operations = {};
+  if (!dayStats.calcs || typeof dayStats.calcs !== 'object') dayStats.calcs = {};
+  if (!dayStats.outboundHosts || typeof dayStats.outboundHosts !== 'object') dayStats.outboundHosts = {};
+  if (!dayStats.issueSwitches || typeof dayStats.issueSwitches !== 'object') dayStats.issueSwitches = {};
 
   if (visitorId && !dayStats.uniqueVisitors.includes(visitorId) && dayStats.uniqueVisitors.length < 5000) {
     dayStats.uniqueVisitors.push(visitorId);
@@ -145,18 +166,21 @@ export async function onRequestPost(context) {
     const subKey = `sub:${verifiedSessEmail}`;
     const subRaw = await env.SUBSCRIBERS_KV.get(subKey);
     if (subRaw) {
-      const sub = JSON.parse(subRaw);
-      const act = sub.activity || { totalEvents: 0, tabs: {}, calcs: {} };
-      act.totalEvents = (act.totalEvents || 0) + events.length;
-      act.lastSeenAt = now.toISOString();
-      act.tabs = act.tabs || {};
-      act.calcs = act.calcs || {};
-      for (const [k, v] of Object.entries(memberTabs)) bump(act.tabs, k, v);
-      for (const [k, v] of Object.entries(memberCalcs)) bump(act.calcs, k, v);
-      if (lastZone) act.lastZone = lastZone;
-      if (lastOp) act.lastOperation = lastOp;
-      sub.activity = act;
-      await env.SUBSCRIBERS_KV.put(subKey, JSON.stringify(sub));
+      let sub = null;
+      try { sub = JSON.parse(subRaw); } catch { sub = null; }
+      if (sub && typeof sub === 'object') {
+        const act = sub.activity || { totalEvents: 0, tabs: {}, calcs: {} };
+        act.totalEvents = (act.totalEvents || 0) + events.length;
+        act.lastSeenAt = now.toISOString();
+        act.tabs = act.tabs || {};
+        act.calcs = act.calcs || {};
+        for (const [k, v] of Object.entries(memberTabs)) bump(act.tabs, k, v);
+        for (const [k, v] of Object.entries(memberCalcs)) bump(act.calcs, k, v);
+        if (lastZone) act.lastZone = lastZone;
+        if (lastOp) act.lastOperation = lastOp;
+        sub.activity = act;
+        await env.SUBSCRIBERS_KV.put(subKey, JSON.stringify(sub));
+      }
     }
   }
 

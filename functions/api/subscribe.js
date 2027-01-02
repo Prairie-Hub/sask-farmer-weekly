@@ -66,6 +66,9 @@ export async function onRequestPost(context) {
   } catch {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
 
   const email = String(body.email || '').trim().toLowerCase();
   if (!email || email.length > 160 || !EMAIL_RE.test(email)) {
@@ -343,8 +346,6 @@ export async function onRequestPost(context) {
     unsubscribeToken: (existing && existing.unsubscribeToken) || makeToken(18),
   };
 
-  await env.SUBSCRIBERS_KV.put(key, JSON.stringify(record));
-
   let sessionToken = '';
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
@@ -352,10 +353,13 @@ export async function onRequestPost(context) {
   };
   if (globalThis.BalerSession && typeof globalThis.BalerSession.issueSessionToken === 'function') {
     sessionToken = await globalThis.BalerSession.issueSessionToken(record.email, env, 'producer');
-    if (sessionToken) {
-      headers['Set-Cookie'] = globalThis.BalerSession.buildSessionCookie(sessionToken);
-    }
   }
+  if (!sessionToken) {
+    return jsonResponse({ ok: false, error: 'Sign-in session service is temporarily unavailable. Please try again.' }, 500);
+  }
+  headers['Set-Cookie'] = globalThis.BalerSession.buildSessionCookie(sessionToken);
+
+  await env.SUBSCRIBERS_KV.put(key, JSON.stringify(record));
 
   return new Response(JSON.stringify({
     ok: true,

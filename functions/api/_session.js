@@ -51,11 +51,31 @@
   async function issueSessionToken(email, env, role = 'producer', ttlSeconds = DEFAULT_TTL_SECONDS) {
     const secret = resolveSecret(env);
     if (!secret) return '';
-    const nowSec = Math.floor(Date.now() / 1000);
+    const normEmail = String(email || '').trim().toLowerCase();
+    let nowMs = Date.now();
+    let nowSec = Math.floor(nowMs / 1000);
+    if (normEmail && env && env.SUBSCRIBERS_KV && typeof env.SUBSCRIBERS_KV.get === 'function') {
+      try {
+        const revokedAt = await env.SUBSCRIBERS_KV.get(`revoked:${normEmail}`);
+        if (revokedAt != null && revokedAt !== '') {
+          const revokedNum = Number(revokedAt);
+          if (revokedNum > 1e12 && nowMs <= revokedNum) {
+            nowMs = revokedNum + 1;
+            nowSec = Math.floor(nowMs / 1000);
+          } else if (revokedNum > 0 && revokedNum <= 1e12) {
+            nowSec = Math.max(nowSec, revokedNum + 1);
+            nowMs = Math.max(nowMs, nowSec * 1000);
+          }
+        }
+      } catch {
+        // Non-fatal if KV lookup fails transiently
+      }
+    }
     const payload = {
-      sub: String(email || '').trim().toLowerCase(),
+      sub: normEmail,
       role: String(role || 'producer'),
       iat: nowSec,
+      iatMs: nowMs,
       exp: nowSec + ttlSeconds,
     };
     const enc = new TextEncoder();
@@ -87,10 +107,46 @@
       return { ok: false, error: 'Corrupt session payload.' };
     }
     const nowSec = Math.floor(Date.now() / 1000);
-    if (!payload.sub || !payload.exp || payload.exp < nowSec) {
+    const email = String(payload.sub).toLowerCase();
+    if (!email || !payload.exp || payload.exp < nowSec) {
       return { ok: false, error: 'Session expired. Please sign in again.' };
     }
-    return { ok: true, email: String(payload.sub).toLowerCase(), role: payload.role || 'producer', exp: payload.exp };
+    if (env && env.SUBSCRIBERS_KV && typeof env.SUBSCRIBERS_KV.get === 'function') {
+      try {
+        const revokedAt = await env.SUBSCRIBERS_KV.get(`revoked:${email}`);
+        if (revokedAt != null && revokedAt !== '') {
+          const revokedNum = Number(revokedAt);
+          if (revokedNum > 1e12) {
+            const tokenIatMs = payload.iatMs != null ? Number(payload.iatMs) : Number(payload.iat || 0) * 1000;
+            if (tokenIatMs <= revokedNum) {
+              return { ok: false, error: 'Session revoked. Please sign in again.' };
+            }
+          } else if (Number(payload.iat || 0) <= revokedNum) {
+            return { ok: false, error: 'Session revoked. Please sign in again.' };
+          }
+        }
+      } catch {
+        // Non-fatal if KV lookup fails transiently
+      }
+    }
+    return { ok: true, email, role: payload.role || 'producer', iat: payload.iat, iatMs: payload.iatMs, exp: payload.exp };
+  }
+
+  async function revokeUserSessions(email, env) {
+    const normEmail = String(email || '').trim().toLowerCase();
+    if (!normEmail || !env || !env.SUBSCRIBERS_KV || typeof env.SUBSCRIBERS_KV.put !== 'function') {
+      return false;
+    }
+    try {
+      await env.SUBSCRIBERS_KV.put(
+        `revoked:${normEmail}`,
+        String(Date.now()),
+        { expirationTtl: DEFAULT_TTL_SECONDS }
+      );
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function extractSessionToken(request) {
@@ -101,7 +157,12 @@
     if (auth.toLowerCase().startsWith('bearer ')) return auth.slice(7).trim();
     const cookie = String(request.headers.get('Cookie') || '');
     const m = cookie.match(/(?:^|;\s*)baler_session=([^;\s]+)/);
-    return m ? decodeURIComponent(m[1]) : '';
+    if (!m) return '';
+    try {
+      return decodeURIComponent(m[1]);
+    } catch {
+      return '';
+    }
   }
 
   function buildSessionCookie(token, maxAgeSeconds = DEFAULT_TTL_SECONDS) {
@@ -140,6 +201,7 @@
     COOKIE_NAME,
     issueSessionToken,
     verifySessionToken,
+    revokeUserSessions,
     extractSessionToken,
     buildSessionCookie,
     getClientIp,

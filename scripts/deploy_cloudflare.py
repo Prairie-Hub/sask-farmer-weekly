@@ -36,11 +36,12 @@ ROOT_ALLOW_FILES = {
     "google0f2696c92750283a.html",
     "manifest.webmanifest",
     "sw.js",
+    "favicon.ico",
     "LICENSE",
 }
 
 ALLOW_DIRS = {
-    "assets",
+    "assets",  # includes assets/icon-192.png, assets/icon-512.png, assets/vendor/images/*
     "data",
     "lib",
     "src",
@@ -65,7 +66,16 @@ SKIP_FILENAMES = {
     "bale_twine.db-wal",
     "bale_twine.db-shm",
     "social_kit_latest.md",
+    "ai_learning_log.json",
+    "image_history.json",
+    "verified_links.json",
+    "db_summary.json",
+    "balertwine_inputs_tab.json",
 }
+
+SKIP_REL_PREFIXES = (
+    "data/inputs_agent/",
+)
 
 EXTRA_MIME = {
     ".html": "text/html; charset=utf-8",
@@ -111,6 +121,8 @@ def _collect_assets() -> list[tuple[str, Path]]:
             if p.name.startswith(".") or p.name in SKIP_FILENAMES or p.suffix.lower() in {".db", ".sqlite", ".py"}:
                 continue
             rel = p.relative_to(SITE_DIR).as_posix()
+            if rel.startswith(SKIP_REL_PREFIXES):
+                continue
             files.append((f"/{rel}", p))
     return files
 
@@ -437,9 +449,9 @@ def _pre_deploy_safety_gate(worker_js: str) -> None:
 
 
 def deploy() -> dict:
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    token = (os.environ.get("BALERTWINE_CF_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     if not token:
-        raise RuntimeError("CLOUDFLARE_API_TOKEN is not set.")
+        raise RuntimeError("BALERTWINE_CF_API_TOKEN / CLOUDFLARE_API_TOKEN is not set.")
 
     worker_js = _build_worker_js()
     _pre_deploy_safety_gate(worker_js)

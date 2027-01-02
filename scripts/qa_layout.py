@@ -121,16 +121,27 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                     if r.request.url.startswith(local_prefix) or r.request.url.startswith("data:")
                     else r.abort(),
                 )
-            p_nojs.goto(base_url, wait_until="domcontentloaded")
-            empty_nojs = p_nojs.evaluate(
-                """(ids) => ids.filter(id => {
-                    const el = document.getElementById(id);
-                    return !el || !el.textContent.trim();
-                })""",
-                TARGET_IDS,
-            )
-            if empty_nojs:
-                errors.append(f"[no-js] Empty containers: {empty_nojs}")
+            nojs_resp = p_nojs.goto(base_url, wait_until="domcontentloaded")
+            nojs_gated = False
+            if not local_prefix:
+                gate_hdr = (nojs_resp.headers.get("x-baler-auth-gate", "") if nojs_resp else "").lower()
+                nojs_gated = (
+                    gate_hdr == "required"
+                    or "/login" in (p_nojs.url or "").lower()
+                    or bool(p_nojs.evaluate("() => Boolean(document.getElementById('login-form') && !document.getElementById('summary'))"))
+                )
+            if nojs_gated:
+                print(f"[no-js] Live URL {base_url} is auth-gated (serving login.html). Skipping authenticated SPA container checks.")
+            else:
+                empty_nojs = p_nojs.evaluate(
+                    """(ids) => ids.filter(id => {
+                        const el = document.getElementById(id);
+                        return !el || !el.textContent.trim();
+                    })""",
+                    TARGET_IDS,
+                )
+                if empty_nojs:
+                    errors.append(f"[no-js] Empty containers: {empty_nojs}")
             ctx_nojs.close()
 
             # 2. Desktop & Mobile full interactive + visual layout verification
@@ -165,8 +176,19 @@ def run_qa(target_url: str | None, screenshots_dir: Path | None) -> int:
                         else None,
                     )
 
-                page.goto(base_url, wait_until="load")
+                nav_resp = page.goto(base_url, wait_until="load")
                 page.wait_for_timeout(450)
+                if not local_prefix:
+                    gate_hdr = (nav_resp.headers.get("x-baler-auth-gate", "") if nav_resp else "").lower()
+                    is_auth_gated = (
+                        gate_hdr == "required"
+                        or "/login" in (page.url or "").lower()
+                        or bool(page.evaluate("() => Boolean(document.getElementById('login-form') && !document.getElementById('summary'))"))
+                    )
+                    if is_auth_gated:
+                        print(f"[{label}] Live URL {base_url} is auth-gated (serving login.html). Skipping authenticated SPA layout checks.")
+                        ctx.close()
+                        continue
 
                 # Verify stylesheet actually loaded (no unstyled cold-load collapse)
                 styled_check = page.evaluate(

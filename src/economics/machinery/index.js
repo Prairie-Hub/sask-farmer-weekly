@@ -187,6 +187,11 @@
       ucc = closingUcc;
     }
 
+    const closingUccEnd = ucc;
+    const terminalRecaptureOrLoss = round2(salvageValue - closingUccEnd);
+    const terminalTaxAdjPv = (-(salvageValue - closingUccEnd) * taxRate) / Math.pow(1 + discR, usefulLifeYears);
+    totalCcaTaxShieldPvRaw += terminalTaxAdjPv;
+
     const totalCcaTaxShieldPv = round2(totalCcaTaxShieldPvRaw);
     const afterTaxOwnPv = round2(purchaseCost + pvOperatingAndMaint * (1 - taxRate) - pvSalvageInflow - totalCcaTaxShieldPvRaw);
     const afterTaxRentPv = round2(presentValueRental * (1 - taxRate));
@@ -201,6 +206,9 @@
       ccaRatePct,
       aiipFirstYear,
       ccaSchedule,
+      closingUccEnd: round2(closingUccEnd),
+      terminalRecaptureOrLoss,
+      terminalTaxAdjPv: round2(terminalTaxAdjPv),
       totalCcaTaxShieldPv,
       afterTaxOwnPv,
       afterTaxRentPv,

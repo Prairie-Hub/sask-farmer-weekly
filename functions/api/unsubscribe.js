@@ -189,13 +189,12 @@ export async function onRequestGet(context) {
 
   const key = `sub:${email}`;
   const raw = await env.SUBSCRIBERS_KV.get(key);
-  if (!raw) {
-    return htmlPage('Already Unsubscribed', `${email} is not currently on the Baler Twine weekly email list.`, env);
+  let record = null;
+  if (raw) {
+    try { record = JSON.parse(raw); } catch { record = null; }
   }
-
-  const record = JSON.parse(raw);
-  if (!token || !record.unsubscribeToken || !constantTimeEqual(token, record.unsubscribeToken)) {
-    return htmlPage('Verification Required', 'Please use the latest unsubscribe link from your email or sign in on the Subscribe tab to unsubscribe.', env);
+  if (!record || !token || !record.unsubscribeToken || !constantTimeEqual(token, record.unsubscribeToken)) {
+    return htmlPage('Verification Required', 'If that email address is subscribed, please use the latest unsubscribe link from your email or sign in on the Subscribe tab to unsubscribe.', env);
   }
 
   const now = new Date().toISOString();
@@ -245,6 +244,9 @@ export async function onRequestPost(context) {
       return jsonResponse({ ok: false, error: 'Invalid request body.' }, 400);
     }
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
 
   const email = String(
     body.email || body.e || url.searchParams.get('email') || url.searchParams.get('e') || ''
@@ -260,22 +262,32 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Please enter a valid email address.' }, 400);
   }
 
-  const key = `sub:${email}`;
-  const raw = await env.SUBSCRIBERS_KV.get(key);
-  if (!raw) {
-    return jsonResponse({ ok: true, status: 'unsubscribed', email, scope });
-  }
-
-  const record = JSON.parse(raw);
-  let authorized = Boolean(token && record.unsubscribeToken && constantTimeEqual(token, record.unsubscribeToken));
-  if (!authorized && globalThis.BalerSession && typeof globalThis.BalerSession.extractSessionToken === 'function') {
+  let sessionAuthorized = false;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.extractSessionToken === 'function') {
     const sessTok = globalThis.BalerSession.extractSessionToken(request);
     if (sessTok) {
       const verified = await globalThis.BalerSession.verifySessionToken(sessTok, env);
-      if (verified && String(verified.email || '').toLowerCase() === email) authorized = true;
+      if (verified && verified.ok && String(verified.email || '').toLowerCase() === email) {
+        sessionAuthorized = true;
+      }
     }
   }
-  if (!authorized) {
+
+  const key = `sub:${email}`;
+  const raw = await env.SUBSCRIBERS_KV.get(key);
+  let record = null;
+  if (raw) {
+    try { record = JSON.parse(raw); } catch { record = null; }
+  }
+  if (!record) {
+    if (sessionAuthorized) {
+      return jsonResponse({ ok: true, status: 'unsubscribed', email, scope });
+    }
+    return jsonResponse({ ok: false, error: 'Sign in or use your unsubscribe link token to confirm.' }, 403);
+  }
+
+  const tokenAuthorized = Boolean(token && record.unsubscribeToken && constantTimeEqual(token, record.unsubscribeToken));
+  if (!tokenAuthorized && !sessionAuthorized) {
     return jsonResponse({ ok: false, error: 'Sign in or use your unsubscribe link token to confirm.' }, 403);
   }
 

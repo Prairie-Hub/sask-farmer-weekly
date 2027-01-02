@@ -2630,6 +2630,12 @@ table.data-table tbody tr:hover {
   display: block;
 }
 
+@media (max-width: 640px) {
+  .section-banner img {
+    height: 140px;
+  }
+}
+
 .section-banner figcaption {
   display: flex;
   flex-wrap: wrap;
@@ -3922,6 +3928,12 @@ table.data-table tbody tr:hover {
   border: 1px solid rgba(180, 35, 24, 0.25);
 }
 
+[data-theme="dark"] .sub-feedback.is-error {
+  color: #FCA5A5;
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
 .sub-member-head {
   display: flex;
   flex-wrap: wrap;
@@ -5015,6 +5027,35 @@ table.data-table tbody tr:hover {
   }
 }
 
+@media (max-width: 520px) {
+  .radar-hud-top {
+    row-gap: 4px;
+  }
+  .radar-hud-pill {
+    max-width: 100%;
+  }
+  .sk-live-radar-map .leaflet-top.leaflet-left {
+    top: auto !important;
+    bottom: 26px !important;
+    left: auto !important;
+    right: 8px !important;
+  }
+  .sk-live-radar-map .leaflet-control-zoom {
+    margin: 0 !important;
+  }
+  .sk-live-radar-map .leaflet-control-zoom a {
+    width: 36px !important;
+    height: 36px !important;
+    line-height: 34px !important;
+    font-size: 18px !important;
+  }
+  .bt-ocr-info-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+}
+
 
 /* =========================================================================
    BALER AI — PLATFORM DESIGN SYSTEM & SAAS SHELL (Matches Visual Mockups 1–4)
@@ -5055,12 +5096,15 @@ body.bai-app {
   overflow-y: auto;
   padding: 16px 14px 20px;
   transform: translateX(-104%);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+  visibility: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, visibility 0s linear 0.24s;
   will-change: transform;
 }
 
 .bai-sidebar.is-open {
   transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, visibility 0s linear 0s;
   box-shadow: 14px 0 38px rgba(15, 23, 42, 0.24);
 }
 
@@ -6491,6 +6535,7 @@ body.bai-app .header-inner {
 
 .bai-plan-card.is-current { border: 2px solid var(--bai-emerald); }
 .bai-plan-price { font-size: 18px; font-weight: 800; color: var(--bai-forest); }
+[data-theme="dark"] .bai-plan-price { color: var(--text-primary, #f2f7f4); }
 .bai-dir-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bai-dir-card h4, .bai-grant-card h4 { margin: 2px 0; font-size: 15px; color: var(--bai-forest); }
 .bai-dir-card p, .bai-grant-card p { margin: 0; font-size: 13px; color: #526057; }
@@ -6510,10 +6555,14 @@ body.bai-app .header-inner {
 
 .bai-usage-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
 .bai-progress-track { height: 10px; border-radius: 999px; background: #E7ECE6; overflow: hidden; }
+[data-theme="dark"] .bai-progress-track { background: rgba(255, 255, 255, 0.12); }
 .bai-progress-fill { height: 100%; background: var(--bai-emerald); border-radius: 999px; }
 
 /* Search Modal, Notification Drawer, Toast */
-.bai-modal { position: fixed; inset: 0; z-index: 2400; display: flex; align-items: flex-start; justify-content: center; padding: 72px 16px 24px; }
+.bai-modal { position: fixed; inset: 0; z-index: 2400; display: flex; align-items: flex-start; justify-content: center; padding: 72px 16px 24px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+@media (max-height: 700px) {
+  .bai-modal { padding-top: 24px; }
+}
 .bai-modal.hidden { display: none; }
 .bai-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); }
 .bai-modal-box { position: relative; z-index: 1; width: 100%; max-width: 580px; background: #FFFFFF; border-radius: 16px; border: 1px solid var(--bai-border); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); overflow: hidden; }
@@ -6741,8 +6790,15 @@ body.bai-app .header-inner {
   transform: translateY(10px);
   transition: opacity 0.18s ease, transform 0.18s ease;
   max-width: min(420px, calc(100vw - 32px));
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
 }
 .bai-toast.is-visible { opacity: 1; transform: translateY(0); }
+[data-theme="dark"] .bai-toast {
+  background: #17261E;
+  color: #F2F7F4;
+  border: 1px solid rgba(134, 239, 172, 0.34);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
 
 /* Responsive Breakpoints (Zero Horizontal Overflow on 390px Mobile) */
 @media (max-width: 1180px) {
@@ -6928,6 +6984,7 @@ body.bai-app .header-inner {
   gap: 2px;
 }
 .bai-alloc-bar-light { background: #E7EDE6; }
+[data-theme="dark"] .bai-alloc-bar-light { background: rgba(255, 255, 255, 0.12); }
 .bai-alloc-seg { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
 .bai-alloc-legend {
   display: flex;
@@ -6937,6 +6994,7 @@ body.bai-app .header-inner {
   color: #CFE2D5;
 }
 .bai-alloc-legend-dark { color: #4A5950; }
+[data-theme="dark"] .bai-alloc-legend-dark { color: #CFE2D5; }
 .bai-alloc-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: 4px; }
 
 /* 4-Step Farm Profile Studio — Full-Page Workspace */
@@ -6957,8 +7015,10 @@ body.bai-app .header-inner {
   z-index: 1;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   max-width: 100%;
   max-height: 100vh;
+  max-height: 100dvh;
   background: #FFFFFF;
   border-radius: 0;
   border: none;
@@ -7775,6 +7835,7 @@ body.bai-app .header-inner {
 .bai-tornado-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .bai-tornado-row { display: grid; grid-template-columns: 170px 1fr 125px; align-items: center; gap: 10px; font-size: 12px; }
 .bai-tornado-track { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: 18px; background: #F3F6F4; border-radius: 6px; overflow: hidden; padding: 2px; }
+[data-theme="dark"] .bai-tornado-track { background: rgba(255, 255, 255, 0.08); }
 .bai-tornado-neg-wrap { display: flex; justify-content: flex-end; }
 .bai-tornado-pos-wrap { display: flex; justify-content: flex-start; }
 .bai-tornado-neg { background: #D94848; height: 100%; border-radius: 3px 0 0 3px; }
@@ -8466,6 +8527,20 @@ a.wire-item:hover {
   background: #FFFFFF;
   border-color: var(--bt-emerald);
   box-shadow: var(--bt-ring);
+}
+
+[data-theme="dark"] .bai-dash-ask-form:focus-within {
+  background: #14221A;
+  border-color: #4ADE80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22);
+}
+
+.bai-barter-eyebrow {
+  color: #92400e;
+}
+
+[data-theme="dark"] .bai-barter-eyebrow {
+  color: #fbbf24;
 }
 
 .bai-kpi-card {
@@ -11597,6 +11672,51 @@ abbr.bai-abbr {
   border: 1px solid #CFE3D5;
   box-shadow: 0 4px 16px rgba(16, 48, 28, 0.06);
 }
+
+@media (max-width: 960px) {
+  .bai-ai-welcome {
+    padding: 8px 2px 6px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  .bai-ai-welcome .bai-ai-mark.bai-ai-spark-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 15px;
+    margin-bottom: 0;
+  }
+  .bai-ai-hero-top {
+    margin-bottom: 8px;
+  }
+  .bai-ai-welcome h2 {
+    font-size: 20px;
+    line-height: 1.2;
+    margin-bottom: 5px;
+  }
+  .bai-ai-greet-grad {
+    font-size: clamp(22px, 6vw, 26px);
+  }
+  .bai-ai-greet-sub {
+    font-size: clamp(16px, 4.4vw, 19px);
+  }
+  .bai-ai-welcome p {
+    font-size: 13px;
+    line-height: 1.42;
+    margin-bottom: 12px;
+  }
+  .bai-prompt-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bai-chart-card {
+    padding: 11px 10px;
+    border-radius: 12px;
+  }
+}
 .bai-chart-pill-bg {
   fill: #FFFFFF;
   stroke: #B7D8C1;
@@ -13221,16 +13341,25 @@ body[data-active-page="inputs"] .bai-global-peek-edge-tab.is-open {
     gap: 11px;
   }
 
+  #profile-bar.sk-map-glass-stage .sk-map-glass-card .pill-row {
+    flex-wrap: wrap;
+  }
+
+  #profile-bar.sk-map-glass-stage .sk-map-glass-card .pill-row .pill,
   .sk-map-glass-card .pill-row .pill {
-    font-size: 11px;
-    padding: 8px 4px;
+    flex: 1 1 auto;
+    white-space: normal;
+    line-height: 1.15;
+    font-size: 11px !important;
+    padding: 8px 6px !important;
   }
 }
 
 @media (max-width: 420px) {
+  #profile-bar.sk-map-glass-stage .sk-map-glass-card .pill-row .pill,
   .sk-map-glass-card .pill-row .pill {
-    font-size: 10.5px;
-    padding: 8px 3px;
+    font-size: 10.5px !important;
+    padding: 8px 5px !important;
   }
 }
 

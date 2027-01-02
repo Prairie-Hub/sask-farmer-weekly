@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baler-twine-cab-v5';
+const CACHE_NAME = 'baler-twine-cab-v6';
 
 const PRECACHE_URLS = [
   '/styles.css',
@@ -85,20 +85,23 @@ async function networkFirst(request, offlineResponseFactory) {
   }
 }
 
-async function staleWhileRevalidate(request) {
+async function staleWhileRevalidate(request, event) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request);
 
   const networkPromise = fetch(request)
     .then((response) => {
       if (isCacheableResponse(response)) {
-        cache.put(request, response.clone()).catch(() => {});
+        return cache.put(request, response.clone()).then(() => response).catch(() => response);
       }
       return response;
     })
     .catch(() => null);
 
   if (cached) {
+    if (event && typeof event.waitUntil === 'function') {
+      event.waitUntil(networkPromise);
+    }
     return cached;
   }
 
@@ -168,6 +171,6 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (CATALOG_JSON_RE.test(pathname) || STATIC_EXT_RE.test(pathname)) {
-    event.respondWith(staleWhileRevalidate(request));
+    event.respondWith(staleWhileRevalidate(request, event));
   }
 });

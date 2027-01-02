@@ -260,9 +260,11 @@ def _build_site_tarball(out_tar: Path, clean_db_path: Path | None) -> int:
 
 def check_cloudflare_health(auto_rollback: bool = False) -> dict:
     """Check Cloudflare Pages production deployment + custom domain status for https://balertwine.ca/."""
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    import time
+
+    token = (os.environ.get("BALERTWINE_CF_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     if not token:
-        return {"checked": False, "reason": "CLOUDFLARE_API_TOKEN not set"}
+        return {"checked": False, "reason": "BALERTWINE_CF_API_TOKEN / CLOUDFLARE_API_TOKEN not set"}
 
     def cf_get(path: str) -> dict:
         req = urllib.request.Request(
@@ -273,18 +275,35 @@ def check_cloudflare_health(auto_rollback: bool = False) -> dict:
             return json.loads(r.read().decode("utf-8"))
 
     health: dict = {"checked": True, "healthy": False}
+    in_progress_states = ("active", "queued", "idle")
+    terminal_fail_states = ("failure", "canceled")
     try:
-        deps = cf_get(f"/accounts/{ACCOUNT_ID}/pages/projects/{PROJECT_NAME}/deployments?per_page=10").get("result") or []
-        prod_deps = [d for d in deps if d.get("environment") == "production"]
-        latest = prod_deps[0] if prod_deps else None
-        last_good = next(
-            (d for d in prod_deps if (d.get("latest_stage") or {}).get("status") == "success"),
-            None,
-        )
+        elapsed = 0.0
+        max_wait = 30.0
+        delay = 3.0
+        latest = None
+        last_good = None
+        latest_status = None
+        while True:
+            deps = cf_get(f"/accounts/{ACCOUNT_ID}/pages/projects/{PROJECT_NAME}/deployments?per_page=10").get("result") or []
+            prod_deps = [d for d in deps if d.get("environment") == "production"]
+            latest = prod_deps[0] if prod_deps else None
+            last_good = next(
+                (d for d in prod_deps if (d.get("latest_stage") or {}).get("status") == "success"),
+                None,
+            )
+            latest_status = ((latest or {}).get("latest_stage") or {}).get("status")
+            if latest_status not in in_progress_states or elapsed >= max_wait:
+                break
+            sleep_for = min(delay, max_wait - elapsed)
+            if sleep_for <= 0:
+                break
+            time.sleep(sleep_for)
+            elapsed += sleep_for
+            delay = min(delay * 1.5, 8.0)
+
         doms = cf_get(f"/accounts/{ACCOUNT_ID}/pages/projects/{PROJECT_NAME}/domains").get("result") or []
         ca_dom = next((d for d in doms if d.get("name") == "balertwine.ca"), None)
-
-        latest_status = ((latest or {}).get("latest_stage") or {}).get("status")
         domain_status = (ca_dom or {}).get("status")
         health.update(
             {
@@ -299,7 +318,13 @@ def check_cloudflare_health(auto_rollback: bool = False) -> dict:
             }
         )
 
-        if auto_rollback and not health["healthy"] and last_good and last_good.get("id") != (latest or {}).get("id"):
+        # NEVER auto-rollback while a deployment is queued/active/idle; only on terminal failure/canceled
+        if (
+            auto_rollback
+            and latest_status in terminal_fail_states
+            and last_good
+            and last_good.get("id") != (latest or {}).get("id")
+        ):
             rb_req = urllib.request.Request(
                 f"{CF_API_BASE}/accounts/{ACCOUNT_ID}/pages/projects/{PROJECT_NAME}/deployments/{last_good['id']}/rollback",
                 data=b"{}",

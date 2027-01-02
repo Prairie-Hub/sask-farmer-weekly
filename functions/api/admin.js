@@ -13,6 +13,16 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+function safeParseArray(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 function getAllowedAdmins(env) {
   const raw = String((env && env.ADMIN_EMAILS) || '');
   return new Set(
@@ -150,6 +160,7 @@ async function buildSiteAnalytics(kv) {
               phone: v.phone ? 'Saved' : '',
               smsCarrier: String(v.smsCarrier || 'none'),
               priceAlertsOptIn: Boolean(v.priceAlertsOptIn),
+              smsOptIn: Boolean(v.smsOptIn),
               subscribedAt: String(v.subscribedAt || ''),
             };
           } catch {
@@ -159,7 +170,7 @@ async function buildSiteAnalytics(kv) {
         .filter(Boolean)
         .sort((a, b) => String(b.subscribedAt || '').localeCompare(String(a.subscribedAt || '')));
       activeSubscribers = subscribers.filter((s) => s.status !== 'unsubscribed').length;
-      smsAlertsOptInCount = subscribers.filter((s) => s.status !== 'unsubscribed' && s.priceAlertsOptIn).length;
+      smsAlertsOptInCount = subscribers.filter((s) => s.status !== 'unsubscribed' && Boolean(s.smsOptIn)).length;
     } catch {
       activeSubscribers = null;
     }
@@ -271,28 +282,30 @@ export async function onRequestGet(context) {
     buildSiteAnalytics(env.SUBSCRIBERS_KV),
   ]);
 
-  const quotes = qRaw ? JSON.parse(qRaw) : [];
-  const listings = lRaw ? JSON.parse(lRaw) : [];
-  const reports = rRaw ? JSON.parse(rRaw) : [];
-  const aiEvents = aiRaw ? JSON.parse(aiRaw) : [];
-  const auditLog = auRaw ? JSON.parse(auRaw) : [];
-  const feedbackItems = fbRaw ? JSON.parse(fbRaw) : [];
+  const quotes = safeParseArray(qRaw);
+  const listings = safeParseArray(lRaw);
+  const reports = safeParseArray(rRaw);
+  const aiEvents = safeParseArray(aiRaw);
+  const auditLog = safeParseArray(auRaw);
+  const feedbackItems = safeParseArray(fbRaw);
+  const pendingQuotes = quotes.filter((x) => x && x.moderationStatus === 'pending_review');
+  const pendingListings = listings.filter((x) => x && x.moderationStatus === 'pending_review');
 
   return jsonResponse({
     ok: true,
     actor: auth.actor,
     storageConnected: true,
     stats: {
-      pendingQuotes: quotes.filter((x) => x.moderationStatus === 'pending_review').length,
-      pendingListings: listings.filter((x) => x.moderationStatus === 'pending_review').length,
+      pendingQuotes: pendingQuotes.length,
+      pendingListings: pendingListings.length,
       openReports: reports.length,
       aiEvents: aiEvents.length,
       openFeedback: feedbackItems.filter((x) => !x.status || x.status === 'new').length,
     },
     siteAnalytics,
     subscriptionConfig,
-    pendingQuotes: quotes.slice(0, 50),
-    pendingListings: listings.slice(0, 50),
+    pendingQuotes: pendingQuotes.slice(0, 50),
+    pendingListings: pendingListings.slice(0, 50),
     reports: reports.slice(0, 50),
     aiEvents: aiEvents.slice(0, 50),
     feedbackItems: feedbackItems.slice(0, 50),
@@ -302,6 +315,9 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+  if (globalThis.BalerSession && typeof globalThis.BalerSession.isAllowedOrigin === 'function' && !globalThis.BalerSession.isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, error: 'Forbidden: cross-origin request not allowed.' }, 403);
+  }
   const auth = await authenticateAdmin(request, env);
   if (!auth.ok) return jsonResponse({ ok: false, error: auth.error }, auth.status);
 
@@ -309,6 +325,9 @@ export async function onRequestPost(context) {
   try {
     body = await request.json();
   } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request body.' }, 400);
   }
 
@@ -322,8 +341,8 @@ export async function onRequestPost(context) {
 
   if (action === 'moderate_listing' && targetId && ['approved', 'rejected', 'removed'].includes(decision)) {
     const raw = await env.SUBSCRIBERS_KV.get('directory:listings');
-    const list = raw ? JSON.parse(raw) : [];
-    const item = list.find((x) => x.id === targetId);
+    const list = safeParseArray(raw);
+    const item = list.find((x) => x && x.id === targetId);
     if (!item) return jsonResponse({ ok: false, error: 'Listing not found.' }, 404);
     item.moderationStatus = decision;
     item.moderatedBy = auth.actor;
@@ -335,8 +354,8 @@ export async function onRequestPost(context) {
 
   if (action === 'moderate_quote' && targetId && ['approved', 'rejected'].includes(decision)) {
     const raw = await env.SUBSCRIBERS_KV.get('inputs:user_quotes');
-    const list = raw ? JSON.parse(raw) : [];
-    const item = list.find((x) => x.id === targetId);
+    const list = safeParseArray(raw);
+    const item = list.find((x) => x && x.id === targetId);
     if (!item) return jsonResponse({ ok: false, error: 'Quote not found.' }, 404);
     item.moderationStatus = decision;
     item.moderatedBy = auth.actor;
@@ -348,8 +367,8 @@ export async function onRequestPost(context) {
 
   if (action === 'moderate_feedback' && targetId && ['reviewed', 'planned', 'resolved', 'archived'].includes(decision)) {
     const raw = await env.SUBSCRIBERS_KV.get('feedback:items');
-    const list = raw ? JSON.parse(raw) : [];
-    const item = list.find((x) => x.id === targetId);
+    const list = safeParseArray(raw);
+    const item = list.find((x) => x && x.id === targetId);
     if (!item) return jsonResponse({ ok: false, error: 'Feedback item not found.' }, 404);
     item.status = decision;
     item.reviewedBy = auth.actor;
@@ -361,7 +380,18 @@ export async function onRequestPost(context) {
 
   if (action === 'set_user_plan' && body.userEmail && ['free', 'pro', 'business'].includes(body.planId)) {
     const targetEmail = String(body.userEmail).trim().toLowerCase();
+    let existing = {};
+    const existingRaw = await env.SUBSCRIBERS_KV.get(`plan:${targetEmail}`);
+    if (existingRaw) {
+      try {
+        const parsed = JSON.parse(existingRaw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) existing = parsed;
+      } catch {
+        existing = {};
+      }
+    }
     await env.SUBSCRIBERS_KV.put(`plan:${targetEmail}`, JSON.stringify({
+      ...existing,
       planId: body.planId,
       status: 'active',
       updatedBy: auth.actor,
