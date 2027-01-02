@@ -4538,4 +4538,122 @@ html[data-theme="dark"] .bai-compare-table tr.is-active td {
   opacity: 0.72;
 }
 
+/* =========================================================================
+   TOPBAR TRUNCATION FIX (Light & Dark) + #bai-live-loc-input
+   ========================================================================= */
+@media (max-width: 1520px) {
+  .bai-brand-descriptor {
+    display: none !important;
+  }
+}
+
+#bai-topbar-title {
+  flex-shrink: 0;
+  max-width: 240px;
+}
+
+.bai-topbar-tools {
+  gap: 6px;
+}
+
+#bai-live-loc-input {
+  min-width: 215px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 48, 38, 0.22);
+  font-size: 12.5px;
+}
+
+:root[data-theme="dark"] #bai-live-loc-input {
+  background: #1B1917;
+  border-color: rgba(245, 245, 244, 0.18);
+  color: #E7E5E4;
+}
+
+/* =========================================================================
+   WARM LOW-GLARE "PRAIRIE PARCHMENT" LIGHT MODE
+   Replaces blinding #FFFFFF/#FAF8F3 wall with grounded oat canvas & soft ivory cards
+   ========================================================================= */
+:root:not([data-theme="dark"]) {
+  --bg: #EAE6DC;
+  --bt-canvas: #EAE6DC;
+  --surface: #F6F4EC;
+  --bt-surface: #F6F4EC;
+  --surface-alt: #EFECE3;
+  --bt-surface-subtle: #EFECE3;
+  --bt-surface-muted: #E5E0D4;
+  --border: rgba(30, 48, 38, 0.14);
+  --bt-border: rgba(30, 48, 38, 0.14);
+  --bt-border-hairline: rgba(30, 48, 38, 0.12);
+}
+
+:root:not([data-theme="dark"]) body {
+  background: #EAE6DC;
+  color: #1A241E;
+}
+
+:root:not([data-theme="dark"]) .site-header,
+:root:not([data-theme="dark"]) .bai-topbar,
+:root:not([data-theme="dark"]) .sticky-filter-bar,
+:root:not([data-theme="dark"]) .market-ticker,
+:root:not([data-theme="dark"]) .ticker-bar {
+  background: #F0ECE2;
+  border-color: #D5CFC0;
+}
+
+:root:not([data-theme="dark"]) .panel,
+:root:not([data-theme="dark"]) .card,
+:root:not([data-theme="dark"]) .bai-bento-card,
+:root:not([data-theme="dark"]) .bai-m3-kpi,
+:root:not([data-theme="dark"]) .bai-dash-hero,
+:root:not([data-theme="dark"]) .bai-crop-shell,
+:root:not([data-theme="dark"]) .auth-modal-dialog {
+  background: #F6F4EC;
+  border-color: rgba(30, 48, 38, 0.14);
+  box-shadow: 0 1px 3px rgba(28, 36, 30, 0.06);
+}
+
+:root:not([data-theme="dark"]) .bai-eco-tab:not(.is-active) {
+  background: #EDE9DE;
+  border: 1px solid rgba(30, 48, 38, 0.14);
+  color: #24332a;
+}
+
+:root:not([data-theme="dark"]) .bai-eco-tab:not(.is-active):hover {
+  background: #E3DECF;
+}
+
+:root:not([data-theme="dark"]) main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root:not([data-theme="dark"]) main select,
+:root:not([data-theme="dark"]) main textarea,
+:root:not([data-theme="dark"]) .auth-modal-dialog input:not([type="checkbox"]):not([type="radio"]),
+:root:not([data-theme="dark"]) .auth-modal-dialog select,
+:root:not([data-theme="dark"]) .auth-modal-dialog textarea {
+  background: #FCFBF7;
+  border-color: #C9C2B2;
+  color: #1A241E;
+}
+
+:root:not([data-theme="dark"]) main input:focus,
+:root:not([data-theme="dark"]) main select:focus,
+:root:not([data-theme="dark"]) main textarea:focus,
+:root:not([data-theme="dark"]) .auth-modal-dialog input:focus,
+:root:not([data-theme="dark"]) .auth-modal-dialog select:focus,
+:root:not([data-theme="dark"]) .auth-modal-dialog textarea:focus {
+  border-color: #15803D;
+  outline: none;
+}
+
+:root:not([data-theme="dark"]) .bai-risk-summary,
+:root:not([data-theme="dark"]) .bai-live-kpi-card {
+  background: #EFECE3;
+  border-color: rgba(30, 48, 38, 0.14);
+}
+
+:root:not([data-theme="dark"]) .bai-risk-row {
+  background: #F6F4EC;
+  border-color: rgba(30, 48, 38, 0.14);
+}
+
+
 
