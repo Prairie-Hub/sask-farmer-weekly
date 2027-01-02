@@ -2667,8 +2667,10 @@ async function resolveReferenceImages(message, guideImagesJson, history = []) {
           title: img.title,
           caption: img.caption,
           source: img.source,
-          pageUrl: '',
-          fromGuide: true,
+          license: img.license || '',
+          licenseUrl: img.licenseUrl || '',
+          pageUrl: img.sourceUrl || img.referenceUrl || '',
+          fromGuide: false,
         });
         if (found.length >= 3) return true;
       }

@@ -107,3 +107,8 @@ Every defect below was reproduced directly from repository files, formulas, and 
   1. **P0 #3 (`data/guide_images.json`, `assets/guide-images/*`):** Intentionally untouched pending owner decision (Option A: written permission; Option B: text citations + outbound links; Option C: open-licensed AAFC/USDA-ARS photos).
   2. **`BALERTWINE_MAILING_ADDRESS` & `/terms/` legal mailing address:** Physical/PO Box address required before live non-draft commercial email blasts.
   3. **Minor non-blocking notes:** `#mkt-sms-alert-form` combines email+SMS in one checkbox; immutable archive `data/editions.json` index `2` retains historical sourceTier wording; configure SMTP credentials for RFC 8058 headers on `send_weekly_emails.py`.
+
+### 2027-01-02 — P0 #3 RESOLVED (Option C: Open-Licensed / Public Domain Replacement Photos)
+- Deleted all 9 copyrighted *Canola Disease Field Guide* `.jpg` plates from `assets/guide-images/` (`blackleg_id.jpg`, `blackleg_severity_scale.jpg`, `canola_minor_diseases.jpg`, `clubroot_canola.jpg`, `verticillium_id.jpg`, plus overwritten `sclerotinia_stem_rot.jpg`, `blackleg_canola.jpg`, `verticillium_stripe.jpg`, `clubroot_field_patches.jpg`).
+- Replaced with 9 verified **Public Domain / CC BY / CC BY-SA** Wikimedia Commons / Colorado State University / Bugwood.org / DLR photos in `data/guide_images.json` (with `author`, `license`, `licenseUrl`, `sourceUrl`, `referenceUrl`), surfaced directly in AI chat cards & lightbox (`functions/api/ai-chat.js`, `lib/baler-ai.js`).
+- **All 3 P0 items (#1, #2, #3) are now RESOLVED (0 FAIL across P0–P3).**

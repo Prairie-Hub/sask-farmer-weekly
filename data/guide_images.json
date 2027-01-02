@@ -1,13 +1,18 @@
 {
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-02",
+  "licenseNotice": "All reference photos in this catalog are Public Domain or Creative Commons (CC BY / CC BY-SA) open-licensed works from Wikimedia Commons / USDA-ARS / Bugwood.org. See each entry's author, license, licenseUrl, and sourceUrl.",
   "images": [
     {
       "id": "sclerotinia_stem_rot",
-      "title": "Sclerotinia Stem Rot (White Mold) in Canola",
-      "caption": "Bleached stem lesions & white fungal mycelium \u2014 Canola Disease Field Guide (p. 4)",
+      "title": "Sclerotinia Stem Rot (White Mold)",
+      "caption": "White fungal mycelium & stem rot symptoms caused by Sclerotinia sclerotiorum — Jymm (Public domain, Wikimedia Commons)",
       "url": "/assets/guide-images/sclerotinia_stem_rot.jpg",
-      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
-      "page": 4,
+      "source": "Jymm · Public domain · Wikimedia Commons",
+      "author": "Jymm",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Sclerotinia_sclerotiorum.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sclerotinia_sclerotiorum.jpg",
+      "referenceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/sclerotinia-stem-rot/",
       "keywords": [
         "sclerotinia",
         "white mold",
@@ -15,129 +20,168 @@
         "canola disease"
       ],
       "width": 900,
-      "height": 599
+      "height": 703
+    },
+    {
+      "id": "sclerotinia_sclerotia",
+      "title": "Sclerotinia Sclerotia (Overwintering Bodies)",
+      "caption": "Hard black overwintering sclerotia produced inside infected stems — Kmcleveland (CC BY 3.0, Wikimedia Commons)",
+      "url": "/assets/guide-images/sclerotinia_sclerotia.jpg",
+      "source": "Kmcleveland · CC BY 3.0 · Wikimedia Commons",
+      "author": "Kmcleveland",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sclerotinia_sclerotiorum_sclerortia.jpg",
+      "referenceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/sclerotinia-stem-rot/",
+      "keywords": [
+        "sclerotinia",
+        "sclerotia",
+        "white mold",
+        "apothecia"
+      ],
+      "width": 900,
+      "height": 598
     },
     {
       "id": "blackleg_canola",
-      "title": "Blackleg in Canola",
-      "caption": "Basal stem canker & leaf lesion pycnidia \u2014 Canola Disease Field Guide (p. 9)",
+      "title": "Blackleg Leaf Lesions (Leptosphaeria maculans)",
+      "caption": "Characteristic pale blackleg leaf lesions with dark pycnidia specks — Wikimedia Commons contributor (CC BY 4.0, Wikimedia Commons)",
       "url": "/assets/guide-images/blackleg_canola.jpg",
-      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
-      "page": 9,
+      "source": "Wikimedia Commons contributor · CC BY 4.0 · Wikimedia Commons",
+      "author": "Wikimedia Commons contributor",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:BlacklegLeafLesions.jpg",
+      "referenceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/blackleg/",
       "keywords": [
         "blackleg",
         "leptosphaeria",
         "stem canker",
+        "pycnidia",
+        "severity",
         "canola disease"
       ],
       "width": 900,
-      "height": 779
-    },
-    {
-      "id": "blackleg_id",
-      "title": "Blackleg Leaf & Stem Symptoms",
-      "caption": "Blackleg lesions with black pycnidia dots \u2014 Canola Disease Field Guide (p. 11)",
-      "url": "/assets/guide-images/blackleg_id.jpg",
-      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
-      "page": 11,
-      "keywords": [
-        "blackleg",
-        "pycnidia",
-        "canker"
-      ],
-      "width": 298,
-      "height": 269
-    },
-    {
-      "id": "blackleg_severity_scale",
-      "title": "Blackleg Severity Assessment (0\u20135 Scale)",
-      "caption": "Stem cross-section blackening assessment at 60% seed colour change \u2014 Canola Disease Field Guide (p. 12)",
-      "url": "/assets/guide-images/blackleg_severity_scale.jpg",
-      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
-      "page": 12,
-      "keywords": [
-        "blackleg",
-        "severity",
-        "stem cross section"
-      ],
-      "width": 900,
-      "height": 932
+      "height": 771
     },
     {
       "id": "verticillium_stripe",
-      "title": "Verticillium Stripe in Canola",
-      "caption": "Half-stem striping & microsclerotia under peeled epidermis \u2014 Canola Disease Field Guide (p. 16)",
+      "title": "Verticillium Wilt / Stripe Symptoms (Reference)",
+      "caption": "Vascular discoloration and wilting symptoms caused by Verticillium species — Howard F. Schwartz, Colorado State University, Bugwood.org (CC BY 3.0 us, Wikimedia Commons)",
       "url": "/assets/guide-images/verticillium_stripe.jpg",
-      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
-      "page": 16,
+      "source": "Howard F. Schwartz, Colorado State University, Bugwood.org · CC BY 3.0 us · Wikimedia Commons",
+      "author": "Howard F. Schwartz, Colorado State University, Bugwood.org",
+      "license": "CC BY 3.0 us",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Verticillium_wilt_dahliae.jpg",
+      "referenceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/verticillium-stripe/",
       "keywords": [
         "verticillium",
         "verticillium stripe",
+        "microsclerotia",
+        "stripe",
         "canola disease"
       ],
       "width": 900,
-      "height": 688
+      "height": 592
     },
     {
-      "id": "verticillium_id",
-      "title": "Verticillium Stripe Field Identification",
-      "caption": "Distinguishing Verticillium microsclerotia from Blackleg \u2014 Canola Disease Field Guide (p. 19)",
-      "url": "/assets/guide-images/verticillium_id.jpg",
-      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
-      "page": 19,
-      "keywords": [
-        "verticillium",
-        "microsclerotia",
-        "stripe"
-      ],
-      "width": 324,
-      "height": 276
-    },
-    {
-      "id": "clubroot_canola",
-      "title": "Clubroot Life Cycle Diagram (Canola)",
-      "caption": "Resting spores, zoospore root infection & gall formation — Canola Disease Field Guide (p. 21)",
-      "url": "/assets/guide-images/clubroot_canola.jpg",
-      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
-      "page": 21,
+      "id": "clubroot_lifecycle",
+      "title": "Clubroot Life Cycle Diagram (Plasmodiophora brassicae)",
+      "caption": "Resting spores, zoospore root infection & gall formation cycle in Brassica crops — Prof. Meike Piepenbring (CC BY-SA 3.0, Wikimedia Commons)",
+      "url": "/assets/guide-images/clubroot_lifecycle.jpg",
+      "source": "Prof. Meike Piepenbring · CC BY-SA 3.0 · Wikimedia Commons",
+      "author": "Prof. Meike Piepenbring",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Abb6.28_Plasmodiophorales_Plasmodiophora_brassicae_life_cycle_Brassica_oleracea_clubroot_2021_(M._Piepenbring).png",
+      "referenceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/clubroot/",
       "keywords": [
         "clubroot",
         "plasmodiophora",
-        "root gall",
+        "life cycle",
         "canola disease"
       ],
       "width": 900,
-      "height": 808
+      "height": 675
+    },
+    {
+      "id": "clubroot_canola_galls",
+      "title": "Clubroot Root Galls on Canola (Brassica napus)",
+      "caption": "Swollen club-shaped galls on winter canola roots restricting water & nutrient uptake — Leafhopper65 (Public domain, Wikimedia Commons)",
+      "url": "/assets/guide-images/clubroot_canola_galls.jpg",
+      "source": "Leafhopper65 · Public domain · Wikimedia Commons",
+      "author": "Leafhopper65",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Kohlhernie_an_Winterraps.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kohlhernie_an_Winterraps.jpg",
+      "referenceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/clubroot/",
+      "keywords": [
+        "clubroot",
+        "root gall",
+        "galls",
+        "brassica napus",
+        "canola disease"
+      ],
+      "width": 900,
+      "height": 987
     },
     {
       "id": "clubroot_field_patches",
-      "title": "Clubroot Galls on Canola Roots",
-      "caption": "Swollen, club-shaped root galls restricting water & nutrient uptake — Canola Disease Field Guide (p. 23)",
+      "title": "Clubroot Field Symptoms (Crucifers)",
+      "caption": "Stunting and wilting field patches typical of severe Plasmodiophora brassicae infection — Robert Wick (CC BY 3.0 us, Wikimedia Commons)",
       "url": "/assets/guide-images/clubroot_field_patches.jpg",
-      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
-      "page": 23,
+      "source": "Robert Wick · CC BY 3.0 us · Wikimedia Commons",
+      "author": "Robert Wick",
+      "license": "CC BY 3.0 us",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Club_root_of_crucifers_symptoms_field.jpg",
+      "referenceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/clubroot/",
       "keywords": [
         "clubroot",
-        "clubroot scouting"
-      ],
-      "width": 541,
-      "height": 305
-    },
-    {
-      "id": "canola_minor_diseases",
-      "title": "Alternaria Black Spot, Aster Yellows & Root Rot",
-      "caption": "Common minor canola field diseases \u2014 Canola Disease Field Guide (p. 25)",
-      "url": "/assets/guide-images/canola_minor_diseases.jpg",
-      "source": "Canola Disease Field Guide (Manitoba Canola Growers / Canola Council of Canada)",
-      "page": 25,
-      "keywords": [
-        "alternaria",
-        "aster yellows",
-        "black spot",
-        "root rot"
+        "clubroot scouting",
+        "field patches"
       ],
       "width": 900,
-      "height": 1350
+      "height": 594
+    },
+    {
+      "id": "alternaria_black_spot",
+      "title": "Alternaria Black Spot Symptoms (Brassica)",
+      "caption": "Dark concentric lesions caused by Alternaria spp. on Brassica foliage — Jochen Kreiselmaier, Pflanzenschutzberater am Dienstleistungszentrum Ländlicher Raum, Neustadt/Wstr. (CC BY-SA 4.0, Wikimedia Commons)",
+      "url": "/assets/guide-images/alternaria_black_spot.jpg",
+      "source": "Jochen Kreiselmaier, Pflanzenschutzberater am Dienstleistungszentrum Ländlicher Raum, Neustadt/Wstr. · CC BY-SA 4.0 · Wikimedia Commons",
+      "author": "Jochen Kreiselmaier, Pflanzenschutzberater am Dienstleistungszentrum Ländlicher Raum, Neustadt/Wstr.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chinakohl_Alternaria-1-DLR-NW-jk.jpg",
+      "referenceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/alternaria-black-spot/",
+      "keywords": [
+        "alternaria",
+        "black spot",
+        "minor canola disease"
+      ],
+      "width": 900,
+      "height": 719
+    },
+    {
+      "id": "aster_yellows",
+      "title": "Aster Yellows Phytoplasma Symptoms (Reference)",
+      "caption": "Yellowing, witches'-brooming and distorted floral growth caused by aster yellows phytoplasma — Whitney Cranshaw, Colorado State University, Bugwood.org (CC BY 3.0 us, Wikimedia Commons)",
+      "url": "/assets/guide-images/aster_yellows.jpg",
+      "source": "Whitney Cranshaw, Colorado State University, Bugwood.org · CC BY 3.0 us · Wikimedia Commons",
+      "author": "Whitney Cranshaw, Colorado State University, Bugwood.org",
+      "license": "CC BY 3.0 us",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aster_yellows_symptoms_carrot.jpg",
+      "referenceUrl": "https://www.canolacouncil.org/canola-encyclopedia/diseases/aster-yellows/",
+      "keywords": [
+        "aster yellows",
+        "phytoplasma",
+        "leafhopper"
+      ],
+      "width": 900,
+      "height": 600
     }
   ]
 }

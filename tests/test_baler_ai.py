@@ -3181,6 +3181,28 @@ class TestP1P3RemediationRegression(unittest.TestCase):
         self.assertNotIn("100% Free Producer Access", login_html)
         self.assertNotIn("__btPreviewGoogleSetup", login_html)
 
+    def test_guide_images_are_open_licensed_with_no_orphans(self) -> None:
+        raw_text = (SITE_DIR / "data" / "guide_images.json").read_text(encoding="utf-8")
+        self.assertNotIn("Canola Disease Field Guide", raw_text)
+        self.assertNotIn("Manitoba Canola Growers", raw_text)
+        data = json.loads(raw_text)
+        imgs = data.get("images") or []
+        self.assertEqual(len(imgs), 9)
+        img_dir = SITE_DIR / "assets" / "guide-images"
+        expected_files = set()
+        for im in imgs:
+            lic = str(im.get("license") or "")
+            self.assertTrue(lic, f"Missing license on {im.get('id')}")
+            for bad in ("NC", "ND", "FAIR", "COPYRIGHT"):
+                self.assertNotIn(bad, lic.upper(), f"Non-commercial/restricted license on {im.get('id')}: {lic}")
+            self.assertTrue(im.get("author"), f"Missing author on {im.get('id')}")
+            self.assertTrue(str(im.get("sourceUrl") or "").startswith("https://"), f"Missing sourceUrl on {im.get('id')}")
+            fname = Path(im["url"]).name
+            expected_files.add(fname)
+            self.assertTrue((img_dir / fname).is_file(), f"Missing image file {fname}")
+        actual_files = {p.name for p in img_dir.iterdir() if p.is_file()}
+        self.assertEqual(actual_files, expected_files, "Orphaned or missing files in assets/guide-images/")
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
